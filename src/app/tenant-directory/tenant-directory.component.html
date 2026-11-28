@@ -1119,11 +1119,19 @@
                   </span>
                 </td>
 
-                  <td>
-                  <span class="status-badge" [ngClass]="statusClass(resident.status)">
-                    {{ resident.unit || 'UNKNOWN' }}
-                  </span>
-                </td>
+                 <td>
+  <ng-container *ngIf="resident.assignments?.length; else noUnit">
+    <span *ngFor="let assignment of resident.assignments"
+          class="status-badge"
+          [ngClass]="statusClass(assignment.leaseStatus)">
+      {{ assignment.unitNumber }}
+    </span>
+  </ng-container>
+
+  <ng-template #noUnit>
+    <span class="status-badge">NOT ASSIGNED</span>
+  </ng-template>
+</td>
 
 
                 <td class="text-end">

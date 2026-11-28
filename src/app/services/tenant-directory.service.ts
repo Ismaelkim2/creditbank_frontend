@@ -44,17 +44,40 @@ export interface TenantResidentRecord {
   identificationType: string;
   identificationNumber: string;
   phoneNumber: string;
-  email: string;
-  address: string;
+  email: string | null;
+  address: string | null;
   emergencyContactName: string;
   emergencyContactPhone: string;
-  notes: string;
+  notes: string | null;
   imageUrl?: string | null;
   status: string;
-   unit: string;
-   property: string;
+
+  assignments: TenantLeaseAssignment[];
+
   createdAt: string;
   updatedAt: string;
+}
+
+export interface TenantLeaseAssignment {
+  leaseId: number;
+  leaseCode: string;
+
+  propertyId: number;
+  propertyCode: string;
+  propertyName: string;
+
+  unitId: number;
+  unitNumber: string;
+  floor: string | null;
+  unitType: string | null;
+
+  startDate: string;
+  endDate: string;
+
+  monthlyRent: number;
+  depositAmount: number;
+
+  leaseStatus: 'DRAFT' | 'ACTIVE' | 'TERMINATED' | 'EXPIRED';
 }
 
 export interface UnitDirectoryResult {

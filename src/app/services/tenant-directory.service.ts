@@ -51,6 +51,8 @@ export interface TenantResidentRecord {
   notes: string;
   imageUrl?: string | null;
   status: string;
+   unit: string;
+   property: string;
   createdAt: string;
   updatedAt: string;
 }

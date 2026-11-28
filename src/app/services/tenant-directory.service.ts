@@ -36,6 +36,9 @@ export interface TenantUnitRecord {
   imageUrl?: string | null;
   createdAt: string;
   updatedAt: string;
+
+    // Tenants currently occupying this unit
+  tenants: TenantResidentRecord[];
 }
 
 export interface TenantResidentRecord {

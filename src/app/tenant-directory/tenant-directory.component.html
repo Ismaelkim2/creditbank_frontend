@@ -831,6 +831,7 @@
               <th>Unit</th>
               <th>Property</th>
               <th>Unit type</th>
+               <th>Occupancy / Tenant</th>
               <th>Floor</th>
               <th>Security deposit</th>
               <th>Monthly rent</th>
@@ -872,6 +873,52 @@
                 </td>
 
                 <td>{{ unit.unitType || 'Not specified' }}</td>
+   <td class="unit-occupancy-cell">
+
+  <ng-container *ngIf="unit.tenants?.length; else vacantUnit">
+
+    <div class="unit-occupancy-content">
+
+      <span class="occupancy-status occupied">
+        <i class="fa-solid fa-circle-check"></i>
+        OCCUPIED
+      </span>
+
+      <div class="occupant-list">
+
+        <div *ngFor="let tenant of unit.tenants"
+             class="occupant-name">
+
+          <i class="fa-solid fa-user"></i>
+
+          <span>{{ tenant.fullName }}</span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+  </ng-container>
+
+  <ng-template #vacantUnit>
+
+    <div class="unit-occupancy-content">
+
+      <span class="occupancy-status vacant">
+        <i class="fa-solid fa-circle"></i>
+        VACANT
+      </span>
+
+      <small class="occupancy-description">
+        Available for letting
+      </small>
+
+    </div>
+
+  </ng-template>
+
+</td>
                 <td>{{ unit.floor || 'Not specified' }}</td>
 
                 <td class="money-value">

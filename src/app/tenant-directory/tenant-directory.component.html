@@ -1118,19 +1118,35 @@
                     {{ resident.status || 'UNKNOWN' }}
                   </span>
                 </td>
+<td class="tenant-property-unit-cell">
 
-                 <td>
   <ng-container *ngIf="resident.assignments?.length; else noUnit">
-    <span *ngFor="let assignment of resident.assignments"
-          class="status-badge"
-          [ngClass]="statusClass(assignment.leaseStatus)">
-      {{ assignment.unitNumber }}
-    </span>
+
+    <div *ngFor="let assignment of resident.assignments"
+         class="property-unit-item">
+
+      <span class="property-name">
+        <i class="fas fa-building"></i>
+        {{ assignment.propertyName || 'UNKNOWN PROPERTY' }}
+      </span>
+
+      <span class="unit-details"
+            [ngClass]="statusClass(assignment.leaseStatus)">
+        <i class="fas fa-door-closed"></i>
+        Unit {{ assignment.unitNumber || 'N/A' }}
+      </span>
+
+    </div>
+
   </ng-container>
 
   <ng-template #noUnit>
-    <span class="status-badge">NOT ASSIGNED</span>
+    <span class="status-badge">
+      <i class="fas fa-minus-circle"></i>
+      NOT ASSIGNED
+    </span>
   </ng-template>
+
 </td>
 
 

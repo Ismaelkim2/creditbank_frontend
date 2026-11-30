@@ -3595,147 +3595,714 @@
   }
 
 }
+
+
 /* ================================================================
-   PROPERTY INFORMATION — FULL-WIDTH LARGE-SCREEN LAYOUT
+   PROPERTY DETAIL PANEL
+   PREMIUM TWO-COLUMN DESKTOP LAYOUT + RESPONSIVE MOBILE DESIGN
    ================================================================ */
 
-/* Ensure the property detail panel uses the full available width */
 .property-detail-panel {
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
+  --property-border: #e4ebf4;
+  --property-text: #244568;
+  --property-muted: #75869b;
+  --property-blue: #155eef;
 
-/* Property information section must not remain in a narrow column */
-.property-information-section {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  box-sizing: border-box;
-}
-
-/* Spread information fields across the full section */
-.property-information-section .detail-grid {
   display: grid;
+
+  /* Left: property identity | Right: operational information */
+  grid-template-columns: minmax(235px, 285px) minmax(0, 1fr);
+
+  grid-template-areas:
+    "hero performance"
+    "hero information";
+
+  align-items: start;
+  column-gap: 22px;
+  row-gap: 17px;
+
   width: 100%;
   max-width: 100%;
   min-width: 0;
 
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 12px;
+  margin: 9px;
+  padding: 19px;
+
+  background: #ffffff;
+  border: 1px solid var(--property-border);
+  border-radius: 15px;
+
+  box-shadow: 0 5px 18px rgba(24, 54, 91, .045);
+
+  box-sizing: border-box;
 }
 
-/* Information fields */
-.property-information-section .detail-grid > div {
-  min-width: 0;
-  width: 100%;
-  padding: 13px 14px;
-  box-sizing: border-box;
+/* ================================================================
+   1. LEFT COLUMN — PROPERTY IMAGE AND IDENTITY
+   ================================================================ */
+
+.property-detail-panel > .property-detail-hero {
+  grid-area: hero;
 
   display: flex;
   flex-direction: column;
-  justify-content: center;
-  gap: 6px;
+  align-items: stretch;
 
-  background: linear-gradient(145deg, #f7faff, #ffffff);
-  border: 1px solid #e1eaf4;
-  border-radius: 10px;
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+
+  gap: 12px;
 }
 
-/* Field labels */
-.property-information-section .detail-grid > div > span {
-  display: block;
-  margin: 0;
+/* Property image */
+.property-detail-panel .property-detail-image-wrapper {
+  position: relative;
 
-  color: #71839a;
+  width: 100%;
+  height: 205px;
+  min-height: 180px;
+
+  overflow: hidden;
+
+  background: linear-gradient(145deg, #eaf2fc, #f5f8fc);
+
+  border: 1px solid #e1eaf5;
+  border-radius: 12px;
+}
+
+.property-detail-panel .property-detail-image {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+  object-position: center;
+
+  transition: transform .3s ease;
+}
+
+.property-detail-panel .property-detail-image-wrapper:hover
+.property-detail-image {
+  transform: scale(1.035);
+}
+
+/* Image placeholder */
+.property-detail-panel .property-detail-image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  height: 100%;
+
+  color: #7a9bc2;
+  background: linear-gradient(145deg, #edf4fd, #f8faff);
+
+  font-size: 34px;
+}
+
+/* Property identity caption */
+.property-detail-panel .property-detail-image-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+
+  gap: 7px;
+
+  width: 100%;
+  min-width: 0;
+  padding: 2px 1px;
+}
+
+.property-detail-panel .property-detail-eyebrow {
+  color: var(--property-blue);
+
   font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .045em;
-  line-height: 1.5;
+  font-weight: 850;
+  letter-spacing: .075em;
   text-transform: uppercase;
 }
 
-/* Field values */
-.property-information-section .detail-grid > div > strong {
-  display: block;
+.property-detail-panel .property-detail-image-caption h4,
+.property-detail-panel .property-detail-image-caption h5 {
+  margin: 0;
+
+  color: #183b63;
+
+  font-size: 17px;
+  font-weight: 850;
+  line-height: 1.35;
+
+  overflow-wrap: anywhere;
+}
+
+.property-detail-panel .property-detail-description {
+  margin: 0;
+
+  color: #6d8096;
+
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+}
+
+.property-detail-panel .property-detail-code {
+  display: inline-flex;
+  align-items: center;
+
+  max-width: 100%;
+  padding: 6px 9px;
+
+  color: #2863a2;
+  background: #eff6ff;
+
+  border: 1px solid #dceafd;
+  border-radius: 7px;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  overflow-wrap: anywhere;
+}
+
+/* ================================================================
+   2. RIGHT COLUMN — PROPERTY PERFORMANCE
+   ================================================================ */
+
+.property-detail-panel > .property-performance-section {
+  grid-area: performance;
+
+  width: 100%;
   min-width: 0;
+  max-width: 100%;
+}
+
+.property-performance-section .property-performance-heading {
+  margin-bottom: 11px;
+}
+
+.property-performance-section .property-performance-heading h5 {
+  margin: 0;
 
   color: #244568;
+
+  font-size: 13px;
+  font-weight: 850;
+}
+
+.property-performance-section .property-performance-heading p {
+  margin: 4px 0 0;
+
+  color: #8593a5;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+/* Compact performance metrics */
+.property-performance-section .property-performance-grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  width: 100%;
+  min-width: 0;
+
+  gap: 9px;
+}
+
+.property-performance-section .property-performance-card {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+
+  min-width: 0;
+  min-height: 91px;
+
+  padding: 11px;
+
+  background: linear-gradient(145deg, #f8faff, #ffffff);
+
+  border: 1px solid #e5edf6;
+  border-radius: 10px;
+
+  transition:
+    transform .18s ease,
+    box-shadow .18s ease,
+    border-color .18s ease;
+}
+
+.property-performance-section .property-performance-card:hover {
+  transform: translateY(-2px);
+
+  border-color: #cbdcf1;
+
+  box-shadow: 0 5px 13px rgba(30, 65, 110, .07);
+}
+
+.property-performance-section .property-performance-card .property-metric-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 29px;
+  height: 29px;
+
+  margin-bottom: 7px;
+
+  border-radius: 8px;
+
   font-size: 12px;
+}
+
+.property-performance-section .property-performance-card span {
+  color: #7b8ba0;
+
+  font-size: 8.5px;
   font-weight: 750;
-  line-height: 1.55;
+  line-height: 1.45;
+}
+
+.property-performance-section .property-performance-card strong {
+  display: block;
+
+  margin-top: 3px;
+
+  color: #244568;
+
+  font-size: 15px;
+  font-weight: 850;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+/* ================================================================
+   3. RIGHT COLUMN — PROPERTY INFORMATION
+   ================================================================ */
+
+.property-detail-panel > .property-information-section {
+  grid-area: information;
+
+  display: block;
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+.property-information-section > h5,
+.property-information-section > h6 {
+  margin: 0 0 11px;
+
+  color: #244568;
+
+  font-size: 13px;
+  font-weight: 850;
+}
+
+/* Four compact, evenly distributed information columns */
+.property-information-section .detail-grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+
+  gap: 9px;
+}
+
+.property-information-section .detail-grid > div {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 62px;
+
+  padding: 10px 11px;
+
+  background: linear-gradient(145deg, #f7faff, #ffffff);
+
+  border: 1px solid #e3ebf5;
+  border-radius: 9px;
+
+  box-sizing: border-box;
+
+  transition:
+    background .18s ease,
+    border-color .18s ease;
+}
+
+.property-information-section .detail-grid > div:hover {
+  background: #eff6ff;
+  border-color: #c9dcf4;
+}
+
+.property-information-section .detail-grid > div > span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #8291a5;
+
+  font-size: 8px;
+  font-weight: 850;
+  letter-spacing: .045em;
+  line-height: 1.4;
+
+  text-transform: uppercase;
+}
+
+.property-information-section .detail-grid > div > strong {
+  display: block;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+
+  color: #294a6d;
+
+  font-size: 10.5px;
+  font-weight: 800;
+  line-height: 1.5;
 
   overflow-wrap: anywhere;
   word-break: normal;
 }
 
-/* Notes should also span the complete information section */
+/* ================================================================
+   4. PROPERTY NOTES
+   ================================================================ */
+
 .property-information-section .detail-notes {
   width: 100%;
-  margin-top: 13px;
-  padding: 14px 15px;
+  max-width: 100%;
+  min-width: 0;
+
+  margin-top: 11px;
+  padding: 11px 13px;
+
+  background: #f2f7fe;
+
+  border: 1px solid #dce9f8;
+  border-radius: 9px;
+
   box-sizing: border-box;
 }
 
-/* Actions should use the full available row */
+.property-information-section .detail-notes > span {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: #3973b3;
+
+  font-size: 8.5px;
+  font-weight: 850;
+  letter-spacing: .055em;
+
+  text-transform: uppercase;
+}
+
+.property-information-section .detail-notes p {
+  margin: 0;
+
+  color: #536b85;
+
+  font-size: 10px;
+  font-weight: 550;
+  line-height: 1.65;
+
+  overflow-wrap: anywhere;
+}
+
+/* ================================================================
+   5. PROPERTY ACTIONS
+   ================================================================ */
+
 .property-information-section .detail-action-strip {
-  width: 100%;
   display: flex;
+  align-items: center;
   flex-wrap: wrap;
-  gap: 9px;
-}
 
-/* Prevent nested property detail content from shrinking */
-.property-detail-panel > *,
-.property-information-section > * {
+  width: 100%;
   min-width: 0;
+
+  gap: 8px;
+
+  padding-top: 11px;
+  margin-top: 11px;
+
+  border-top: 1px solid #e8eef5;
 }
 
-/* Large desktop screens */
-@media (min-width: 1200px) {
-  .property-detail-panel {
-    display: block;
-  }
+.property-information-section .detail-action-strip .btn {
+  min-height: 33px;
+  padding: 7px 11px;
 
-  .property-information-section .detail-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 14px;
-  }
+  color: #205c9e;
+  background: #ffffff;
+
+  border: 1px solid #d1dfef;
+  border-radius: 7px;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  white-space: normal;
+
+  transition: all .18s ease;
 }
 
-/* Medium screens */
+.property-information-section .detail-action-strip .btn:hover {
+  color: #ffffff;
+  background: #155eef;
+  border-color: #155eef;
+
+  box-shadow: 0 4px 10px rgba(21, 94, 239, .15);
+}
+
+/* ================================================================
+   6. TABLET — 768PX TO 1199PX
+   ================================================================ */
+
 @media (min-width: 768px) and (max-width: 1199.98px) {
+
+  .property-detail-panel {
+    grid-template-columns: minmax(195px, 235px) minmax(0, 1fr);
+
+    column-gap: 15px;
+    row-gap: 14px;
+
+    padding: 14px;
+  }
+
+  .property-detail-panel .property-detail-image-wrapper {
+    height: 175px;
+    min-height: 150px;
+  }
+
+  .property-detail-panel .property-detail-image-caption h4,
+  .property-detail-panel .property-detail-image-caption h5 {
+    font-size: 15px;
+  }
+
+  .property-performance-section .property-performance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
   .property-information-section .detail-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+}
+
+/* ================================================================
+   7. MOBILE — UP TO 767PX
+   ================================================================ */
+
+@media (max-width: 767.98px) {
+
+  .property-detail-panel {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    margin: 6px 0;
+    padding: 12px;
+
+    gap: 17px;
+  }
+
+  /* Property image and identity */
+  .property-detail-panel > .property-detail-hero {
+    width: 100%;
+    height: auto;
+
     gap: 10px;
   }
-}
 
-/* Mobile screens */
-@media (max-width: 767.98px) {
-  .property-information-section .detail-grid {
+  .property-detail-panel .property-detail-image-wrapper {
+    width: 100%;
+    height: 190px;
+    min-height: 160px;
+  }
+
+  .property-detail-panel .property-detail-image-caption h4,
+  .property-detail-panel .property-detail-image-caption h5 {
+    font-size: 16px;
+  }
+
+  /* Performance metrics */
+  .property-detail-panel > .property-performance-section {
+    width: 100%;
+    min-width: 0;
+  }
+
+  .property-performance-section .property-performance-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 9px;
   }
 
-  .property-information-section .detail-grid > div {
+  .property-performance-section .property-performance-card {
+    min-height: 82px;
     padding: 10px;
   }
 
-  .property-information-section .detail-grid > div > strong {
-    font-size: 11px;
+  /* Information fields: two equal columns */
+  .property-detail-panel > .property-information-section {
+    width: 100%;
+    min-width: 0;
   }
-}
 
-/* Small phones */
-@media (max-width: 420px) {
   .property-information-section .detail-grid {
-    grid-template-columns: 1fr;
+    display: grid;
+
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
+    gap: 8px;
   }
+
+  .property-information-section .detail-grid > div {
+    width: 100%;
+    min-width: 0;
+    min-height: 60px;
+
+    padding: 9px;
+  }
+
+  .property-information-section .detail-grid > div > span {
+    font-size: 8px;
+  }
+
+  .property-information-section .detail-grid > div > strong {
+    width: 100%;
+    min-width: 0;
+
+    font-size: 10px;
+    line-height: 1.5;
+
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .property-information-section .detail-notes {
+    padding: 10px;
+  }
+
+  .property-information-section .detail-action-strip {
+    display: flex;
+    flex-wrap: wrap;
+  }
+
 }
 
+/* ================================================================
+   8. SMALL PHONES — UP TO 420PX
+   ================================================================ */
+
+@media (max-width: 420px) {
+
+  .property-detail-panel {
+    padding: 10px;
+    gap: 14px;
+
+    border-radius: 11px;
+  }
+
+  .property-detail-panel .property-detail-image-wrapper {
+    height: 165px;
+    min-height: 145px;
+  }
+
+  .property-performance-section .property-performance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .property-performance-section .property-performance-card {
+    min-height: 76px;
+    padding: 9px;
+  }
+
+  .property-performance-section .property-performance-card strong {
+    font-size: 13px;
+  }
+
+  /* Keep two uniform columns even on narrow phones */
+  .property-information-section .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px;
+  }
+
+  .property-information-section .detail-grid > div {
+    min-height: 57px;
+    padding: 8px;
+  }
+
+  .property-information-section .detail-grid > div > span {
+    font-size: 7.5px;
+    letter-spacing: .025em;
+  }
+
+  .property-information-section .detail-grid > div > strong {
+    font-size: 9px;
+    line-height: 1.45;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+
+  .property-information-section .detail-action-strip {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .property-information-section .detail-action-strip .btn {
+    width: 100%;
+    min-width: 0;
+    padding: 8px 5px;
+
+    font-size: 8px;
+  }
+
+}
+
+/* ================================================================
+   9. PREVENT HORIZONTAL OVERFLOW
+   ================================================================ */
+
+.property-detail-panel,
+.property-detail-panel *,
+.property-detail-panel *::before,
+.property-detail-panel *::after {
+  box-sizing: border-box;
+}
+
+.property-detail-panel img {
+  max-width: 100%;
+}
+
+.property-detail-panel > *,
+.property-detail-panel .detail-grid > *,
+.property-detail-panel .property-performance-grid > * {
+  min-width: 0;
+}
 
 
 /* =====================================================================

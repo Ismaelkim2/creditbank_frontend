@@ -1,10 +1,19 @@
 
 /* =====================================================================
-   CREDICORE ENTERPRISE
-   PREMIUM PROPERTY & RENTAL MANAGEMENT WORKSPACE
-   Properties | Units | Tenants
-   High-contrast typography | Vibrant accents | Premium tables
-   Responsive enterprise interface
+   CREDICORE PROPERTY MANAGEMENT
+   TENANT DIRECTORY & PROPERTY PORTFOLIO
+   PREMIUM RESPONSIVE DESIGN SYSTEM
+
+   Consolidated stylesheet:
+   - Preserves existing component selectors and features
+   - Removes duplicate and conflicting declarations
+   - Maintains Bootstrap and FontAwesome compatibility
+   - Improves responsive behaviour and accessibility
+   ===================================================================== */
+
+
+/* =====================================================================
+   01. GLOBAL DESIGN TOKENS
    ===================================================================== */
 
 :host {
@@ -12,7 +21,7 @@
   width: 100%;
   min-width: 0;
 
-  /* Brand palette */
+  /* Brand */
   --brand: #155eef;
   --brand-dark: #1246b8;
   --brand-deep: #102f67;
@@ -59,6 +68,7 @@
   --shadow-md: 0 8px 22px rgba(19, 48, 86, .105);
   --shadow-lg: 0 16px 38px rgba(19, 48, 86, .14);
 
+  /* Radius */
   --radius-sm: 9px;
   --radius-md: 13px;
   --radius-lg: 17px;
@@ -72,6 +82,11 @@
   text-rendering: optimizeLegibility;
 }
 
+
+/* =====================================================================
+   02. BASE LAYOUT AND TYPOGRAPHY
+   ===================================================================== */
+
 .tenant-directory,
 .tenant-directory * {
   box-sizing: border-box;
@@ -84,15 +99,17 @@
   margin: 0 auto;
   padding: 23px 25px 32px !important;
   overflow-x: clip;
+
   color: var(--text);
+
   background:
-    radial-gradient(ellipse at 5% 0%, rgba(51, 119, 238, .045), transparent 32%),
+    radial-gradient(
+      ellipse at 5% 0%,
+      rgba(51, 119, 238, .045),
+      transparent 32%
+    ),
     var(--page-bg);
 }
-
-/* =====================================================================
-   01. TYPOGRAPHY — CLEAR AND HIGH CONTRAST
-   ===================================================================== */
 
 .tenant-directory h1,
 .tenant-directory h2,
@@ -142,6 +159,14 @@
   color: #183451 !important;
 }
 
+.tenant-directory img {
+  max-width: 100%;
+}
+
+
+/* =====================================================================
+   03. DIRECTORY HEADER
+   ===================================================================== */
 
 .directory-heading {
   flex: 1;
@@ -154,6 +179,7 @@
   flex-wrap: wrap;
   gap: 9px;
   margin-bottom: 16px;
+
   color: #d2e5ff;
   font-size: 9px;
   font-weight: 850;
@@ -174,36 +200,52 @@
   display: flex;
   align-items: center;
   gap: 15px;
+  min-width: 0;
 }
 
 .directory-title-icon {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   width: 55px;
   height: 55px;
   flex: 0 0 55px;
+
   color: #ffffff;
-  background: linear-gradient(145deg, rgba(255,255,255,.24), rgba(255,255,255,.08));
+
+  background: linear-gradient(
+    145deg,
+    rgba(255,255,255,.24),
+    rgba(255,255,255,.08)
+  );
+
   border: 1px solid rgba(255,255,255,.36);
   border-radius: 16px;
+
   font-size: 22px;
+
   box-shadow: 0 6px 17px rgba(0,0,0,.12);
 }
 
 .directory-title {
   margin: 0;
+
   color: #ffffff !important;
+
   font-size: clamp(22px, 2.3vw, 30px);
   font-weight: 900 !important;
   letter-spacing: -.045em !important;
+
   text-shadow: 0 2px 10px rgba(0,0,0,.12);
 }
 
 .directory-subtitle {
   max-width: 700px;
   margin-top: 5px;
+
   color: #e1efff !important;
+
   font-size: 12px;
   font-weight: 550;
   line-height: 1.7;
@@ -217,32 +259,44 @@
   flex-shrink: 0;
 }
 
-.directory-refresh-btn,
-.directory-primary-btn, .directory-refresh-btn {
+.directory-primary-btn,
+.directory-refresh-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+
   min-height: 43px;
   padding: 10px 17px;
-  border-radius: 10px;
-  font-size: 11px;
-  font-weight: 850;
-  transition: all .22s ease;
-}
 
-
-.directory-primary-btn,.directory-refresh-btn{
   color: #124a91;
+
   background: linear-gradient(135deg, #ffffff, #eaf3ff);
   border: 1px solid #ffffff;
+  border-radius: 10px;
+
+  font-size: 11px;
+  font-weight: 850;
+
   box-shadow: 0 5px 14px rgba(0,0,0,.14);
+
+  transition:
+    color .2s ease,
+    background .2s ease,
+    border-color .2s ease,
+    box-shadow .2s ease,
+    transform .2s ease;
 }
 
-.directory-primary-btn,.directory-refresh-btn:hover {
+.directory-primary-btn:hover,
+.directory-refresh-btn:hover {
   color: #ffffff;
+
   background: linear-gradient(135deg, #0879df, #0754a9);
   border-color: #ffffff;
+
+  box-shadow: 0 7px 16px rgba(0,0,0,.16);
+
   transform: translateY(-2px);
 }
 
@@ -251,24 +305,43 @@
   cursor: not-allowed;
 }
 
+
 /* =====================================================================
-   03. WORKSPACE NAVIGATION
+   04. WORKSPACE NAVIGATION
    ===================================================================== */
 
 .workspace-navigation {
   display: flex;
   align-items: center;
   gap: 7px;
+
   width: 100%;
+  min-width: 0;
   padding: 8px;
   margin-bottom: 18px;
+
   overflow-x: auto;
+  overflow-y: hidden;
+
   background: #ffffff;
   border: 1px solid var(--border);
   border-radius: 14px;
+
   box-shadow: var(--shadow-sm);
+
   scrollbar-width: thin;
   scrollbar-color: #9fb9da transparent;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.workspace-navigation::-webkit-scrollbar {
+  height: 5px;
+}
+
+.workspace-navigation::-webkit-scrollbar-thumb {
+  background: #a9bfdc;
+  border-radius: 10px;
 }
 
 .workspace-nav-item {
@@ -276,16 +349,22 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
+
   min-height: 43px;
   padding: 10px 16px;
+
   flex: 0 0 auto;
+
   color: #405a78 !important;
   background: transparent;
+
   border: 1px solid transparent;
   border-radius: 9px;
+
   font-size: 11px;
   font-weight: 800;
   white-space: nowrap;
+
   transition: all .2s ease;
 }
 
@@ -302,8 +381,10 @@
 
 .workspace-nav-item.active {
   color: #ffffff !important;
+
   background: linear-gradient(135deg, #155eef, #347eff);
   border-color: #155eef;
+
   box-shadow: 0 5px 13px rgba(21,94,239,.24);
 }
 
@@ -315,12 +396,16 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   min-width: 21px;
   height: 21px;
   padding: 2px 6px;
+
   color: #ffffff;
   background: rgba(255,255,255,.23);
+
   border-radius: 20px;
+
   font-size: 9px;
   font-weight: 900;
 }
@@ -330,40 +415,56 @@
   background: #e7f0ff;
 }
 
+
 /* =====================================================================
-   04. WELCOME PANEL
+   05. WORKSPACE WELCOME PANEL
    ===================================================================== */
 
 .workspace-welcome {
   position: relative;
+
   margin-bottom: 21px;
   padding: 22px 25px;
+
   overflow: hidden;
+
   background:
-    radial-gradient(circle at 95% 10%, rgba(21,94,239,.12), transparent 28%),
+    radial-gradient(
+      circle at 95% 10%,
+      rgba(21,94,239,.12),
+      transparent 28%
+    ),
     linear-gradient(110deg, #ffffff, #f4f8ff);
+
   border: 1px solid #d5e5fa;
   border-left: 5px solid #155eef;
   border-radius: 16px;
+
   box-shadow: var(--shadow-sm);
 }
 
 .workspace-welcome::after {
   content: "";
+
   position: absolute;
   right: 32%;
   bottom: -100px;
+
   width: 200px;
   height: 200px;
+
   border: 1px solid rgba(21,94,239,.10);
   border-radius: 50%;
+
   box-shadow: 0 0 0 22px rgba(21,94,239,.025);
+
   pointer-events: none;
 }
 
 .workspace-welcome-content {
   position: relative;
   z-index: 1;
+
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -378,8 +479,11 @@
 .workspace-eyebrow,
 .section-eyebrow {
   display: block;
+
   margin-bottom: 6px;
+
   color: #1764c7;
+
   font-size: 9px;
   font-weight: 900;
   letter-spacing: .13em;
@@ -387,7 +491,9 @@
 
 .workspace-welcome-copy h3 {
   margin: 0 0 7px;
+
   color: #12375e;
+
   font-size: 20px;
   font-weight: 900;
   letter-spacing: -.035em;
@@ -396,7 +502,9 @@
 .workspace-welcome-copy p {
   max-width: 780px;
   margin: 0;
+
   color: #506983;
+
   font-size: 11.5px;
   font-weight: 550;
   line-height: 1.75;
@@ -415,16 +523,22 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+
   min-height: 40px;
   padding: 9px 14px;
+
   color: #1555a0;
   background: #ffffff;
+
   border: 1px solid #cddff5;
   border-radius: 9px;
+
   font-size: 10.5px;
   font-weight: 850;
   white-space: nowrap;
+
   box-shadow: 0 2px 5px rgba(21,94,239,.045);
+
   transition: all .2s ease;
 }
 
@@ -434,9 +548,12 @@
 
 .workspace-action-btn:hover {
   color: #ffffff;
+
   background: linear-gradient(135deg, #155eef, #347eff);
   border-color: #155eef;
+
   box-shadow: 0 5px 13px rgba(21,94,239,.20);
+
   transform: translateY(-2px);
 }
 
@@ -444,32 +561,39 @@
   color: #ffffff;
 }
 
+
 /* =====================================================================
-   05. ALERTS
+   06. ALERTS
    ===================================================================== */
 
 .directory-alert {
   display: flex;
   align-items: flex-start;
   gap: 11px;
+
   padding: 13px 16px;
   margin-bottom: 15px;
+
   border: 1px solid transparent;
   border-radius: 11px;
+
   font-size: 11.5px;
   font-weight: 700;
   line-height: 1.65;
+
   box-shadow: var(--shadow-sm);
 }
 
 .directory-alert.alert-warning {
   color: #895300;
+
   background: linear-gradient(110deg, #fff8e8, #fffdf7);
   border-color: #f1d89f;
 }
 
 .directory-alert.alert-danger {
   color: #a92e3c;
+
   background: linear-gradient(110deg, #fff0f1, #fffafa);
   border-color: #f0c3c8;
 }
@@ -487,6 +611,7 @@
 .directory-alert .btn-outline-danger {
   color: #b72d3d;
   border-color: #e6aeb5;
+
   font-size: 10px;
   font-weight: 800;
 }
@@ -496,8 +621,9 @@
   background: #c93243;
 }
 
+
 /* =====================================================================
-   06. OPERATIONAL OVERVIEW
+   07. OPERATIONAL OVERVIEW
    ===================================================================== */
 
 .directory-insights {
@@ -509,6 +635,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+
   margin-bottom: 14px;
 }
 
@@ -516,14 +643,18 @@
 .quick-actions-heading h5,
 .directory-toolbar-intro h5 {
   margin: 0;
+
   color: #15385f;
+
   font-size: 16px;
   font-weight: 900;
 }
 
 .section-heading-row p {
   margin: 4px 0 0;
+
   color: #637b96;
+
   font-size: 10.5px;
   font-weight: 550;
 }
@@ -532,12 +663,16 @@
   display: inline-flex;
   align-items: center;
   gap: 7px;
+
   flex-shrink: 0;
   padding: 8px 12px;
+
   color: #08784b;
   background: #e8f9ef;
+
   border: 1px solid #bcebd0;
   border-radius: 22px;
+
   font-size: 9.5px;
   font-weight: 850;
 }
@@ -546,69 +681,99 @@
   font-size: 12px;
 }
 
-/* KPI CARDS */
+
+/* =====================================================================
+   08. KPI CARDS
+   ===================================================================== */
 
 .insight-kpi-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 14px;
+
   margin-bottom: 16px;
 }
 
 .insight-kpi {
   position: relative;
+
   display: flex;
   align-items: flex-start;
   gap: 14px;
+
   min-width: 0;
   min-height: 120px;
+
   padding: 18px 16px;
+
   overflow: hidden;
+
   background: #ffffff;
+
   border: 1px solid #dce6f2;
   border-radius: 15px;
+
   box-shadow: 0 4px 13px rgba(20,48,84,.065);
+
   transition: all .22s ease;
 }
 
 .insight-kpi::before {
   content: "";
+
   position: absolute;
   top: 0;
   left: 0;
+
   width: 100%;
   height: 4px;
+
   background: linear-gradient(90deg, #155eef, #59a2ff);
 }
 
 .insight-kpi::after {
   content: "";
+
   position: absolute;
   top: -35px;
   right: -35px;
+
   width: 110px;
   height: 110px;
-  background: radial-gradient(circle, rgba(21,94,239,.10), transparent 70%);
+
+  background: radial-gradient(
+    circle,
+    rgba(21,94,239,.10),
+    transparent 70%
+  );
+
   pointer-events: none;
 }
 
 .insight-kpi:hover {
   border-color: #a9c8f0;
+
   box-shadow: 0 12px 25px rgba(21,77,145,.13);
+
   transform: translateY(-4px);
 }
 
 .insight-kpi-icon {
   position: relative;
   z-index: 1;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   width: 46px;
   height: 46px;
   flex: 0 0 46px;
+
   border-radius: 13px;
+
   font-size: 18px;
+
   box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
 }
 
@@ -639,60 +804,78 @@
 .insight-kpi-content {
   position: relative;
   z-index: 1;
+
   min-width: 0;
   flex: 1;
 }
 
 .kpi-label {
   display: block;
+
   margin-bottom: 6px;
+
   color: #536c87;
+
   font-size: 9px;
   font-weight: 900;
   letter-spacing: .065em;
   line-height: 1.5;
+
   text-transform: uppercase;
 }
 
 .insight-kpi-value {
   display: block;
+
   color: #102e52;
+
   font-size: clamp(24px, 2.3vw, 31px);
   font-weight: 950;
   letter-spacing: -.055em;
   line-height: 1.2;
+
   font-variant-numeric: tabular-nums;
   overflow-wrap: anywhere;
 }
 
 .insight-kpi-content small {
   display: block;
+
   margin-top: 6px;
+
   color: #627992;
+
   font-size: 9.5px;
   font-weight: 600;
   line-height: 1.5;
 }
 
+
 /* =====================================================================
-   07. ANALYTICS CARDS
+   09. ANALYTICS CARDS
    ===================================================================== */
 
 .compact-chart-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+
   margin-top: 15px;
 }
 
 .insight-chart-card {
   position: relative;
+
   min-width: 0;
   padding: 19px;
+
   background: #ffffff;
+
   border: 1px solid #dce6f2;
   border-radius: 15px;
+
   box-shadow: var(--shadow-sm);
+
   transition: all .2s ease;
 }
 
@@ -706,8 +889,10 @@
   display: flex;
   align-items: center;
   gap: 11px;
+
   padding-bottom: 14px;
   margin-bottom: 15px;
+
   border-bottom: 1px solid #e7edf5;
 }
 
@@ -715,27 +900,36 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   width: 37px;
   height: 37px;
   flex: 0 0 37px;
+
   color: #155eef;
+
   background: linear-gradient(145deg, #e4efff, #f3f7ff);
   border: 1px solid #d0e1fc;
   border-radius: 11px;
+
   font-size: 14px;
 }
 
 .compact-chart-title h6 {
   margin: 0;
+
   color: #193b61;
+
   font-size: 12px;
   font-weight: 900;
 }
 
 .compact-chart-title small {
   display: block;
+
   margin-top: 3px;
+
   color: #627a95;
+
   font-size: 9.5px;
   font-weight: 600;
 }
@@ -754,8 +948,11 @@
   display: flex;
   justify-content: space-between;
   gap: 12px;
+
   margin-bottom: 7px;
+
   color: #405b78;
+
   font-size: 10.5px;
   font-weight: 650;
 }
@@ -766,6 +963,7 @@
 
 .analytics-bar-label strong {
   color: #16395f;
+
   font-size: 10.5px;
   font-weight: 900;
 }
@@ -773,17 +971,23 @@
 .analytics-bar-track {
   width: 100%;
   height: 9px;
+
   overflow: hidden;
+
   background: #eaf0f8;
   border-radius: 20px;
 }
 
 .analytics-bar-fill {
   display: block;
+
   height: 100%;
   min-width: 3px;
+
   border-radius: 20px;
+
   box-shadow: 0 1px 4px rgba(0,0,0,.12);
+
   transition: width .45s ease;
 }
 
@@ -801,8 +1005,11 @@
   align-items: center;
   justify-content: center;
   gap: 9px;
+
   min-height: 90px;
+
   color: #5e7690;
+
   text-align: center;
   font-size: 10px;
   font-weight: 600;
@@ -813,8 +1020,9 @@
   font-size: 25px;
 }
 
+
 /* =====================================================================
-   08. QUICK ACTION CARDS
+   10. QUICK ACTION CARDS
    ===================================================================== */
 
 .workspace-quick-actions {
@@ -833,37 +1041,51 @@
 
 .quick-action-card {
   position: relative;
+
   display: flex;
   align-items: center;
   gap: 12px;
+
   min-width: 0;
   min-height: 88px;
+
   padding: 14px;
+
   text-align: left;
+
   background: #ffffff;
   border: 1px solid #dce6f2;
   border-radius: 14px;
+
   box-shadow: var(--shadow-sm);
+
   transition: all .22s ease;
 }
 
 .quick-action-card::before {
   content: "";
+
   position: absolute;
   left: 0;
   top: 15px;
   bottom: 15px;
+
   width: 3px;
+
   background: #3985ff;
   border-radius: 0 5px 5px 0;
-  opacity: .0;
+
+  opacity: 0;
+
   transition: opacity .2s ease;
 }
 
 .quick-action-card:hover {
   background: linear-gradient(145deg, #ffffff, #f4f8ff);
   border-color: #a9c8ef;
+
   box-shadow: 0 10px 23px rgba(21,77,145,.13);
+
   transform: translateY(-3px);
 }
 
@@ -875,11 +1097,15 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   width: 43px;
   height: 43px;
   flex: 0 0 43px;
+
   border-radius: 13px;
+
   font-size: 16px;
+
   box-shadow: inset 0 1px 0 rgba(255,255,255,.7);
 }
 
@@ -905,13 +1131,16 @@
 
 .quick-action-copy {
   display: block;
+
   min-width: 0;
   flex: 1;
 }
 
 .quick-action-copy strong {
   display: block;
+
   color: #183a60;
+
   font-size: 10.5px;
   font-weight: 900;
   line-height: 1.5;
@@ -919,8 +1148,11 @@
 
 .quick-action-copy small {
   display: block;
+
   margin-top: 4px;
+
   color: #5c748e;
+
   font-size: 9px;
   font-weight: 600;
   line-height: 1.5;
@@ -928,8 +1160,11 @@
 
 .quick-action-arrow {
   flex-shrink: 0;
+
   color: #7591af;
+
   font-size: 11px;
+
   transition: all .2s ease;
 }
 
@@ -938,19 +1173,23 @@
   transform: translate(3px, -2px);
 }
 
+
 /* =====================================================================
-   09. DIRECTORY TOOLBAR
+   11. DIRECTORY TOOLBAR
    ===================================================================== */
 
 .directory-toolbar {
   display: flex;
   align-items: flex-end;
   gap: 14px;
+
   padding: 17px 19px;
   margin-bottom: 15px;
+
   background: #ffffff;
   border: 1px solid #dce6f2;
   border-radius: 15px;
+
   box-shadow: var(--shadow-sm);
 }
 
@@ -970,14 +1209,18 @@
 
 .directory-toolbar-intro > small {
   display: block;
+
   margin-top: 4px;
+
   color: #617992;
+
   font-size: 9.5px;
   font-weight: 600;
 }
 
 .directory-search {
   position: relative;
+
   flex: 1 1 320px;
   min-width: 180px;
 }
@@ -987,23 +1230,33 @@
   top: 50%;
   left: 14px;
   z-index: 2;
+
   color: #347bd0;
+
   font-size: 13px;
+
   transform: translateY(-50%);
+
   pointer-events: none;
 }
 
 .directory-search .form-control {
   width: 100%;
   min-height: 43px;
+
   padding: 10px 13px 10px 39px;
+
   color: #183b60;
   background: #f8fbff;
+
   border: 1px solid #d4e1f0;
   border-radius: 9px;
+
   font-size: 11px;
   font-weight: 600;
+
   box-shadow: none;
+
   transition: all .2s ease;
 }
 
@@ -1025,20 +1278,27 @@
 
 .directory-filter label {
   display: block;
+
   margin-bottom: 6px;
+
   color: #405a77;
+
   font-size: 9.5px;
   font-weight: 850;
 }
 
 .directory-filter .form-select {
   min-height: 43px;
+
   color: #294966;
   background-color: #ffffff;
+
   border: 1px solid #d4e1f0;
   border-radius: 9px;
+
   font-size: 10.5px;
   font-weight: 650;
+
   box-shadow: none;
 }
 
@@ -1052,16 +1312,22 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
+
   min-height: 43px;
   padding: 10px 13px;
+
   flex-shrink: 0;
+
   color: #345674;
   background: #f4f8fd;
+
   border: 1px solid #d5e2f0;
   border-radius: 9px;
+
   font-size: 10px;
   font-weight: 850;
   white-space: nowrap;
+
   transition: all .2s ease;
 }
 
@@ -1071,18 +1337,24 @@
   border-color: #315f91;
 }
 
+
 /* =====================================================================
-   10. DIRECTORY TABLE CARD
+   12. DIRECTORY TABLE CARD
    ===================================================================== */
 
 .directory-table-card {
   width: 100%;
   min-width: 0;
+
   margin-bottom: 17px;
-  overflow: visible;
+
+  overflow: hidden;
+
   background: #ffffff;
+
   border: 1px solid #d6e2f0;
   border-radius: 16px;
+
   box-shadow: 0 5px 17px rgba(19,48,86,.075);
 }
 
@@ -1091,18 +1363,24 @@
   align-items: center;
   justify-content: space-between;
   gap: 14px;
+
   min-height: 76px;
   padding: 16px 20px;
-  background:
-    linear-gradient(110deg, #ffffff 0%, #f4f8ff 100%);
+
+  background: linear-gradient(
+    110deg,
+    #ffffff 0%,
+    #f4f8ff 100%
+  );
+
   border-bottom: 1px solid #dce6f2;
-  border-radius: 16px 16px 0 0;
 }
 
 .directory-section-title {
   display: flex;
   align-items: center;
   gap: 12px;
+
   min-width: 0;
 }
 
@@ -1110,27 +1388,36 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   width: 43px;
   height: 43px;
   flex: 0 0 43px;
+
   color: #155eef;
+
   background: linear-gradient(145deg, #dfecff, #f2f7ff);
   border: 1px solid #cbdfff;
   border-radius: 13px;
+
   font-size: 17px;
+
   box-shadow: 0 3px 8px rgba(21,94,239,.08);
 }
 
 .directory-section-title h5 {
   margin: 0;
+
   color: #12375e;
+
   font-size: 14px;
   font-weight: 900;
 }
 
 .directory-section-title p {
   margin: 4px 0 0;
+
   color: #5f7792;
+
   font-size: 10px;
   font-weight: 600;
   line-height: 1.5;
@@ -1140,47 +1427,68 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   min-height: 29px;
   padding: 6px 12px;
+
   flex-shrink: 0;
+
   color: #1555b0;
   background: #eaf2ff;
+
   border: 1px solid #cbdfff;
   border-radius: 22px;
+
   font-size: 9.5px;
   font-weight: 900;
   white-space: nowrap;
 }
 
-/* =====================================================================
-   11. PREMIUM TABLES — TH, TR AND TD
-   ===================================================================== */
 
-/* Keep horizontal scrolling inside the table, not the entire page. */
+/* =====================================================================
+   13. GENERAL DIRECTORY TABLES
+   ===================================================================== */
 
 .directory-table-card .table-responsive {
   position: relative;
+
   width: 100%;
   max-width: 100%;
+
   overflow-x: auto;
-  overflow-y: visible;
+  overflow-y: auto;
+
   border-radius: 0 0 15px 15px;
+
   scrollbar-width: thin;
   scrollbar-color: #8eafd7 #edf3fa;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.directory-table-card .table-responsive::-webkit-scrollbar {
+  height: 6px;
+}
+
+.directory-table-card .table-responsive::-webkit-scrollbar-thumb {
+  background: #9bb6d7;
+  border-radius: 10px;
 }
 
 .directory-table {
   width: 100%;
   min-width: 1050px;
+
   margin: 0;
+
   color: #29435f;
   background: #ffffff;
+
   border-collapse: separate;
   border-spacing: 0;
+
   font-size: 11px;
 }
-
-/* Table heading row */
 
 .directory-table thead {
   position: relative;
@@ -1191,15 +1499,26 @@
   position: sticky;
   top: 0;
   z-index: 2;
+
   padding: 15px 13px !important;
+
   color: #ffffff !important;
-  background: linear-gradient(110deg, #17477f 0%, #1c5da3 55%, #246fba 100%) !important;
+
+  background: linear-gradient(
+    110deg,
+    #17477f 0%,
+    #1c5da3 55%,
+    #246fba 100%
+  ) !important;
+
   border: 0 !important;
   border-bottom: 2px solid #3988d5 !important;
+
   font-size: 9.5px;
   font-weight: 900;
   letter-spacing: .055em;
   line-height: 1.5;
+
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -1212,21 +1531,26 @@
   padding-right: 17px !important;
 }
 
-/* Table data rows */
-
 .directory-table tbody tr {
   background: #ffffff;
-  transition: background .18s ease, box-shadow .18s ease;
+
+  transition:
+    background .18s ease,
+    box-shadow .18s ease;
 }
 
 .directory-table tbody td {
   padding: 14px 13px !important;
+
   color: #344f6d !important;
   background: #ffffff;
+
   border-bottom: 1px solid #e5edf6 !important;
+
   font-size: 10.8px;
   font-weight: 550;
   line-height: 1.6;
+
   vertical-align: middle;
 }
 
@@ -1238,13 +1562,9 @@
   padding-right: 17px !important;
 }
 
-/* Alternating row treatment */
-
 .directory-table tbody tr:nth-child(even):not(.detail-row) > td {
   background: #f8faff;
 }
-
-/* Hover effect */
 
 .directory-table tbody tr:not(.detail-row):hover > td {
   color: #153d69 !important;
@@ -1252,18 +1572,20 @@
   border-bottom-color: #d4e5fa !important;
 }
 
-/* Strong text in table */
-
 .directory-table td strong {
   color: #163b63 !important;
+
   font-size: 10.8px;
   font-weight: 900;
 }
 
 .directory-table td small {
   display: block;
+
   margin-top: 4px;
+
   color: #637c98 !important;
+
   font-size: 9.5px;
   font-weight: 600;
   line-height: 1.5;
@@ -1277,14 +1599,16 @@
   border-bottom: 0 !important;
 }
 
+
 /* =====================================================================
-   12. PROPERTY, UNIT AND TENANT IDENTITY
+   14. PROPERTY, UNIT AND TENANT IDENTITY
    ===================================================================== */
 
 .record-primary {
   display: flex;
   align-items: center;
   gap: 11px;
+
   min-width: 190px;
 }
 
@@ -1295,22 +1619,32 @@
 
 .record-primary strong {
   display: block;
+
   max-width: 230px;
+
   overflow: hidden;
+
   color: #153a62 !important;
+
   font-size: 10.8px;
   font-weight: 900;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .record-primary small {
   display: block;
+
   max-width: 240px;
+
   overflow: hidden;
+
   color: #617b96 !important;
+
   font-size: 9.5px;
   font-weight: 600;
+
   text-overflow: ellipsis;
   white-space: nowrap;
 }
@@ -1319,22 +1653,30 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   width: 45px;
   height: 45px;
   flex: 0 0 45px;
+
   overflow: hidden;
+
   color: #155eef;
+
   background: linear-gradient(145deg, #dfecff, #f3f7ff);
   border: 1px solid #cbdfff;
   border-radius: 12px;
+
   font-size: 16px;
+
   box-shadow: 0 3px 7px rgba(21,94,239,.08);
 }
 
 .record-avatar img {
   display: block;
+
   width: 100%;
   height: 100%;
+
   object-fit: cover;
   object-position: center;
 }
@@ -1358,11 +1700,15 @@
 .record-code {
   display: inline-flex;
   align-items: center;
+
   padding: 5px 8px;
+
   color: #1859a5;
   background: #eaf2ff;
+
   border: 1px solid #d0e1fb;
   border-radius: 6px;
+
   font-size: 9px;
   font-weight: 900;
   white-space: nowrap;
@@ -1370,35 +1716,45 @@
 
 .money-value {
   color: #07804f !important;
+
   font-size: 10.8px !important;
   font-weight: 900 !important;
+
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
 
+
 /* =====================================================================
-   13. UNIT IMAGES
+   15. UNIT IMAGES
    ===================================================================== */
 
 .directory-unit-photo {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   width: 45px;
   height: 45px;
   flex: 0 0 45px;
+
   overflow: hidden;
+
   color: #155eef;
+
   background: linear-gradient(145deg, #e4efff, #f5f8ff);
   border: 1px solid #cfdef3;
   border-radius: 11px;
+
   box-shadow: 0 3px 7px rgba(21,94,239,.07);
 }
 
 .directory-unit-photo img {
   display: block;
+
   width: 100%;
   height: 100%;
+
   object-fit: cover;
 }
 
@@ -1406,14 +1762,18 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   width: 100%;
   height: 100%;
+
   color: #3179cb;
+
   font-size: 16px;
 }
 
+
 /* =====================================================================
-   14. STATUS BADGES
+   16. STATUS BADGES
    ===================================================================== */
 
 .status-badge {
@@ -1421,30 +1781,39 @@
   align-items: center;
   justify-content: center;
   gap: 6px;
+
   min-height: 25px;
   padding: 5px 10px;
+
   color: #415a75;
   background: #edf2f8;
+
   border: 1px solid #d9e3ee;
   border-radius: 22px;
+
   font-size: 9px;
   font-weight: 900;
   line-height: 1.3;
+
   white-space: nowrap;
 }
 
 .status-badge::before {
   content: "";
+
   display: inline-block;
+
   width: 6px;
   height: 6px;
   flex: 0 0 6px;
+
   background: currentColor;
   border-radius: 50%;
+
   box-shadow: 0 0 0 3px rgba(0,0,0,.035);
 }
 
-/* Positive statuses */
+/* Positive */
 
 .status-badge.bg-success,
 .status-badge.success,
@@ -1459,7 +1828,7 @@
   border-color: #b9e9cb !important;
 }
 
-/* Pending statuses */
+/* Pending */
 
 .status-badge.bg-warning,
 .status-badge.warning,
@@ -1471,7 +1840,7 @@
   border-color: #f1d89d !important;
 }
 
-/* Negative statuses */
+/* Negative */
 
 .status-badge.bg-danger,
 .status-badge.danger,
@@ -1485,7 +1854,7 @@
   border-color: #f2c2c8 !important;
 }
 
-/* Informational statuses */
+/* Informational */
 
 .status-badge.bg-info,
 .status-badge.info,
@@ -1495,7 +1864,7 @@
   border-color: #bce7f7 !important;
 }
 
-/* Neutral statuses */
+/* Neutral */
 
 .status-badge.bg-secondary,
 .status-badge.secondary,
@@ -1506,15 +1875,18 @@
   border-color: #d8e1ec !important;
 }
 
+
 /* =====================================================================
-   15. ROW ACTION BUTTONS AND MENUS
+   17. ROW ACTIONS AND MENUS
    ===================================================================== */
 
-.directory-row-actions {
+.directory-row-actions,
+.property-row-actions {
   display: inline-flex;
   align-items: center;
   justify-content: flex-end;
   gap: 7px;
+
   white-space: nowrap;
 }
 
@@ -1523,22 +1895,31 @@
   align-items: center;
   justify-content: center;
   gap: 7px;
-  min-height: 32px;
+
+  min-height: 34px;
   padding: 6px 11px !important;
+
   color: #1555a9 !important;
+
   background: linear-gradient(135deg, #eef5ff, #ffffff) !important;
+
   border: 1px solid #cbdff8 !important;
   border-radius: 8px !important;
+
   font-size: 9.5px !important;
   font-weight: 900 !important;
+
   transition: all .18s ease;
 }
 
 .view-record-btn:hover {
   color: #ffffff !important;
+
   background: linear-gradient(135deg, #155eef, #347eff) !important;
   border-color: #155eef !important;
+
   box-shadow: 0 4px 10px rgba(21,94,239,.19);
+
   transform: translateY(-1px);
 }
 
@@ -1551,14 +1932,19 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 33px;
-  height: 32px;
+
+  width: 36px;
+  height: 34px;
+
   color: #315b83;
   background: #f1f6fc;
+
   border: 1px solid #d7e4f2;
   border-radius: 8px;
+
   cursor: pointer;
   list-style: none;
+
   transition: all .18s ease;
 }
 
@@ -1578,13 +1964,18 @@
   top: calc(100% + 8px);
   right: 0;
   z-index: 50;
+
   display: flex;
   flex-direction: column;
+
   min-width: 195px;
   padding: 7px;
+
   background: #ffffff;
+
   border: 1px solid #d5e2f0;
   border-radius: 11px;
+
   box-shadow: 0 14px 32px rgba(17,47,82,.19);
 }
 
@@ -1592,16 +1983,22 @@
   display: flex;
   align-items: center;
   gap: 10px;
+
   width: 100%;
-  min-height: 37px;
+  min-height: 39px;
   padding: 9px 11px;
+
   color: #35536f;
   background: transparent;
+
   border: 0;
   border-radius: 7px;
+
   text-align: left;
+
   font-size: 10px;
   font-weight: 750;
+
   transition: all .15s ease;
 }
 
@@ -1616,35 +2013,52 @@
   background: #edf4ff;
 }
 
+
 /* =====================================================================
-   16. EXPANDED RECORD DETAILS
+   18. EXPANDED RECORD DETAILS
    ===================================================================== */
 
 .detail-row > td {
   padding: 14px !important;
+
   background: #edf4fc !important;
+
   border-bottom: 1px solid #d8e5f3 !important;
 }
 
 .record-detail-panel {
   display: grid;
-  grid-template-columns: minmax(220px, .78fr) minmax(0, 2fr);
+
+  grid-template-columns:
+    minmax(220px, .78fr)
+    minmax(0, 2fr);
+
   gap: 17px;
+
   padding: 17px;
+
   background: #ffffff;
+
   border: 1px solid #d5e2f0;
   border-radius: 14px;
+
   box-shadow: 0 4px 15px rgba(23,49,80,.065);
 }
 
-/* Detail image cards */
+
+/* =====================================================================
+   19. DETAIL IMAGE CARDS
+   ===================================================================== */
 
 .property-detail-hero,
 .unit-detail-hero,
 .tenant-detail-hero {
   min-width: 0;
+
   overflow: hidden;
+
   background: #f5f8fd;
+
   border: 1px solid #dce6f2;
   border-radius: 12px;
 }
@@ -1654,7 +2068,9 @@
 .tenant-detail-image-wrapper {
   width: 100%;
   height: 175px;
+
   overflow: hidden;
+
   background: linear-gradient(135deg, #dfebfa, #f5f8fd);
 }
 
@@ -1662,10 +2078,13 @@
 .unit-detail-image,
 .tenant-detail-image {
   display: block;
+
   width: 100%;
   height: 100%;
+
   object-fit: cover;
   object-position: center;
+
   transition: transform .35s ease;
 }
 
@@ -1683,10 +2102,14 @@
   align-items: center;
   justify-content: center;
   gap: 8px;
+
   width: 100%;
   height: 100%;
+
   padding: 12px;
+
   color: #486887;
+
   text-align: center;
 }
 
@@ -1721,6 +2144,7 @@
   align-items: flex-start;
   justify-content: space-between;
   gap: 10px;
+
   padding: 13px;
 }
 
@@ -1728,8 +2152,11 @@
 .unit-image-eyebrow,
 .tenant-image-eyebrow {
   display: block;
+
   margin-bottom: 5px;
+
   color: #1764c7;
+
   font-size: 8.5px;
   font-weight: 900;
   letter-spacing: .11em;
@@ -1739,7 +2166,9 @@
 .unit-detail-image-caption h5,
 .tenant-detail-image-caption h5 {
   margin: 0;
+
   color: #163a61;
+
   font-size: 13px;
   font-weight: 900;
 }
@@ -1748,7 +2177,9 @@
 .unit-detail-image-caption p,
 .tenant-detail-image-caption p {
   margin: 5px 0 0;
+
   color: #5c7590;
+
   font-size: 9.5px;
   font-weight: 600;
   line-height: 1.55;
@@ -1758,17 +2189,25 @@
 .unit-image-code,
 .tenant-image-code {
   display: inline-flex;
+
   flex-shrink: 0;
+
   padding: 5px 8px;
+
   color: #1859a5;
   background: #eaf2ff;
+
   border: 1px solid #cbdfff;
   border-radius: 6px;
+
   font-size: 8.5px;
   font-weight: 900;
 }
 
-/* Detail information */
+
+/* =====================================================================
+   20. DETAIL INFORMATION
+   ===================================================================== */
 
 .property-information-section,
 .unit-information-section,
@@ -1782,8 +2221,11 @@
 .tenant-information-section > h6 {
   padding-bottom: 12px;
   margin: 0 0 13px;
+
   color: #1b456d;
+
   border-bottom: 1px solid #e1eaf4;
+
   font-size: 11.5px;
   font-weight: 900;
 }
@@ -1796,17 +2238,24 @@
 
 .detail-grid {
   display: grid;
+
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
 .detail-grid > div {
   min-width: 0;
+
   padding: 10px 11px;
+
   background: linear-gradient(145deg, #f7faff, #ffffff);
+
   border: 1px solid #e0eaf5;
   border-radius: 9px;
-  transition: border-color .18s ease, background .18s ease;
+
+  transition:
+    border-color .18s ease,
+    background .18s ease;
 }
 
 .detail-grid > div:hover {
@@ -1816,45 +2265,60 @@
 
 .detail-grid > div > span {
   display: block;
+
   margin-bottom: 5px;
+
   color: #59738f;
+
   font-size: 8.5px;
   font-weight: 900;
   letter-spacing: .055em;
   line-height: 1.5;
+
   text-transform: uppercase;
 }
 
 .detail-grid > div > strong {
   display: block;
+
   color: #1c4168;
+
   font-size: 10.5px;
   font-weight: 850;
   line-height: 1.55;
+
   overflow-wrap: anywhere;
 }
 
 .detail-notes {
   padding: 11px 12px;
   margin-top: 11px;
+
   background: #edf5ff;
+
   border: 1px solid #d5e6fa;
   border-radius: 9px;
 }
 
 .detail-notes > span {
   display: block;
+
   margin-bottom: 5px;
+
   color: #2867a8;
+
   font-size: 8.5px;
   font-weight: 900;
   letter-spacing: .06em;
+
   text-transform: uppercase;
 }
 
 .detail-notes p {
   margin: 0;
+
   color: #385873;
+
   font-size: 10px;
   font-weight: 600;
   line-height: 1.65;
@@ -1864,20 +2328,26 @@
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
+
   padding-top: 13px;
   margin-top: 12px;
+
   border-top: 1px solid #e6edf5;
 }
 
 .detail-action-strip .btn {
-  min-height: 33px;
+  min-height: 34px;
   padding: 7px 11px;
+
   color: #1859a5;
   background: #ffffff;
+
   border: 1px solid #cbdcf0;
   border-radius: 8px;
+
   font-size: 9.5px;
   font-weight: 850;
+
   transition: all .18s ease;
 }
 
@@ -1885,11 +2355,13 @@
   color: #ffffff;
   background: #155eef;
   border-color: #155eef;
+
   box-shadow: 0 4px 10px rgba(21,94,239,.15);
 }
 
+
 /* =====================================================================
-   17. EMPTY STATES
+   21. EMPTY AND LOADING STATES
    ===================================================================== */
 
 .directory-empty {
@@ -1897,8 +2369,10 @@
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
   min-height: 225px;
   padding: 28px 16px;
+
   text-align: center;
 }
 
@@ -1906,19 +2380,26 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
   width: 59px;
   height: 59px;
+
   margin-bottom: 14px;
+
   color: #155eef;
+
   background: linear-gradient(145deg, #e0ecff, #f3f7ff);
   border: 1px solid #cbdfff;
   border-radius: 17px;
+
   font-size: 24px;
 }
 
 .directory-empty h6 {
   margin: 0 0 7px;
+
   color: #173b61;
+
   font-size: 14px;
   font-weight: 900;
 }
@@ -1926,52 +2407,61 @@
 .directory-empty p {
   max-width: 380px;
   margin: 0 0 14px;
+
   color: #5d7691;
+
   font-size: 10.5px;
   font-weight: 600;
   line-height: 1.7;
 }
-
-/* =====================================================================
-   18. LOADING STATE
-   ===================================================================== */
 
 .directory-loading {
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
+
   min-height: 240px;
   padding: 27px;
+
   background: #ffffff;
+
   border: 1px solid #dce6f2;
   border-radius: 15px;
+
   box-shadow: var(--shadow-sm);
 }
 
 .directory-loading .spinner-border {
   width: 37px;
   height: 37px;
+
   color: #155eef !important;
+
   border-width: 3px;
 }
 
 .directory-loading h6 {
   margin: 14px 0 5px;
+
   color: #193b60;
+
   font-size: 14px;
   font-weight: 900;
 }
 
 .directory-loading p {
   margin: 0;
+
   color: #607992;
+
   font-size: 10.5px;
   font-weight: 600;
 }
 
+
 /* =====================================================================
-   19. PAGINATION
+   22. PAGINATION
    ===================================================================== */
 
 .directory-pagination {
@@ -1980,11 +2470,15 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 13px;
+
   padding: 14px 17px;
   margin-bottom: 14px;
+
   background: #ffffff;
+
   border: 1px solid #dce6f2;
   border-radius: 13px;
+
   box-shadow: var(--shadow-sm);
 }
 
@@ -1993,7 +2487,9 @@
   align-items: center;
   flex-wrap: wrap;
   gap: 5px;
+
   color: #5d7691;
+
   font-size: 10px;
   font-weight: 600;
 }
@@ -2012,21 +2508,28 @@
 
 .pagination-controls label {
   margin-right: 4px;
+
   color: #49637e;
+
   font-size: 9.5px;
   font-weight: 850;
 }
 
 .pagination-size {
   width: 70px;
-  min-height: 33px;
+  min-height: 34px;
+
   padding: 5px 23px 5px 9px;
+
   color: #234969;
   background-color: #ffffff;
+
   border: 1px solid #d4e1f0;
   border-radius: 8px;
+
   font-size: 9.5px;
   font-weight: 750;
+
   box-shadow: none;
 }
 
@@ -2034,15 +2537,21 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
-  height: 32px;
+
+  min-width: 34px;
+  min-height: 34px;
+
   padding: 4px 9px;
+
   color: #345674;
   background: #ffffff;
+
   border: 1px solid #d5e2f0;
   border-radius: 8px;
+
   font-size: 9.5px;
   font-weight: 850;
+
   transition: all .18s ease;
 }
 
@@ -2054,8 +2563,10 @@
 
 .pagination-btn.active {
   color: #ffffff;
+
   background: linear-gradient(135deg, #155eef, #347eff);
   border-color: #155eef;
+
   box-shadow: 0 4px 10px rgba(21,94,239,.20);
 }
 
@@ -2065,8 +2576,9 @@
   cursor: not-allowed;
 }
 
+
 /* =====================================================================
-   20. FOOTER
+   23. FOOTER
    ===================================================================== */
 
 .directory-footer {
@@ -2075,8 +2587,11 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 10px;
+
   padding: 12px 3px 0;
+
   color: #526d89;
+
   font-size: 9.5px;
   font-weight: 650;
 }
@@ -2090,29 +2605,36 @@
   color: #2478d1;
 }
 
+
 /* =====================================================================
-   21. BUTTONS — CONSISTENT PREMIUM FINISH
+   24. BOOTSTRAP BUTTONS AND FORM CONTROLS
    ===================================================================== */
 
 .tenant-directory .btn {
   font-family: inherit;
   font-size: 10.5px;
   font-weight: 800;
+
   transition: all .2s ease;
 }
 
 .tenant-directory .btn-primary {
   color: #ffffff;
+
   background: linear-gradient(135deg, #155eef, #347eff);
   border-color: #155eef;
+
   box-shadow: 0 3px 9px rgba(21,94,239,.13);
 }
 
 .tenant-directory .btn-primary:hover {
   color: #ffffff;
+
   background: linear-gradient(135deg, #1246b8, #2169d8);
   border-color: #1246b8;
+
   box-shadow: 0 6px 14px rgba(21,94,239,.23);
+
   transform: translateY(-2px);
 }
 
@@ -2130,6 +2652,7 @@
 
 .tenant-directory .btn-success {
   color: #ffffff;
+
   background: linear-gradient(135deg, #078653, #13a66b);
   border-color: #078653;
 }
@@ -2141,12 +2664,14 @@
 
 .tenant-directory .btn-danger {
   color: #ffffff;
+
   background: linear-gradient(135deg, #c83243, #e64d5b);
   border-color: #c83243;
 }
 
 .tenant-directory .btn-warning {
   color: #553500;
+
   background: linear-gradient(135deg, #ffd36d, #ffbb3c);
   border-color: #f2b735;
 }
@@ -2162,21 +2687,982 @@
   opacity: 1;
 }
 
+
 /* =====================================================================
-   22. ACCESSIBILITY
+   25. PROPERTY + UNIT OCCUPANCY COLUMN
+   ===================================================================== */
+
+.tenant-property-unit-cell {
+  min-width: 190px;
+  vertical-align: middle;
+}
+
+.property-unit-item {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 5px;
+
+  padding: 5px 0;
+}
+
+.property-unit-item + .property-unit-item {
+  margin-top: 5px;
+  padding-top: 9px;
+
+  border-top: 1px solid #edf1f6;
+}
+
+.property-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  color: #263b59;
+
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+
+.property-name i {
+  color: #4776b9;
+  font-size: 11px;
+}
+
+.unit-details {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 4px 9px;
+
+  border-radius: 5px;
+
+  font-size: 10px;
+  font-weight: 700;
+  line-height: 1.3;
+}
+
+.unit-details i {
+  font-size: 10px;
+}
+
+.unit-occupancy-cell {
+  min-width: 175px;
+  vertical-align: middle;
+}
+
+.unit-occupancy-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 7px;
+}
+
+.occupancy-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  padding: 5px 9px;
+
+  border-radius: 5px;
+
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .35px;
+}
+
+.occupancy-status.occupied {
+  color: #147a50;
+  background: #e8f6ef;
+  border: 1px solid #ccebd9;
+}
+
+.occupancy-status.vacant {
+  color: #64748b;
+  background: #f1f4f8;
+  border: 1px solid #e0e6ed;
+}
+
+.occupancy-status i {
+  font-size: 9px;
+}
+
+.occupant-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.occupant-name {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+
+  color: #344760;
+
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.occupant-name i {
+  color: #7890ad;
+  font-size: 10px;
+}
+
+.occupancy-description {
+  color: #8793a4;
+  font-size: 10px;
+}
+
+
+/* =====================================================================
+   26. PROPERTY PORTFOLIO
+   ===================================================================== */
+
+.property-portfolio-card {
+  --portfolio-navy: #172b4d;
+  --portfolio-blue: #2463a6;
+  --portfolio-muted: #718096;
+  --portfolio-border: #e7edf4;
+
+  width: 100%;
+  min-width: 0;
+
+  overflow: hidden;
+
+  background: #ffffff;
+
+  border: 1px solid var(--portfolio-border);
+  border-radius: 14px;
+
+  box-shadow: 0 5px 17px rgba(19,48,86,.065);
+}
+
+.property-portfolio-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+
+  padding: 19px 21px;
+
+  background: linear-gradient(
+    115deg,
+    #ffffff 0%,
+    #f8fbff 100%
+  );
+
+  border-bottom: 1px solid #edf1f6;
+}
+
+.property-portfolio-heading .directory-section-title h5 {
+  margin: 0 0 5px;
+
+  color: var(--portfolio-navy);
+
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.property-portfolio-heading .directory-section-title p {
+  margin: 0;
+
+  color: var(--portfolio-muted);
+
+  font-size: 11px;
+}
+
+.property-register-summary {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.property-register-summary .directory-count {
+  display: inline-flex;
+  align-items: center;
+
+  padding: 8px 12px;
+
+  color: #245b91;
+  background: #f2f7fd;
+
+  border: 1px solid #dce8f5;
+  border-radius: 7px;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+
+/* =====================================================================
+   27. PROPERTY PORTFOLIO TABLE
+   ===================================================================== */
+
+.property-portfolio-table-wrap {
+  width: 100%;
+  max-width: 100%;
+
+  overflow-x: auto;
+  overflow-y: visible;
+
+  scrollbar-width: thin;
+  scrollbar-color: #8eafd7 #edf3fa;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.property-portfolio-table-wrap::-webkit-scrollbar {
+  height: 6px;
+}
+
+.property-portfolio-table-wrap::-webkit-scrollbar-thumb {
+  background: #9bb6d7;
+  border-radius: 10px;
+}
+
+.property-portfolio-table {
+  width: 100%;
+  min-width: 1320px;
+
+  table-layout: auto;
+
+  border-collapse: separate;
+  border-spacing: 0;
+}
+
+.property-portfolio-table thead th {
+  padding: 13px 12px;
+
+  color: #68788e;
+  background: #f6f8fb;
+
+  border-bottom: 1px solid #e5ebf2;
+
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: .55px;
+
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.property-portfolio-table tbody td {
+  padding: 13px 12px;
+
+  color: #34465e;
+
+  background: #ffffff;
+
+  border-bottom: 1px solid #edf1f5;
+
+  font-size: 11px;
+
+  vertical-align: middle;
+}
+
+.property-portfolio-row {
+  transition: background .18s ease;
+}
+
+.property-portfolio-row:hover {
+  background: #f8fbff;
+}
+
+.property-portfolio-row:hover > td {
+  background: #f5f9ff;
+}
+
+.property-main-column {
+  min-width: 215px;
+}
+
+.property-record-primary {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  min-width: 195px;
+}
+
+.property-record-primary .record-avatar {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 42px;
+
+  overflow: hidden;
+
+  color: #2b659f;
+  background: #edf4fc;
+
+  border-radius: 9px;
+}
+
+.property-record-primary .record-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.property-name-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  min-width: 0;
+}
+
+.property-name-details strong {
+  color: #1c3556;
+
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 1.4;
+
+  overflow-wrap: anywhere;
+}
+
+.property-name-details small {
+  max-width: 190px;
+
+  color: #8491a3;
+
+  font-size: 10px;
+  line-height: 1.4;
+
+  white-space: normal;
+}
+
+.property-code-label {
+  display: inline-block;
+
+  padding: 5px 7px;
+
+  color: #49627e;
+  background: #f7f9fc;
+
+  border: 1px solid #e1e9f2;
+  border-radius: 5px;
+
+  font-size: 10px;
+  font-weight: 800;
+
+  white-space: nowrap;
+}
+
+.property-type-label {
+  color: #53657d;
+
+  font-size: 10px;
+  font-weight: 650;
+
+  white-space: nowrap;
+}
+
+
+/* =====================================================================
+   28. PROPERTY UNIT METRICS
+   ===================================================================== */
+
+.property-units-column {
+  min-width: 125px;
+}
+
+.property-unit-metric {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+
+.property-metric-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+
+  border-radius: 8px;
+
+  font-size: 12px;
+}
+
+.units-icon {
+  color: #2867a8;
+  background: #eaf2fc;
+}
+
+.property-unit-metric > span:last-child,
+.property-rent-metric {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.property-unit-metric strong {
+  color: #1c3556;
+
+  font-size: 14px;
+  font-weight: 800;
+
+  font-variant-numeric: tabular-nums;
+}
+
+.property-unit-metric small,
+.property-rent-metric small {
+  color: #8a96a7;
+
+  font-size: 9px;
+
+  white-space: nowrap;
+}
+
+
+/* =====================================================================
+   29. PROPERTY OCCUPANCY METRICS
+   ===================================================================== */
+
+.property-occupancy-column {
+  min-width: 155px;
+}
+
+.property-occupancy {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  min-width: 125px;
+}
+
+.property-occupancy-values {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.property-occupancy-values > strong {
+  color: #263d5b;
+
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.property-occupancy-values > strong span {
+  color: #9aa5b3;
+  font-weight: 600;
+}
+
+.property-occupancy-rate {
+  font-size: 10px;
+  font-weight: 800;
+}
+
+.property-occupancy-track {
+  width: 100%;
+  height: 7px;
+
+  overflow: hidden;
+
+  background: #edf1f6;
+  border-radius: 20px;
+}
+
+.property-occupancy-fill {
+  display: block;
+
+  height: 100%;
+
+  border-radius: inherit;
+
+  transition: width .25s ease;
+}
+
+.occupancy-high {
+  color: #16835a;
+}
+
+.property-occupancy-fill.occupancy-high {
+  background: #20a477;
+}
+
+.occupancy-medium {
+  color: #b7791f;
+}
+
+.property-occupancy-fill.occupancy-medium {
+  background: #e6a33c;
+}
+
+.occupancy-low {
+  color: #748399;
+}
+
+.property-occupancy-fill.occupancy-low {
+  background: #9ba9ba;
+}
+
+.property-occupancy > small {
+  color: #8491a3;
+
+  font-size: 9px;
+
+  white-space: nowrap;
+}
+
+
+/* =====================================================================
+   30. PROPERTY RENT AND LOCATION
+   ===================================================================== */
+
+.property-rent-column {
+  min-width: 155px;
+}
+
+.property-rent-metric strong {
+  color: #147b58;
+
+  font-size: 12px;
+  font-weight: 800;
+
+  white-space: nowrap;
+}
+
+.property-location-cell {
+  min-width: 115px;
+}
+
+.property-location-cell strong,
+.property-location-cell small {
+  display: block;
+}
+
+.property-location-cell strong {
+  color: #344a65;
+
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.property-location-cell small {
+  margin-top: 4px;
+
+  color: #8b98a9;
+
+  font-size: 9px;
+
+  white-space: nowrap;
+}
+
+
+/* =====================================================================
+   31. PROPERTY STATUS, DATE AND ACTIONS
+   ===================================================================== */
+
+.property-status-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  white-space: nowrap;
+}
+
+.property-status-badge i {
+  font-size: 6px;
+}
+
+.property-date-cell {
+  min-width: 105px;
+
+  color: #718096 !important;
+
+  font-size: 10px !important;
+
+  white-space: nowrap;
+}
+
+.property-row-actions .view-record-btn {
+  padding: 6px 9px !important;
+
+  border-radius: 6px !important;
+
+  font-size: 10px !important;
+  font-weight: 750 !important;
+}
+
+
+/* =====================================================================
+   32. PROPERTY EXPANDED PROFILE
+   ===================================================================== */
+
+.property-expanded-row > td {
+  padding: 0 !important;
+
+  background: #f7f9fc !important;
+}
+
+.property-detail-panel {
+  margin: 13px;
+  padding: 17px;
+
+  background: #ffffff;
+
+  border: 1px solid #e4eaf2;
+  border-radius: 12px;
+
+  box-shadow: 0 3px 12px rgba(23,49,80,.045);
+}
+
+
+/* =====================================================================
+   33. PROPERTY PROFILE HERO
+   ===================================================================== */
+
+/*
+  The portfolio hero intentionally uses a two-column layout.
+  Shared image, caption and placeholder styles remain reusable.
+*/
+
+.property-detail-hero {
+  display: grid;
+
+  grid-template-columns: 190px minmax(0, 1fr);
+  gap: 18px;
+
+  padding-bottom: 17px;
+
+  border-bottom: 1px solid #edf1f5;
+}
+
+.property-detail-image-wrapper {
+  height: 125px;
+
+  overflow: hidden;
+
+  border-radius: 9px;
+
+  background: #eef3f9;
+}
+
+.property-detail-image {
+  width: 100%;
+  height: 100%;
+
+  object-fit: cover;
+}
+
+.property-detail-image-placeholder {
+  width: 100%;
+  height: 100%;
+
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+
+  padding: 10px;
+
+  text-align: center;
+
+  color: #8292a7;
+}
+
+.property-detail-image-placeholder i {
+  color: #4d79a8;
+  font-size: 25px;
+}
+
+.property-detail-image-placeholder strong {
+  font-size: 10px;
+}
+
+.property-detail-image-placeholder small {
+  font-size: 9px;
+}
+
+.property-detail-image-caption {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 15px;
+}
+
+.property-image-eyebrow {
+  color: #3974ad;
+
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: 1px;
+}
+
+.property-detail-image-caption h5 {
+  margin: 8px 0 6px;
+
+  color: #1b3557;
+
+  font-size: 18px;
+  font-weight: 850;
+}
+
+.property-detail-image-caption p {
+  margin: 0;
+
+  color: #75849a;
+
+  font-size: 11px;
+}
+
+.property-image-code {
+  align-self: flex-start;
+
+  padding: 7px 10px;
+
+  color: #356a9f;
+  background: #f4f8fd;
+
+  border: 1px solid #dce7f3;
+  border-radius: 6px;
+
+  font-size: 10px;
+  font-weight: 800;
+}
+
+
+/* =====================================================================
+   34. PROPERTY PERFORMANCE SUMMARY
+   ===================================================================== */
+
+.property-performance-section {
+  padding: 18px 0;
+
+  border-bottom: 1px solid #edf1f5;
+}
+
+.property-performance-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+
+  margin-bottom: 13px;
+}
+
+.property-performance-heading > div > span {
+  color: #8b98a9;
+
+  font-size: 9px;
+  font-weight: 850;
+  letter-spacing: .8px;
+}
+
+.property-performance-heading h6 {
+  margin: 4px 0 0;
+
+  color: #253d5c;
+
+  font-size: 13px;
+  font-weight: 800;
+}
+
+.property-performance-grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.property-performance-card {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+
+  min-width: 0;
+  padding: 13px;
+
+  background: #fbfcfe;
+
+  border: 1px solid #e8edf4;
+  border-radius: 9px;
+}
+
+.performance-card-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+
+  border-radius: 9px;
+
+  font-size: 13px;
+}
+
+.occupied-icon {
+  color: #17845a;
+  background: #e7f6ef;
+}
+
+.vacant-icon {
+  color: #b7791f;
+  background: #fff5e6;
+}
+
+.rent-icon {
+  color: #5369b7;
+  background: #edf1ff;
+}
+
+.property-performance-card > div {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  min-width: 0;
+}
+
+.property-performance-card small {
+  color: #8290a3;
+
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.property-performance-card strong {
+  color: #213b5d;
+
+  font-size: 16px;
+  font-weight: 850;
+
+  overflow-wrap: anywhere;
+}
+
+.property-performance-card span:last-child {
+  color: #9aa5b3;
+  font-size: 9px;
+}
+
+
+/* =====================================================================
+   35. PROPERTY INFORMATION
+   ===================================================================== */
+
+.property-information-section {
+  min-width: 0;
+  padding-top: 17px;
+}
+
+.property-information-section > h6 {
+  margin: 0 0 14px;
+
+  color: #243d5e;
+
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.property-information-section .detail-grid {
+  display: grid;
+
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.property-information-section .detail-grid > div {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+
+  min-width: 0;
+  padding: 10px;
+
+  background: #fbfcfe;
+
+  border: 1px solid #edf1f5;
+  border-radius: 7px;
+}
+
+.property-information-section .detail-grid span {
+  color: #8996a8;
+
+  font-size: 9px;
+  font-weight: 650;
+}
+
+.property-information-section .detail-grid strong {
+  color: #344b67;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  overflow-wrap: anywhere;
+}
+
+.property-information-section .detail-notes {
+  margin-top: 12px;
+  padding: 12px;
+
+  background: #fbfcfe;
+
+  border: 1px solid #edf1f5;
+  border-radius: 7px;
+}
+
+.property-information-section .detail-notes > span {
+  color: #8492a5;
+
+  font-size: 9px;
+  font-weight: 800;
+
+  text-transform: uppercase;
+}
+
+.property-information-section .detail-notes p {
+  margin: 6px 0 0;
+
+  color: #53657b;
+
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.property-information-section .detail-action-strip {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+
+  margin-top: 14px;
+}
+
+.property-information-section .detail-action-strip .btn {
+  border-radius: 6px;
+
+  font-size: 10px;
+  font-weight: 750;
+}
+
+
+/* =====================================================================
+   36. ACCESSIBILITY AND INTERACTION
    ===================================================================== */
 
 .tenant-directory button:focus-visible,
 .tenant-directory a:focus-visible,
 .tenant-directory input:focus-visible,
 .tenant-directory select:focus-visible,
+.tenant-directory textarea:focus-visible,
 .tenant-directory summary:focus-visible {
   outline: 3px solid rgba(21,94,239,.35);
   outline-offset: 3px;
-}
-
-.tenant-directory img {
-  max-width: 100%;
 }
 
 .tenant-directory button:disabled {
@@ -2184,11 +3670,19 @@
   cursor: not-allowed;
 }
 
+.tenant-directory button,
+.tenant-directory a,
+.tenant-directory summary {
+  -webkit-tap-highlight-color: transparent;
+}
+
+
 /* =====================================================================
-   23. MEDIUM DESKTOP
+   37. MEDIUM DESKTOP — 1400PX
    ===================================================================== */
 
 @media (max-width: 1399.98px) {
+
   .tenant-directory {
     padding: 20px 20px 28px !important;
   }
@@ -2216,13 +3710,16 @@
   .directory-toolbar-intro {
     min-width: 160px;
   }
+
 }
 
+
 /* =====================================================================
-   24. TABLET LANDSCAPE
+   38. TABLET LANDSCAPE — 1200PX
    ===================================================================== */
 
 @media (max-width: 1199.98px) {
+
   .insight-kpi-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
@@ -2244,19 +3741,24 @@
   }
 
   .record-detail-panel {
-    grid-template-columns: minmax(190px, .7fr) minmax(0, 2fr);
+    grid-template-columns:
+      minmax(190px, .7fr)
+      minmax(0, 2fr);
   }
 
   .detail-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
+
 }
 
+
 /* =====================================================================
-   25. TABLET
+   39. TABLET — 992PX
    ===================================================================== */
 
 @media (max-width: 991.98px) {
+
   .tenant-directory {
     padding: 17px 14px 24px !important;
   }
@@ -2276,7 +3778,9 @@
 
   .directory-toolbar {
     display: grid;
+
     grid-template-columns: 1fr 1fr;
+
     align-items: end;
   }
 
@@ -2309,6 +3813,7 @@
   .unit-detail-hero,
   .tenant-detail-hero {
     display: grid;
+
     grid-template-columns: 190px minmax(0, 1fr);
   }
 
@@ -2327,13 +3832,16 @@
   .directory-table {
     min-width: 1050px;
   }
+
 }
 
+
 /* =====================================================================
-   26. MOBILE
+   40. TABLET PORTRAIT — 768PX
    ===================================================================== */
 
 @media (max-width: 767.98px) {
+
   .tenant-directory {
     padding: 12px 10px 20px !important;
   }
@@ -2342,7 +3850,9 @@
     flex-direction: column;
     align-items: flex-start;
     gap: 17px;
+
     padding: 19px 16px;
+
     border-radius: 16px;
   }
 
@@ -2354,7 +3864,9 @@
     width: 45px;
     height: 45px;
     flex-basis: 45px;
+
     border-radius: 12px;
+
     font-size: 18px;
   }
 
@@ -2368,7 +3880,9 @@
 
   .directory-breadcrumb {
     gap: 6px;
+
     margin-bottom: 13px;
+
     font-size: 8px;
   }
 
@@ -2379,19 +3893,22 @@
 
   .directory-header-actions button {
     flex: 1;
-    min-height: 40px;
+
+    min-height: 42px;
     padding: 9px 10px;
   }
 
   .workspace-navigation {
     gap: 4px;
     padding: 6px;
+
     border-radius: 11px;
   }
 
   .workspace-nav-item {
-    min-height: 38px;
+    min-height: 40px;
     padding: 8px 11px;
+
     font-size: 10px;
   }
 
@@ -2409,13 +3926,18 @@
 
   .workspace-welcome-actions {
     display: grid;
+
     grid-template-columns: repeat(2, minmax(0, 1fr));
+
     width: 100%;
   }
 
   .workspace-action-btn {
     min-width: 0;
+    min-height: 42px;
+
     padding: 9px 7px;
+
     font-size: 9px;
     white-space: normal;
   }
@@ -2438,8 +3960,11 @@
 
   .insight-kpi {
     min-height: 105px;
+
     padding: 12px 10px;
+
     gap: 9px;
+
     border-radius: 12px;
   }
 
@@ -2447,7 +3972,9 @@
     width: 35px;
     height: 35px;
     flex-basis: 35px;
+
     border-radius: 10px;
+
     font-size: 13px;
   }
 
@@ -2474,6 +4001,7 @@
 
   .quick-action-card {
     min-height: 76px;
+
     gap: 8px;
     padding: 10px 8px;
   }
@@ -2482,6 +4010,7 @@
     width: 34px;
     height: 34px;
     flex-basis: 34px;
+
     font-size: 12px;
   }
 
@@ -2502,6 +4031,7 @@
     flex-direction: column;
     align-items: stretch;
     gap: 11px;
+
     padding: 13px;
   }
 
@@ -2519,7 +4049,7 @@
   .directory-filter .form-select,
   .clear-filter-btn {
     width: 100%;
-    min-height: 42px;
+    min-height: 44px;
   }
 
   .directory-table-heading {
@@ -2572,6 +4102,12 @@
     height: 180px;
   }
 
+  .property-detail-image-caption,
+  .unit-detail-image-caption,
+  .tenant-detail-image-caption {
+    align-items: flex-start;
+  }
+
   .detail-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
@@ -2584,6 +4120,7 @@
   .directory-pagination {
     flex-direction: column;
     align-items: stretch;
+
     padding: 12px;
   }
 
@@ -2598,17 +4135,67 @@
 
   .record-action-popover {
     position: fixed;
+
     top: auto;
     right: 12px;
+
     max-width: calc(100vw - 24px);
+
+    z-index: 1050;
   }
+
+  /* Property Portfolio */
+
+  .property-portfolio-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .property-detail-hero {
+    grid-template-columns: 1fr;
+  }
+
+  .property-detail-image-wrapper {
+    height: 180px;
+  }
+
+  .property-detail-image-caption {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .property-performance-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .property-performance-card {
+    padding: 10px;
+    gap: 8px;
+  }
+
+  .property-performance-card strong {
+    font-size: 13px;
+  }
+
+  .property-information-section .detail-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .property-detail-panel {
+    margin: 7px;
+    padding: 12px;
+  }
+
 }
 
+
 /* =====================================================================
-   27. VERY SMALL PHONES
+   41. SMALL PHONES — 420PX
    ===================================================================== */
 
 @media (max-width: 420px) {
+
   .tenant-directory {
     padding: 9px 7px 17px !important;
   }
@@ -2644,6 +4231,7 @@
   .insight-kpi {
     flex-direction: column;
     align-items: flex-start;
+
     min-height: 116px;
     padding: 10px;
   }
@@ -2690,841 +4278,86 @@
     flex-basis: 100%;
     margin-bottom: 3px;
   }
+
+  /* Property Portfolio */
+
+  .property-performance-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .property-information-section .detail-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .property-detail-panel {
+    margin: 5px;
+    padding: 10px;
+  }
+
+  .property-register-summary {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+
 }
 
+
 /* =====================================================================
-   28. REDUCED MOTION
+   42. EXTRA SMALL DEVICES
+   ===================================================================== */
+
+@media (max-width: 350px) {
+
+  .directory-title-row {
+    align-items: flex-start;
+  }
+
+  .directory-title-icon {
+    width: 39px;
+    height: 39px;
+    flex-basis: 39px;
+
+    font-size: 15px;
+  }
+
+  .directory-title {
+    font-size: 17px;
+  }
+
+  .insight-kpi {
+    padding: 8px;
+  }
+
+  .insight-kpi-value {
+    font-size: 20px;
+  }
+
+  .workspace-action-btn {
+    font-size: 8.5px;
+  }
+
+  .property-performance-card {
+    padding: 9px;
+  }
+
+}
+
+
+/* =====================================================================
+   43. REDUCED MOTION ACCESSIBILITY
    ===================================================================== */
 
 @media (prefers-reduced-motion: reduce) {
+
   .tenant-directory *,
   .tenant-directory *::before,
   .tenant-directory *::after {
     scroll-behavior: auto !important;
+
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
+
     transition-duration: .01ms !important;
   }
-}
 
-
-/* PROPERTY + UNIT COLUMN */
-.tenant-property-unit-cell {
-  min-width: 190px;
-  vertical-align: middle;
-}
-
-.property-unit-item {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 5px;
-  padding: 5px 0;
-}
-
-.property-unit-item + .property-unit-item {
-  border-top: 1px solid #edf1f6;
-  margin-top: 5px;
-  padding-top: 9px;
-}
-
-.property-name {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #263b59;
-  font-size: 12px;
-  font-weight: 700;
-  line-height: 1.4;
-}
-
-.property-name i {
-  color: #4776b9;
-  font-size: 11px;
-}
-
-.unit-details {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 4px 9px;
-  border-radius: 5px;
-  font-size: 10px;
-  font-weight: 700;
-  line-height: 1.3;
-}
-
-.unit-details i {
-  font-size: 10px;
-}
-
-.unit-occupancy-cell {
-  min-width: 175px;
-  vertical-align: middle;
-}
-
-.unit-occupancy-content {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 7px;
-}
-
-.occupancy-status {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  padding: 5px 9px;
-  border-radius: 5px;
-  font-size: 10px;
-  font-weight: 800;
-  letter-spacing: .35px;
-}
-
-.occupancy-status.occupied {
-  color: #147a50;
-  background: #e8f6ef;
-  border: 1px solid #ccebd9;
-}
-
-.occupancy-status.vacant {
-  color: #64748b;
-  background: #f1f4f8;
-  border: 1px solid #e0e6ed;
-}
-
-.occupancy-status i {
-  font-size: 9px;
-}
-
-.occupant-list {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-
-.occupant-name {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  color: #344760;
-  font-size: 11px;
-  font-weight: 600;
-}
-
-.occupant-name i {
-  color: #7890ad;
-  font-size: 10px;
-}
-
-.occupancy-description {
-  color: #8793a4;
-  font-size: 10px;
-}
-
-
-/* =========================================================
-   PROPERTY PORTFOLIO — PREMIUM DIRECTORY
-   ========================================================= */
-
-.property-portfolio-card {
-  --portfolio-navy: #172b4d;
-  --portfolio-blue: #2463a6;
-  --portfolio-muted: #718096;
-  --portfolio-border: #e7edf4;
-
-  border: 1px solid var(--portfolio-border);
-  border-radius: 12px;
-  background: #ffffff;
-  overflow: hidden;
-}
-
-.property-portfolio-heading {
-  padding: 19px 21px;
-  border-bottom: 1px solid #edf1f6;
-  background: linear-gradient(115deg, #ffffff 0%, #f8fbff 100%);
-}
-
-.property-portfolio-heading .directory-section-title h5 {
-  color: var(--portfolio-navy);
-  font-size: 15px;
-  font-weight: 800;
-  margin: 0 0 5px;
-}
-
-.property-portfolio-heading .directory-section-title p {
-  color: var(--portfolio-muted);
-  font-size: 11px;
-  margin: 0;
-}
-
-.property-register-summary {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.property-register-summary .directory-count {
-  display: inline-flex;
-  align-items: center;
-  padding: 8px 12px;
-  border: 1px solid #dce8f5;
-  border-radius: 7px;
-  background: #f2f7fd;
-  color: #245b91;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-/* TABLE */
-
-.property-portfolio-table-wrap {
-  width: 100%;
-}
-
-.property-portfolio-table {
-  width: 100%;
-  min-width: 1320px;
-  table-layout: auto;
-  border-collapse: separate;
-  border-spacing: 0;
-}
-
-.property-portfolio-table thead th {
-  padding: 13px 12px;
-  background: #f6f8fb;
-  color: #68788e;
-  border-bottom: 1px solid #e5ebf2;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .55px;
-  text-transform: uppercase;
-  white-space: nowrap;
-}
-
-.property-portfolio-table tbody td {
-  padding: 13px 12px;
-  color: #34465e;
-  border-bottom: 1px solid #edf1f5;
-  font-size: 11px;
-  vertical-align: middle;
-}
-
-.property-portfolio-row {
-  transition: background .18s ease;
-}
-
-.property-portfolio-row:hover {
-  background: #f8fbff;
-}
-
-.property-main-column {
-  min-width: 215px;
-}
-
-.property-record-primary {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  min-width: 195px;
-}
-
-.property-record-primary .record-avatar {
-  flex: 0 0 42px;
-  width: 42px;
-  height: 42px;
-  overflow: hidden;
-  border-radius: 9px;
-  background: #edf4fc;
-  color: #2b659f;
-}
-
-.property-record-primary .record-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.property-name-details {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
-}
-
-.property-name-details strong {
-  color: #1c3556;
-  font-size: 11px;
-  font-weight: 800;
-  line-height: 1.35;
-}
-
-.property-name-details small {
-  max-width: 190px;
-  color: #8491a3;
-  font-size: 10px;
-  line-height: 1.35;
-  white-space: normal;
-}
-
-.property-code-label {
-  display: inline-block;
-  padding: 5px 7px;
-  border: 1px solid #e1e9f2;
-  border-radius: 5px;
-  background: #f7f9fc;
-  color: #49627e;
-  font-size: 10px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-.property-type-label {
-  color: #53657d;
-  font-size: 10px;
-  font-weight: 650;
-  white-space: nowrap;
-}
-
-/* UNIT METRIC */
-
-.property-units-column {
-  min-width: 125px;
-}
-
-.property-unit-metric {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-}
-
-.property-metric-icon {
-  width: 31px;
-  height: 31px;
-  flex: 0 0 31px;
-  display: inline-flex;
-  justify-content: center;
-  align-items: center;
-  border-radius: 8px;
-  font-size: 12px;
-}
-
-.units-icon {
-  background: #eaf2fc;
-  color: #2867a8;
-}
-
-.property-unit-metric > span:last-child,
-.property-rent-metric {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-}
-
-.property-unit-metric strong {
-  color: #1c3556;
-  font-size: 14px;
-  font-weight: 800;
-}
-
-.property-unit-metric small,
-.property-rent-metric small {
-  color: #8a96a7;
-  font-size: 9px;
-  white-space: nowrap;
-}
-
-/* OCCUPANCY */
-
-.property-occupancy-column {
-  min-width: 155px;
-}
-
-.property-occupancy {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  min-width: 125px;
-}
-
-.property-occupancy-values {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-}
-
-.property-occupancy-values > strong {
-  color: #263d5b;
-  font-size: 11px;
-  font-weight: 800;
-}
-
-.property-occupancy-values > strong span {
-  color: #9aa5b3;
-  font-weight: 600;
-}
-
-.property-occupancy-rate {
-  font-size: 10px;
-  font-weight: 800;
-}
-
-.property-occupancy-track {
-  width: 100%;
-  height: 6px;
-  overflow: hidden;
-  border-radius: 20px;
-  background: #edf1f6;
-}
-
-.property-occupancy-fill {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  transition: width .25s ease;
-}
-
-.occupancy-high {
-  color: #16835a;
-}
-
-.property-occupancy-fill.occupancy-high {
-  background: #20a477;
-}
-
-.occupancy-medium {
-  color: #b7791f;
-}
-
-.property-occupancy-fill.occupancy-medium {
-  background: #e6a33c;
-}
-
-.occupancy-low {
-  color: #748399;
-}
-
-.property-occupancy-fill.occupancy-low {
-  background: #9ba9ba;
-}
-
-.property-occupancy > small {
-  color: #8491a3;
-  font-size: 9px;
-  white-space: nowrap;
-}
-
-/* RENT POTENTIAL */
-
-.property-rent-column {
-  min-width: 155px;
-}
-
-.property-rent-metric strong {
-  color: #147b58;
-  font-size: 12px;
-  font-weight: 800;
-  white-space: nowrap;
-}
-
-/* LOCATION */
-
-.property-location-cell {
-  min-width: 115px;
-}
-
-.property-location-cell strong,
-.property-location-cell small {
-  display: block;
-}
-
-.property-location-cell strong {
-  color: #344a65;
-  font-size: 11px;
-  font-weight: 750;
-}
-
-.property-location-cell small {
-  margin-top: 4px;
-  color: #8b98a9;
-  font-size: 9px;
-  white-space: nowrap;
-}
-
-/* STATUS AND DATE */
-
-.property-status-badge {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  white-space: nowrap;
-  font-size: 9px;
-  font-weight: 800;
-}
-
-.property-status-badge i {
-  font-size: 6px;
-}
-
-.property-date-cell {
-  min-width: 105px;
-  color: #718096 !important;
-  font-size: 10px !important;
-  white-space: nowrap;
-}
-
-/* ACTIONS */
-
-.property-row-actions {
-  display: inline-flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 7px;
-  white-space: nowrap;
-}
-
-.property-row-actions .view-record-btn {
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 750;
-  padding: 6px 9px;
-}
-
-/* EXPANDED PROFILE */
-
-.property-expanded-row > td {
-  padding: 0 !important;
-  background: #f7f9fc;
-}
-
-.property-detail-panel {
-  margin: 13px;
-  padding: 17px;
-  border: 1px solid #e4eaf2;
-  border-radius: 10px;
-  background: #ffffff;
-}
-
-/* HERO */
-
-.property-detail-hero {
-  display: grid;
-  grid-template-columns: 190px minmax(0, 1fr);
-  gap: 18px;
-  padding-bottom: 17px;
-  border-bottom: 1px solid #edf1f5;
-}
-
-.property-detail-image-wrapper {
-  height: 125px;
-  overflow: hidden;
-  border-radius: 9px;
-  background: #eef3f9;
-}
-
-.property-detail-image {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.property-detail-image-placeholder {
-  width: 100%;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-  gap: 6px;
-  padding: 10px;
-  text-align: center;
-  color: #8292a7;
-}
-
-.property-detail-image-placeholder i {
-  color: #4d79a8;
-  font-size: 25px;
-}
-
-.property-detail-image-placeholder strong {
-  font-size: 10px;
-}
-
-.property-detail-image-placeholder small {
-  font-size: 9px;
-}
-
-.property-detail-image-caption {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 15px;
-}
-
-.property-image-eyebrow {
-  color: #3974ad;
-  font-size: 9px;
-  font-weight: 850;
-  letter-spacing: 1px;
-}
-
-.property-detail-image-caption h5 {
-  margin: 8px 0 6px;
-  color: #1b3557;
-  font-size: 18px;
-  font-weight: 850;
-}
-
-.property-detail-image-caption p {
-  margin: 0;
-  color: #75849a;
-  font-size: 11px;
-}
-
-.property-image-code {
-  align-self: flex-start;
-  padding: 7px 10px;
-  border: 1px solid #dce7f3;
-  border-radius: 6px;
-  background: #f4f8fd;
-  color: #356a9f;
-  font-size: 10px;
-  font-weight: 800;
-}
-
-/* PERFORMANCE SUMMARY */
-
-.property-performance-section {
-  padding: 18px 0;
-  border-bottom: 1px solid #edf1f5;
-}
-
-.property-performance-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 13px;
-}
-
-.property-performance-heading > div > span {
-  color: #8b98a9;
-  font-size: 9px;
-  font-weight: 850;
-  letter-spacing: .8px;
-}
-
-.property-performance-heading h6 {
-  margin: 4px 0 0;
-  color: #253d5c;
-  font-size: 13px;
-  font-weight: 800;
-}
-
-.property-performance-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 11px;
-}
-
-.property-performance-card {
-  min-width: 0;
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 13px;
-  border: 1px solid #e8edf4;
-  border-radius: 9px;
-  background: #fbfcfe;
-}
-
-.performance-card-icon {
-  width: 35px;
-  height: 35px;
-  flex: 0 0 35px;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  font-size: 13px;
-}
-
-.occupied-icon {
-  background: #e7f6ef;
-  color: #17845a;
-}
-
-.vacant-icon {
-  background: #fff5e6;
-  color: #b7791f;
-}
-
-.rent-icon {
-  background: #edf1ff;
-  color: #5369b7;
-}
-
-.property-performance-card > div {
-  display: flex;
-  flex-direction: column;
-  gap: 3px;
-  min-width: 0;
-}
-
-.property-performance-card small {
-  color: #8290a3;
-  font-size: 9px;
-  font-weight: 650;
-}
-
-.property-performance-card strong {
-  color: #213b5d;
-  font-size: 16px;
-  font-weight: 850;
-  overflow-wrap: anywhere;
-}
-
-.property-performance-card span:last-child {
-  color: #9aa5b3;
-  font-size: 9px;
-}
-
-/* PROPERTY INFORMATION */
-
-.property-information-section {
-  padding-top: 17px;
-}
-
-.property-information-section > h6 {
-  margin: 0 0 14px;
-  color: #243d5e;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.property-information-section .detail-grid {
-  display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: 10px;
-}
-
-.property-information-section .detail-grid > div {
-  display: flex;
-  flex-direction: column;
-  gap: 5px;
-  padding: 10px;
-  border: 1px solid #edf1f5;
-  border-radius: 7px;
-  background: #fbfcfe;
-  min-width: 0;
-}
-
-.property-information-section .detail-grid span {
-  color: #8996a8;
-  font-size: 9px;
-  font-weight: 650;
-}
-
-.property-information-section .detail-grid strong {
-  color: #344b67;
-  font-size: 10px;
-  font-weight: 750;
-  overflow-wrap: anywhere;
-}
-
-.property-information-section .detail-notes {
-  margin-top: 12px;
-  padding: 12px;
-  border: 1px solid #edf1f5;
-  border-radius: 7px;
-  background: #fbfcfe;
-}
-
-.property-information-section .detail-notes > span {
-  color: #8492a5;
-  font-size: 9px;
-  font-weight: 800;
-  text-transform: uppercase;
-}
-
-.property-information-section .detail-notes p {
-  margin: 6px 0 0;
-  color: #53657b;
-  font-size: 11px;
-  line-height: 1.6;
-}
-
-.property-information-section .detail-action-strip {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 14px;
-}
-
-.property-information-section .detail-action-strip .btn {
-  border-radius: 6px;
-  font-size: 10px;
-  font-weight: 750;
-}
-
-/* RESPONSIVE */
-
-@media (max-width: 1100px) {
-  .property-performance-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
-  .property-information-section .detail-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-@media (max-width: 767px) {
-  .property-portfolio-heading {
-    align-items: flex-start;
-    flex-direction: column;
-    gap: 12px;
-  }
-
-  .property-detail-hero {
-    grid-template-columns: 1fr;
-  }
-
-  .property-detail-image-wrapper {
-    height: 180px;
-  }
-
-  .property-detail-image-caption {
-    align-items: flex-start;
-    flex-direction: column;
-  }
-
-  .property-performance-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .property-performance-card {
-    padding: 10px;
-    gap: 8px;
-  }
-
-  .property-performance-card strong {
-    font-size: 13px;
-  }
-
-  .property-information-section .detail-grid {
-    grid-template-columns: 1fr 1fr;
-  }
-
-  .property-detail-panel {
-    margin: 7px;
-    padding: 12px;
-  }
-}
-
-@media (max-width: 420px) {
-  .property-performance-grid {
-    grid-template-columns: 1fr;
-  }
 }

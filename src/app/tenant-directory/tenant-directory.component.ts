@@ -406,21 +406,72 @@ export class TenantDirectoryComponent implements OnInit, OnDestroy {
         next: properties => {
           this.properties = properties ?? [];
 
-          this.directoryService.getUnitsAcrossProperties(this.properties)
-            .pipe(takeUntil(this.destroy$))
-            .subscribe({
-              next: result => {
-                this.units = result.units ?? [];
+this.directoryService.getUnitsAcrossProperties(this.properties)
+  .pipe(takeUntil(this.destroy$))
+  .subscribe({
+    next: result => {
 
-                if (result.failedPropertyIds.length) {
-                  this.warningMessage =
-                    `Units could not be loaded for ${result.failedPropertyIds.length} property or properties. The directory may be incomplete.`;
-                }
+      // Load tenant records together with the units.
+      this.directoryService.getResidents()
+        .pipe(takeUntil(this.destroy$))
+        .subscribe({
 
-                this.loading = false;
-              },
-              error: error => this.handleLoadError(error)
+          next: residents => {
+
+            this.residents = residents ?? [];
+
+            // Match each unit against tenants with ACTIVE leases.
+            this.units = (result.units ?? []).map(unit => {
+
+              const tenants = this.residents.filter(resident =>
+                (resident.assignments ?? []).some(assignment =>
+                  Number(assignment.unitId) === Number(unit.id) &&
+                  (assignment.leaseStatus ?? '').toUpperCase() === 'ACTIVE'
+                )
+              );
+
+              return {
+                ...unit,
+                tenants,
+
+                // Keep the displayed unit status consistent
+                // with the active lease assignments.
+                status: tenants.length > 0
+                  ? 'OCCUPIED'
+                  : unit.status
+              };
+
             });
+
+            if (result.failedPropertyIds.length) {
+              this.warningMessage =
+                `Units could not be loaded for ${result.failedPropertyIds.length} property or properties. The directory may be incomplete.`;
+            }
+
+            this.loading = false;
+          },
+
+          error: error => {
+
+            console.error('Could not load tenant occupancy information:', error);
+
+            // Preserve the unit records and their existing statuses.
+            this.units = (result.units ?? []).map(unit => ({
+              ...unit,
+              tenants: []
+            }));
+
+            this.warningMessage =
+              'Unit records loaded, but tenant occupancy details could not be retrieved. Please refresh.';
+
+            this.loading = false;
+          }
+
+        });
+    },
+
+    error: error => this.handleLoadError(error)
+  });
         },
         error: error => this.handleLoadError(error)
       });

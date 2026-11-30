@@ -873,9 +873,9 @@
                 </td>
 
                 <td>{{ unit.unitType || 'Not specified' }}</td>
-   <td class="unit-occupancy-cell">
+  <td class="unit-occupancy-cell">
 
-  <ng-container *ngIf="unit.tenants?.length; else vacantUnit">
+  <ng-container *ngIf="unit.tenants?.length; else occupancyFallback">
 
     <div class="unit-occupancy-content">
 
@@ -890,7 +890,6 @@
              class="occupant-name">
 
           <i class="fa-solid fa-user"></i>
-
           <span>{{ tenant.fullName }}</span>
 
         </div>
@@ -901,18 +900,41 @@
 
   </ng-container>
 
-  <ng-template #vacantUnit>
+  <ng-template #occupancyFallback>
 
     <div class="unit-occupancy-content">
 
-      <span class="occupancy-status vacant">
-        <i class="fa-solid fa-circle"></i>
-        VACANT
-      </span>
+      <ng-container [ngSwitch]="(unit.status || '').toUpperCase()">
 
-      <small class="occupancy-description">
-        Available for letting
-      </small>
+        <!-- Backend says occupied, but tenant assignment is unavailable -->
+        <div *ngSwitchCase="'OCCUPIED'">
+
+          <span class="occupancy-status occupied">
+            <i class="fa-solid fa-circle-check"></i>
+            OCCUPIED
+          </span>
+
+          <small class="occupancy-description">
+            Tenant details not linked
+          </small>
+
+        </div>
+
+        <!-- Actually vacant -->
+        <div *ngSwitchDefault>
+
+          <span class="occupancy-status vacant">
+            <i class="fa-solid fa-circle"></i>
+            VACANT
+          </span>
+
+          <small class="occupancy-description">
+            Available for letting
+          </small>
+
+        </div>
+
+      </ng-container>
 
     </div>
 

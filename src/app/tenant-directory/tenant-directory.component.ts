@@ -363,19 +363,125 @@ export class TenantDirectoryComponent implements OnInit, OnDestroy {
     // PROPERTY DIRECTORY
     // -------------------------------------------------------
 
-    if (this.directoryType === 'properties') {
-      this.directoryService.getProperties()
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: records => {
-            this.properties = records ?? [];
-            this.loading = false;
-          },
-          error: error => this.handleLoadError(error)
-        });
+  
+// -------------------------------------------------------
+// PROPERTY DIRECTORY
+// Load properties, units and tenant occupancy information.
+// -------------------------------------------------------
 
-      return;
-    }
+if (this.directoryType === 'properties') {
+
+  this.directoryService.getProperties()
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+
+      next: properties => {
+
+        this.properties = properties ?? [];
+
+        // No properties: nothing else needs to be loaded.
+        if (this.properties.length === 0) {
+          this.units = [];
+          this.residents = [];
+          this.loading = false;
+          return;
+        }
+
+        // Load all units belonging to the owner's properties.
+        this.directoryService.getUnitsAcrossProperties(this.properties)
+          .pipe(takeUntil(this.destroy$))
+          .subscribe({
+
+            next: result => {
+
+              const loadedUnits = result.units ?? [];
+
+              // Preserve partial loading warnings.
+              if ((result.failedPropertyIds ?? []).length > 0) {
+                this.warningMessage =
+                  `Units could not be loaded for ${result.failedPropertyIds.length} property or properties. Portfolio figures may be incomplete.`;
+              }
+
+              // Load tenants and their lease assignments.
+              this.directoryService.getResidents()
+                .pipe(takeUntil(this.destroy$))
+                .subscribe({
+
+                  next: residents => {
+
+                    this.residents = residents ?? [];
+
+                    // Match units with tenants having active leases.
+                    this.units = loadedUnits.map(unit => {
+
+                      const tenants = this.residents.filter(resident =>
+                        (resident.assignments ?? []).some(assignment =>
+                          Number(assignment.unitId) === Number(unit.id) &&
+                          Number(assignment.propertyId) === Number(unit.propertyId) &&
+                          (assignment.leaseStatus ?? '').toUpperCase() === 'ACTIVE'
+                        )
+                      );
+
+                      return {
+                        ...unit,
+                        tenants,
+                        status: tenants.length > 0
+                          ? 'OCCUPIED'
+                          : unit.status
+                      };
+
+                    });
+
+                    this.loading = false;
+                  },
+
+                  error: error => {
+
+                    console.error(
+                      'Could not load tenant occupancy information:',
+                      error
+                    );
+
+                    // Keep unit data even if tenant loading fails.
+                    this.units = loadedUnits.map(unit => ({
+                      ...unit,
+                      tenants: []
+                    }));
+
+                    this.warningMessage =
+                      'Property and unit records loaded, but tenant occupancy information could not be retrieved.';
+
+                    this.loading = false;
+                  }
+
+                });
+
+            },
+
+            error: error => {
+
+              console.error('Could not load property units:', error);
+
+              this.units = [];
+              this.residents = [];
+
+              this.warningMessage =
+                'Properties loaded successfully, but their unit information could not be retrieved.';
+
+              this.loading = false;
+            }
+
+          });
+
+      },
+
+      error: error => this.handleLoadError(error)
+
+    });
+
+  return;
+}
+
 
     // -------------------------------------------------------
     // TENANT DIRECTORY
@@ -983,8 +1089,8 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
    ========================================================= */
 
 getPropertyUnits(propertyId: number): TenantUnitRecord[] {
-  return (this.units ?? []).filter(
-    unit => Number(unit.propertyId) === Number(propertyId)
+  return (this.units ?? []).filter(unit =>
+    Number(unit.propertyId) === Number(propertyId)
   );
 }
 
@@ -1000,34 +1106,28 @@ getPropertyOccupiedCount(propertyId: number): number {
 }
 
 getPropertyVacantCount(propertyId: number): number {
-  const total = this.getPropertyUnitCount(propertyId);
-  const occupied = this.getPropertyOccupiedCount(propertyId);
-
-  return Math.max(0, total - occupied);
+  return Math.max(
+    0,
+    this.getPropertyUnitCount(propertyId) -
+    this.getPropertyOccupiedCount(propertyId)
+  );
 }
 
 getPropertyOccupancyRate(propertyId: number): number {
   const total = this.getPropertyUnitCount(propertyId);
 
-  if (total === 0) {
-    return 0;
-  }
-
-  return Math.round(
-    (this.getPropertyOccupiedCount(propertyId) / total) * 100
-  );
+  return total === 0
+    ? 0
+    : Math.round(
+        (this.getPropertyOccupiedCount(propertyId) / total) * 100
+      );
 }
 
 getPropertyOccupancyClass(propertyId: number): string {
   const rate = this.getPropertyOccupancyRate(propertyId);
 
-  if (rate >= 80) {
-    return 'occupancy-high';
-  }
-
-  if (rate >= 50) {
-    return 'occupancy-medium';
-  }
+  if (rate >= 80) return 'occupancy-high';
+  if (rate >= 50) return 'occupancy-medium';
 
   return 'occupancy-low';
 }
@@ -1038,7 +1138,6 @@ getPropertyMonthlyPotential(propertyId: number): number {
     0
   );
 }
-
 
   // =========================================================
   // CLEANUP

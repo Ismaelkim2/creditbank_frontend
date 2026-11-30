@@ -976,6 +976,70 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
     }
   }
 
+
+
+/* =========================================================
+   PROPERTY PORTFOLIO METRICS
+   ========================================================= */
+
+getPropertyUnits(propertyId: number): TenantUnitRecord[] {
+  return (this.units ?? []).filter(
+    unit => Number(unit.propertyId) === Number(propertyId)
+  );
+}
+
+getPropertyUnitCount(propertyId: number): number {
+  return this.getPropertyUnits(propertyId).length;
+}
+
+getPropertyOccupiedCount(propertyId: number): number {
+  return this.getPropertyUnits(propertyId).filter(unit =>
+    (unit.tenants?.length ?? 0) > 0 ||
+    (unit.status ?? '').toUpperCase() === 'OCCUPIED'
+  ).length;
+}
+
+getPropertyVacantCount(propertyId: number): number {
+  const total = this.getPropertyUnitCount(propertyId);
+  const occupied = this.getPropertyOccupiedCount(propertyId);
+
+  return Math.max(0, total - occupied);
+}
+
+getPropertyOccupancyRate(propertyId: number): number {
+  const total = this.getPropertyUnitCount(propertyId);
+
+  if (total === 0) {
+    return 0;
+  }
+
+  return Math.round(
+    (this.getPropertyOccupiedCount(propertyId) / total) * 100
+  );
+}
+
+getPropertyOccupancyClass(propertyId: number): string {
+  const rate = this.getPropertyOccupancyRate(propertyId);
+
+  if (rate >= 80) {
+    return 'occupancy-high';
+  }
+
+  if (rate >= 50) {
+    return 'occupancy-medium';
+  }
+
+  return 'occupancy-low';
+}
+
+getPropertyMonthlyPotential(propertyId: number): number {
+  return this.getPropertyUnits(propertyId).reduce(
+    (total, unit) => total + (Number(unit.monthlyRent) || 0),
+    0
+  );
+}
+
+
   // =========================================================
   // CLEANUP
   // =========================================================

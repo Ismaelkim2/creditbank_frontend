@@ -573,230 +573,475 @@
 
   <ng-container *ngIf="!loading">
 
-    <!-- =======================================================
-         9. PROPERTY DIRECTORY
-    ======================================================== -->
-    <section *ngIf="directoryType === 'properties'"
-             class="directory-table-card"
-             aria-label="Property directory">
 
-      <div class="directory-table-heading">
+<!-- =======================================================
+     PROPERTY PORTFOLIO DIRECTORY
+======================================================== -->
+<section *ngIf="directoryType === 'properties'"
+         class="directory-table-card property-portfolio-card"
+         aria-label="Property portfolio directory">
 
-        <div class="directory-section-title">
-          <span class="directory-section-icon">
-            <i class="fa-solid fa-building"></i>
-          </span>
+  <!-- DIRECTORY HEADER -->
+  <div class="directory-table-heading property-portfolio-heading">
 
-          <div>
-            <h5>Property register</h5>
-            <p>Property profiles, locations, ownership and operational status.</p>
-          </div>
-        </div>
+    <div class="directory-section-title">
+      <span class="directory-section-icon">
+        <i class="fa-solid fa-city"></i>
+      </span>
 
-        <span class="directory-count">
-          {{ filteredProperties.length | number }} properties
-        </span>
-
+      <div>
+        <h5>Property portfolio</h5>
+        <p>Monitor property details, unit capacity, occupancy and rental potential.</p>
       </div>
+    </div>
 
-      <div class="table-responsive">
-        <table class="table directory-table align-middle mb-0">
+    <div class="property-register-summary">
+      <span class="directory-count">
+        <i class="fa-solid fa-building me-1"></i>
+        {{ filteredProperties.length | number }} properties
+      </span>
+    </div>
 
-          <thead>
-            <tr>
-              <th>Property</th>
-              <th>Property code</th>
-              <th>Property type</th>
-              <th>Location</th>
-              <th>Status</th>
-              <th>Date registered</th>
-              <th class="text-end">Actions</th>
-            </tr>
-          </thead>
+  </div>
 
-          <tbody>
+  <!-- PROPERTY TABLE -->
+  <div class="table-responsive property-portfolio-table-wrap">
 
-            <ng-container *ngFor="let property of paginatedProperties; trackBy: trackById">
+    <table class="table directory-table property-portfolio-table align-middle mb-0">
 
-              <tr>
-                <td>
-                  <div class="record-primary">
-                    <span class="record-avatar property-avatar">
-                      <img *ngIf="property.imageUrl && !propertyImageErrors[property.id]"
-                           [src]="getPropertyImageUrl(property.imageUrl)"
-                           [alt]="property.name || 'Property image'"
-                           (error)="onPropertyImageError(property.id)">
+      <thead>
+        <tr>
+          <th class="property-main-column">Property</th>
+          <th>Property code</th>
+          <th>Type</th>
+          <th class="property-units-column">Units</th>
+          <th class="property-occupancy-column">Occupancy</th>
+          <th class="property-rent-column">Monthly potential</th>
+          <th>Location</th>
+          <th>Status</th>
+          <th>Date registered</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
 
-                      <i *ngIf="!property.imageUrl || propertyImageErrors[property.id]"
-                         class="fa-solid fa-building"></i>
-                    </span>
+      <tbody>
 
-                    <span>
-                      <strong>{{ property.name || 'Unnamed property' }}</strong>
-                      <small>{{ property.address || 'Address not provided' }}</small>
-                    </span>
-                  </div>
-                </td>
+        <ng-container *ngFor="let property of paginatedProperties; trackBy: trackById">
 
-                <td><span class="record-code">{{ property.propertyCode || 'Not assigned' }}</span></td>
-                <td>{{ property.propertyType || 'Not specified' }}</td>
+          <!-- PROPERTY RECORD -->
+          <tr class="property-portfolio-row">
 
-                <td>
-                  <strong>{{ property.town || 'Not specified' }}</strong>
-                  <small class="d-block text-muted">{{ property.county || 'County not provided' }}</small>
-                </td>
+            <!-- PROPERTY -->
+            <td class="property-main-column">
+              <div class="record-primary property-record-primary">
 
-                <td>
-                  <span class="status-badge" [ngClass]="statusClass(property.status)">
-                    {{ property.status || 'UNKNOWN' }}
+                <span class="record-avatar property-avatar">
+                  <img *ngIf="property.imageUrl && !propertyImageErrors[property.id]"
+                       [src]="getPropertyImageUrl(property.imageUrl)"
+                       [alt]="property.name || 'Property image'"
+                       (error)="onPropertyImageError(property.id)">
+
+                  <i *ngIf="!property.imageUrl || propertyImageErrors[property.id]"
+                     class="fa-solid fa-building"></i>
+                </span>
+
+                <span class="property-name-details">
+                  <strong>{{ property.name || 'Unnamed property' }}</strong>
+                  <small>{{ property.address || 'Address not provided' }}</small>
+                </span>
+
+              </div>
+            </td>
+
+            <!-- PROPERTY CODE -->
+            <td>
+              <span class="record-code property-code-label">
+                {{ property.propertyCode || 'Not assigned' }}
+              </span>
+            </td>
+
+            <!-- PROPERTY TYPE -->
+            <td>
+              <span class="property-type-label">
+                {{ property.propertyType || 'Not specified' }}
+              </span>
+            </td>
+
+            <!-- UNIT COUNT -->
+            <td class="property-units-column">
+              <div class="property-unit-metric">
+                <span class="property-metric-icon units-icon">
+                  <i class="fa-solid fa-door-open"></i>
+                </span>
+
+                <span>
+                  <strong>{{ getPropertyUnitCount(property.id) }}</strong>
+                  <small>Registered units</small>
+                </span>
+              </div>
+            </td>
+
+            <!-- OCCUPANCY -->
+            <td class="property-occupancy-column">
+
+              <div class="property-occupancy">
+
+                <div class="property-occupancy-values">
+                  <strong>
+                    {{ getPropertyOccupiedCount(property.id) }}
+                    <span>/ {{ getPropertyUnitCount(property.id) }}</span>
+                  </strong>
+
+                  <span class="property-occupancy-rate"
+                        [ngClass]="getPropertyOccupancyClass(property.id)">
+                    {{ getPropertyOccupancyRate(property.id) }}%
                   </span>
-                </td>
+                </div>
 
-                <td>
-                  {{ property.createdAt ? (property.createdAt | date:'dd MMM yyyy') : '—' }}
-                </td>
+                <div class="property-occupancy-track">
+                  <span class="property-occupancy-fill"
+                        [ngClass]="getPropertyOccupancyClass(property.id)"
+                        [style.width.%]="getPropertyOccupancyRate(property.id)">
+                  </span>
+                </div>
 
-                <td class="text-end">
-                  <div class="directory-row-actions">
+                <small>
+                  {{ getPropertyVacantCount(property.id) }} vacant
+                  <span class="mx-1">·</span>
+                  {{ getPropertyOccupiedCount(property.id) }} occupied
+                </small>
 
-                    <button type="button"
-                            class="btn btn-sm btn-outline-primary view-record-btn"
-                            (click)="toggleDetails(property.id)">
-                      <i class="fa-solid"
-                         [ngClass]="isExpanded(property.id) ? 'fa-chevron-up' : 'fa-eye'"></i>
-                      {{ isExpanded(property.id) ? 'Hide' : 'Profile' }}
+              </div>
+
+            </td>
+
+            <!-- RENTAL POTENTIAL -->
+            <td class="property-rent-column">
+              <div class="property-rent-metric">
+                <strong>
+                  KES {{ getPropertyMonthlyPotential(property.id) | number:'1.0-0' }}
+                </strong>
+                <small>Monthly unit rent</small>
+              </div>
+            </td>
+
+            <!-- LOCATION -->
+            <td class="property-location-cell">
+              <strong>{{ property.town || 'Not specified' }}</strong>
+              <small>
+                <i class="fa-solid fa-location-dot me-1"></i>
+                {{ property.county || 'County not provided' }}
+              </small>
+            </td>
+
+            <!-- STATUS -->
+            <td>
+              <span class="status-badge property-status-badge"
+                    [ngClass]="statusClass(property.status)">
+                <i class="fa-solid fa-circle"></i>
+                {{ property.status || 'UNKNOWN' }}
+              </span>
+            </td>
+
+            <!-- DATE -->
+            <td class="property-date-cell">
+              {{ property.createdAt
+                  ? (property.createdAt | date:'dd MMM yyyy')
+                  : '—' }}
+            </td>
+
+            <!-- ACTIONS -->
+            <td class="text-end">
+              <div class="directory-row-actions property-row-actions">
+
+                <button type="button"
+                        class="btn btn-sm btn-outline-primary view-record-btn"
+                        (click)="toggleDetails(property.id)">
+                  <i class="fa-solid"
+                     [ngClass]="isExpanded(property.id) ? 'fa-chevron-up' : 'fa-eye'">
+                  </i>
+                  {{ isExpanded(property.id) ? 'Hide' : 'Profile' }}
+                </button>
+
+                <details class="record-action-menu">
+                  <summary aria-label="More property actions">
+                    <i class="fa-solid fa-ellipsis-vertical"></i>
+                  </summary>
+
+                  <div class="record-action-popover" role="menu">
+
+                    <button type="button" role="menuitem"
+                            (click)="runRecordAction('view', property.id)">
+                      <i class="fa-regular fa-eye"></i>
+                      View property
                     </button>
 
-                    <details class="record-action-menu">
-                      <summary aria-label="More property actions">
-                        <i class="fa-solid fa-ellipsis-vertical"></i>
-                      </summary>
+                    <button type="button" role="menuitem"
+                            (click)="runRecordAction('edit', property.id)">
+                      <i class="fa-solid fa-pen"></i>
+                      Edit property
+                    </button>
 
-                      <div class="record-action-popover" role="menu">
-                        <button type="button" role="menuitem"
-                                (click)="runRecordAction('view', property.id)">
-                          <i class="fa-regular fa-eye"></i> View property
-                        </button>
+                    <button type="button" role="menuitem"
+                            (click)="runRecordAction('units', property.id)">
+                      <i class="fa-solid fa-door-open"></i>
+                      Manage units
+                    </button>
 
-                        <button type="button" role="menuitem"
-                                (click)="runRecordAction('edit', property.id)">
-                          <i class="fa-solid fa-pen"></i> Edit property
-                        </button>
+                    <button type="button" role="menuitem"
+                            (click)="runRecordAction('maintenance', property.id)">
+                      <i class="fa-solid fa-screwdriver-wrench"></i>
+                      Maintenance
+                    </button>
 
-                        <button type="button" role="menuitem"
-                                (click)="runRecordAction('units', property.id)">
-                          <i class="fa-solid fa-door-open"></i> Manage units
-                        </button>
-
-                        <button type="button" role="menuitem"
-                                (click)="runRecordAction('maintenance', property.id)">
-                          <i class="fa-solid fa-screwdriver-wrench"></i> Maintenance
-                        </button>
-                      </div>
-                    </details>
                   </div>
-                </td>
-              </tr>
+                </details>
 
-              <tr *ngIf="isExpanded(property.id)" class="detail-row">
-                <td colspan="7">
-                  <div class="record-detail-panel property-detail-panel">
+              </div>
+            </td>
 
-                    <div class="property-detail-hero">
-                      <div class="property-detail-image-wrapper">
-                        <img *ngIf="property.imageUrl && !propertyImageErrors[property.id]"
-                             [src]="getPropertyImageUrl(property.imageUrl)"
-                             [alt]="property.name || 'Property photograph'"
-                             class="property-detail-image"
-                             (error)="onPropertyImageError(property.id)">
+          </tr>
 
-                        <div *ngIf="!property.imageUrl || propertyImageErrors[property.id]"
-                             class="property-detail-image-placeholder">
-                          <i class="fa-solid fa-building"></i>
-                          <strong>No property photograph available</strong>
-                          <small>Add a property photograph to improve its presentation.</small>
-                        </div>
-                      </div>
+          <!-- EXPANDED PROPERTY PROFILE -->
+          <tr *ngIf="isExpanded(property.id)" class="detail-row property-expanded-row">
 
-                      <div class="property-detail-image-caption">
-                        <div>
-                          <span class="property-image-eyebrow">PROPERTY PROFILE</span>
-                          <h5>{{ property.name || 'Unnamed property' }}</h5>
-                          <p>
-                            <i class="fa-solid fa-location-dot me-1"></i>
-                            {{ property.address || property.town || 'Location not provided' }}
-                          </p>
-                        </div>
-                        <span class="property-image-code">
-                          {{ property.propertyCode || 'NO CODE' }}
-                        </span>
-                      </div>
-                    </div>
+            <td colspan="10">
 
-                    <div class="property-information-section">
-                      <h6><i class="fa-solid fa-circle-info me-2"></i>Property information</h6>
+              <div class="record-detail-panel property-detail-panel">
 
-                      <div class="detail-grid">
-                        <div><span>Property ID</span><strong>{{ property.id }}</strong></div>
-                        <div><span>Property code</span><strong>{{ property.propertyCode || '—' }}</strong></div>
-                        <div><span>Property type</span><strong>{{ property.propertyType || '—' }}</strong></div>
-                        <div><span>Owner ID</span><strong>{{ property.ownerId ?? '—' }}</strong></div>
-                        <div><span>Full address</span><strong>{{ property.address || '—' }}</strong></div>
-                        <div><span>Town and county</span><strong>{{ property.town || '—' }} / {{ property.county || '—' }}</strong></div>
-                        <div><span>Status</span><strong>{{ property.status || 'UNKNOWN' }}</strong></div>
-                        <div>
-                          <span>Last modified</span>
-                          <strong>{{ property.updatedAt ? (property.updatedAt | date:'dd MMM yyyy, HH:mm') : '—' }}</strong>
-                        </div>
-                      </div>
+                <!-- PROPERTY HERO -->
+                <div class="property-detail-hero">
 
-                      <div class="detail-notes">
-                        <span>Property description</span>
-                        <p>{{ property.description || 'No property description has been provided.' }}</p>
-                      </div>
+                  <div class="property-detail-image-wrapper">
 
-                      <div class="detail-action-strip">
-                        <button type="button" class="btn btn-sm btn-outline-primary"
-                                (click)="runRecordAction('units', property.id)">
-                          <i class="fa-solid fa-door-open me-1"></i> Manage units
-                        </button>
+                    <img *ngIf="property.imageUrl && !propertyImageErrors[property.id]"
+                         [src]="getPropertyImageUrl(property.imageUrl)"
+                         [alt]="property.name || 'Property photograph'"
+                         class="property-detail-image"
+                         (error)="onPropertyImageError(property.id)">
 
-                        <button type="button" class="btn btn-sm btn-outline-primary"
-                                (click)="runRecordAction('edit', property.id)">
-                          <i class="fa-solid fa-pen me-1"></i> Edit property
-                        </button>
-
-                        <button type="button" class="btn btn-sm btn-outline-primary"
-                                (click)="runRecordAction('maintenance', property.id)">
-                          <i class="fa-solid fa-screwdriver-wrench me-1"></i> Maintenance
-                        </button>
-                      </div>
+                    <div *ngIf="!property.imageUrl || propertyImageErrors[property.id]"
+                         class="property-detail-image-placeholder">
+                      <i class="fa-solid fa-building"></i>
+                      <strong>No property photograph available</strong>
+                      <small>Add a property photograph to improve its presentation.</small>
                     </div>
 
                   </div>
-                </td>
-              </tr>
 
-            </ng-container>
+                  <div class="property-detail-image-caption">
 
-            <tr *ngIf="filteredProperties.length === 0">
-              <td colspan="7">
-                <div class="directory-empty">
-                  <i class="fa-solid fa-building"></i>
-                  <h6>No properties found</h6>
-                  <p>No properties match your search or selected filters.</p>
-                  <button type="button" class="btn btn-primary btn-sm"
-                          (click)="openRoute('/app/tenant/properties/register')">
-                    <i class="fa-solid fa-plus me-1"></i> Register a property
-                  </button>
+                    <div>
+                      <span class="property-image-eyebrow">PROPERTY PORTFOLIO PROFILE</span>
+
+                      <h5>{{ property.name || 'Unnamed property' }}</h5>
+
+                      <p>
+                        <i class="fa-solid fa-location-dot me-1"></i>
+                        {{ property.address || property.town || 'Location not provided' }}
+                      </p>
+                    </div>
+
+                    <span class="property-image-code">
+                      {{ property.propertyCode || 'NO CODE' }}
+                    </span>
+
+                  </div>
+
                 </div>
-              </td>
-            </tr>
 
-          </tbody>
-        </table>
-      </div>
-    </section>
+                <!-- PROPERTY PERFORMANCE -->
+                <div class="property-performance-section">
+
+                  <div class="property-performance-heading">
+                    <div>
+                      <span>OPERATIONAL OVERVIEW</span>
+                      <h6>Property performance</h6>
+                    </div>
+
+                    <span class="property-performance-status"
+                          [ngClass]="statusClass(property.status)">
+                      {{ property.status || 'UNKNOWN' }}
+                    </span>
+                  </div>
+
+                  <div class="property-performance-grid">
+
+                    <div class="property-performance-card">
+                      <span class="performance-card-icon units-icon">
+                        <i class="fa-solid fa-door-open"></i>
+                      </span>
+                      <div>
+                        <small>Total units</small>
+                        <strong>{{ getPropertyUnitCount(property.id) }}</strong>
+                        <span>Registered units</span>
+                      </div>
+                    </div>
+
+                    <div class="property-performance-card">
+                      <span class="performance-card-icon occupied-icon">
+                        <i class="fa-solid fa-users"></i>
+                      </span>
+                      <div>
+                        <small>Occupied units</small>
+                        <strong>{{ getPropertyOccupiedCount(property.id) }}</strong>
+                        <span>Currently occupied</span>
+                      </div>
+                    </div>
+
+                    <div class="property-performance-card">
+                      <span class="performance-card-icon vacant-icon">
+                        <i class="fa-solid fa-house-circle-check"></i>
+                      </span>
+                      <div>
+                        <small>Vacant units</small>
+                        <strong>{{ getPropertyVacantCount(property.id) }}</strong>
+                        <span>Available units</span>
+                      </div>
+                    </div>
+
+                    <div class="property-performance-card">
+                      <span class="performance-card-icon rent-icon">
+                        <i class="fa-solid fa-money-bill-wave"></i>
+                      </span>
+                      <div>
+                        <small>Monthly rent potential</small>
+                        <strong>
+                          KES {{ getPropertyMonthlyPotential(property.id) | number:'1.0-0' }}
+                        </strong>
+                        <span>Based on registered units</span>
+                      </div>
+                    </div>
+
+                  </div>
+
+                </div>
+
+                <!-- PROPERTY INFORMATION -->
+                <div class="property-information-section">
+
+                  <h6>
+                    <i class="fa-solid fa-circle-info me-2"></i>
+                    Property information
+                  </h6>
+
+                  <div class="detail-grid">
+
+                    <div>
+                      <span>Property ID</span>
+                      <strong>{{ property.id }}</strong>
+                    </div>
+
+                    <div>
+                      <span>Property code</span>
+                      <strong>{{ property.propertyCode || '—' }}</strong>
+                    </div>
+
+                    <div>
+                      <span>Property type</span>
+                      <strong>{{ property.propertyType || '—' }}</strong>
+                    </div>
+
+                    <div>
+                      <span>Owner ID</span>
+                      <strong>{{ property.ownerId ?? '—' }}</strong>
+                    </div>
+
+                    <div>
+                      <span>Full address</span>
+                      <strong>{{ property.address || '—' }}</strong>
+                    </div>
+
+                    <div>
+                      <span>Town and county</span>
+                      <strong>{{ property.town || '—' }} / {{ property.county || '—' }}</strong>
+                    </div>
+
+                    <div>
+                      <span>Registration date</span>
+                      <strong>
+                        {{ property.createdAt ? (property.createdAt | date:'dd MMM yyyy') : '—' }}
+                      </strong>
+                    </div>
+
+                    <div>
+                      <span>Last modified</span>
+                      <strong>
+                        {{ property.updatedAt ? (property.updatedAt | date:'dd MMM yyyy, HH:mm') : '—' }}
+                      </strong>
+                    </div>
+
+                  </div>
+
+                  <div class="detail-notes">
+                    <span>Property description</span>
+                    <p>
+                      {{ property.description || 'No property description has been provided.' }}
+                    </p>
+                  </div>
+
+                  <!-- PROFILE ACTIONS -->
+                  <div class="detail-action-strip">
+
+                    <button type="button" class="btn btn-sm btn-primary"
+                            (click)="runRecordAction('units', property.id)">
+                      <i class="fa-solid fa-door-open me-1"></i>
+                      Manage units
+                    </button>
+
+                    <button type="button" class="btn btn-sm btn-outline-primary"
+                            (click)="runRecordAction('edit', property.id)">
+                      <i class="fa-solid fa-pen me-1"></i>
+                      Edit property
+                    </button>
+
+                    <button type="button" class="btn btn-sm btn-outline-primary"
+                            (click)="runRecordAction('maintenance', property.id)">
+                      <i class="fa-solid fa-screwdriver-wrench me-1"></i>
+                      Maintenance
+                    </button>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+        </ng-container>
+
+        <!-- EMPTY STATE -->
+        <tr *ngIf="filteredProperties.length === 0">
+
+          <td colspan="10">
+
+            <div class="directory-empty">
+              <i class="fa-solid fa-building"></i>
+              <h6>No properties found</h6>
+              <p>No properties match your search or selected filters.</p>
+
+              <button type="button" class="btn btn-primary btn-sm"
+                      (click)="openRoute('/app/tenant/properties/register')">
+                <i class="fa-solid fa-plus me-1"></i>
+                Register a property
+              </button>
+            </div>
+
+          </td>
+
+        </tr>
+
+      </tbody>
+
+    </table>
+
+  </div>
+
+</section>
+
 
 
     <!-- =======================================================

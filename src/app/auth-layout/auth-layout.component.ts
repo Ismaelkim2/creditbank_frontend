@@ -16,6 +16,8 @@ export class AuthLayoutComponent implements OnInit, OnDestroy {
   currentSlide = 0;
   currentTime = '';
 
+  currentYear = new Date().getFullYear();
+
   slides: string[] = [
     'assets/login/slide1.jpg',
     'assets/login/slide2.jpg',

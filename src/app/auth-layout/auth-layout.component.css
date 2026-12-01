@@ -1,25 +1,26 @@
 
-/* ==============================================================
-   CREDICORE INTELLIGENT MANAGEMENT PLATFORM
-   PREMIUM AUTHENTICATION EXPERIENCE
-============================================================== */
+/* ============================================================
+   CREDICORE | PREMIUM AUTHENTICATION EXPERIENCE
+   Responsive enterprise layout
+============================================================ */
 
 :host {
   display: block;
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
 
   --cc-navy: #001b48;
   --cc-navy-deep: #07152d;
   --cc-blue: #1769c2;
   --cc-blue-light: #4da3ff;
   --cc-gold: #ffc107;
-  --cc-gold-light: #FFD54F;
+  --cc-gold-light: #ffd54f;
   --cc-white: #ffffff;
   --cc-muted: #d4deed;
 
-  --cc-glass: rgba(255, 255, 255, 0.12);
-  --cc-glass-border: rgba(255, 255, 255, 0.14);
+  --cc-glass: rgba(255, 255, 255, 0.10);
+  --cc-glass-border: rgba(255, 255, 255, 0.15);
 }
 
 :host,
@@ -27,13 +28,20 @@
   box-sizing: border-box;
 }
 
+/* ============================================================
+   MAIN LAYOUT
+============================================================ */
+
 .auth-wrapper {
   position: relative;
-  display: flex;
-  align-items: stretch;
+  isolation: isolate;
+
+  display: grid;
+  grid-template-columns: minmax(0, 54fr) minmax(420px, 46fr);
 
   width: 100%;
   min-height: 100vh;
+  min-height: 100dvh;
 
   overflow: hidden;
 
@@ -44,42 +52,40 @@
     Arial,
     sans-serif;
 
-  background:
-    linear-gradient(
-      135deg,
-      #001B48,
-      #002855,
-      #003B73
-    );
+  background: linear-gradient(
+    135deg,
+    #001b48 0%,
+    #002855 55%,
+    #003b73 100%
+  );
 }
 
-/* ==============================================================
-   LEFT PANEL
-============================================================== */
+/* ============================================================
+   LEFT BRANDING PANEL
+============================================================ */
 
 .left-panel {
   position: relative;
   isolation: isolate;
 
-  flex: 1.35;
-  min-width: 0;
-  min-height: 100vh;
-
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
 
-  justify-content: flex-start;
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
 
-  padding-bottom: 25px;
+  padding: 0;
 
   overflow: hidden;
 
-  color: #ffffff;
+  color: var(--cc-white);
 }
 
-/* ==============================================================
-   BACKGROUND SLIDER
-============================================================== */
+/* ============================================================
+   BACKGROUND IMAGE
+============================================================ */
 
 .slider {
   position: absolute;
@@ -90,21 +96,18 @@
 }
 
 .slider-image {
+  display: block;
+
   width: 100%;
   height: 100%;
 
   object-fit: cover;
   object-position: center;
 
-  opacity: 0.55;
+  opacity: 0.48;
 
-  animation: zoomImage 18s ease-in-out infinite alternate;
-  transition: opacity 1s ease;
+  animation: zoomImage 22s ease-in-out infinite alternate;
 }
-
-/* ==============================================================
-   ORIGINAL CREDICORE DARK OVERLAY
-============================================================== */
 
 .slider-overlay {
   position: absolute;
@@ -113,56 +116,65 @@
   background:
     linear-gradient(
       112deg,
-      rgba(0, 19, 51, 0.96) 0%,
-      rgba(0, 34, 78, 0.91) 48%,
-      rgba(0, 45, 91, 0.78) 100%
+      rgba(0, 19, 51, 0.97) 0%,
+      rgba(0, 34, 78, 0.92) 48%,
+      rgba(0, 45, 91, 0.84) 100%
     ),
     linear-gradient(
       to bottom,
-      rgba(0, 12, 35, 0.1),
+      rgba(0, 12, 35, 0.08),
       rgba(0, 12, 35, 0.45)
     );
 }
 
-/* ==============================================================
-   TOP BAR
-============================================================== */
+/* ============================================================
+   BRAND HEADER
+============================================================ */
 
 .left-top {
   position: relative;
-  z-index: 5;
+  z-index: 2;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  gap: 25px;
+  gap: 18px;
 
-  padding: 30px 48px 12px;
+  width: 100%;
+
+  padding:
+    clamp(22px, 3.2vh, 36px)
+    clamp(24px, 4vw, 58px)
+    12px;
 }
 
 .brand {
   display: flex;
   align-items: center;
-  gap: 15px;
+
+  gap: 13px;
 
   min-width: 0;
 }
 
 .brand img {
-  width: 57px;
-  height: 57px;
+  display: block;
 
-  flex-shrink: 0;
+  width: 49px;
+  height: 49px;
 
-  object-fit: cover;
+  flex: 0 0 49px;
 
-  border-radius: 50%;
+  object-fit: contain;
+
+  padding: 6px;
+
+  border-radius: 14px;
 
   background: #ffffff;
-  padding: 7px;
 
-  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.30);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
 }
 
 .brand-copy {
@@ -174,10 +186,10 @@
 
   color: #ffffff;
 
-  font-size: 25px;
+  font-size: 23px;
   font-weight: 750;
-  letter-spacing: 0.2px;
   line-height: 1.2;
+  letter-spacing: 0.1px;
 }
 
 .brand span {
@@ -185,224 +197,227 @@
 
   color: #c5d5eb;
 
-  font-size: 12px;
+  font-size: 11px;
   font-weight: 500;
-  letter-spacing: 0.45px;
+  letter-spacing: 0.35px;
 }
 
-/* ==============================================================
-   CLOCK
-============================================================== */
+/* ============================================================
+   LIVE CLOCK
+============================================================ */
 
 .clock {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 9px;
+
+  gap: 8px;
 
   flex-shrink: 0;
 
-  padding: 10px 17px;
+  padding: 9px 14px;
 
   color: #e7effa;
 
-  background: rgba(255, 255, 255, 0.12);
+  background: rgba(255, 255, 255, 0.10);
 
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  border-radius: 40px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 30px;
 
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 500;
 
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .clock i {
-  color: #FFD54F;
-  font-size: 15px;
+  color: var(--cc-gold-light);
+  font-size: 14px;
 }
 
-/* ==============================================================
+/* ============================================================
    HERO CONTENT
-============================================================== */
+============================================================ */
 
 .hero-content {
   position: relative;
-  z-index: 5;
+  z-index: 2;
 
   width: 100%;
   max-width: 760px;
 
-  margin: auto 0;
+  margin: auto;
 
-  padding: 42px 48px 28px;
+  padding:
+    clamp(24px, 4vh, 45px)
+    clamp(24px, 4vw, 58px);
+
+  animation: fadeUp 0.7s ease both;
 }
 
-/* ==============================================================
-   WELCOME BADGE
-============================================================== */
+/* ============================================================
+   INTRODUCTION BADGE
+============================================================ */
 
 .welcome-badge {
   display: inline-flex;
   align-items: center;
-  gap: 9px;
 
-  margin-bottom: 21px;
+  gap: 8px;
 
-  padding: 9px 17px;
+  margin-bottom: 19px;
+
+  padding: 8px 13px;
 
   color: #ffffff;
 
-  background: rgba(255, 255, 255, 0.13);
+  background: rgba(255, 255, 255, 0.11);
 
-  border: 1px solid rgba(255, 255, 255, 0.19);
-  border-radius: 50px;
+  border: 1px solid rgba(255, 255, 255, 0.17);
+  border-radius: 30px;
 
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 700;
-  letter-spacing: 0.9px;
+  letter-spacing: 0.8px;
   text-transform: uppercase;
 
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .welcome-badge i {
-  color: #FFD54F;
-  font-size: 15px;
+  color: var(--cc-gold-light);
+  font-size: 14px;
 }
 
-/* ==============================================================
-   MAIN HEADLINE
-============================================================== */
+/* ============================================================
+   HEADLINE
+============================================================ */
 
 .hero-content h1 {
-  margin: 0 0 17px;
+  max-width: 680px;
+
+  margin: 0 0 15px;
 
   color: #ffffff;
 
-  font-size: clamp(27px, 2.65vw, 37px);
-  font-weight: 750;
-  line-height: 1.22;
-  letter-spacing: -0.8px;
+  font-size: clamp(27px, 2.7vw, 39px);
+  font-weight: 760;
+  line-height: 1.19;
+  letter-spacing: -0.9px;
 
-  text-shadow: 0 8px 25px rgba(0, 0, 0, 0.30);
+  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.22);
 }
 
 .hero-content h1 span {
-  color: #76baff;
+  color: #79baff;
 }
 
-/* ==============================================================
-   HERO DESCRIPTION
-============================================================== */
+/* ============================================================
+   DESCRIPTION
+============================================================ */
 
 .hero-description {
-  max-width: 610px;
+  max-width: 550px;
 
-  margin: 0 0 27px;
+  margin: 0 0 23px;
 
   color: #d0dced;
 
-  font-size: 15px;
+  font-size: 13px;
   font-weight: 400;
-  line-height: 1.75;
+  line-height: 1.7;
 }
 
-/* ==============================================================
-   FEATURE CARDS
-============================================================== */
+/* ============================================================
+   PLATFORM FEATURE CARDS
+============================================================ */
 
 .features {
   display: grid;
-
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  gap: 14px;
+  gap: 12px;
 
   width: 100%;
-  max-width: 690px;
+  max-width: 680px;
 }
 
 .feature-card {
-  position: relative;
-
   display: flex;
   align-items: center;
 
+  gap: 11px;
+
   min-width: 0;
-  min-height: 112px;
+  min-height: 100px;
 
-  gap: 13px;
+  padding: 14px 13px;
 
-  padding: 18px 16px;
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.14),
+    rgba(255, 255, 255, 0.065)
+  );
 
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.15),
-      rgba(255, 255, 255, 0.075)
-    );
-
-  border: 1px solid rgba(255, 255, 255, 0.19);
-  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  border-radius: 13px;
 
   transition:
-    background 0.3s ease,
-    border-color 0.3s ease,
-    transform 0.3s ease,
-    box-shadow 0.3s ease;
+    transform 0.25s ease,
+    background 0.25s ease,
+    border-color 0.25s ease,
+    box-shadow 0.25s ease;
 
-  backdrop-filter: blur(15px);
-  -webkit-backdrop-filter: blur(15px);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 .feature-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-3px);
 
-  background:
-    linear-gradient(
-      145deg,
-      rgba(255, 255, 255, 0.20),
-      rgba(255, 255, 255, 0.11)
-    );
+  background: rgba(255, 255, 255, 0.17);
 
-  border-color: rgba(255, 255, 255, 0.32);
+  border-color: rgba(255, 255, 255, 0.29);
 
-  box-shadow: 0 15px 35px rgba(0, 0, 0, 0.20);
+  box-shadow: 0 12px 25px rgba(0, 0, 0, 0.16);
 }
 
-/* FEATURE ICON CONTAINER */
+/* Feature icon */
 
 .feature-icon {
   display: flex;
   align-items: center;
   justify-content: center;
 
-  width: 45px;
-  height: 45px;
+  width: 42px;
+  height: 42px;
 
-  flex: 0 0 45px;
+  flex: 0 0 42px;
 
-  border-radius: 13px;
+  border-radius: 12px;
 
-  font-size: 21px;
+  font-size: 19px;
 }
 
 .property-icon {
   color: #a9d5ff;
-  background: rgba(77, 163, 255, 0.17);
-  border: 1px solid rgba(77, 163, 255, 0.20);
+
+  background: rgba(77, 163, 255, 0.16);
+
+  border: 1px solid rgba(77, 163, 255, 0.22);
 }
 
 .credit-icon {
   color: #ffda70;
-  background: rgba(255, 193, 7, 0.14);
-  border: 1px solid rgba(255, 193, 7, 0.19);
+
+  background: rgba(255, 193, 7, 0.13);
+
+  border: 1px solid rgba(255, 193, 7, 0.20);
 }
 
-/* FEATURE TEXT */
+/* Feature text */
 
 .feature-copy {
   flex: 1;
@@ -410,13 +425,13 @@
 }
 
 .feature-copy h5 {
-  margin: 0 0 6px;
+  margin: 0 0 5px;
 
   color: #ffffff;
 
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.35;
 }
 
 .feature-copy small {
@@ -424,115 +439,122 @@
 
   color: #d4deed;
 
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.5;
 }
 
-/* FEATURE ARROW */
-
 .feature-arrow {
+  flex: 0 0 auto;
   align-self: flex-start;
 
-  flex-shrink: 0;
+  color: rgba(255, 255, 255, 0.62);
 
-  margin-left: 2px;
-
-  color: rgba(255, 255, 255, 0.60);
-
-  font-size: 13px;
+  font-size: 12px;
 
   transition:
-    color 0.3s ease,
-    transform 0.3s ease;
+    color 0.25s ease,
+    transform 0.25s ease;
 }
 
 .feature-card:hover .feature-arrow {
-  color: #FFD54F;
+  color: var(--cc-gold-light);
   transform: translate(2px, -2px);
 }
 
-/* ==============================================================
+/* ============================================================
    PLATFORM ASSURANCE
-============================================================== */
+============================================================ */
 
 .platform-assurance {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
 
-  gap: 13px 23px;
+  gap: 11px 19px;
 
-  margin-top: 23px;
+  margin-top: 19px;
 }
 
 .platform-assurance span {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+
+  gap: 6px;
 
   color: #d8e4f3;
 
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 .platform-assurance i {
-  color: #FFD54F;
-  font-size: 14px;
+  color: var(--cc-gold-light);
+  font-size: 13px;
 }
 
-/* ==============================================================
-   LEFT FOOTER
-============================================================== */
+/* ============================================================
+   FOOTER
+============================================================ */
 
 .left-footer {
   position: relative;
-  z-index: 5;
+  z-index: 2;
 
-  padding: 12px 48px 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+
+  flex-wrap: wrap;
+
+  gap: 8px 15px;
+
+  padding:
+    13px
+    clamp(24px, 4vw, 58px)
+    clamp(17px, 2.5vh, 25px);
 
   color: #b6c6dc;
 
-  font-size: 11px;
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
+
+  font-size: 10px;
   font-weight: 400;
-  letter-spacing: 0.2px;
+  letter-spacing: 0.15px;
 }
 
+.footer-caption {
+  color: #8fa8c8;
+}
 
-/* ==============================================================
+/* ============================================================
    RIGHT AUTHENTICATION PANEL
-   RESPONSIVE CONTENT-FITTED LAYOUT
-============================================================== */
+============================================================ */
 
 .right-panel {
   position: relative;
-  z-index: 2;
-
-  /* Controlled desktop width */
-  flex: 0 0 clamp(380px, 40%, 560px);
-  width: clamp(380px, 40%, 560px);
-
-  min-width: 0;
-  min-height: 100vh;
+  z-index: 3;
 
   display: flex;
   align-items: center;
   justify-content: center;
 
-  padding: clamp(24px, 3vw, 46px);
+  min-width: 0;
+  min-height: 100vh;
+  min-height: 100dvh;
+
+  padding: clamp(24px, 3.5vw, 48px);
 
   color: #ffffff;
 
-  /* Preserve original translucent dark panel */
-  background:
-    linear-gradient(
-      140deg,
-      rgba(255, 255, 255, 0.05),
-      rgba(255, 255, 255, 0.02)
-    );
+  background: linear-gradient(
+    145deg,
+    rgba(255, 255, 255, 0.065),
+    rgba(255, 255, 255, 0.018)
+  );
 
-  border-left: 1px solid rgba(255, 255, 255, 0.10);
+  border-left: 1px solid rgba(255, 255, 255, 0.11);
 
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
@@ -541,48 +563,191 @@
   overflow-y: auto;
 }
 
+/* Content wrapper */
+
+.auth-content {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 100%;
+  max-width: 440px;
+  min-width: 0;
+
+  margin: auto;
+}
+
 /*
- Angular inserts the routed component beside router-outlet.
- This rule sizes the actual routed component host.
+ Angular places the routed component host beside router-outlet.
+ Target the actual routed component, not the router-outlet itself.
 */
 
-:host ::ng-deep .right-panel > router-outlet + * {
+:host ::ng-deep .auth-content > router-outlet + * {
   display: block;
 
   width: 100%;
-  max-width: 460px;
+  max-width: 440px;
   min-width: 0;
 
   margin: 0 auto;
 }
 
-/* Prevent routed content from exceeding panel width */
+/* Ensure routed component does not exceed available width */
 
-:host ::ng-deep .right-panel > router-outlet + * * {
+:host ::ng-deep .auth-content > router-outlet + * * {
   box-sizing: border-box;
+  max-width: 100%;
 }
 
-/* ==============================================================
-   RESPONSIVE RIGHT PANEL
-============================================================== */
+/* ============================================================
+   AUTHENTICATION FORM ELEMENTS
+   Existing login component selectors retained
+============================================================ */
 
-@media (max-width: 1200px) {
+:host ::ng-deep .auth-content .login-container,
+:host ::ng-deep .auth-content .login-card,
+:host ::ng-deep .auth-content .auth-container,
+:host ::ng-deep .auth-content .auth-card,
+:host ::ng-deep .auth-content .login-form {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+
+:host ::ng-deep .auth-content .input-group-custom {
+  display: flex;
+  width: 100%;
+  min-width: 0;
+}
+
+:host ::ng-deep .auth-content .input-box {
+  display: flex;
+  align-items: center;
+
+  width: 100%;
+  min-width: 0;
+  height: 56px;
+
+  overflow: hidden;
+}
+
+:host ::ng-deep .auth-content .input-box input {
+  flex: 1 1 auto;
+
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+
+:host ::ng-deep .auth-content .password-btn {
+  flex: 0 0 auto;
+}
+
+:host ::ng-deep .auth-content .login-btn {
+  width: 100%;
+  max-width: 100%;
+}
+
+:host ::ng-deep .auth-content .otp-section {
+  width: 100%;
+  min-width: 0;
+}
+
+:host ::ng-deep .auth-content .otp-input {
+  max-width: 100%;
+}
+
+:host ::ng-deep .auth-content .error-box,
+:host ::ng-deep .auth-content .success-section,
+:host ::ng-deep .auth-content .loader-card {
+  width: 100%;
+  max-width: 100%;
+}
+
+/* ============================================================
+   LARGE DESKTOP
+============================================================ */
+
+@media (min-width: 1600px) {
+  .auth-wrapper {
+    grid-template-columns: minmax(0, 56fr) minmax(460px, 44fr);
+  }
+
+  .hero-content {
+    max-width: 790px;
+  }
+
   .right-panel {
-    flex-basis: 42%;
-    width: 42%;
-
-    padding: 30px 24px;
-  }
-
-  :host ::ng-deep .right-panel > router-outlet + * {
-    max-width: 440px;
+    padding: 50px;
   }
 }
+
+/* ============================================================
+   STANDARD LAPTOPS
+============================================================ */
+
+@media (max-width: 1250px) and (min-width: 993px) {
+  .auth-wrapper {
+    grid-template-columns: minmax(0, 52fr) minmax(390px, 48fr);
+  }
+
+  .left-top,
+  .hero-content,
+  .left-footer {
+    padding-left: 30px;
+    padding-right: 30px;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(26px, 2.7vw, 33px);
+  }
+
+  .features {
+    gap: 9px;
+  }
+
+  .feature-card {
+    gap: 9px;
+    padding: 12px 10px;
+  }
+
+  .feature-icon {
+    width: 37px;
+    height: 37px;
+    flex-basis: 37px;
+    font-size: 17px;
+  }
+
+  .feature-copy h5 {
+    font-size: 11px;
+  }
+
+  .feature-copy small {
+    font-size: 9px;
+  }
+
+  .platform-assurance {
+    gap: 9px 12px;
+  }
+
+  .platform-assurance span {
+    font-size: 9px;
+  }
+
+  .right-panel {
+    padding: 28px;
+  }
+}
+
+/* ============================================================
+   TABLETS
+============================================================ */
 
 @media (max-width: 992px) {
   .auth-wrapper {
     display: block;
     min-height: 100vh;
+    min-height: 100dvh;
   }
 
   .left-panel {
@@ -596,119 +761,179 @@
     min-height: 100vh;
     min-height: 100dvh;
 
-    padding: 35px 24px;
-
-    align-items: center;
-    justify-content: center;
+    padding: 35px 25px;
 
     border-left: none;
 
-    /* Retain original CrediCore dark background */
-    background:
-      linear-gradient(
-        135deg,
-        #001B48,
-        #002855,
-        #003B73
-      );
+    background: linear-gradient(
+      135deg,
+      #001b48,
+      #002855,
+      #003b73
+    );
 
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
 
-  :host ::ng-deep .right-panel > router-outlet + * {
-    width: 100%;
-    max-width: 460px;
+  .auth-content {
+    max-width: 450px;
+  }
+
+  :host ::ng-deep .auth-content > router-outlet + * {
+    max-width: 450px;
   }
 }
+
+/* ============================================================
+   MOBILE
+============================================================ */
 
 @media (max-width: 576px) {
   .right-panel {
-    min-height: 100vh;
-    min-height: 100dvh;
-
-    padding: 25px 16px;
-    align-items: center;
+    padding: 25px 17px;
   }
 
-  :host ::ng-deep .right-panel > router-outlet + * {
+  .auth-content {
     max-width: 100%;
   }
+
+  :host ::ng-deep .auth-content > router-outlet + * {
+    max-width: 100%;
+  }
+
+  :host ::ng-deep .auth-content .input-box {
+    height: 53px;
+  }
+
+  :host ::ng-deep .auth-content .login-btn {
+    min-height: 52px;
+  }
+
+  :host ::ng-deep .auth-content .login-options {
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  :host ::ng-deep .auth-content .otp-input {
+    height: 55px;
+    font-size: 20px;
+  }
+
+  :host ::ng-deep .auth-content .loader-card {
+    padding: 25px 18px;
+  }
 }
 
+/* ============================================================
+   SHORT DESKTOP SCREENS
+   Keep the entire branding panel compact
+============================================================ */
 
-/* ==============================================================
-   STATISTICS - RETAINED FOR EXISTING USE
-============================================================== */
+@media (max-height: 760px) and (min-width: 993px) {
+  .left-top {
+    padding-top: 17px;
+  }
 
-.statistics {
-  position: relative;
-  z-index: 5;
+  .brand img {
+    width: 43px;
+    height: 43px;
+    flex-basis: 43px;
+  }
 
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  .brand h3 {
+    font-size: 21px;
+  }
 
-  gap: 20px;
+  .hero-content {
+    padding-top: 15px;
+    padding-bottom: 15px;
+  }
 
-  margin: 0 48px 35px;
+  .welcome-badge {
+    margin-bottom: 12px;
+    padding: 7px 11px;
+  }
+
+  .hero-content h1 {
+    font-size: clamp(25px, 2.5vw, 33px);
+    margin-bottom: 10px;
+  }
+
+  .hero-description {
+    margin-bottom: 15px;
+    font-size: 12px;
+    line-height: 1.55;
+  }
+
+  .feature-card {
+    min-height: 82px;
+    padding: 10px;
+  }
+
+  .feature-icon {
+    width: 37px;
+    height: 37px;
+    flex-basis: 37px;
+  }
+
+  .platform-assurance {
+    margin-top: 13px;
+  }
+
+  .left-footer {
+    padding-top: 9px;
+    padding-bottom: 12px;
+  }
 }
 
-.stat {
-  text-align: center;
+/* Very short desktop displays */
 
-  padding: 25px 16px;
+@media (max-height: 620px) and (min-width: 993px) {
+  .hero-content {
+    padding-top: 8px;
+    padding-bottom: 8px;
+  }
 
-  border-radius: 20px;
+  .hero-content h1 {
+    font-size: 26px;
+  }
 
-  background: rgba(255, 255, 255, 0.13);
+  .hero-description {
+    margin-bottom: 10px;
+  }
 
-  border: 1px solid rgba(255, 255, 255, 0.12);
+  .feature-card {
+    min-height: 72px;
+  }
 
-  backdrop-filter: blur(18px);
+  .platform-assurance {
+    margin-top: 9px;
+  }
 
-  transition: 0.35s;
+  .left-footer {
+    font-size: 9px;
+  }
 }
 
-.stat:hover {
-  transform: translateY(-5px);
-}
-
-.stat h2 {
-  font-size: 32px;
-
-  color: #FFD54F;
-
-  margin-bottom: 8px;
-}
-
-.stat span {
-  color: #d4deed;
-
-  font-size: 13px;
-}
-
-/* ==============================================================
+/* ============================================================
    ANIMATIONS
-============================================================== */
+============================================================ */
 
 @keyframes zoomImage {
-  0% {
+  from {
     transform: scale(1);
   }
 
-  50% {
-    transform: scale(1.06);
-  }
-
-  100% {
-    transform: scale(1.12);
+  to {
+    transform: scale(1.09);
   }
 }
 
 @keyframes fadeUp {
   from {
     opacity: 0;
-    transform: translateY(25px);
+    transform: translateY(12px);
   }
 
   to {
@@ -717,38 +942,20 @@
   }
 }
 
-@keyframes cardFloat {
-  0% {
-    transform: translateY(0);
-  }
-
-  50% {
-    transform: translateY(-4px);
-  }
-
-  100% {
-    transform: translateY(0);
-  }
-}
-
-.animate-slide {
-  animation: fadeUp 0.8s ease;
-}
-
-/* ==============================================================
+/* ============================================================
    SCROLLBAR
-============================================================== */
+============================================================ */
 
 .auth-wrapper ::-webkit-scrollbar {
-  width: 7px;
+  width: 6px;
 }
 
 .auth-wrapper ::-webkit-scrollbar-track {
-  background: #001b48;
+  background: rgba(0, 27, 72, 0.5);
 }
 
 .auth-wrapper ::-webkit-scrollbar-thumb {
-  background: #4da3ff;
+  background: rgba(77, 163, 255, 0.65);
   border-radius: 20px;
 }
 
@@ -756,245 +963,25 @@
   background: #6fb6ff;
 }
 
-/* ==============================================================
+/* ============================================================
    TEXT SELECTION
-============================================================== */
+============================================================ */
 
 .auth-wrapper ::selection {
-  background: #FFD54F;
+  background: #ffd54f;
   color: #002855;
 }
 
-/* ==============================================================
-   RESPONSIVE DESIGN
-============================================================== */
+/* ============================================================
+   ACCESSIBILITY
+============================================================ */
 
-/* Medium desktop and smaller laptops */
-
-@media (max-width: 1400px) {
-  .left-top {
-    padding-left: 38px;
-    padding-right: 38px;
-  }
-
-  .hero-content {
-    padding-left: 38px;
-    padding-right: 38px;
-  }
-
-  .left-footer {
-    padding-left: 38px;
-    padding-right: 38px;
-  }
-
-  .feature-card {
-    padding: 15px 13px;
-  }
-
-  .feature-icon {
-    width: 42px;
-    height: 42px;
-    flex-basis: 42px;
-  }
-
-  .feature-copy h5 {
-    font-size: 12px;
-  }
-
-  .feature-copy small {
-    font-size: 10px;
+@media (prefers-reduced-motion: reduce) {
+  .slider-image,
+  .hero-content,
+  .feature-card,
+  .feature-arrow {
+    animation: none !important;
+    transition: none !important;
   }
 }
-
-/* Smaller desktop screens */
-
-@media (max-width: 1200px) {
-  .auth-wrapper {
-    min-height: 100vh;
-  }
-
-  .left-panel {
-    flex: 1.15;
-  }
-
-  .right-panel {
-    flex: 0.95;
-    padding: 35px 27px;
-  }
-
-  .hero-content {
-    padding-top: 35px;
-  }
-
-  .hero-content h1 {
-    font-size: clamp(26px, 3vw, 34px);
-  }
-
-  .hero-description {
-    font-size: 14px;
-  }
-
-  .features {
-    grid-template-columns: 1fr;
-    max-width: 530px;
-    gap: 11px;
-  }
-
-  .feature-card {
-    min-height: 88px;
-  }
-
-  .feature-copy h5 {
-    font-size: 13px;
-  }
-
-  .feature-copy small {
-    font-size: 11px;
-  }
-
-  .platform-assurance {
-    gap: 10px 15px;
-  }
-
-  .statistics {
-    display: none;
-  }
-}
-
-/* Tablet and mobile */
-
-@media (max-width: 992px) {
-  .auth-wrapper {
-    display: block;
-  }
-
-  .left-panel {
-    display: none;
-  }
-
-  .right-panel {
-    width: 100%;
-    min-height: 100vh;
-
-    padding: 40px 28px;
-
-    align-items: center;
-    justify-content: center;
-
-    border-left: none;
-
-    /* Retain original dark authentication background */
-    background:
-      linear-gradient(
-        135deg,
-        #001B48,
-        #002855,
-        #003B73
-      );
-  }
-
-  .right-panel > * {
-    max-width: 510px;
-  }
-}
-
-/* Mobile */
-
-@media (max-width: 768px) {
-  .right-panel {
-    min-height: 100vh;
-    padding: 30px 22px;
-  }
-
-  .login-logo {
-    width: 85px;
-    height: 85px;
-  }
-
-  .logo-section h2 {
-    font-size: 28px;
-  }
-
-  .input-box {
-    height: 55px;
-  }
-
-  .login-btn {
-    min-height: 55px;
-  }
-
-  .otp-input {
-    height: 62px;
-  }
-}
-
-/* Small mobile screens */
-
-@media (max-width: 576px) {
-  .right-panel {
-    padding: 25px 17px;
-  }
-
-  .login-options {
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 14px;
-  }
-
-  .logo-section h2 {
-    font-size: 25px;
-  }
-
-  .logo-section p {
-    font-size: 13px;
-  }
-
-  .otp-input {
-    font-size: 22px;
-    letter-spacing: 8px;
-  }
-
-  .loader-card {
-    padding: 28px 22px;
-  }
-}
-
-/* Very short screens */
-
-@media (max-height: 650px) and (min-width: 993px) {
-  .left-top {
-    padding-top: 18px;
-  }
-
-  .hero-content {
-    padding-top: 20px;
-    padding-bottom: 15px;
-  }
-
-  .hero-content h1 {
-    font-size: 29px;
-    margin-bottom: 12px;
-  }
-
-  .hero-description {
-    margin-bottom: 17px;
-    line-height: 1.55;
-  }
-
-  .feature-card {
-    min-height: 82px;
-    padding: 12px;
-  }
-
-  .platform-assurance {
-    margin-top: 14px;
-  }
-
-  .left-footer {
-    padding-top: 5px;
-  }
-}
-
-/* ==============================================================
-   END - CREDICORE AUTHENTICATION STYLES
-============================================================== */

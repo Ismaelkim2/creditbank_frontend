@@ -10,14 +10,13 @@
   min-height: 100vh;
   min-height: 100dvh;
 
-  --cc-navy: #001b48;
-  --cc-navy-deep: #07152d;
-  --cc-blue: #1769c2;
-  --cc-blue-light: #65b2ff;
-  --cc-gold: #ffc107;
-  --cc-gold-light: #ffd54f;
+  --cc-navy: #061b3b;
+  --cc-navy-deep: #031329;
+  --cc-blue: #287bd0;
+  --cc-blue-light: #83c2ff;
+  --cc-gold: #f5c451;
   --cc-white: #ffffff;
-  --cc-muted: #d4deed;
+  --cc-muted: #c4d3e7;
   --cc-border: rgba(255, 255, 255, 0.13);
 }
 
@@ -27,7 +26,7 @@
 }
 
 /* ============================================================
-   MAIN PAGE STRUCTURE
+   PAGE STRUCTURE
 ============================================================ */
 
 .auth-wrapper {
@@ -35,7 +34,7 @@
   isolation: isolate;
 
   display: grid;
-  grid-template-columns: minmax(0, 53%) minmax(420px, 47%);
+  grid-template-columns: minmax(0, 1.04fr) minmax(400px, 0.96fr);
 
   width: 100%;
   min-height: 100vh;
@@ -52,9 +51,9 @@
 
   background: linear-gradient(
     135deg,
-    #001b48 0%,
-    #002855 55%,
-    #003b73 100%
+    #061b3b,
+    #082d57 58%,
+    #0a3c70
   );
 }
 
@@ -66,16 +65,16 @@
   position: relative;
   isolation: isolate;
 
-  display: flex;
-  flex-direction: column;
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
 
   min-width: 0;
   min-height: 100vh;
   min-height: 100dvh;
 
-  color: #ffffff;
-
   overflow: hidden;
+
+  color: var(--cc-white);
 }
 
 /* ============================================================
@@ -92,16 +91,15 @@
 
 .slider-image {
   display: block;
-
   width: 100%;
   height: 100%;
 
   object-fit: cover;
   object-position: center;
 
-  opacity: 0.48;
+  opacity: 0.42;
 
-  animation: cc-image-zoom 24s ease-in-out infinite alternate;
+  animation: cc-image-zoom 26s ease-in-out infinite alternate;
 }
 
 .slider-overlay {
@@ -109,16 +107,21 @@
   inset: 0;
 
   background:
+    radial-gradient(
+      ellipse at 15% 45%,
+      rgba(29, 104, 181, 0.22),
+      transparent 55%
+    ),
     linear-gradient(
-      112deg,
-      rgba(0, 19, 51, 0.97) 0%,
-      rgba(0, 34, 78, 0.92) 48%,
-      rgba(0, 45, 91, 0.84) 100%
+      115deg,
+      rgba(2, 17, 40, 0.97) 0%,
+      rgba(4, 29, 63, 0.93) 52%,
+      rgba(3, 39, 77, 0.88) 100%
     ),
     linear-gradient(
       to bottom,
-      rgba(0, 12, 35, 0.08),
-      rgba(0, 12, 35, 0.42)
+      rgba(2, 13, 32, 0.12),
+      rgba(2, 13, 32, 0.40)
     );
 }
 
@@ -134,37 +137,46 @@
   align-items: center;
   justify-content: space-between;
 
-  gap: 10px;
+  gap: 16px;
 
-  padding: 27px clamp(26px, 3.4vw, 48px) 0;
+  padding: 25px clamp(25px, 3.1vw, 48px) 0;
 }
 
 .brand {
   display: flex;
   align-items: center;
-
-  gap: 11px;
+  gap: 12px;
 
   min-width: 0;
 }
 
-.brand img {
-  display: block;
+.brand-logo {
+  display: grid;
+  place-items: center;
 
-  width: 46px;
-  height: 46px;
-
-  flex: 0 0 46px;
-
-  object-fit: contain;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
 
   padding: 5px;
 
-  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.55);
+  border-radius: 13px;
 
   background: #ffffff;
 
-  box-shadow: 0 5px 18px rgba(0, 0, 0, 0.20);
+  box-shadow:
+    0 6px 20px rgba(0, 0, 0, 0.20),
+    0 0 0 4px rgba(255, 255, 255, 0.045);
+}
+
+.brand-logo img {
+  display: block;
+
+  width: 100%;
+  height: 100%;
+
+  object-fit: contain;
 }
 
 .brand-copy {
@@ -176,18 +188,18 @@
 
   color: #ffffff;
 
-  font-size: 21px;
-  font-weight: 750;
-  line-height: 1.2;
-  letter-spacing: 0.1px;
+  font-size: 22px;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.45px;
 }
 
-.brand span {
+.brand-copy > span {
   display: block;
 
-  margin-top: 3px;
+  margin-top: 4px;
 
-  color: #c5d5eb;
+  color: #c1d3e9;
 
   font-size: 10px;
   font-weight: 500;
@@ -202,50 +214,56 @@
 .clock {
   display: inline-flex;
   align-items: center;
-
+  justify-content: center;
   gap: 8px;
 
   flex-shrink: 0;
 
   padding: 8px 13px;
 
-  color: #e7effa;
+  color: #e6effa;
 
-  background: rgba(255, 255, 255, 0.09);
+  background: rgba(255, 255, 255, 0.075);
 
   border: 1px solid rgba(255, 255, 255, 0.14);
   border-radius: 30px;
 
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
 
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
 }
 
 .clock i {
-  color: var(--cc-gold-light);
+  color: var(--cc-gold);
   font-size: 13px;
 }
 
 /* ============================================================
    HERO CONTENT
+
+   IMPORTANT:
+   No vertical auto-centering.
+   This prevents the welcome badge being pushed down.
 ============================================================ */
 
 .hero-content {
   position: relative;
   z-index: 2;
 
-  width: 100%;
-  max-width: 750px;
+  align-self: center;
 
-  margin: auto 0;
+  width: 100%;
+  max-width: 760px;
+
+  margin: 0;
 
   padding:
-    clamp(25px, 4vh, 42px)
-    clamp(26px, 3.4vw, 48px);
+    clamp(18px, 2.7vh, 29px)
+    clamp(25px, 3.1vw, 48px);
 
-  animation: cc-fade-up 0.7s ease both;
+  animation: cc-fade-up 0.65s ease both;
 }
 
 /* ============================================================
@@ -255,25 +273,24 @@
 .welcome-badge {
   display: inline-flex;
   align-items: center;
-
   gap: 9px;
 
   width: fit-content;
 
-  margin: 0 0 16px;
+  margin: 0 0 15px;
 
   padding: 7px 12px;
 
-  color: #e8f2ff;
+  color: #eaf4ff;
 
-  background: rgba(255, 255, 255, 0.085);
+  background: rgba(255, 255, 255, 0.075);
 
   border: 1px solid rgba(255, 255, 255, 0.15);
   border-radius: 30px;
 
-  font-size: 10px;
-  font-weight: 650;
-  letter-spacing: 0.65px;
+  font-size: 9px;
+  font-weight: 750;
+  letter-spacing: 0.9px;
   text-transform: uppercase;
 
   backdrop-filter: blur(10px);
@@ -281,16 +298,27 @@
 }
 
 .badge-indicator {
+  position: relative;
+
   width: 7px;
   height: 7px;
-
   flex: 0 0 7px;
 
   border-radius: 50%;
 
-  background: var(--cc-gold-light);
+  background: var(--cc-gold);
 
-  box-shadow: 0 0 10px rgba(255, 213, 79, 0.65);
+  box-shadow: 0 0 12px rgba(245, 196, 81, 0.75);
+}
+
+.badge-indicator::after {
+  content: "";
+
+  position: absolute;
+  inset: -4px;
+
+  border: 1px solid rgba(245, 196, 81, 0.4);
+  border-radius: 50%;
 }
 
 /* ============================================================
@@ -299,15 +327,21 @@
 
 .hero-content h1 {
   max-width: 680px;
-  color: #ffffff;
-  font-size: clamp(29px, 2.75vw, 40px);
-  font-weight: 760;
 
-  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.24);
+  margin: 0 0 12px;
+
+  color: #ffffff;
+
+  font-size: clamp(29px, 2.65vw, 40px);
+  font-weight: 800;
+  line-height: 1.16;
+  letter-spacing: -1.1px;
+
+  text-shadow: 0 5px 20px rgba(0, 0, 0, 0.22);
 }
 
 .hero-content h1 span {
-  color: #78baff;
+  color: #86c3ff;
 }
 
 /* ============================================================
@@ -315,15 +349,15 @@
 ============================================================ */
 
 .hero-description {
-  max-width: 540px;
+  max-width: 530px;
 
-  margin: 0 0 23px;
+  margin: 0 0 21px;
 
-  color: #d0dced;
+  color: #c7d7ea;
 
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 400;
-  line-height: 1.65;
+  line-height: 1.7;
 }
 
 /* ============================================================
@@ -332,13 +366,12 @@
 
 .features {
   display: grid;
-
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  gap: 13px;
+  gap: 14px;
 
   width: 100%;
-  max-width: 670px;
+  max-width: 690px;
 }
 
 /* ============================================================
@@ -346,77 +379,117 @@
 ============================================================ */
 
 .feature-card {
+  --feature-accent: #78baff;
+  --feature-glow: rgba(53, 143, 232, 0.17);
+
   position: relative;
+  isolation: isolate;
 
   display: flex;
   flex-direction: column;
 
   min-width: 0;
-  min-height: 168px;
+  min-height: 185px;
 
-  padding: 16px 16px 13px;
+  padding: 17px 17px 13px;
 
   overflow: hidden;
 
   background:
     linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.135),
-      rgba(255, 255, 255, 0.055)
+      rgba(255, 255, 255, 0.125),
+      rgba(255, 255, 255, 0.045)
     );
 
   border: 1px solid rgba(255, 255, 255, 0.17);
-  border-radius: 15px;
+  border-radius: 16px;
 
   box-shadow:
-    0 8px 25px rgba(0, 0, 0, 0.10),
-    inset 0 1px 0 rgba(255, 255, 255, 0.06);
+    0 12px 28px rgba(0, 0, 0, 0.15),
+    inset 0 1px 0 rgba(255, 255, 255, 0.09);
 
-  backdrop-filter: blur(13px);
-  -webkit-backdrop-filter: blur(13px);
+  backdrop-filter: blur(15px);
+  -webkit-backdrop-filter: blur(15px);
 
   transition:
-    transform 0.25s ease,
-    border-color 0.25s ease,
-    background 0.25s ease,
-    box-shadow 0.25s ease;
+    transform 0.28s ease,
+    border-color 0.28s ease,
+    background 0.28s ease,
+    box-shadow 0.28s ease;
 }
 
 .feature-card::before {
   content: "";
 
   position: absolute;
+  z-index: -1;
+
   top: 0;
-  left: 16px;
+  left: 0;
 
-  width: 38px;
-  height: 2px;
+  width: 100%;
+  height: 3px;
 
-  border-radius: 0 0 4px 4px;
-
-  background: var(--cc-blue-light);
+  background: linear-gradient(
+    90deg,
+    var(--feature-accent),
+    transparent 85%
+  );
 }
 
-.credit-card::before {
-  background: var(--cc-gold-light);
+.feature-card::after {
+  content: "";
+
+  position: absolute;
+  z-index: -1;
+
+  top: -65px;
+  right: -65px;
+
+  width: 150px;
+  height: 150px;
+
+  border-radius: 50%;
+
+  background: var(--feature-glow);
+  filter: blur(15px);
+
+  pointer-events: none;
 }
 
 .feature-card:hover {
-  transform: translateY(-4px);
+  transform: translateY(-5px);
 
-  border-color: rgba(255, 255, 255, 0.29);
+  border-color: rgba(255, 255, 255, 0.32);
 
   background:
     linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.18),
-      rgba(255, 255, 255, 0.085)
+      rgba(255, 255, 255, 0.17),
+      rgba(255, 255, 255, 0.075)
     );
 
-  box-shadow: 0 14px 30px rgba(0, 0, 0, 0.18);
+  box-shadow:
+    0 18px 36px rgba(0, 0, 0, 0.23),
+    inset 0 1px 0 rgba(255, 255, 255, 0.13);
 }
 
-/* Feature top row */
+/* Property card accent */
+
+.property-card {
+  --feature-accent: #79bcff;
+  --feature-glow: rgba(53, 143, 232, 0.20);
+}
+
+/* Credit card accent */
+
+.credit-card {
+  --feature-accent: #f5ca68;
+  --feature-glow: rgba(245, 196, 81, 0.17);
+}
+
+/* Feature top */
 
 .feature-top {
   display: flex;
@@ -427,113 +500,155 @@
 }
 
 .feature-icon {
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  position: relative;
 
-  width: 43px;
-  height: 43px;
+  display: grid;
+  place-items: center;
+
+  width: 45px;
+  height: 45px;
 
   border-radius: 13px;
 
-  font-size: 19px;
+  font-size: 20px;
+
+  transition:
+    transform 0.28s ease,
+    box-shadow 0.28s ease;
+}
+
+.feature-card:hover .feature-icon {
+  transform: translateY(-2px) scale(1.04);
 }
 
 .property-icon {
-  color: #a9d5ff;
+  color: #b7dcff;
 
-  background: rgba(77, 163, 255, 0.16);
+  background: linear-gradient(
+    145deg,
+    rgba(74, 161, 242, 0.27),
+    rgba(34, 105, 180, 0.13)
+  );
 
-  border: 1px solid rgba(77, 163, 255, 0.25);
+  border: 1px solid rgba(121, 188, 255, 0.34);
 
-  box-shadow: 0 5px 15px rgba(23, 105, 194, 0.13);
+  box-shadow:
+    0 5px 17px rgba(30, 112, 196, 0.17),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .credit-icon {
-  color: #ffda70;
+  color: #ffe19a;
 
-  background: rgba(255, 193, 7, 0.13);
+  background: linear-gradient(
+    145deg,
+    rgba(245, 196, 81, 0.25),
+    rgba(190, 135, 26, 0.12)
+  );
 
-  border: 1px solid rgba(255, 193, 7, 0.23);
+  border: 1px solid rgba(245, 196, 81, 0.34);
 
-  box-shadow: 0 5px 15px rgba(255, 193, 7, 0.08);
+  box-shadow:
+    0 5px 17px rgba(190, 135, 26, 0.13),
+    inset 0 1px 0 rgba(255, 255, 255, 0.12);
 }
 
 .feature-number {
-  color: rgba(255, 255, 255, 0.42);
+  color: rgba(255, 255, 255, 0.38);
 
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: 1px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
 }
 
-/* Feature description */
+/* Feature copy */
 
 .feature-copy {
   flex: 1;
   min-width: 0;
 }
 
+.feature-eyebrow {
+  display: block;
+
+  margin-bottom: 5px;
+
+  color: var(--feature-accent);
+
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.05px;
+  line-height: 1.3;
+}
+
 .feature-copy h5 {
-  margin: 0 0 6px;
+  margin: 0 0 7px;
 
   color: #ffffff;
 
-  font-size: 13px;
-  font-weight: 700;
+  font-size: 14px;
+  font-weight: 750;
   line-height: 1.35;
-  letter-spacing: 0.05px;
+  letter-spacing: -0.15px;
 }
 
 .feature-copy p {
   margin: 0;
 
-  color: #d0dced;
+  color: #c4d5e9;
 
   font-size: 10.5px;
   font-weight: 400;
-  line-height: 1.55;
+  line-height: 1.6;
 }
 
-/* Feature bottom */
+/* Feature footer */
 
 .feature-bottom {
   display: flex;
   align-items: center;
   justify-content: space-between;
 
-  gap: 10px;
+  gap: 8px;
 
-  margin-top: 13px;
+  margin-top: 14px;
   padding-top: 10px;
 
-  border-top: 1px solid rgba(255, 255, 255, 0.10);
+  border-top: 1px solid rgba(255, 255, 255, 0.11);
 }
 
 .feature-bottom span {
-  color: #a9c3e2;
+  color: #b6cbe3;
 
   font-size: 9px;
-  font-weight: 700;
-  letter-spacing: 0.85px;
+  font-weight: 650;
+  letter-spacing: 0.15px;
 }
 
 .feature-bottom i {
-  color: var(--cc-blue-light);
+  display: grid;
+  place-items: center;
 
-  font-size: 14px;
+  width: 25px;
+  height: 25px;
+  flex: 0 0 25px;
+
+  color: var(--feature-accent);
+
+  background: rgba(255, 255, 255, 0.075);
+  border: 1px solid rgba(255, 255, 255, 0.10);
+  border-radius: 50%;
+
+  font-size: 12px;
 
   transition:
-    color 0.25s ease,
-    transform 0.25s ease;
-}
-
-.credit-card .feature-bottom i {
-  color: var(--cc-gold-light);
+    transform 0.25s ease,
+    background 0.25s ease;
 }
 
 .feature-card:hover .feature-bottom i {
-  transform: translate(3px, -2px);
+  transform: translate(2px, -2px);
+  background: rgba(255, 255, 255, 0.15);
 }
 
 /* ============================================================
@@ -545,9 +660,12 @@
   align-items: center;
   flex-wrap: wrap;
 
-  gap: 11px 20px;
+  gap: 10px 22px;
 
-  margin-top: 19px;
+  margin-top: 17px;
+  padding-top: 14px;
+
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
 }
 
 .platform-assurance span {
@@ -556,19 +674,23 @@
 
   gap: 7px;
 
-  color: #d5e2f2;
+  color: #d2dfef;
 
   font-size: 10px;
-  font-weight: 500;
+  font-weight: 550;
+  line-height: 1.4;
+  white-space: nowrap;
 }
 
 .platform-assurance i {
-  color: var(--cc-gold-light);
+  color: var(--cc-gold);
   font-size: 13px;
 }
 
 /* ============================================================
    FOOTER
+
+   Footer remains directly below the content.
 ============================================================ */
 
 .left-footer {
@@ -579,29 +701,31 @@
   align-items: center;
   justify-content: space-between;
 
-  flex-wrap: wrap;
+  gap: 8px 16px;
 
-  gap: 8px 14px;
+  margin-top: 0;
 
   padding:
     13px
-    clamp(26px, 3.4vw, 48px)
-    20px;
+    clamp(25px, 3.1vw, 48px)
+    17px;
 
-  color: #b6c6dc;
+  color: #b5c7de;
 
-  border-top: 1px solid rgba(255, 255, 255, 0.09);
+  border-top: 1px solid rgba(255, 255, 255, 0.10);
 
-  font-size: 10px;
-  line-height: 1.4;
+  font-size: 9px;
+  font-weight: 450;
+  line-height: 1.5;
 }
 
 .footer-caption {
-  color: #8fa8c8;
+  color: #91aaca;
+  text-align: right;
 }
 
 /* ============================================================
-   RIGHT PANEL
+   RIGHT AUTHENTICATION PANEL
 ============================================================ */
 
 .right-panel {
@@ -616,14 +740,19 @@
   min-height: 100vh;
   min-height: 100dvh;
 
-  padding: clamp(28px, 3vw, 48px);
+  padding: clamp(25px, 3vw, 46px);
 
   color: #ffffff;
 
   background:
+    radial-gradient(
+      circle at 50% 12%,
+      rgba(61, 131, 204, 0.13),
+      transparent 42%
+    ),
     linear-gradient(
       145deg,
-      rgba(255, 255, 255, 0.065),
+      rgba(255, 255, 255, 0.075),
       rgba(255, 255, 255, 0.018)
     );
 
@@ -642,33 +771,27 @@
   justify-content: center;
 
   width: 100%;
-  max-width: 430px;
+  max-width: 440px;
   min-width: 0;
 
   margin: auto;
 }
 
-/* Angular routed component host */
+/* Actual Angular routed component host */
 
 :host ::ng-deep .auth-content > router-outlet + * {
   display: block;
 
   width: 100%;
-  max-width: 430px;
+  max-width: 440px;
   min-width: 0;
 
   margin: 0 auto;
-}
-
-/* Prevent horizontal overflow from routed content */
-
-:host ::ng-deep .auth-content > router-outlet + * {
   box-sizing: border-box;
 }
 
 /* ============================================================
-   LOGIN FORM WIDTH NORMALISATION
-   Existing component classes retained
+   ROUTED AUTH COMPONENT WIDTH NORMALISATION
 ============================================================ */
 
 :host ::ng-deep .auth-content .login-container,
@@ -720,173 +843,42 @@
 }
 
 /* ============================================================
-   RESPONSIVE: STANDARD LARGE DESKTOP
+   LAPTOPS
 ============================================================ */
 
-@media (min-width: 1500px) {
+@media (max-width: 1250px) and (min-width: 901px) {
+
   .auth-wrapper {
-    grid-template-columns: minmax(0, 54%) minmax(440px, 46%);
-  }
-
-  .left-top {
-    padding-left: 58px;
-    padding-right: 58px;
-  }
-
-  .hero-content {
-    padding-left: 58px;
-    padding-right: 58px;
-    max-width: 790px;
-  }
-
-  .left-footer {
-    padding-left: 58px;
-    padding-right: 58px;
-  }
-}
-
-/* ============================================================
-   STANDARD LAPTOP
-============================================================ */
-
-@media (max-width: 1250px) and (min-width: 993px) {
-  .auth-wrapper {
-    grid-template-columns: minmax(0, 51%) minmax(390px, 49%);
+    grid-template-columns: minmax(0, 1fr) minmax(390px, 0.96fr);
   }
 
   .left-top,
   .hero-content,
   .left-footer {
-    padding-left: 28px;
-    padding-right: 28px;
-  }
-
-  .hero-content h1 {
-    font-size: clamp(27px, 2.7vw, 34px);
-  }
-
-  .feature-card {
-    min-height: 160px;
-    padding: 13px;
-  }
-
-  .feature-copy h5 {
-    font-size: 12px;
-  }
-
-  .feature-copy p {
-    font-size: 10px;
-  }
-
-  .feature-icon {
-    width: 39px;
-    height: 39px;
-  }
-
-  .platform-assurance {
-    gap: 10px 13px;
-  }
-
-  .platform-assurance span {
-    font-size: 9px;
-  }
-
-  .right-panel {
-    padding: 27px;
-  }
-}
-
-/* ============================================================
-   TABLET / COMPACT LAPTOP
-   Keep branding visible where space permits
-============================================================ */
-
-@media (max-width: 992px) and (min-width: 701px) {
-  .auth-wrapper {
-    grid-template-columns: minmax(0, 46%) minmax(0, 54%);
-  }
-
-  .left-top,
-  .hero-content,
-  .left-footer {
-    padding-left: 22px;
-    padding-right: 22px;
-  }
-
-  .left-top {
-    padding-top: 14px;
-  }
-
-  .brand img {
-    width: 40px;
-    height: 40px;
-    flex-basis: 40px;
-  }
-
-  .brand h3 {
-    font-size: 18px;
-  }
-
-  .brand span {
-    font-size: 9px;
-  }
-
-  .clock {
-    padding: 7px 9px;
-    font-size: 10px;
+    padding-left: 27px;
+    padding-right: 27px;
   }
 
   .hero-content {
-    padding-top: 15px;
-    padding-bottom: 8px;
-  }
-
-  .welcome-badge {
-    font-size: 8px;
-    margin-bottom: 13px;
+    padding-top: 17px;
+    padding-bottom: 17px;
   }
 
   .hero-content h1 {
-    font-size: clamp(23px, 3vw, 29px);
-    line-height: 1.2;
-  }
-
-  .hero-description {
-    font-size: 11px;
-    margin-bottom: 17px;
-  }
-
-  .features {
-    grid-template-columns: 1fr;
-    gap: 9px;
+    font-size: clamp(27px, 2.8vw, 34px);
   }
 
   .feature-card {
-    min-height: auto;
-    padding: 12px;
-  }
-
-  .feature-top {
-    margin-bottom: 8px;
-  }
-
-  .feature-icon {
-    width: 35px;
-    height: 35px;
-    font-size: 16px;
+    min-height: 174px;
+    padding: 14px;
   }
 
   .feature-copy h5 {
-    font-size: 11px;
+    font-size: 12.5px;
   }
 
   .feature-copy p {
-    font-size: 9px;
-  }
-
-  .feature-bottom {
-    margin-top: 9px;
-    padding-top: 7px;
+    font-size: 10px;
   }
 
   .feature-bottom span {
@@ -894,26 +886,170 @@
   }
 
   .platform-assurance {
-    gap: 8px;
-    margin-top: 13px;
+    gap: 9px 13px;
   }
 
   .platform-assurance span {
-    font-size: 8px;
+    font-size: 9px;
   }
 
   .right-panel {
-    padding: 23px;
+    padding: 26px;
   }
 }
 
 /* ============================================================
-   MOBILE
+   COMPACT DESKTOP HEIGHT
 ============================================================ */
 
-@media (max-width: 700px) {
+@media (max-height: 760px) and (min-width: 901px) {
+
+  .left-top {
+    padding-top: 15px;
+  }
+
+  .brand-logo {
+    width: 41px;
+    height: 41px;
+    flex-basis: 41px;
+  }
+
+  .brand h3 {
+    font-size: 19px;
+  }
+
+  .hero-content {
+    padding-top: 12px;
+    padding-bottom: 12px;
+  }
+
+  .welcome-badge {
+    margin-bottom: 10px;
+    padding: 6px 10px;
+  }
+
+  .hero-content h1 {
+    margin-bottom: 8px;
+    font-size: clamp(25px, 2.4vw, 32px);
+  }
+
+  .hero-description {
+    margin-bottom: 13px;
+    font-size: 11px;
+    line-height: 1.5;
+  }
+
+  .feature-card {
+    min-height: 153px;
+    padding: 12px 13px 10px;
+  }
+
+  .feature-top {
+    margin-bottom: 9px;
+  }
+
+  .feature-icon {
+    width: 38px;
+    height: 38px;
+    font-size: 17px;
+  }
+
+  .feature-copy h5 {
+    margin-bottom: 5px;
+    font-size: 12px;
+  }
+
+  .feature-copy p {
+    font-size: 9.5px;
+  }
+
+  .feature-bottom {
+    margin-top: 9px;
+    padding-top: 7px;
+  }
+
+  .platform-assurance {
+    margin-top: 11px;
+    padding-top: 10px;
+  }
+
+  .left-footer {
+    padding-top: 9px;
+    padding-bottom: 11px;
+  }
+}
+
+/* ============================================================
+   VERY SHORT DESKTOP SCREENS
+============================================================ */
+
+@media (max-height: 620px) and (min-width: 901px) {
+
+  .left-top {
+    padding-top: 10px;
+  }
+
+  .hero-content {
+    padding-top: 7px;
+    padding-bottom: 7px;
+  }
+
+  .welcome-badge {
+    margin-bottom: 7px;
+  }
+
+  .hero-content h1 {
+    font-size: 24px;
+    margin-bottom: 6px;
+  }
+
+  .hero-description {
+    margin-bottom: 9px;
+    font-size: 10px;
+  }
+
+  .feature-card {
+    min-height: 130px;
+    padding: 10px;
+  }
+
+  .feature-top {
+    margin-bottom: 6px;
+  }
+
+  .feature-icon {
+    width: 33px;
+    height: 33px;
+    font-size: 15px;
+  }
+
+  .feature-bottom {
+    margin-top: 7px;
+    padding-top: 6px;
+  }
+
+  .platform-assurance {
+    margin-top: 7px;
+    padding-top: 7px;
+  }
+
+  .left-footer {
+    padding-top: 7px;
+    padding-bottom: 8px;
+  }
+}
+
+/* ============================================================
+   TABLET AND MOBILE
+
+   Keep the authentication form clean and spacious.
+============================================================ */
+
+@media (max-width: 900px) {
+
   .auth-wrapper {
     display: block;
+
     min-height: 100vh;
     min-height: 100dvh;
   }
@@ -929,33 +1065,44 @@
     min-height: 100vh;
     min-height: 100dvh;
 
-    padding: 28px 20px;
+    padding: 30px 22px;
 
     border: none;
 
-    background: linear-gradient(
-      135deg,
-      #001b48,
-      #002855,
-      #003b73
-    );
+    background:
+      radial-gradient(
+        circle at 50% 15%,
+        rgba(64, 139, 211, 0.15),
+        transparent 45%
+      ),
+      linear-gradient(
+        135deg,
+        #061b3b,
+        #082d57,
+        #0a3c70
+      );
 
     backdrop-filter: none;
     -webkit-backdrop-filter: none;
   }
 
   .auth-content {
-    max-width: 440px;
+    max-width: 460px;
   }
 
   :host ::ng-deep .auth-content > router-outlet + * {
-    max-width: 440px;
+    max-width: 460px;
   }
 }
 
+/* ============================================================
+   SMALL MOBILE
+============================================================ */
+
 @media (max-width: 480px) {
+
   .right-panel {
-    padding: 23px 16px;
+    padding: 24px 16px;
   }
 
   .auth-content {
@@ -990,98 +1137,6 @@
 }
 
 /* ============================================================
-   SHORT DESKTOP VIEWPORTS
-============================================================ */
-
-@media (max-height: 760px) and (min-width: 993px) {
-  .left-top {
-    padding-top: 12px;
-  }
-
-  .brand img {
-    width: 41px;
-    height: 41px;
-    flex-basis: 41px;
-  }
-
-  .brand h3 {
-    font-size: 19px;
-  }
-
-  .hero-content {
-    padding-top: 16px;
-    padding-bottom: 6px;
-  }
-
-  .welcome-badge {
-    margin-bottom: 11px;
-    padding: 6px 10px;
-  }
-
-  .hero-content h1 {
-    font-size: clamp(25px, 2.5vw, 33px);
-    margin-bottom: 4px;
-  }
-
-  .hero-description {
-    margin-bottom: 14px;
-    font-size: 11px;
-    line-height: 1.5;
-  }
-
-  .feature-card {
-    min-height: 145px;
-    padding: 12px;
-  }
-
-  .feature-top {
-    margin-bottom: 9px;
-  }
-
-  .feature-icon {
-    width: 36px;
-    height: 36px;
-  }
-
-  .feature-bottom {
-    margin-top: 9px;
-    padding-top: 7px;
-  }
-
-  .platform-assurance {
-    margin-top: 12px;
-  }
-
-  .left-footer {
-    padding-top: 9px;
-    padding-bottom: 11px;
-  }
-}
-
-@media (max-height: 620px) and (min-width: 993px) {
-  .hero-content {
-    padding-top: 8px;
-    padding-bottom: 8px;
-  }
-
-  .hero-content h1 {
-    font-size: 25px;
-  }
-
-  .hero-description {
-    margin-bottom: 9px;
-  }
-
-  .feature-card {
-    min-height: 125px;
-  }
-
-  .platform-assurance {
-    margin-top: 8px;
-  }
-}
-
-/* ============================================================
    ANIMATIONS
 ============================================================ */
 
@@ -1091,14 +1146,14 @@
   }
 
   to {
-    transform: scale(1.07);
+    transform: scale(1.06);
   }
 }
 
 @keyframes cc-fade-up {
   from {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(10px);
   }
 
   to {
@@ -1116,35 +1171,37 @@
 }
 
 .auth-wrapper ::-webkit-scrollbar-track {
-  background: rgba(0, 27, 72, 0.45);
+  background: rgba(0, 27, 72, 0.35);
 }
 
 .auth-wrapper ::-webkit-scrollbar-thumb {
-  background: rgba(77, 163, 255, 0.60);
+  background: rgba(121, 188, 255, 0.55);
   border-radius: 20px;
 }
 
 .auth-wrapper ::-webkit-scrollbar-thumb:hover {
-  background: #6fb6ff;
+  background: #83c2ff;
 }
 
 /* ============================================================
-   TEXT SELECTION
+   SELECTION
 ============================================================ */
 
 .auth-wrapper ::selection {
-  background: #ffd54f;
-  color: #002855;
+  color: #06234a;
+  background: #f5c451;
 }
 
 /* ============================================================
-   REDUCED MOTION
+   ACCESSIBILITY
 ============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
+
   .slider-image,
   .hero-content,
   .feature-card,
+  .feature-icon,
   .feature-bottom i {
     animation: none !important;
     transition: none !important;

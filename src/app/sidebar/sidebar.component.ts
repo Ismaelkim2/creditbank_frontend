@@ -1,5 +1,13 @@
 
-import { Component, Input, OnInit, HostListener } from '@angular/core';
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  OnInit,
+  HostListener
+} from '@angular/core';
+
 import { AuthService } from '../services/auth-service.service';
 import { Router } from '@angular/router';
 
@@ -13,6 +21,7 @@ export class SidebarComponent implements OnInit {
   role = '';
 
   @Input() isMobileSidebarActive = false;
+  @Output() mobileSidebarClose = new EventEmitter<void>();
 
   isCollapsed = true;
 
@@ -28,9 +37,6 @@ export class SidebarComponent implements OnInit {
     this.updateSidebarMode();
   }
 
-  /**
-   * Keep desktop and mobile sidebar states independent.
-   */
   @HostListener('window:resize')
   onWindowResize(): void {
     this.updateSidebarMode();
@@ -38,8 +44,10 @@ export class SidebarComponent implements OnInit {
 
   private updateSidebarMode(): void {
     if (window.innerWidth < this.desktopBreakpoint) {
+      // Mobile drawer should always display its full navigation.
       this.isCollapsed = false;
     } else {
+      // Restore desktop collapsed behaviour.
       this.isMobileSidebarActive = false;
       this.isCollapsed = true;
     }
@@ -71,7 +79,7 @@ export class SidebarComponent implements OnInit {
 
   closeSidebar(): void {
     if (window.innerWidth < this.desktopBreakpoint) {
-      this.isMobileSidebarActive = false;
+      this.mobileSidebarClose.emit();
     }
   }
 
@@ -109,8 +117,7 @@ export class SidebarComponent implements OnInit {
   }
 
   /**
-   * Retained for the existing collapse button.
-   * Desktop hover remains the primary interaction.
+   * Existing desktop collapse button.
    */
   toggleSidebar(): void {
     if (window.innerWidth >= this.desktopBreakpoint) {
@@ -148,14 +155,4 @@ export class SidebarComponent implements OnInit {
     sessionStorage.clear();
     this.router.navigate(['/app/login']);
   }
-
-  isMobileSidebarOpen = false;
-
-toggleSidebarMobile(): void {
-  this.isMobileSidebarOpen = !this.isMobileSidebarOpen;
-}
-
-closeMobileSidebar(): void {
-  this.isMobileSidebarOpen = false;
-}
 }

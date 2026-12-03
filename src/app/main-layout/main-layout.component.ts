@@ -1,3 +1,4 @@
+
 import { Component } from '@angular/core';
 
 @Component({
@@ -6,9 +7,14 @@ import { Component } from '@angular/core';
   styleUrls: ['./main-layout.component.css']
 })
 export class MainLayoutComponent {
+
   isMobileSidebarActive = false;
 
-  toggleSidebarMobile() {
+  toggleSidebarMobile(): void {
     this.isMobileSidebarActive = !this.isMobileSidebarActive;
+  }
+
+  closeSidebarMobile(): void {
+    this.isMobileSidebarActive = false;
   }
 }

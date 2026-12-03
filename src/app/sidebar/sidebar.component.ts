@@ -42,16 +42,17 @@ export class SidebarComponent implements OnInit {
     this.updateSidebarMode();
   }
 
-  private updateSidebarMode(): void {
-    if (window.innerWidth < this.desktopBreakpoint) {
-      // Mobile drawer should always display its full navigation.
-      this.isCollapsed = false;
-    } else {
-      // Restore desktop collapsed behaviour.
-      this.isMobileSidebarActive = false;
-      this.isCollapsed = true;
+ private updateSidebarMode(): void {
+  if (window.innerWidth < this.desktopBreakpoint) {
+    this.isCollapsed = false;
+  } else {
+    this.isCollapsed = true;
+
+    if (this.isMobileSidebarActive) {
+      this.mobileSidebarClose.emit();
     }
   }
+}
 
   /**
    * Desktop hover behaviour.

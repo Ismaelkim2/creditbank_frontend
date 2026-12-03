@@ -1,5 +1,6 @@
+
 import { Component, OnInit } from '@angular/core';
-import { AuthService } from './../services/auth-service.service';
+import { AuthService } from '../services/auth-service.service';
 
 @Component({
   selector: 'app-layout',
@@ -12,16 +13,24 @@ export class LayoutComponent implements OnInit {
 
   constructor(public authService: AuthService) {}
 
-  ngOnInit(): void {
-    // console.log('LAYOUT ROLE:', this.role);
+  ngOnInit(): void {}
+
+  get role(): string {
+    return (this.authService.getRole() ?? '')
+      .trim()
+      .replace(/^ROLE_/i, '')
+      .toUpperCase();
   }
 
-  // SINGLE SOURCE OF TRUTH
-  get role(): string | null {
-    return this.authService.getRole();
+  get showMainSidebar(): boolean {
+    return ['ADMIN', 'DATA_MANAGER', 'TENANT_AGENT'].includes(this.role);
   }
 
   toggleSidebarMobile(): void {
     this.isMobileSidebarActive = !this.isMobileSidebarActive;
+  }
+
+  closeSidebarMobile(): void {
+    this.isMobileSidebarActive = false;
   }
 }

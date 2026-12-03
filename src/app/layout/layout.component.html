@@ -1,35 +1,40 @@
+
+<!-- TOP NAVIGATION -->
 <app-top-nav
   (mobileSidebarToggle)="toggleSidebarMobile()">
 </app-top-nav>
 
+<!-- APPLICATION WORKSPACE -->
 <div class="app-layout">
 
-    <aside class="app-sidebar-area">
+  <!-- SIDEBAR AREA -->
+  <aside
+    class="app-sidebar-area"
+    *ngIf="showMainSidebar">
 
-        <app-sidebar
-          *ngIf="role === 'ADMIN'">
-        </app-sidebar>
-
-        <app-applicant-sidebar
-          *ngIf="role === 'APPLICANT'">
-        </app-applicant-sidebar>
-
-        <app-sidebar
-          *ngIf="role === 'DATA_MANAGER'">
-        </app-sidebar>
-
-          <!-- Tenant Agent sidebar -->
     <app-sidebar
-      *ngIf="role === 'TENANT_AGENT'">
+      [isMobileSidebarActive]="isMobileSidebarActive"
+      (mobileSidebarClose)="closeSidebarMobile()">
     </app-sidebar>
 
-    </aside>
+  </aside>
 
+  <!-- APPLICANT SIDEBAR -->
+  <aside
+    class="app-sidebar-area applicant-sidebar-area"
+    *ngIf="role === 'APPLICANT'">
 
-    <!-- <main class="app-content-area">
+    <app-applicant-sidebar></app-applicant-sidebar>
 
-        <router-outlet></router-outlet>
+  </aside>
 
-    </main> -->
+  <!-- MAIN PAGE CONTENT -->
+  <main class="app-content-area">
+
+    <div class="app-content-inner">
+      <router-outlet></router-outlet>
+    </div>
+
+  </main>
 
 </div>

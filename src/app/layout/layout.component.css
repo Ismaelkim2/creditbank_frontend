@@ -1,7 +1,9 @@
 
 :host {
-  --sidebar-expanded-width: 286px;
-  --sidebar-collapsed-width: 84px;
+  --sidebar-expanded-width: 250px;
+  --sidebar-collapsed-width: 75px;
+  --topbar-height: 70px;
+  --layout-transition: 0.25s ease;
 
   display: block;
   width: 100%;
@@ -11,13 +13,18 @@
   overflow-x: clip;
 }
 
+/* =====================================================
+   APPLICATION WORKSPACE
+   ===================================================== */
+
 .app-layout {
   display: flex;
+  flex-direction: row;
   align-items: stretch;
   justify-content: flex-start;
 
   width: 100%;
-  min-height: calc(100vh - 70px);
+  min-height: calc(100vh - var(--topbar-height));
 
   position: relative;
 
@@ -26,14 +33,19 @@
   padding: 0;
 
   background: #f5f8fc;
+
   overflow-x: clip;
 }
 
-/* Sidebar wrapper controls the actual space reserved in the layout. */
+/* =====================================================
+   SIDEBAR COLUMN
+   ===================================================== */
 
 .app-sidebar-area {
   display: block;
   position: relative;
+
+  box-sizing: border-box;
 
   flex: 0 0 var(--sidebar-collapsed-width);
 
@@ -41,23 +53,34 @@
   min-width: var(--sidebar-collapsed-width);
   max-width: var(--sidebar-collapsed-width);
 
-  min-height: calc(100vh - 70px);
+  min-height: calc(100vh - var(--topbar-height));
 
   margin: 0;
   padding: 0;
 
   z-index: 100;
 
+  overflow: visible;
+
   transition:
-    width 0.25s ease,
-    min-width 0.25s ease,
-    max-width 0.25s ease,
-    flex-basis 0.25s ease;
+    flex-basis var(--layout-transition),
+    width var(--layout-transition),
+    min-width var(--layout-transition),
+    max-width var(--layout-transition);
 }
 
-/* Expanded sidebar */
+/* =====================================================
+   AUTOMATIC SIDEBAR STATE DETECTION
 
-.app-sidebar-area.sidebar-expanded {
+   Expanded: sidebar does NOT have sidebar-collapsed.
+   Collapsed: sidebar has sidebar-collapsed.
+
+   This detects the actual child component state.
+   ===================================================== */
+
+:host ::ng-deep .app-sidebar-area:has(
+  .sidebar:not(.sidebar-collapsed)
+) {
   flex: 0 0 var(--sidebar-expanded-width);
 
   width: var(--sidebar-expanded-width);
@@ -65,19 +88,46 @@
   max-width: var(--sidebar-expanded-width);
 }
 
-.app-sidebar-area app-sidebar {
+/* Explicit collapsed state */
+
+:host ::ng-deep .app-sidebar-area:has(
+  .sidebar.sidebar-collapsed
+) {
+  flex: 0 0 var(--sidebar-collapsed-width);
+
+  width: var(--sidebar-collapsed-width);
+  min-width: var(--sidebar-collapsed-width);
+  max-width: var(--sidebar-collapsed-width);
+}
+
+/* =====================================================
+   ANGULAR SIDEBAR HOST
+   ===================================================== */
+
+.app-sidebar-area app-sidebar,
+.app-sidebar-area app-applicant-sidebar {
   display: block;
+
   width: 100%;
+  min-width: 0;
   height: 100%;
+
   margin: 0;
   padding: 0;
 }
 
-/* Main content automatically occupies the remaining width. */
+/* =====================================================
+   MAIN CONTENT
+
+   Flex automatically calculates remaining width.
+   No fixed margin-left or manual offset.
+   ===================================================== */
 
 .app-content-area {
   display: block;
   position: relative;
+
+  box-sizing: border-box;
 
   flex: 1 1 0;
 
@@ -85,16 +135,19 @@
   min-width: 0;
   max-width: none;
 
-  min-height: calc(100vh - 70px);
+  min-height: calc(100vh - var(--topbar-height));
 
   margin: 0;
   padding: 0;
 
   background: #f5f8fc;
-  overflow-x: clip;
 
-  transition: flex-basis 0.25s ease;
+  overflow-x: clip;
 }
+
+/* =====================================================
+   CONTENT INNER WRAPPER
+   ===================================================== */
 
 .app-content-inner {
   display: block;
@@ -107,22 +160,54 @@
   padding: 0;
 }
 
-/* Mobile: sidebar becomes an overlay drawer. */
+/* =====================================================
+   APPLICANT SIDEBAR
+   ===================================================== */
+
+.applicant-sidebar-area {
+  box-sizing: border-box;
+
+  flex: 0 0 var(--sidebar-expanded-width);
+
+  width: var(--sidebar-expanded-width);
+  min-width: var(--sidebar-expanded-width);
+  max-width: var(--sidebar-expanded-width);
+}
+
+/* =====================================================
+   TABLET AND MOBILE
+   ===================================================== */
 
 @media (max-width: 991.98px) {
 
   .app-layout {
     display: block;
+
     width: 100%;
     min-height: calc(100vh - 60px);
+
     margin: 0;
     padding: 0;
+
     gap: 0;
   }
 
+  /*
+    Mobile sidebar is a fixed overlay drawer.
+    It must not reserve horizontal space.
+  */
+
   .app-sidebar-area,
-  .app-sidebar-area.sidebar-expanded {
+  .applicant-sidebar-area,
+  :host ::ng-deep .app-sidebar-area:has(
+    .sidebar:not(.sidebar-collapsed)
+  ),
+  :host ::ng-deep .app-sidebar-area:has(
+    .sidebar.sidebar-collapsed
+  ) {
     position: static;
+
+    display: block;
 
     flex: none;
 
@@ -135,6 +220,8 @@
 
     margin: 0;
     padding: 0;
+
+    overflow: visible;
   }
 
   .app-content-area {
@@ -152,10 +239,30 @@
 
   .app-content-inner {
     width: 100%;
+    max-width: 100%;
+    min-width: 0;
+
     margin: 0;
     padding: 0;
   }
 }
+
+/* =====================================================
+   SMALL MOBILE
+   ===================================================== */
+
+@media (max-width: 575.98px) {
+
+  .app-content-area,
+  .app-content-inner {
+    margin: 0;
+    padding: 0;
+  }
+}
+
+/* =====================================================
+   ACCESSIBILITY
+   ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
 

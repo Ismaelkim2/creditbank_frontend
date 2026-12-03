@@ -148,4 +148,14 @@ export class SidebarComponent implements OnInit {
     sessionStorage.clear();
     this.router.navigate(['/app/login']);
   }
+
+  isMobileSidebarOpen = false;
+
+toggleSidebarMobile(): void {
+  this.isMobileSidebarOpen = !this.isMobileSidebarOpen;
+}
+
+closeMobileSidebar(): void {
+  this.isMobileSidebarOpen = false;
+}
 }

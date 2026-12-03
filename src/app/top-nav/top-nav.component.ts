@@ -237,9 +237,9 @@ this.notificationService
     this.sidebarToggle.emit();
   }
 
-  toggleSidebarMobile() {
-    this.mobileSidebarToggle.emit();
-  }
+  // toggleSidebarMobile() {
+  //   this.mobileSidebarToggle.emit();
+  // }
 
   toggleDropdown() {
     this.showDropdown = !this.showDropdown;
@@ -580,6 +580,17 @@ onTopNavImageSelected(event: Event): void {
 
   });
 
+}
+
+
+isMobileSidebarOpen = false;
+
+toggleSidebarMobile(): void {
+  this.isMobileSidebarOpen = !this.isMobileSidebarOpen;
+}
+
+closeMobileSidebar(): void {
+  this.isMobileSidebarOpen = false;
 }
 
 }

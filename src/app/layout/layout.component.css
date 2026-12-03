@@ -2,7 +2,6 @@
 :host {
   --sidebar-expanded-width: 286px;
   --sidebar-collapsed-width: 84px;
-  --topbar-height: 70px;
 
   display: block;
   width: 100%;
@@ -12,31 +11,25 @@
   overflow-x: clip;
 }
 
-/* =====================================================
-   APPLICATION WORKSPACE
-   ===================================================== */
-
 .app-layout {
   display: flex;
   align-items: stretch;
   justify-content: flex-start;
 
   width: 100%;
-  min-height: calc(100vh - var(--topbar-height));
-
-  margin: 0;
-  padding: 0;
-  gap: 0;
+  min-height: calc(100vh - 70px);
 
   position: relative;
-  overflow-x: clip;
+
+  gap: 0;
+  margin: 0;
+  padding: 0;
 
   background: #f5f8fc;
+  overflow-x: clip;
 }
 
-/* =====================================================
-   SIDEBAR COLUMN
-   ===================================================== */
+/* Sidebar wrapper controls the actual space reserved in the layout. */
 
 .app-sidebar-area {
   display: block;
@@ -48,8 +41,7 @@
   min-width: var(--sidebar-collapsed-width);
   max-width: var(--sidebar-collapsed-width);
 
-  height: auto;
-  min-height: calc(100vh - var(--topbar-height));
+  min-height: calc(100vh - 70px);
 
   margin: 0;
   padding: 0;
@@ -57,29 +49,23 @@
   z-index: 100;
 
   transition:
-    width 0.22s ease,
-    min-width 0.22s ease,
-    max-width 0.22s ease,
-    flex-basis 0.22s ease;
+    width 0.25s ease,
+    min-width 0.25s ease,
+    max-width 0.25s ease,
+    flex-basis 0.25s ease;
 }
 
-/*
-  Explicit state from the parent component.
-  Expanded sidebar occupies exactly 286px.
-*/
+/* Expanded sidebar */
 
 .app-sidebar-area.sidebar-expanded {
-  flex-basis: var(--sidebar-expanded-width);
+  flex: 0 0 var(--sidebar-expanded-width);
 
   width: var(--sidebar-expanded-width);
   min-width: var(--sidebar-expanded-width);
   max-width: var(--sidebar-expanded-width);
 }
 
-/* Ensure the Angular child component fills its wrapper. */
-
-.app-sidebar-area app-sidebar,
-.app-sidebar-area app-applicant-sidebar {
+.app-sidebar-area app-sidebar {
   display: block;
   width: 100%;
   height: 100%;
@@ -87,35 +73,28 @@
   padding: 0;
 }
 
-/* =====================================================
-   MAIN CONTENT
-   ===================================================== */
+/* Main content automatically occupies the remaining width. */
 
 .app-content-area {
   display: block;
   position: relative;
 
   flex: 1 1 0;
+
   width: 0;
   min-width: 0;
   max-width: none;
 
-  min-height: calc(100vh - var(--topbar-height));
+  min-height: calc(100vh - 70px);
 
   margin: 0;
   padding: 0;
 
   background: #f5f8fc;
-
   overflow-x: clip;
 
-  transition: flex-basis 0.22s ease;
+  transition: flex-basis 0.25s ease;
 }
-
-/*
-  No outer spacing.
-  Page components may apply their own internal padding.
-*/
 
 .app-content-inner {
   display: block;
@@ -128,46 +107,22 @@
   padding: 0;
 }
 
-/* =====================================================
-   APPLICANT SIDEBAR
-   ===================================================== */
-
-.applicant-sidebar-area {
-  flex: 0 0 var(--sidebar-expanded-width);
-
-  width: var(--sidebar-expanded-width);
-  min-width: var(--sidebar-expanded-width);
-  max-width: var(--sidebar-expanded-width);
-}
-
-/* =====================================================
-   TABLET AND MOBILE
-   ===================================================== */
+/* Mobile: sidebar becomes an overlay drawer. */
 
 @media (max-width: 991.98px) {
 
   .app-layout {
     display: block;
-
     width: 100%;
     min-height: calc(100vh - 60px);
-
     margin: 0;
     padding: 0;
     gap: 0;
   }
 
-  /*
-    Mobile sidebar is an independent fixed drawer.
-    Its wrapper must reserve no horizontal space.
-  */
-
   .app-sidebar-area,
-  .app-sidebar-area.sidebar-expanded,
-  .applicant-sidebar-area {
+  .app-sidebar-area.sidebar-expanded {
     position: static;
-
-    display: block;
 
     flex: none;
 
@@ -197,29 +152,10 @@
 
   .app-content-inner {
     width: 100%;
-    max-width: 100%;
-
     margin: 0;
     padding: 0;
   }
 }
-
-/* =====================================================
-   SMALL MOBILE
-   ===================================================== */
-
-@media (max-width: 575.98px) {
-
-  .app-content-area,
-  .app-content-inner {
-    margin: 0;
-    padding: 0;
-  }
-}
-
-/* =====================================================
-   ACCESSIBILITY
-   ===================================================== */
 
 @media (prefers-reduced-motion: reduce) {
 

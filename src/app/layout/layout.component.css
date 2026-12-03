@@ -7,6 +7,8 @@
   display: block;
   width: 100%;
   min-height: 100vh;
+  margin: 0;
+  padding: 0;
   overflow-x: clip;
 }
 
@@ -17,9 +19,14 @@
 .app-layout {
   display: flex;
   align-items: stretch;
+  justify-content: flex-start;
 
   width: 100%;
   min-height: calc(100vh - var(--topbar-height));
+
+  margin: 0;
+  padding: 0;
+  gap: 0;
 
   position: relative;
   overflow-x: clip;
@@ -32,32 +39,52 @@
    ===================================================== */
 
 .app-sidebar-area {
+  display: block;
   position: relative;
 
   flex: 0 0 var(--sidebar-collapsed-width);
+
   width: var(--sidebar-collapsed-width);
   min-width: var(--sidebar-collapsed-width);
+  max-width: var(--sidebar-collapsed-width);
 
+  height: auto;
   min-height: calc(100vh - var(--topbar-height));
+
+  margin: 0;
+  padding: 0;
 
   z-index: 100;
 
   transition:
     width 0.22s ease,
-    flex-basis 0.22s ease,
-    min-width 0.22s ease;
+    min-width 0.22s ease,
+    max-width 0.22s ease,
+    flex-basis 0.22s ease;
 }
 
 /*
-  Expanded sidebar:
-  The Angular sidebar adds/removes sidebar-collapsed.
-  The wrapper follows that state through :has().
+  Explicit state from the parent component.
+  Expanded sidebar occupies exactly 286px.
 */
 
-.app-sidebar-area:has(.sidebar:not(.sidebar-collapsed)) {
+.app-sidebar-area.sidebar-expanded {
   flex-basis: var(--sidebar-expanded-width);
+
   width: var(--sidebar-expanded-width);
   min-width: var(--sidebar-expanded-width);
+  max-width: var(--sidebar-expanded-width);
+}
+
+/* Ensure the Angular child component fills its wrapper. */
+
+.app-sidebar-area app-sidebar,
+.app-sidebar-area app-applicant-sidebar {
+  display: block;
+  width: 100%;
+  height: 100%;
+  margin: 0;
+  padding: 0;
 }
 
 /* =====================================================
@@ -65,24 +92,30 @@
    ===================================================== */
 
 .app-content-area {
+  display: block;
   position: relative;
 
   flex: 1 1 0;
   width: 0;
   min-width: 0;
+  max-width: none;
 
   min-height: calc(100vh - var(--topbar-height));
 
-  padding: 24px;
+  margin: 0;
+  padding: 0;
 
   background: #f5f8fc;
 
   overflow-x: clip;
 
-  transition:
-    width 0.22s ease,
-    flex-basis 0.22s ease;
+  transition: flex-basis 0.22s ease;
 }
+
+/*
+  No outer spacing.
+  Page components may apply their own internal padding.
+*/
 
 .app-content-inner {
   display: block;
@@ -91,7 +124,8 @@
   max-width: 100%;
   min-width: 0;
 
-  margin: 0 auto;
+  margin: 0;
+  padding: 0;
 }
 
 /* =====================================================
@@ -100,8 +134,10 @@
 
 .applicant-sidebar-area {
   flex: 0 0 var(--sidebar-expanded-width);
+
   width: var(--sidebar-expanded-width);
   min-width: var(--sidebar-expanded-width);
+  max-width: var(--sidebar-expanded-width);
 }
 
 /* =====================================================
@@ -112,25 +148,38 @@
 
   .app-layout {
     display: block;
+
     width: 100%;
     min-height: calc(100vh - 60px);
+
+    margin: 0;
+    padding: 0;
+    gap: 0;
   }
 
   /*
-    The mobile sidebar becomes an independent drawer.
-    Its wrapper must not reserve horizontal space.
+    Mobile sidebar is an independent fixed drawer.
+    Its wrapper must reserve no horizontal space.
   */
 
   .app-sidebar-area,
-  .app-sidebar-area:has(.sidebar:not(.sidebar-collapsed)) {
+  .app-sidebar-area.sidebar-expanded,
+  .applicant-sidebar-area {
     position: static;
+
+    display: block;
+
+    flex: none;
 
     width: 0;
     min-width: 0;
+    max-width: 0;
+
     height: 0;
     min-height: 0;
 
-    flex: none;
+    margin: 0;
+    padding: 0;
   }
 
   .app-content-area {
@@ -138,15 +187,20 @@
 
     width: 100%;
     min-width: 0;
+    max-width: 100%;
 
     min-height: calc(100vh - 60px);
 
-    padding: 16px;
+    margin: 0;
+    padding: 0;
   }
 
-  .applicant-sidebar-area {
-    width: 0;
-    min-width: 0;
+  .app-content-inner {
+    width: 100%;
+    max-width: 100%;
+
+    margin: 0;
+    padding: 0;
   }
 }
 
@@ -156,8 +210,10 @@
 
 @media (max-width: 575.98px) {
 
-  .app-content-area {
-    padding: 12px;
+  .app-content-area,
+  .app-content-inner {
+    margin: 0;
+    padding: 0;
   }
 }
 

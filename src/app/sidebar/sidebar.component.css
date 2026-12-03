@@ -1,5 +1,4 @@
 
-
 :host {
   --sidebar-width: 286px;
   --sidebar-collapsed-width: 84px;
@@ -22,19 +21,23 @@
    ========================================================= */
 
 .sidebar {
-  position: fixed;
+  position: sticky;
   top: 0;
-  left: 0;
-  bottom: 0;
+  left: auto;
+  bottom: auto;
 
-  z-index: 1050;
+  z-index: 100;
 
   display: flex;
   flex-direction: column;
 
+  box-sizing: border-box;
+
   width: var(--sidebar-width);
   height: 100vh;
   height: 100dvh;
+
+  flex-shrink: 0;
 
   color: var(--sidebar-text);
 
@@ -53,36 +56,43 @@
 
   transition:
     width var(--sidebar-transition),
-    transform var(--sidebar-transition),
     box-shadow var(--sidebar-transition);
 }
 
 /* =========================================================
-   2. DESKTOP SIDEBAR WIDTH
+   2. DESKTOP SIDEBAR WIDTH AND POSITIONING
    ========================================================= */
 
 @media (min-width: 992px) {
 
   .sidebar {
+    position: sticky;
+    top: 0;
+
     width: var(--sidebar-width);
-    transform: translateX(0);
+    height: 100vh;
+    height: 100dvh;
+
+    transform: none;
   }
 
   .sidebar.sidebar-collapsed {
     width: var(--sidebar-collapsed-width);
   }
 
-  /* Expanded sidebar overlays the application content */
-
   .sidebar:not(.sidebar-collapsed) {
-    z-index: 1060;
-    box-shadow: 12px 0 35px rgba(7, 20, 42, 0.24);
+    z-index: 100;
+
+    box-shadow: 5px 0 25px rgba(12, 27, 52, 0.08);
   }
 
-  /* Main content always reserves only the compact sidebar */
+  /*
+    The sidebar is now part of the flex layout.
+    Do not add margins to .main-content here.
+  */
 
-  .main-content {
-    margin-left: var(--sidebar-collapsed-width);
+  .sidebar-collapse-btn {
+    display: none !important;
   }
 }
 
@@ -210,6 +220,7 @@
 
 .sidebar-navigation {
   flex: 1 1 auto;
+
   min-height: 0;
   min-width: 0;
 
@@ -278,6 +289,7 @@
 
 .sidebar-item {
   position: relative;
+
   list-style: none;
   margin: 3px 0;
   padding: 0;
@@ -287,6 +299,7 @@
   position: relative;
 
   min-height: 43px;
+
   width: 100%;
   min-width: 0;
 
@@ -343,6 +356,7 @@
 
 .sidebar-link-text {
   flex: 1;
+
   min-width: 0;
 
   color: inherit;
@@ -423,6 +437,7 @@
 .sidebar-logout-item {
   margin-top: 7px;
   padding-top: 10px;
+
   border-top: 1px solid var(--sidebar-border);
 }
 
@@ -436,6 +451,7 @@
 
 .sidebar-logout-link:hover {
   color: #fff;
+
   background: rgba(239, 76, 89, 0.13);
   border-color: rgba(239, 76, 89, 0.15);
 }
@@ -502,6 +518,7 @@
 
 .footer-version {
   display: block;
+
   margin-top: 9px;
 
   color: #6e7f99;
@@ -519,8 +536,6 @@
 
 /* =========================================================
    12. DESKTOP COLLAPSED STATE
-   Angular *ngIf controls text visibility.
-   CSS controls only positioning.
    ========================================================= */
 
 @media (min-width: 992px) {
@@ -566,157 +581,149 @@
     display: flex;
   }
 
-  /* Hide manual toggle: hover is the desktop interaction */
-
   .sidebar-collapse-btn {
     display: none !important;
   }
 }
 
-
 /* =========================================================
-   MAIN CONTENT — RESPONSIVE SIDEBAR ALIGNMENT
+   13. MOBILE DRAWER
+   Uses the existing Angular mobile-open class.
    ========================================================= */
 
-.main-content {
-  box-sizing: border-box;
-
-  width: auto;
-  min-width: 0;
-  min-height: 100vh;
-
-  /* Default desktop spacing */
-  margin-left: var(--sidebar-collapsed-width);
-
-  transition:
-    margin-left var(--sidebar-transition),
-    width var(--sidebar-transition);
-}
-
-.body-content {
-  box-sizing: border-box;
-
-  width: 100%;
-  min-width: 0;
-  min-height: 100vh;
-
-  padding: 0;
-}
-
-/* Desktop: follow the actual sidebar state */
-@media (min-width: 992px) {
-
-  /* Collapsed sidebar: 84px */
-  .sidebar.sidebar-collapsed ~ .main-content {
-    margin-left: var(--sidebar-collapsed-width);
-  }
-
-  /* Expanded sidebar: 286px */
-  .sidebar:not(.sidebar-collapsed) ~ .main-content {
-    margin-left: var(--sidebar-width);
-  }
-}
-
-/* Tablet and mobile: content uses full available width */
-@media (max-width: 991.98px) {
-
-  .main-content,
-  .sidebar ~ .main-content {
-    width: 100%;
-    margin-left: 0 !important;
-  }
-}
-
-
-/* =========================================================
-   14. MOBILE OVERLAY
-   This element must be OUTSIDE the aside.
-   ========================================================= */
-
-.sidebar-overlay {
+.sidebar-backdrop {
   display: none;
 }
 
 @media (max-width: 991.98px) {
 
-  /* Drawer is hidden outside the screen */
-
   .sidebar,
   .sidebar.sidebar-collapsed {
-    width: var(--sidebar-width);
+    position: fixed !important;
+
+    top: 0 !important;
+    left: 0 !important;
+    bottom: 0 !important;
+
+    width: min(300px, 86vw) !important;
     max-width: 86vw;
 
-    transform: translateX(-100%);
+    height: 100vh;
+    height: 100dvh;
+    max-height: 100dvh;
+
+    z-index: 1050;
+
+    display: flex;
+    flex-direction: column;
+
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+
+    transform: translateX(-105%);
+
+    visibility: hidden;
+    opacity: 0;
+    pointer-events: none;
+
+    transition:
+      transform 0.3s ease,
+      opacity 0.3s ease,
+      visibility 0.3s ease;
+
+    box-shadow: 12px 0 35px rgba(0, 0, 0, 0.22);
   }
 
-  .sidebar.active {
-    transform: translateX(0);
+  .sidebar.mobile-open {
+    transform: translateX(0) !important;
+
+    visibility: visible;
+    opacity: 1;
+    pointer-events: auto;
+
     z-index: 1060;
   }
 
-  /* Disable desktop collapsed appearance */
+  /* Restore complete navigation when drawer is open */
 
-  .sidebar.sidebar-collapsed .sidebar-brand {
+  .sidebar.mobile-open .sidebar-brand {
     justify-content: flex-start;
     padding: 0 19px;
   }
 
-  .sidebar.sidebar-collapsed .sidebar-brand-link {
+  .sidebar.mobile-open .sidebar-brand-link {
     justify-content: flex-start;
   }
 
-  .sidebar.sidebar-collapsed .sidebar-link {
-    justify-content: flex-start;
+  .sidebar.mobile-open .sidebar-brand-content,
+  .sidebar.mobile-open .sidebar-workspace,
+  .sidebar.mobile-open .sidebar-footer-brand {
+    display: flex !important;
+    visibility: visible !important;
+  }
+
+  .sidebar.mobile-open .sidebar-section-heading {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  .sidebar.mobile-open .sidebar-navigation {
+    padding: 8px 11px 18px;
+  }
+
+  .sidebar.mobile-open .sidebar-menu + .sidebar-menu {
+    margin-top: 18px;
+  }
+
+  .sidebar.mobile-open .sidebar-link {
+    justify-content: flex-start !important;
     padding: 9px 11px;
   }
 
-  .sidebar.sidebar-collapsed .sidebar-icon {
+  .sidebar.mobile-open .sidebar-icon {
     width: 22px;
     min-width: 22px;
     font-size: 16px;
   }
 
-  .sidebar.sidebar-collapsed .sidebar-navigation {
-    padding: 8px 11px 18px;
+  .sidebar.mobile-open .sidebar-link-text {
+    display: inline !important;
+    visibility: visible !important;
   }
 
-  .sidebar.sidebar-collapsed .sidebar-menu + .sidebar-menu {
-    margin-top: 18px;
-  }
-
-  .sidebar.sidebar-collapsed .sidebar-footer {
+  .sidebar.mobile-open .sidebar-footer {
     padding: 13px 14px 15px;
   }
 
-  /* No main-content offset on smaller screens */
-
-  .main-content,
-  .sidebar.sidebar-collapsed ~ .main-content {
-    margin-left: 0 !important;
+  .sidebar.mobile-open .sidebar-footer-collapsed {
+    display: none !important;
   }
 
-  /* Overlay is a sibling of the sidebar */
+  /* Mobile backdrop */
 
-  .sidebar-overlay {
+  .sidebar-backdrop {
     position: fixed;
+
     inset: 0;
 
-    z-index: 1045;
+    z-index: 1040;
 
     display: block;
 
-    background: rgba(7, 17, 34, 0.52);
+    background: rgba(5, 17, 35, 0.62);
+    backdrop-filter: blur(3px);
 
     opacity: 0;
     visibility: hidden;
     pointer-events: none;
 
     transition:
-      opacity var(--sidebar-transition),
-      visibility var(--sidebar-transition);
+      opacity 0.3s ease,
+      visibility 0.3s ease;
   }
 
-  .sidebar.active + .sidebar-overlay {
+  .sidebar-backdrop.show {
     opacity: 1;
     visibility: visible;
     pointer-events: auto;
@@ -725,17 +732,43 @@
   .sidebar-collapse-btn {
     display: none !important;
   }
+
+  /* Mobile hamburger */
+
+  .hamburger-control {
+    display: inline-flex !important;
+    align-items: center;
+    justify-content: center;
+
+    width: 42px;
+    height: 42px;
+
+    padding: 0;
+
+    color: #fff;
+    background: #123c68;
+
+    border: 1px solid rgba(255, 255, 255, 0.18);
+    border-radius: 10px;
+
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .hamburger-control:hover {
+    background: #287bd0;
+  }
 }
 
 /* =========================================================
-   15. SMALL MOBILE
+   14. SMALL MOBILE
    ========================================================= */
 
 @media (max-width: 575.98px) {
 
   .sidebar,
   .sidebar.sidebar-collapsed {
-    width: min(286px, 86vw);
+    width: min(286px, 86vw) !important;
   }
 
   .sidebar-brand {
@@ -760,7 +793,7 @@
 }
 
 /* =========================================================
-   16. ACCESSIBILITY
+   15. ACCESSIBILITY
    ========================================================= */
 
 .sidebar a,
@@ -778,7 +811,7 @@
 
   .sidebar,
   .sidebar *,
-  .main-content {
+  .sidebar-backdrop {
     scroll-behavior: auto !important;
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
@@ -787,146 +820,13 @@
 }
 
 /* =========================================================
-   17. PRINT
+   16. PRINT
    ========================================================= */
 
 @media print {
 
   .sidebar,
-  .sidebar-overlay {
-    display: none !important;
-  }
-
-  .main-content {
-    margin-left: 0 !important;
-  }
-}
-
-
-/* =====================================================
-   CREDICORE MOBILE SIDEBAR DRAWER
-   ===================================================== */
-
-@media (max-width: 991.98px) {
-
-  .main-sidebar.sidebar {
-    position: fixed !important;
-    top: 0;
-    left: 0;
-    bottom: 0;
-
-    width: min(300px, 86vw);
-    height: 100dvh;
-    max-height: 100dvh;
-
-    z-index: 1050;
-
-    display: flex;
-    flex-direction: column;
-
-    overflow-x: hidden;
-    overflow-y: auto;
-    overscroll-behavior: contain;
-
-    transform: translateX(-105%);
-    visibility: hidden;
-    pointer-events: none;
-
-    transition:
-      transform 0.3s ease,
-      visibility 0.3s ease;
-
-    box-shadow: 12px 0 35px rgba(0, 0, 0, 0.22);
-  }
-
-  .main-sidebar.sidebar.mobile-open {
-    transform: translateX(0);
-    visibility: visible;
-    pointer-events: auto;
-  }
-
-  /* Show the complete navigation on mobile */
-  .main-sidebar.sidebar.mobile-open .sidebar-brand-content,
-  .main-sidebar.sidebar.mobile-open .sidebar-workspace,
-  .main-sidebar.sidebar.mobile-open .sidebar-section-heading,
-  .main-sidebar.sidebar.mobile-open .sidebar-link-text,
-  .main-sidebar.sidebar.mobile-open .sidebar-footer-brand {
-    display: flex !important;
-    visibility: visible !important;
-  }
-
-  .main-sidebar.sidebar.mobile-open .sidebar-section-heading {
-    display: block !important;
-  }
-
-  .main-sidebar.sidebar.mobile-open .sidebar-link {
-    justify-content: flex-start !important;
-  }
-
-  .main-sidebar.sidebar.mobile-open .sidebar-link-text {
-    display: inline !important;
-  }
-
-  /* Backdrop */
   .sidebar-backdrop {
-    position: fixed;
-    inset: 0;
-    z-index: 1040;
-
-    background: rgba(5, 17, 35, 0.62);
-    backdrop-filter: blur(3px);
-
-    opacity: 0;
-    visibility: hidden;
-
-    transition:
-      opacity 0.3s ease,
-      visibility 0.3s ease;
-  }
-
-  .sidebar-backdrop.show {
-    opacity: 1;
-    visibility: visible;
-  }
-
-  /* Hamburger */
-  .hamburger-control {
-    display: inline-flex !important;
-    align-items: center;
-    justify-content: center;
-
-    width: 42px;
-    height: 42px;
-    padding: 0;
-
-    color: #fff;
-    background: #123c68;
-
-    border: 1px solid rgba(255, 255, 255, 0.18);
-    border-radius: 10px;
-
-    font-size: 18px;
-    cursor: pointer;
-  }
-
-  .hamburger-control:hover {
-    background: #287bd0;
-  }
-}
-
-@media (max-width: 991.98px) {
-  .main-sidebar.sidebar.mobile-open {
-    width: min(300px, 86vw);
-  }
-
-  .main-sidebar.sidebar.mobile-open .sidebar-brand-content,
-  .main-sidebar.sidebar.mobile-open .sidebar-workspace,
-  .main-sidebar.sidebar.mobile-open .sidebar-link-text,
-  .main-sidebar.sidebar.mobile-open .sidebar-footer-brand {
-    display: flex !important;
-  }
-
-  .main-sidebar.sidebar.mobile-open .sidebar-section-heading {
-    display: block !important;
+    display: none !important;
   }
 }

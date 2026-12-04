@@ -1,8 +1,17 @@
-import { Component, OnInit, AfterViewInit, Inject, PLATFORM_ID } from '@angular/core';
+
+import {
+  Component,
+  OnInit,
+  AfterViewInit,
+  Inject,
+  PLATFORM_ID
+} from '@angular/core';
+
 import { Router } from '@angular/router';
+import { isPlatformBrowser } from '@angular/common';
+
 import { AuthService } from './services/auth-service.service';
 import { IdleTimerService } from './services/idle-timer.service';
-import { isPlatformBrowser } from '@angular/common';
 import { ThemeService } from './services/theme-service.service';
 
 @Component({
@@ -11,10 +20,12 @@ import { ThemeService } from './services/theme-service.service';
   styleUrls: ['./app.component.css']
 })
 export class AppComponent implements OnInit, AfterViewInit {
+
   isBrowser: boolean;
+
   isMobileSidebarActive = false;
 
-  // Modal state and countdown
+  // Idle session modal state
   showIdleModal = false;
   idleCountdown = 30;
 
@@ -28,75 +39,106 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.isBrowser = isPlatformBrowser(platformId);
   }
 
-  
-ngOnInit(): void {
-  const currentRoute = this.router.url.split('?')[0];
+  /**
+   * Application initialization.
+   *
+   * IMPORTANT:
+   * Do not redirect unauthenticated users globally from here.
+   *
+   * Public routes such as:
+   * - /login
+   * - /register
+   * - /forgot-password
+   * - /staff-invitation?token=...
+   *
+   * must remain accessible without authentication.
+   *
+   * Protected routes are already handled by AuthGuard.
+   */
+  ngOnInit(): void {
 
-  // Public routes must be accessible without authentication.
-  const publicRoutes = [
-    '/login',
-    '/register',
-    '/forgot-password',
-    '/staff-invitation'
-  ];
+    if (!this.isBrowser) {
+      return;
+    }
 
-  if (this.authService.isLoggedIn()) {
-    this.idleService.init(
-      this.showModal.bind(this),
-      this.hideModal.bind(this),
-      this.updateCountdown.bind(this),
-      this.logoutUser.bind(this)
-    );
-    return;
+    // Initialize idle monitoring only for authenticated users.
+    if (this.authService.isLoggedIn()) {
+
+      this.idleService.init(
+        this.showModal.bind(this),
+        this.hideModal.bind(this),
+        this.updateCountdown.bind(this),
+        this.logoutUser.bind(this)
+      );
+
+    }
+
   }
 
-  // Do not redirect visitors accessing public routes.
-  if (publicRoutes.includes(currentRoute)) {
-    return;
-  }
-
-  // Redirect unauthenticated visitors from protected routes.
-  this.router.navigate(['/login']);
-}
-
-
+  /**
+   * Start idle monitoring after the application view initializes.
+   */
   ngAfterViewInit(): void {
-    if (!this.isBrowser) return;
+
+    if (!this.isBrowser) {
+      return;
+    }
+
     if (this.authService.isLoggedIn()) {
       this.idleService.start();
     }
+
   }
 
-  toggleSidebarMobile() {
+  /**
+   * Toggle the mobile sidebar.
+   */
+  toggleSidebarMobile(): void {
     this.isMobileSidebarActive = !this.isMobileSidebarActive;
   }
 
+  /**
+   * Expose authentication state to the application template.
+   */
   get isLoggedIn(): boolean {
     return this.authService.isLoggedIn();
   }
 
-  /** Called by IdleTimerService when 30s remaining */
-  showModal() {
+  /**
+   * Display the idle warning modal.
+   */
+  showModal(): void {
     this.showIdleModal = true;
   }
 
-  hideModal() {
+  /**
+   * Hide the idle warning modal.
+   */
+  hideModal(): void {
     this.showIdleModal = false;
   }
 
-  updateCountdown(seconds: number) {
+  /**
+   * Update the idle countdown.
+   */
+  updateCountdown(seconds: number): void {
     this.idleCountdown = seconds;
   }
 
-  /** User clicked continue */
-  continueSession() {
+  /**
+   * Continue the current authenticated session.
+   */
+  continueSession(): void {
     this.hideModal();
     this.idleService.stayLoggedIn();
   }
 
-  /** User clicked logout */
-  logoutUser() {
+  /**
+   * Log out after idle timeout or user confirmation.
+   */
+  logoutUser(): void {
     this.hideModal();
     this.idleService.logout();
   }
+
 }

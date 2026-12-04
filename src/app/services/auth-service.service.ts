@@ -280,4 +280,31 @@ updateCurrentUser(userData: Partial<AuthUser>): void {
     );
   }
 
+
+
+/** ================= STAFF INVITATION ================= */
+
+validateStaffInvitation(token: string): Observable<any> {
+  return this.http.get(
+    `${this.baseUrl}/invitations/validate`,
+    {
+      params: { token }
+    }
+  );
+}
+
+completeStaffInvitation(
+  token: string,
+  password: string
+): Observable<any> {
+  return this.http.post(
+    `${this.baseUrl}/invitations/complete`,
+    {
+      token,
+      password
+    }
+  );
+}
+
+
 }

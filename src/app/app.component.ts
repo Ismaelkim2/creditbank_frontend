@@ -28,22 +28,37 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.isBrowser = isPlatformBrowser(platformId);
   }
 
-  ngOnInit(): void {
-    // Only start idle tracking if user is logged in
-    if (this.authService.isLoggedIn()) {
-      this.idleService.init(
-        this.showModal.bind(this),
-        this.hideModal.bind(this),
-        this.updateCountdown.bind(this),
-        this.logoutUser.bind(this)
-      );
-    } else {
-      const currentRoute = this.router.url;
-      if (currentRoute !== '/login' && currentRoute !== '/register') {
-        this.router.navigate(['/login']);
-      }
-    }
+  
+ngOnInit(): void {
+  const currentRoute = this.router.url.split('?')[0];
+
+  // Public routes must be accessible without authentication.
+  const publicRoutes = [
+    '/login',
+    '/register',
+    '/forgot-password',
+    '/staff-invitation'
+  ];
+
+  if (this.authService.isLoggedIn()) {
+    this.idleService.init(
+      this.showModal.bind(this),
+      this.hideModal.bind(this),
+      this.updateCountdown.bind(this),
+      this.logoutUser.bind(this)
+    );
+    return;
   }
+
+  // Do not redirect visitors accessing public routes.
+  if (publicRoutes.includes(currentRoute)) {
+    return;
+  }
+
+  // Redirect unauthenticated visitors from protected routes.
+  this.router.navigate(['/login']);
+}
+
 
   ngAfterViewInit(): void {
     if (!this.isBrowser) return;

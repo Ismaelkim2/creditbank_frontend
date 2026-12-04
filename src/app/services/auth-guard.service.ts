@@ -1,5 +1,11 @@
+
 import { Injectable } from '@angular/core';
-import { CanActivate, ActivatedRouteSnapshot, Router } from '@angular/router';
+import {
+  CanActivate,
+  ActivatedRouteSnapshot,
+  Router,
+  UrlTree
+} from '@angular/router';
 import { AuthService } from './auth-service.service';
 
 @Injectable({
@@ -12,35 +18,33 @@ export class AuthGuard implements CanActivate {
     private router: Router
   ) {}
 
-  canActivate(route: ActivatedRouteSnapshot): boolean {
+  canActivate(route: ActivatedRouteSnapshot): boolean | UrlTree {
 
-    // 1. Check login
+    // Public routes should not be protected by this guard.
+    // Staff invitation must be declared outside guarded routes.
+
     if (!this.authService.isLoggedIn()) {
-      this.router.navigate(['/login']);
-      return false;
+      return this.router.createUrlTree(['/login']);
     }
 
-    // 2. Get user directly from storage (NO API CALL)
     const user = this.authService.getCurrentUser();
 
     if (!user) {
-      this.router.navigate(['/login']);
-      return false;
+      return this.router.createUrlTree(['/login']);
     }
 
+    const role = (user.role || '')
+      .toString()
+      .toUpperCase()
+      .replace('ROLE_', '');
 
-          const role = (user.role || '')
-          .toString()
-          .toUpperCase()
-          .replace('ROLE_', '');
-
-
-    // 3. Role check
     const expectedRoles: string[] = route.data['roles'] || [];
 
-   if (expectedRoles.length > 0 && !expectedRoles.includes(role)) {
-      this.router.navigate(['/unauthorized']);
-      return false;
+    if (
+      expectedRoles.length > 0 &&
+      !expectedRoles.includes(role)
+    ) {
+      return this.router.createUrlTree(['/unauthorized']);
     }
 
     return true;

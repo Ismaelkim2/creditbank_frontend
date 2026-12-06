@@ -598,6 +598,31 @@ applyDashboardDateRange(): void {
   );
 }
 
+get dashboardMonthLabel(): string {
+  const dateValue = this.appliedDashboardDateFrom;
+
+  if (!dateValue) {
+    return new Intl.DateTimeFormat('en-GB', {
+      month: 'long',
+      year: 'numeric'
+    }).format(new Date());
+  }
+
+  // Avoid timezone-related month shifts.
+  const [year, month] = dateValue.split('-').map(Number);
+
+  if (!year || !month) {
+    return 'Selected Period';
+  }
+
+  const date = new Date(year, month - 1, 1);
+
+  return new Intl.DateTimeFormat('en-GB', {
+    month: 'long',
+    year: 'numeric'
+  }).format(date);
+}
+
   // =========================================================
   // TENANT STATEMENTS
   // =========================================================

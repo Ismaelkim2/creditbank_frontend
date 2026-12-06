@@ -552,32 +552,51 @@ applyDashboardDateRange(): void {
   }
 
   get accountTotals(): TenantAccountTotals {
-    return this.accounts.reduce<TenantAccountTotals>(
-      (totals, account) => ({
+  return this.accounts.reduce<TenantAccountTotals>(
+    (totals, account) => {
+
+      const totalOutstanding = Math.max(
+        0,
+        this.toNumber(account.totalOutstanding)
+      );
+
+      const overdueArrears = Math.max(
+        0,
+        this.toNumber(account.overdueArrears)
+      );
+
+      return {
         charged:
-          totals.charged + this.toNumber(account.totalRentCharged),
+          totals.charged +
+          this.toNumber(account.totalRentCharged),
 
         payments:
-          totals.payments + this.toNumber(account.totalValidPayments),
+          totals.payments +
+          this.toNumber(account.totalValidPayments),
 
+        // Outstanding excludes the overdue portion.
         outstanding:
-          totals.outstanding + this.toNumber(account.totalOutstanding),
+          totals.outstanding +
+          Math.max(0, totalOutstanding - overdueArrears),
 
         arrears:
-          totals.arrears + this.toNumber(account.overdueArrears),
+          totals.arrears +
+          overdueArrears,
 
         credit:
-          totals.credit + this.toNumber(account.availableCredit)
-      }),
-      {
-        charged: 0,
-        payments: 0,
-        outstanding: 0,
-        arrears: 0,
-        credit: 0
-      }
-    );
-  }
+          totals.credit +
+          this.toNumber(account.availableCredit)
+      };
+    },
+    {
+      charged: 0,
+      payments: 0,
+      outstanding: 0,
+      arrears: 0,
+      credit: 0
+    }
+  );
+}
 
   // =========================================================
   // TENANT STATEMENTS

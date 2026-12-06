@@ -213,99 +213,100 @@
       Review tenant balances, arrears and advance rent credits.
     </p>
 
+    
 <div class="row row-cols-2 row-cols-md-3 row-cols-xl-5 g-3 mb-2 tenant-account-kpi-row">
 
-  <!-- TOTAL CHARGED -->
+  <!-- 1. RENT CHARGED THIS MONTH -->
   <div class="col">
     <div class="account-kpi account-kpi-charged h-100">
 
       <div class="account-kpi-top">
         <div class="account-kpi-heading">
           <span class="account-kpi-icon">
-            <i class="fa-solid fa-coins"></i>
+            <i class="fa-solid fa-file-invoice-dollar"></i>
           </span>
-          <span class="account-kpi-label">Total Charged</span>
+          <span class="account-kpi-label">Rent Charged This Month</span>
         </div>
 
-        <span class="account-kpi-indicator" title="Total rent billed">
-          <i class="fa-solid fa-arrow-trend-up"></i>
+        <span class="account-kpi-indicator" title="Monthly rent billed">
+          <i class="fa-solid fa-calendar-days"></i>
         </span>
       </div>
 
       <div class="account-kpi-content">
         <strong class="account-kpi-value">
-          {{ accountTotals.charged | currency:'KES ':'code':'1.2-2' }}
+          {{ formatKes(dashboard?.rentChargedThisMonth) }}
         </strong>
 
         <small class="account-kpi-description">
-          Total rent billed
+          Total rent billed this month
         </small>
       </div>
 
     </div>
   </div>
 
-  <!-- VALID PAYMENTS -->
+  <!-- 2. RENT COLLECTED THIS MONTH -->
   <div class="col">
     <div class="account-kpi account-kpi-payments h-100">
 
       <div class="account-kpi-top">
         <div class="account-kpi-heading">
           <span class="account-kpi-icon">
-            <i class="fa-solid fa-hand-holding-dollar"></i>
+            <i class="fa-solid fa-money-bill-transfer"></i>
           </span>
-          <span class="account-kpi-label">Valid Payments</span>
+          <span class="account-kpi-label">Rent Collected This Month</span>
         </div>
 
-        <span class="account-kpi-indicator" title="Confirmed payments">
-          <i class="fa-solid fa-check"></i>
+        <span class="account-kpi-indicator" title="Monthly rent collected">
+          <i class="fa-solid fa-check-circle"></i>
         </span>
       </div>
 
       <div class="account-kpi-content">
         <strong class="account-kpi-value">
-          {{ accountTotals.payments | currency:'KES ':'code':'1.2-2' }}
+          {{ formatKes(dashboard?.rentCollectedThisMonth) }}
         </strong>
 
         <small class="account-kpi-description">
-          Confirmed payments
+          Payments received this month
         </small>
       </div>
 
     </div>
   </div>
 
-  <!-- OUTSTANDING -->
+  <!-- 3. OUTSTANDING RENT NOT YET OVERDUE -->
   <div class="col">
     <div class="account-kpi account-kpi-outstanding h-100">
 
       <div class="account-kpi-top">
         <div class="account-kpi-heading">
           <span class="account-kpi-icon">
-            <i class="fa-solid fa-wallet"></i>
+            <i class="fa-solid fa-hourglass-half"></i>
           </span>
-          <span class="account-kpi-label">Outstanding</span>
+          <span class="account-kpi-label">Outstanding Rent</span>
         </div>
 
-        <span class="account-kpi-indicator" title="Unpaid balance">
+        <span class="account-kpi-indicator" title="Unpaid rent not yet overdue">
           <i class="fa-solid fa-clock"></i>
         </span>
       </div>
 
       <div class="account-kpi-content">
         <strong class="account-kpi-value">
-          {{ accountTotals.outstanding | currency:'KES ':'code':'1.2-2' }}
+          {{ formatKes(accountTotals.outstanding) }}
         </strong>
 
         <small class="account-kpi-description">
-          Unpaid rent balance
+          Unpaid rent not yet overdue
         </small>
       </div>
 
     </div>
   </div>
 
-  <!-- OVERDUE ARREARS -->
+  <!-- 4. OVERDUE RENT -->
   <div class="col">
     <div class="account-kpi account-kpi-arrears h-100">
 
@@ -314,28 +315,28 @@
           <span class="account-kpi-icon">
             <i class="fa-solid fa-triangle-exclamation"></i>
           </span>
-          <span class="account-kpi-label">Overdue Arrears</span>
+          <span class="account-kpi-label">Overdue Rent</span>
         </div>
 
-        <span class="account-kpi-indicator" title="Past-due balance">
+        <span class="account-kpi-indicator" title="Rent past its due date">
           <i class="fa-solid fa-exclamation"></i>
         </span>
       </div>
 
       <div class="account-kpi-content">
         <strong class="account-kpi-value">
-          {{ accountTotals.arrears | currency:'KES ':'code':'1.2-2' }}
+          {{ formatKes(accountTotals.arrears) }}
         </strong>
 
         <small class="account-kpi-description">
-          Past-due rent balance
+          Unpaid rent past its due date
         </small>
       </div>
 
     </div>
   </div>
 
-  <!-- AVAILABLE ADVANCE CREDIT -->
+  <!-- 5. ADVANCE RENT CREDIT -->
   <div class="col">
     <div class="account-kpi account-kpi-credit h-100">
 
@@ -344,21 +345,21 @@
           <span class="account-kpi-icon">
             <i class="fa-solid fa-piggy-bank"></i>
           </span>
-          <span class="account-kpi-label">Advance Credit</span>
+          <span class="account-kpi-label">Advance Rent Credit</span>
         </div>
 
-        <span class="account-kpi-indicator" title="Available future rent credit">
+        <span class="account-kpi-indicator" title="Available advance rent">
           <i class="fa-solid fa-arrow-up"></i>
         </span>
       </div>
 
       <div class="account-kpi-content">
         <strong class="account-kpi-value">
-          {{ accountTotals.credit | currency:'KES ':'code':'1.2-2' }}
+          {{ formatKes(accountTotals.credit) }}
         </strong>
 
         <small class="account-kpi-description">
-          Available for future rent
+          Payments available for future rent
         </small>
       </div>
 
@@ -366,6 +367,7 @@
   </div>
 
 </div>
+
 
 
 <!-- =========================================================

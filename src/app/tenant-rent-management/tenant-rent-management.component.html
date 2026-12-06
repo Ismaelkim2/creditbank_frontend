@@ -1,31 +1,36 @@
 
-<div class="rent-page container-fluid py-3 py-lg-4">
+<div class="rent-page container-fluid">
 
-  <!-- PAGE HEADER -->
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
   <header class="rent-header">
     <div class="rent-heading-copy">
       <div class="rent-eyebrow">
-        <i class="fas fa-wallet"></i>
-        PROPERTY FINANCE
+        <i class="fas fa-building"></i>
+        CREDICORE PROPERTY FINANCE
       </div>
-      <h2 class="rent-title">Rent Management</h2>
+
+      <h2 class="rent-title">Rent Collections &amp; Accounts</h2>
+
       <p class="rent-subtitle">
-        Manage rent charges, record tenant collections, monitor outstanding
-        balances and reconcile payments.
+        Manage tenant collections, reconcile rent allocations, monitor arrears
+        and review tenant account activity.
       </p>
     </div>
 
-    <button
-      type="button"
+    <button type="button"
       class="btn rent-refresh"
       (click)="loadData()"
       [disabled]="loading">
       <i class="fas fa-sync-alt" [class.fa-spin]="loading"></i>
-      {{ loading ? 'Refreshing...' : 'Refresh data' }}
+      {{ loading ? 'Refreshing...' : 'Refresh records' }}
     </button>
   </header>
 
-  <!-- FEEDBACK -->
+  <!-- =====================================================
+       FEEDBACK
+  ====================================================== -->
   <div *ngIf="pageError" class="alert alert-danger rent-alert" role="alert">
     <i class="fas fa-exclamation-circle"></i>
     <span>{{ pageError }}</span>
@@ -33,29 +38,33 @@
       aria-label="Dismiss" (click)="pageError = ''"></button>
   </div>
 
-  <div *ngIf="paymentSuccess" class="alert alert-success rent-alert" role="status">
+  <div *ngIf="paymentSuccess"
+    class="alert alert-success rent-alert" role="status">
     <i class="fas fa-check-circle"></i>
     <span>{{ paymentSuccess }}</span>
     <button type="button" class="btn-close ms-auto"
       aria-label="Dismiss" (click)="paymentSuccess = ''"></button>
   </div>
 
-  <div *ngIf="reversalSuccess" class="alert alert-success rent-alert" role="status">
+  <div *ngIf="reversalSuccess"
+    class="alert alert-success rent-alert" role="status">
     <i class="fas fa-check-circle"></i>
     <span>{{ reversalSuccess }}</span>
     <button type="button" class="btn-close ms-auto"
       aria-label="Dismiss" (click)="reversalSuccess = ''"></button>
   </div>
 
-  <!-- FINANCIAL OVERVIEW -->
+  <!-- =====================================================
+       FINANCIAL KPI OVERVIEW
+  ====================================================== -->
   <section class="rent-overview" aria-label="Rent financial overview">
 
-    <div class="rent-stat-card">
+    <article class="rent-stat-card">
       <div class="rent-stat-top">
         <span class="rent-stat-icon stat-blue">
           <i class="fas fa-file-invoice-dollar"></i>
         </span>
-        <span class="rent-stat-caption">CHARGES</span>
+        <span class="rent-stat-caption">BILLING</span>
       </div>
       <div class="rent-stat-label">Total rent charged</div>
       <div class="rent-stat-value">
@@ -64,9 +73,9 @@
       <div class="rent-stat-foot">
         {{ charges.length }} charge records
       </div>
-    </div>
+    </article>
 
-    <div class="rent-stat-card">
+    <article class="rent-stat-card">
       <div class="rent-stat-top">
         <span class="rent-stat-icon stat-green">
           <i class="fas fa-hand-holding-usd"></i>
@@ -77,95 +86,213 @@
       <div class="rent-stat-value">
         {{ totalAllocated | currency:'KES':'symbol':'1.2-2' }}
       </div>
-      <div class="rent-stat-foot">Applied against rent charges</div>
-    </div>
+      <div class="rent-stat-foot">
+        {{ collectionRate | number:'1.0-1' }}% of recorded charges
+      </div>
+    </article>
 
-    <div class="rent-stat-card">
+    <article class="rent-stat-card">
+      <div class="rent-stat-top">
+        <span class="rent-stat-icon stat-teal">
+          <i class="fas fa-money-bill-wave"></i>
+        </span>
+        <span class="rent-stat-caption">RECEIVED</span>
+      </div>
+      <div class="rent-stat-label">Posted payments received</div>
+      <div class="rent-stat-value">
+        {{ postedPaymentsTotal | currency:'KES':'symbol':'1.2-2' }}
+      </div>
+   <div class="rent-stat-foot">
+  {{ payments.length }} payment records
+</div>
+    </article>
+
+    <article class="rent-stat-card">
       <div class="rent-stat-top">
         <span class="rent-stat-icon stat-amber">
           <i class="fas fa-hourglass-half"></i>
         </span>
         <span class="rent-stat-caption">OUTSTANDING</span>
       </div>
-      <div class="rent-stat-label">Outstanding balance</div>
+      <div class="rent-stat-label">Outstanding rent</div>
       <div class="rent-stat-value">
         {{ totalOutstanding | currency:'KES':'symbol':'1.2-2' }}
       </div>
-      <div class="rent-stat-foot">Unpaid rent charges</div>
-    </div>
+      <div class="rent-stat-foot">
+        Unpaid charge balances
+      </div>
+    </article>
 
-    <div class="rent-stat-card">
+    <article class="rent-stat-card">
       <div class="rent-stat-top">
         <span class="rent-stat-icon stat-red">
           <i class="fas fa-calendar-times"></i>
         </span>
-        <span class="rent-stat-caption">OVERDUE</span>
+        <span class="rent-stat-caption">ARREARS</span>
       </div>
-      <div class="rent-stat-label">Overdue balance</div>
+      <div class="rent-stat-label">Overdue rent</div>
       <div class="rent-stat-value">
         {{ overdueBalance | currency:'KES':'symbol':'1.2-2' }}
       </div>
       <div class="rent-stat-foot">
-        {{ overdueCharges.length }} overdue charge records
+        {{ overdueChargeCount }} overdue charge records
       </div>
-    </div>
+    </article>
 
-    <div class="rent-stat-card rent-stat-credit">
+    <article class="rent-stat-card rent-stat-credit">
       <div class="rent-stat-top">
         <span class="rent-stat-icon stat-purple">
-          <i class="fas fa-piggy-bank"></i>
+          <i class="fas fa-wallet"></i>
         </span>
         <span class="rent-stat-caption">TENANT CREDIT</span>
       </div>
-      <div class="rent-stat-label">Available tenant credit</div>
+      <div class="rent-stat-label">Unallocated credit</div>
       <div class="rent-stat-value">
         {{ totalAvailableCredit | currency:'KES':'symbol':'1.2-2' }}
       </div>
       <div class="rent-stat-foot">
         {{ paymentsWithAvailableCredit.length }} payment(s) with excess funds
       </div>
-    </div>
+    </article>
 
   </section>
 
-  <!-- TENANT CREDIT NOTICE -->
-  <section
-    *ngIf="paymentsWithAvailableCredit.length > 0"
-    class="rent-credit-notice"
-    role="status">
+  <!-- =====================================================
+       COLLECTION PERFORMANCE + CHARGE STATUS
+  ====================================================== -->
+  <section class="rent-insight-grid">
+
+    <article class="rent-panel rent-performance-panel">
+      <div class="rent-panel-heading">
+        <div>
+          <span class="rent-section-eyebrow">COLLECTION PERFORMANCE</span>
+          <h3>Rent recovery overview</h3>
+          <p>Amounts allocated against recorded rent charges.</p>
+        </div>
+        <span class="rent-heading-icon">
+          <i class="fas fa-chart-line"></i>
+        </span>
+      </div>
+
+      <div class="rent-performance-number">
+        <strong>{{ collectionRate | number:'1.0-1' }}%</strong>
+        <span>allocated collection rate</span>
+      </div>
+
+      <div class="rent-progress-track">
+        <div class="rent-progress-fill"
+          [style.width.%]="collectionRate">
+        </div>
+      </div>
+
+      <div class="rent-performance-legend">
+        <div>
+          <span class="legend-dot dot-green"></span>
+          <span>Allocated</span>
+          <strong>{{ totalAllocated | currency:'KES':'symbol':'1.0-0' }}</strong>
+        </div>
+        <div>
+          <span class="legend-dot dot-amber"></span>
+          <span>Outstanding</span>
+          <strong>{{ totalOutstanding | currency:'KES':'symbol':'1.0-0' }}</strong>
+        </div>
+      </div>
+
+      <div class="rent-charge-breakdown">
+        <div>
+          <span class="breakdown-value">{{ paidChargeCount }}</span>
+          <span class="breakdown-label">Paid</span>
+        </div>
+        <div>
+          <span class="breakdown-value">{{ partiallyPaidChargeCount }}</span>
+          <span class="breakdown-label">Partially paid</span>
+        </div>
+        <div>
+          <span class="breakdown-value">{{ openChargeCount }}</span>
+          <span class="breakdown-label">Open</span>
+        </div>
+        <div>
+          <span class="breakdown-value text-danger">{{ overdueChargeCount }}</span>
+          <span class="breakdown-label">Overdue</span>
+        </div>
+      </div>
+    </article>
+
+    <article class="rent-panel rent-ageing-panel">
+      <div class="rent-panel-heading">
+        <div>
+          <span class="rent-section-eyebrow">ARREARS INTELLIGENCE</span>
+          <h3>Overdue ageing</h3>
+          <p>Outstanding rent grouped by days past the due date.</p>
+        </div>
+        <span class="rent-heading-icon ageing-icon">
+          <i class="fas fa-clock"></i>
+        </span>
+      </div>
+
+      <div class="rent-ageing-list">
+        <div class="rent-ageing-row"
+          *ngFor="let bucket of ageingBuckets">
+
+          <div class="rent-ageing-label">
+            <span>{{ bucket.label }}</span>
+            <small>{{ bucket.count }} charge(s)</small>
+          </div>
+
+          <strong [class.text-danger]="bucket.balance > 0">
+            {{ bucket.balance | currency:'KES':'symbol':'1.0-0' }}
+          </strong>
+
+        </div>
+      </div>
+
+      <div class="rent-ageing-footer">
+        <span>Total overdue exposure</span>
+        <strong>{{ overdueBalance | currency:'KES':'symbol':'1.2-2' }}</strong>
+      </div>
+    </article>
+
+  </section>
+
+  <!-- =====================================================
+       AVAILABLE TENANT CREDIT NOTICE
+  ====================================================== -->
+  <section *ngIf="paymentsWithAvailableCredit.length > 0"
+    class="rent-credit-notice">
 
     <div class="rent-credit-notice-icon">
       <i class="fas fa-wallet"></i>
     </div>
 
     <div class="rent-credit-notice-content">
-      <strong>Unallocated tenant payments</strong>
+      <strong>Unallocated tenant payments require review</strong>
       <p>
         {{ totalAvailableCredit | currency:'KES':'symbol':'1.2-2' }}
-        is currently available as tenant credit and has not yet been applied
-        to rent charges.
+        is held as available tenant credit and has not been applied to rent
+        charges.
       </p>
       <small>
-        Review the payment register to identify the relevant tenant,
-        transaction reference and available balance.
+        Review the payment references and allocation details before making
+        any further account adjustments.
       </small>
     </div>
 
-    <button
-      type="button"
+    <button type="button"
       class="btn rent-credit-action"
       (click)="setView('PAYMENTS')">
-      View payments
+      Review payments
       <i class="fas fa-arrow-right"></i>
     </button>
   </section>
 
-  <!-- RECORD PAYMENT: SINGLE COLLAPSIBLE FORM -->
+  <!-- =====================================================
+       PAYMENT ENTRY
+  ====================================================== -->
   <section class="rent-panel rent-entry-panel">
 
     <details class="rent-payment-disclosure">
-
       <summary class="rent-payment-toggle">
+
         <span class="rent-entry-icon">
           <i class="fas fa-plus"></i>
         </span>
@@ -173,7 +300,7 @@
         <span class="rent-entry-copy">
           <strong>Record a rent payment</strong>
           <small>
-            Add a verified tenant payment using its transaction reference.
+            Post a verified tenant payment and review its resulting allocation.
           </small>
         </span>
 
@@ -182,41 +309,37 @@
           <span class="rent-close-label">Close payment form</span>
           <i class="fas fa-chevron-down"></i>
         </span>
+
       </summary>
 
       <div class="rent-form-content">
 
         <div class="rent-form-heading">
           <div>
-            <h4>New payment entry</h4>
-            <p>
-              Enter the payment details exactly as shown on the receipt.
-            </p>
+            <span class="rent-section-eyebrow">NEW TRANSACTION</span>
+            <h4>Payment details</h4>
+            <p>Enter the details exactly as shown on the payment confirmation.</p>
           </div>
           <span class="rent-required-note">* Required fields</span>
         </div>
 
-        <div *ngIf="paymentError" class="alert alert-danger rent-inline-alert"
-          role="alert">
+        <div *ngIf="paymentError"
+          class="alert alert-danger rent-inline-alert" role="alert">
           <i class="fas fa-exclamation-triangle"></i>
           {{ paymentError }}
         </div>
 
-        <form
-          [formGroup]="paymentForm"
-          (ngSubmit)="recordPayment()"
-          novalidate>
+        <form [formGroup]="paymentForm"
+          (ngSubmit)="recordPayment()" novalidate>
 
           <div class="rent-form-grid">
 
-            <!-- LEASE -->
             <div class="rent-field rent-field-wide">
               <label for="rentLeaseId">
                 Tenant and active lease <span>*</span>
               </label>
 
-              <select
-                id="rentLeaseId"
+              <select id="rentLeaseId"
                 class="form-select"
                 formControlName="leaseId"
                 [class.is-invalid]="isInvalid(paymentForm, 'leaseId')"
@@ -224,8 +347,7 @@
 
                 <option [ngValue]="null">Select an active lease</option>
 
-                <option
-                  *ngFor="let lease of activeLeases"
+                <option *ngFor="let lease of activeLeases"
                   [ngValue]="lease.id">
                   {{ lease.leaseCode }} — {{ lease.tenantName }}
                   — {{ lease.propertyName }} / Unit {{ lease.unitNumber }}
@@ -233,31 +355,28 @@
               </select>
 
               <div class="invalid-feedback">Select an active lease.</div>
-              <small>Only active leases are available for new payments.</small>
+              <small>
+                The selected lease determines the tenant account receiving this payment.
+              </small>
             </div>
 
-            <!-- REFERENCE -->
             <div class="rent-field rent-field-wide">
               <label for="paymentReference">
                 Transaction reference <span>*</span>
               </label>
 
-              <input
-                id="paymentReference"
+              <input id="paymentReference"
                 type="text"
                 maxlength="100"
                 class="form-control"
                 formControlName="paymentReference"
                 [class.is-invalid]="isInvalid(paymentForm, 'paymentReference')"
-                placeholder="e.g. M-Pesa receipt or bank transaction ID">
+                placeholder="M-Pesa receipt or bank transaction ID">
 
-              <div class="invalid-feedback">
-                Enter a valid payment reference of no more than 100 characters.
-              </div>
-              <small>Use the original transaction reference for reconciliation.</small>
+              <div class="invalid-feedback">Enter a valid transaction reference.</div>
+              <small>Use the original reference to support reconciliation.</small>
             </div>
 
-            <!-- AMOUNT -->
             <div class="rent-field">
               <label for="paymentAmount">
                 Amount received (KES) <span>*</span>
@@ -265,8 +384,7 @@
 
               <div class="input-group">
                 <span class="input-group-text">KES</span>
-                <input
-                  id="paymentAmount"
+                <input id="paymentAmount"
                   type="number"
                   min="0.01"
                   step="0.01"
@@ -276,28 +394,27 @@
                   placeholder="0.00">
               </div>
 
-              <div *ngIf="isInvalid(paymentForm, 'amount')" class="rent-field-error">
+              <div *ngIf="isInvalid(paymentForm, 'amount')"
+                class="rent-field-error">
                 Enter an amount greater than zero.
               </div>
+
               <small>
-                Record the actual amount received, including advance or excess rent.
+                Enter the actual funds received, including advance rent.
               </small>
             </div>
 
-            <!-- METHOD -->
             <div class="rent-field">
               <label for="paymentMethod">
                 Payment method <span>*</span>
               </label>
 
-              <select
-                id="paymentMethod"
+              <select id="paymentMethod"
                 class="form-select"
                 formControlName="paymentMethod"
                 [class.is-invalid]="isInvalid(paymentForm, 'paymentMethod')">
 
-                <option
-                  *ngFor="let method of paymentMethods"
+                <option *ngFor="let method of paymentMethods"
                   [ngValue]="method.value">
                   {{ method.label }}
                 </option>
@@ -307,11 +424,9 @@
               <small>Choose the channel through which funds were received.</small>
             </div>
 
-            <!-- NOTES -->
-            <div class="rent-field">
+            <div class="rent-field rent-field-wide">
               <label for="paymentNotes">Payment notes</label>
-              <input
-                id="paymentNotes"
+              <input id="paymentNotes"
                 type="text"
                 maxlength="1000"
                 class="form-control"
@@ -327,11 +442,12 @@
               <i class="fas fa-calculator"></i>
             </span>
             <div>
-              <strong>Payment allocation and tenant credit</strong>
+              <strong>Automatic allocation and tenant credit</strong>
               <p>
-                Payments are allocated to eligible rent charges according
-                to the system's allocation rules. Any unallocated remainder
-                is retained as tenant credit for future rent.
+                The backend applies the payment according to its rent-allocation
+                rules. Any amount not allocated to charges is reflected as
+                available tenant credit. Review the returned allocation details
+                after posting.
               </p>
             </div>
           </div>
@@ -342,15 +458,12 @@
               Verify the transaction before posting. Never enter a PIN or password.
             </div>
 
-            <button
-              type="submit"
+            <button type="submit"
               class="btn rent-submit"
               [disabled]="savingPayment || loading">
 
-              <span
-                *ngIf="savingPayment"
-                class="spinner-border spinner-border-sm">
-              </span>
+              <span *ngIf="savingPayment"
+                class="spinner-border spinner-border-sm"></span>
 
               <i *ngIf="!savingPayment" class="fas fa-check-circle"></i>
 
@@ -363,74 +476,152 @@
     </details>
   </section>
 
-  <!-- RENT REGISTER -->
+  <!-- =====================================================
+       REGISTER NAVIGATION
+  ====================================================== -->
   <section class="rent-panel rent-register-panel">
 
     <div class="rent-register-header">
       <div>
-        <div class="rent-section-eyebrow">FINANCIAL RECORDS</div>
-        <h3>Rent register</h3>
-        <p>Review charges and trace every recorded tenant payment.</p>
+        <span class="rent-section-eyebrow">ACCOUNTING WORKSPACE</span>
+        <h3>Rent accounts &amp; transactions</h3>
+        <p>Review rent charges, payment activity and individual tenant statements.</p>
       </div>
 
-      <div class="rent-view-tabs" role="tablist" aria-label="Rent register view">
+      <div class="rent-view-tabs" role="tablist"
+        aria-label="Rent account views">
 
-        <button
-          type="button"
-          role="tab"
+        <button type="button" role="tab"
           [attr.aria-selected]="activeView === 'CHARGES'"
           [class.active]="activeView === 'CHARGES'"
           (click)="setView('CHARGES')">
-          <i class="fas fa-file-invoice"></i>
-          <span>Charges</span>
+          <i class="fas fa-file-invoice-dollar"></i>
+          <span>Rent charges</span>
           <span class="rent-tab-count">{{ charges.length }}</span>
         </button>
 
-        <button
-          type="button"
-          role="tab"
+        <button type="button" role="tab"
           [attr.aria-selected]="activeView === 'PAYMENTS'"
           [class.active]="activeView === 'PAYMENTS'"
           (click)="setView('PAYMENTS')">
           <i class="fas fa-receipt"></i>
-          <span>Payments</span>
+          <span>Collections</span>
           <span class="rent-tab-count">{{ payments.length }}</span>
-          <span
-            *ngIf="paymentsWithAvailableCredit.length > 0"
-            class="rent-tab-credit-count">
-            {{ paymentsWithAvailableCredit.length }}
-          </span>
+        </button>
+
+        <button type="button" role="tab"
+          [attr.aria-selected]="activeView === 'STATEMENT'"
+          [class.active]="activeView === 'STATEMENT'"
+          (click)="setView('STATEMENT')">
+          <i class="fas fa-book"></i>
+          <span>Account statement</span>
         </button>
 
       </div>
     </div>
 
-    <!-- CHARGES REGISTER -->
+    <!-- =================================================
+         GLOBAL ACCOUNT FILTERS
+    ================================================== -->
+    <div class="rent-global-filters">
+
+      <div class="rent-filter-field">
+        <label for="rentTenantFilter">Tenant</label>
+        <select id="rentTenantFilter"
+          class="form-select"
+          [(ngModel)]="tenantFilter"
+          [ngModelOptions]="{standalone: true}">
+          <option value="">All tenants</option>
+          <option *ngFor="let tenant of tenantOptions" [value]="tenant">
+            {{ tenant }}
+          </option>
+        </select>
+      </div>
+
+      <div class="rent-filter-field">
+        <label for="rentPropertyFilter">Property</label>
+        <select id="rentPropertyFilter"
+          class="form-select"
+          [(ngModel)]="propertyFilter"
+          [ngModelOptions]="{standalone: true}"
+          (ngModelChange)="unitFilter = ''">
+          <option value="">All properties</option>
+          <option *ngFor="let property of propertyOptions" [value]="property">
+            {{ property }}
+          </option>
+        </select>
+      </div>
+
+      <div class="rent-filter-field">
+        <label for="rentUnitFilter">Unit</label>
+        <select id="rentUnitFilter"
+          class="form-select"
+          [(ngModel)]="unitFilter"
+          [ngModelOptions]="{standalone: true}">
+          <option value="">All units</option>
+          <option *ngFor="let unit of unitOptions" [value]="unit">
+            {{ unit }}
+          </option>
+        </select>
+      </div>
+
+      <button type="button" class="btn rent-clear-filters"
+        (click)="tenantFilter = ''; propertyFilter = ''; unitFilter = '';
+          chargeDateFrom = ''; chargeDateTo = '';
+          paymentDateFrom = ''; paymentDateTo = '';
+          paymentMethodFilter = 'ALL'; chargeFilter = 'ALL';
+          paymentFilter = 'ALL'; chargeSearch = ''; paymentSearch = ''">
+        <i class="fas fa-undo"></i>
+        Clear filters
+      </button>
+
+    </div>
+
+    <!-- =================================================
+         CHARGES REGISTER
+    ================================================== -->
     <ng-container *ngIf="activeView === 'CHARGES'">
 
-      <div class="rent-toolbar">
+      <div class="rent-register-toolbar">
         <div class="rent-search">
           <i class="fas fa-search"></i>
-          <input
-            type="search"
+          <input type="search"
             class="form-control"
             [(ngModel)]="chargeSearch"
             [ngModelOptions]="{standalone: true}"
-            placeholder="Search tenant, property, unit or lease..."
+            placeholder="Search tenant, lease, property or unit..."
             aria-label="Search rent charges">
         </div>
 
-        <select
-          class="form-select rent-filter"
-          [(ngModel)]="chargeFilter"
-          [ngModelOptions]="{standalone: true}"
-          aria-label="Filter rent charges">
-          <option value="ALL">All charge statuses</option>
-          <option value="OPEN">Open</option>
-          <option value="PARTIALLY_PAID">Partially paid</option>
-          <option value="OVERDUE">Overdue</option>
-          <option value="PAID">Paid</option>
-        </select>
+        <div class="rent-toolbar-filter">
+          <label for="chargeStatusFilter">Charge status</label>
+          <select id="chargeStatusFilter"
+            class="form-select"
+            [(ngModel)]="chargeFilter"
+            [ngModelOptions]="{standalone: true}">
+            <option value="ALL">All statuses</option>
+            <option value="OPEN">Open</option>
+            <option value="PARTIALLY_PAID">Partially paid</option>
+            <option value="OVERDUE">Overdue</option>
+            <option value="PAID">Paid</option>
+          </select>
+        </div>
+
+        <div class="rent-toolbar-filter">
+          <label for="chargeFrom">Due date from</label>
+          <input id="chargeFrom" type="date"
+            class="form-control"
+            [(ngModel)]="chargeDateFrom"
+            [ngModelOptions]="{standalone: true}">
+        </div>
+
+        <div class="rent-toolbar-filter">
+          <label for="chargeTo">Due date to</label>
+          <input id="chargeTo" type="date"
+            class="form-control"
+            [(ngModel)]="chargeDateTo"
+            [ngModelOptions]="{standalone: true}">
+        </div>
       </div>
 
       <div *ngIf="loading" class="rent-loading">
@@ -438,16 +629,16 @@
         Loading rent charges...
       </div>
 
-      <div *ngIf="!loading && filteredCharges.length === 0" class="rent-empty">
-        <span class="rent-empty-icon"><i class="fas fa-file-invoice-dollar"></i></span>
+      <div *ngIf="!loading && filteredCharges.length === 0"
+        class="rent-empty">
+        <span class="rent-empty-icon">
+          <i class="fas fa-file-invoice-dollar"></i>
+        </span>
         <h4>No rent charges found</h4>
-        <p>
-          No charge records match your current search or filter.
-        </p>
+        <p>No charge records match the selected filters.</p>
       </div>
 
-      <div
-        *ngIf="!loading && filteredCharges.length > 0"
+      <div *ngIf="!loading && filteredCharges.length > 0"
         class="table-responsive rent-table-wrap">
 
         <table class="table rent-table align-middle mb-0">
@@ -461,6 +652,7 @@
               <th class="text-end">PAID</th>
               <th class="text-end">BALANCE</th>
               <th>STATUS</th>
+              <th>ACCOUNT</th>
             </tr>
           </thead>
 
@@ -483,7 +675,8 @@
               </td>
 
               <td>
-                <span [class.rent-date-overdue]="charge.status === 'OVERDUE'">
+                <span [class.rent-date-overdue]="
+                  charge.balance > 0 && charge.dueDate < ('' + (charge.dueDate ? charge.dueDate : ''))">
                   {{ charge.dueDate | date:'dd MMM yyyy' }}
                 </span>
               </td>
@@ -496,8 +689,7 @@
                 {{ charge.paidAmount | currency:'KES':'symbol':'1.2-2' }}
               </td>
 
-              <td
-                class="text-end rent-balance"
+              <td class="text-end rent-balance"
                 [class.balance-clear]="charge.balance <= 0">
                 {{ charge.balance | currency:'KES':'symbol':'1.2-2' }}
               </td>
@@ -509,29 +701,40 @@
                 </span>
               </td>
 
+              <td>
+                <button type="button"
+                  class="btn rent-account-btn"
+                  (click)="openStatement(charge.leaseId)">
+                  <i class="fas fa-book-open"></i>
+                  Statement
+                </button>
+              </td>
+
             </tr>
           </tbody>
         </table>
       </div>
 
-      <div *ngIf="!loading && filteredCharges.length > 0" class="rent-register-footer">
+      <div *ngIf="!loading && filteredCharges.length > 0"
+        class="rent-register-footer">
         <span>{{ filteredCharges.length }} matching charge records</span>
         <span>
-          Overdue balance:
-          <strong>{{ overdueBalance | currency:'KES':'symbol':'1.2-2' }}</strong>
+          Outstanding across all charges:
+          <strong>{{ totalOutstanding | currency:'KES':'symbol':'1.2-2' }}</strong>
         </span>
       </div>
 
     </ng-container>
 
-    <!-- PAYMENTS REGISTER -->
+    <!-- =================================================
+         PAYMENT REGISTER
+    ================================================== -->
     <ng-container *ngIf="activeView === 'PAYMENTS'">
 
-      <div class="rent-toolbar">
+      <div class="rent-register-toolbar">
         <div class="rent-search">
           <i class="fas fa-search"></i>
-          <input
-            type="search"
+          <input type="search"
             class="form-control"
             [(ngModel)]="paymentSearch"
             [ngModelOptions]="{standalone: true}"
@@ -539,25 +742,56 @@
             aria-label="Search rent payments">
         </div>
 
-        <select
-          class="form-select rent-filter"
-          [(ngModel)]="paymentFilter"
-          [ngModelOptions]="{standalone: true}"
-          aria-label="Filter payment status">
-          <option value="ALL">All payment statuses</option>
-          <option value="POSTED">Posted</option>
-          <option value="REVERSED">Reversed</option>
-        </select>
+        <div class="rent-toolbar-filter">
+          <label for="paymentStatusFilter">Payment status</label>
+          <select id="paymentStatusFilter"
+            class="form-select"
+            [(ngModel)]="paymentFilter"
+            [ngModelOptions]="{standalone: true}">
+            <option value="ALL">All statuses</option>
+            <option value="POSTED">Posted</option>
+            <option value="REVERSED">Reversed</option>
+          </select>
+        </div>
+
+        <div class="rent-toolbar-filter">
+          <label for="paymentMethodFilter">Payment method</label>
+          <select id="paymentMethodFilter"
+            class="form-select"
+            [(ngModel)]="paymentMethodFilter"
+            [ngModelOptions]="{standalone: true}">
+            <option value="ALL">All methods</option>
+            <option *ngFor="let method of paymentMethods"
+              [ngValue]="method.value">
+              {{ method.label }}
+            </option>
+          </select>
+        </div>
+
+        <div class="rent-toolbar-filter">
+          <label for="paymentFrom">Received from</label>
+          <input id="paymentFrom" type="date"
+            class="form-control"
+            [(ngModel)]="paymentDateFrom"
+            [ngModelOptions]="{standalone: true}">
+        </div>
+
+        <div class="rent-toolbar-filter">
+          <label for="paymentTo">Received to</label>
+          <input id="paymentTo" type="date"
+            class="form-control"
+            [(ngModel)]="paymentDateTo"
+            [ngModelOptions]="{standalone: true}">
+        </div>
       </div>
 
-      <!-- PAYMENT REGISTER SUMMARY -->
       <div class="rent-payment-summary">
         <div class="rent-payment-summary-item">
           <span class="rent-summary-icon summary-blue">
             <i class="fas fa-receipt"></i>
           </span>
           <div>
-            <small>Recorded payments</small>
+            <small>Payment records</small>
             <strong>{{ payments.length }}</strong>
           </div>
         </div>
@@ -567,8 +801,10 @@
             <i class="fas fa-check-circle"></i>
           </span>
           <div>
-            <small>Posted payments</small>
-            <strong>{{ payments.length }}</strong>
+            <small>Posted funds received</small>
+            <strong>
+              {{ postedPaymentsTotal | currency:'KES':'symbol':'1.0-0' }}
+            </strong>
           </div>
         </div>
 
@@ -579,7 +815,19 @@
           <div>
             <small>Available tenant credit</small>
             <strong class="rent-summary-credit">
-              {{ totalAvailableCredit | currency:'KES':'symbol':'1.2-2' }}
+              {{ totalAvailableCredit | currency:'KES':'symbol':'1.0-0' }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="rent-payment-summary-item">
+          <span class="rent-summary-icon summary-red">
+            <i class="fas fa-undo"></i>
+          </span>
+          <div>
+            <small>Reversed payments</small>
+            <strong>
+              {{ reversedPaymentsTotal | currency:'KES':'symbol':'1.0-0' }}
             </strong>
           </div>
         </div>
@@ -587,20 +835,19 @@
 
       <div *ngIf="loading" class="rent-loading">
         <span class="spinner-border spinner-border-sm"></span>
-        Loading recorded payments...
+        Loading payment transactions...
       </div>
 
-      <div *ngIf="!loading && filteredPayments.length === 0" class="rent-empty">
-        <span class="rent-empty-icon"><i class="fas fa-receipt"></i></span>
-        <h4>No recorded payments found</h4>
-        <p>
-          Payments successfully recorded in the system will appear here.
-          Try changing your search or status filter.
-        </p>
+      <div *ngIf="!loading && filteredPayments.length === 0"
+        class="rent-empty">
+        <span class="rent-empty-icon">
+          <i class="fas fa-receipt"></i>
+        </span>
+        <h4>No payment transactions found</h4>
+        <p>Try adjusting your search or transaction filters.</p>
       </div>
 
-      <div
-        *ngIf="!loading && filteredPayments.length > 0"
+      <div *ngIf="!loading && filteredPayments.length > 0"
         class="table-responsive rent-table-wrap">
 
         <table class="table rent-table rent-payment-table align-middle mb-0">
@@ -610,11 +857,11 @@
               <th>TRANSACTION REFERENCE</th>
               <th>TENANT / LEASE</th>
               <th>METHOD</th>
-              <th class="text-end">AMOUNT RECEIVED</th>
-              <th class="text-end">AVAILABLE CREDIT</th>
+              <th class="text-end">RECEIVED</th>
+              <th class="text-end">UNALLOCATED</th>
               <th>STATUS</th>
               <th>ALLOCATIONS</th>
-              <th>ACTION</th>
+              <th>ACTIONS</th>
             </tr>
           </thead>
 
@@ -632,9 +879,7 @@
                 <strong class="rent-reference">
                   {{ payment.paymentReference }}
                 </strong>
-
                 <small *ngIf="payment.notes">{{ payment.notes }}</small>
-
                 <small *ngIf="payment.reversalReason"
                   class="rent-reversal-note">
                   Reversal: {{ payment.reversalReason }}
@@ -666,11 +911,8 @@
                 </ng-container>
 
                 <ng-template #noCredit>
-                  <span *ngIf="payment.status === 'REVERSED'" class="rent-muted">
-                    Reversed
-                  </span>
-                  <span *ngIf="payment.status === 'POSTED'" class="rent-muted">
-                    Fully allocated
+                  <span class="rent-muted">
+                    {{ payment.status === 'REVERSED' ? 'Reversed' : 'Fully allocated' }}
                   </span>
                 </ng-template>
               </td>
@@ -683,8 +925,7 @@
               </td>
 
               <td>
-                <details
-                  class="rent-allocation-details"
+                <details class="rent-allocation-details"
                   *ngIf="payment.allocations?.length; else noAllocation">
 
                   <summary>
@@ -707,25 +948,34 @@
 
                 <ng-template #noAllocation>
                   <span class="rent-muted">
-                    {{ payment.status === 'REVERSED' ? 'Payment reversed' : 'No allocation yet' }}
+                    {{ payment.status === 'REVERSED' ? 'Reversed' : 'No allocation' }}
                   </span>
                 </ng-template>
               </td>
 
               <td>
-                <button
-                  *ngIf="payment.status === 'POSTED'"
-                  type="button"
-                  class="btn rent-reverse-btn"
-                  (click)="beginReversal(payment)"
-                  [disabled]="reversingPayment">
-                  <i class="fas fa-undo"></i>
-                  Reverse
-                </button>
+                <div class="rent-row-actions">
+                  <button type="button"
+                    class="btn rent-receipt-btn"
+                    (click)="printPaymentReceipt(payment)">
+                    <i class="fas fa-print"></i>
+                    Receipt
+                  </button>
 
-                <span *ngIf="payment.status === 'REVERSED'" class="rent-muted">
-                  Reversed
-                </span>
+                  <button *ngIf="payment.status === 'POSTED'"
+                    type="button"
+                    class="btn rent-reverse-btn"
+                    (click)="beginReversal(payment)"
+                    [disabled]="reversingPayment">
+                    <i class="fas fa-undo"></i>
+                    Reverse
+                  </button>
+
+                  <span *ngIf="payment.status === 'REVERSED'"
+                    class="rent-muted">
+                    Reversed
+                  </span>
+                </div>
               </td>
 
             </tr>
@@ -733,34 +983,200 @@
         </table>
       </div>
 
-      <div *ngIf="!loading && filteredPayments.length > 0" class="rent-register-footer">
+      <div *ngIf="!loading && filteredPayments.length > 0"
+        class="rent-register-footer">
         <span>{{ filteredPayments.length }} matching payment records</span>
         <span>
-          Available credit:
+          Available tenant credit:
           <strong>{{ totalAvailableCredit | currency:'KES':'symbol':'1.2-2' }}</strong>
         </span>
       </div>
 
     </ng-container>
 
+    <!-- =================================================
+         TENANT ACCOUNT STATEMENT
+    ================================================== -->
+    <ng-container *ngIf="activeView === 'STATEMENT'">
+
+      <div class="rent-statement-selector">
+        <div>
+          <span class="rent-section-eyebrow">TENANT ACCOUNT</span>
+          <h4>Account statement</h4>
+          <p>Select a lease to review its rent charges and posted payments.</p>
+        </div>
+
+        <div class="rent-statement-select">
+          <label for="statementLease">Tenant / lease account</label>
+          <select id="statementLease"
+            class="form-select"
+            [(ngModel)]="statementLeaseId"
+            [ngModelOptions]="{standalone: true}">
+            <option [ngValue]="null">Select a lease account</option>
+            <option *ngFor="let lease of leases"
+              [ngValue]="lease.id">
+              {{ lease.tenantName }} — {{ lease.leaseCode }}
+              — {{ lease.propertyName }} / Unit {{ lease.unitNumber }}
+            </option>
+          </select>
+        </div>
+
+        <button type="button"
+          class="btn rent-print-statement"
+          (click)="printTenantStatement()"
+          [disabled]="!selectedStatementLease">
+          <i class="fas fa-print"></i>
+          Print statement
+        </button>
+      </div>
+
+      <div *ngIf="!statementLeaseId" class="rent-empty">
+        <span class="rent-empty-icon">
+          <i class="fas fa-book-open"></i>
+        </span>
+        <h4>Select a tenant account</h4>
+        <p>Choose a lease above to display its statement.</p>
+      </div>
+
+      <ng-container *ngIf="selectedStatementLease as lease">
+
+        <div class="rent-statement-identity">
+          <div class="rent-tenant-avatar">
+            <i class="fas fa-user"></i>
+          </div>
+          <div>
+            <span class="rent-section-eyebrow">ACCOUNT HOLDER</span>
+            <h4>{{ lease.tenantName }}</h4>
+            <p>
+              {{ lease.propertyName }} · Unit {{ lease.unitNumber }}
+              · {{ lease.leaseCode }}
+            </p>
+          </div>
+          <span class="rent-lease-status"
+            [class.lease-active]="lease.status === 'ACTIVE'">
+            {{ lease.status }}
+          </span>
+        </div>
+
+        <div class="rent-statement-kpis">
+          <div>
+            <small>Total rent charged</small>
+            <strong>{{ statementTotalCharges |
+              currency:'KES':'symbol':'1.2-2' }}</strong>
+          </div>
+          <div>
+            <small>Allocated to rent</small>
+            <strong class="text-success">
+              {{ statementTotalAllocated |
+                currency:'KES':'symbol':'1.2-2' }}
+            </strong>
+          </div>
+          <div>
+            <small>Outstanding balance</small>
+            <strong class="text-danger">
+              {{ statementOutstanding |
+                currency:'KES':'symbol':'1.2-2' }}
+            </strong>
+          </div>
+          <div>
+            <small>Available credit</small>
+            <strong class="text-primary">
+              {{ statementAvailableCredit |
+                currency:'KES':'symbol':'1.2-2' }}
+            </strong>
+          </div>
+        </div>
+
+        <div class="rent-statement-section-heading">
+          <div>
+            <h4>Account activity</h4>
+            <p>Rent charges and posted payments for this lease.</p>
+          </div>
+          <span>{{ statementEntries.length }} transactions</span>
+        </div>
+
+        <div *ngIf="statementEntries.length === 0" class="rent-empty">
+          <span class="rent-empty-icon">
+            <i class="fas fa-folder-open"></i>
+          </span>
+          <h4>No account activity</h4>
+          <p>No rent charges or posted payments are currently available for this lease.</p>
+        </div>
+
+        <div *ngIf="statementEntries.length > 0"
+          class="table-responsive rent-table-wrap">
+
+          <table class="table rent-table align-middle mb-0">
+            <thead>
+              <tr>
+                <th>DATE</th>
+                <th>DESCRIPTION</th>
+                <th>REFERENCE</th>
+                <th class="text-end">DEBIT</th>
+                <th class="text-end">CREDIT</th>
+                <th>TYPE</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr *ngFor="let entry of statementEntries">
+                <td>{{ entry.date | date:'dd MMM yyyy' }}</td>
+                <td>
+                  <strong class="rent-primary-text">
+                    {{ entry.description }}
+                  </strong>
+                </td>
+                <td>{{ entry.reference }}</td>
+                <td class="text-end">
+                  {{ entry.debit > 0
+                    ? (entry.debit | currency:'KES':'symbol':'1.2-2')
+                    : '—' }}
+                </td>
+                <td class="text-end">
+                  {{ entry.credit > 0
+                    ? (entry.credit | currency:'KES':'symbol':'1.2-2')
+                    : '—' }}
+                </td>
+                <td>
+                  <span class="rent-status"
+                    [ngClass]="entry.type === 'CHARGE'
+                      ? 'rent-status-open' : 'rent-status-paid'">
+                    {{ entry.type }}
+                  </span>
+                </td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="rent-statement-note">
+          <i class="fas fa-info-circle"></i>
+          Posted payment credits represent received funds. Rent allocation
+          and outstanding charge balances are calculated separately.
+          Reversed payments are excluded from this statement.
+        </div>
+
+      </ng-container>
+    </ng-container>
+
   </section>
 
-  <!-- PAYMENT REVERSAL -->
-  <section
-    *ngIf="selectedPaymentForReversal as selectedPayment"
+  <!-- =====================================================
+       PAYMENT REVERSAL CONTROL
+  ====================================================== -->
+  <section *ngIf="selectedPaymentForReversal as selectedPayment"
     class="rent-panel reversal-panel">
 
     <div class="rent-reversal-header">
       <div>
-        <div class="rent-section-eyebrow">FINANCIAL CONTROL</div>
+        <span class="rent-section-eyebrow">FINANCIAL CONTROL</span>
         <h3>Reverse payment</h3>
         <p>
-          Reference <strong>{{ selectedPayment.paymentReference }}</strong>
+          <strong>{{ selectedPayment.paymentReference }}</strong>
           · {{ selectedPayment.tenantName }}
           · {{ selectedPayment.amount | currency:'KES':'symbol':'1.2-2' }}
         </p>
         <small>
-          Available unallocated credit:
+          Unallocated credit:
           <strong>
             {{ unallocatedCredit(selectedPayment) |
               currency:'KES':'symbol':'1.2-2' }}
@@ -768,8 +1184,7 @@
         </small>
       </div>
 
-      <button
-        type="button"
+      <button type="button"
         class="btn-close"
         aria-label="Cancel reversal"
         (click)="cancelReversal()"
@@ -779,24 +1194,25 @@
 
     <div class="reversal-warning">
       <i class="fas fa-exclamation-triangle"></i>
-      Reversing a payment affects financial records. Confirm the transaction
-      and provide a clear reason for the audit trail.
+      Reversing a payment changes financial records and may restore outstanding
+      rent balances. Confirm the transaction and provide a clear reason.
     </div>
 
-    <div *ngIf="reversalError" class="alert alert-danger rent-inline-alert"
-      role="alert">
+    <div *ngIf="reversalError"
+      class="alert alert-danger rent-inline-alert" role="alert">
       {{ reversalError }}
     </div>
 
-    <form
-      [formGroup]="reversalForm"
+    <form [formGroup]="reversalForm"
       (ngSubmit)="confirmReversal()"
       class="rent-reversal-form">
 
       <div class="rent-field">
-        <label for="reversalReason">Reason for reversal <span>*</span></label>
-        <textarea
-          id="reversalReason"
+        <label for="reversalReason">
+          Reason for reversal <span>*</span>
+        </label>
+
+        <textarea id="reversalReason"
           rows="3"
           maxlength="500"
           class="form-control"
@@ -821,16 +1237,14 @@
         </span>
 
         <div class="rent-reversal-actions">
-          <button
-            type="button"
+          <button type="button"
             class="btn rent-cancel-btn"
             (click)="cancelReversal()"
             [disabled]="reversingPayment">
             Cancel
           </button>
 
-          <button
-            type="submit"
+          <button type="submit"
             class="btn rent-confirm-reversal"
             [disabled]="reversingPayment">
             <span *ngIf="reversingPayment"
@@ -840,7 +1254,14 @@
         </div>
       </div>
     </form>
-
   </section>
+
+  <!-- =====================================================
+       LOADING FOOTNOTE
+  ====================================================== -->
+  <footer class="rent-page-footer">
+    <span><i class="fas fa-shield-alt"></i> CrediCore Financial Records</span>
+    <span>Amounts displayed in Kenya Shillings (KES)</span>
+  </footer>
 
 </div>

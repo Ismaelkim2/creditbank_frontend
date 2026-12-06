@@ -6327,7 +6327,7 @@
 }
 
 /* =========================================================
-   RENT COLLECTION — REFINED CHART ALIGNMENT
+   RENT COLLECTION — PREMIUM, UNIFORM DONUT DESIGN
 ========================================================= */
 
 .rent-collection-card {
@@ -6335,7 +6335,6 @@
   --rent-blue: #2875d7;
   --rent-amber: #d99421;
   --rent-red: #d94b55;
-
   --rent-text: #20334d;
   --rent-muted: #718198;
   --rent-border: #e8edf4;
@@ -6344,11 +6343,12 @@
   flex-direction: column;
   width: 100%;
   min-width: 0;
+  height: 100%;
   padding: 22px;
   border: 1px solid var(--rent-border);
   border-radius: 18px;
-  background: #ffffff;
-  box-shadow: 0 5px 20px rgba(26,  fifty, 84, 0.055);
+  background: #fff;
+  box-shadow: 0 5px 20px rgba(26, 50, 84, 0.055);
   overflow: hidden;
 }
 
@@ -6373,12 +6373,12 @@
 }
 
 .rent-collection-card .insight-icon {
-  width: 43px;
-  height: 43px;
-  min-width: 43px;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 43px;
+  height: 43px;
+  min-width: 43px;
   border-radius: 12px;
   font-size: 17px;
 }
@@ -6419,7 +6419,7 @@
 }
 
 /* =========================================================
-   CHART + RECORDS — BALANCED TWO-COLUMN LAYOUT
+   CHART AND RECORDS
 ========================================================= */
 
 .rent-collection-card .rent-chart-container {
@@ -6430,10 +6430,6 @@
   width: 100%;
   min-width: 0;
 }
-
-/* =========================================================
-   DONUT CHART — CENTRED AND UNIFORM
-========================================================= */
 
 .rent-collection-card .rent-chart-visual {
   display: flex;
@@ -6446,40 +6442,75 @@
   text-align: center;
 }
 
+/* =========================================================
+   DONUT — FIXED DIMENSIONS AND UNIFORM RING THICKNESS
+
+   Outer diameter: 172px
+   Inner diameter: 124px
+   Ring thickness: 24px on every side
+
+   IMPORTANT:
+   Do not add padding, borders or transforms to the donut.
+========================================================= */
+
 .rent-collection-card .rent-donut-chart {
   position: relative;
-  display: flex;
-  align-items: center;
-  justify-content: center;
+  display: grid;
+  place-items: center;
 
-  width: 172px;
-  height: 172px;
+  box-sizing: border-box;
+  width: 172px !important;
+  height: 172px !important;
   min-width: 172px;
   min-height: 172px;
 
+  padding: 0 !important;
   margin: 0 auto 15px;
-  border-radius: 50%;
-  flex-shrink: 0;
+
+  aspect-ratio: 1 / 1;
+  flex: 0 0 172px;
+  border: 0 !important;
+  border-radius: 50% !important;
+
+  overflow: hidden;
   box-shadow: 0 5px 16px rgba(31, 55, 83, 0.10);
 }
 
-/* White centre of donut */
+/* Precisely centred inner circle */
 
 .rent-collection-card .rent-donut-hole {
   position: absolute;
-  inset: 19px;
+
+  width: 124px !important;
+  height: 124px !important;
+  min-width: 124px;
+  min-height: 124px;
+
+  inset: auto !important;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+
+  box-sizing: border-box;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
 
-  min-width: 0;
+  padding: 8px;
+  margin: 0;
+
+  aspect-ratio: 1 / 1;
+  border: 0;
   border-radius: 50%;
-  background: #ffffff;
+  background: #fff;
+
   box-shadow: inset 0 0 0 1px #edf1f6;
   text-align: center;
-  padding: 8px;
+  overflow: hidden;
 }
+
+/* Centre text */
 
 .rent-collection-card .rent-chart-center-label {
   display: block;
@@ -6529,10 +6560,10 @@
 ========================================================= */
 
 .rent-collection-card .rent-chart-records {
-  width: 100%;
-  min-width: 0;
   display: flex;
   flex-direction: column;
+  width: 100%;
+  min-width: 0;
 }
 
 .rent-collection-card .rent-records-heading {
@@ -6556,8 +6587,6 @@
   font-size: 10px;
   white-space: nowrap;
 }
-
-/* Individual record rows */
 
 .rent-collection-card .rent-record-row {
   display: flex;
@@ -6781,7 +6810,7 @@
 }
 
 /* =========================================================
-   RESPONSIVE — TABLET AND NARROW CARD WIDTHS
+   TABLET — STACK CHART ABOVE RECORDS
 ========================================================= */
 
 @media (max-width: 1199.98px) {
@@ -6792,17 +6821,6 @@
 
   .rent-collection-card .rent-chart-visual {
     padding: 8px 0 12px;
-  }
-
-  .rent-collection-card .rent-donut-chart {
-    width: 165px;
-    height: 165px;
-    min-width: 165px;
-    min-height: 165px;
-  }
-
-  .rent-collection-card .rent-chart-records {
-    max-width: 100%;
   }
 }
 
@@ -6842,10 +6860,18 @@
   }
 
   .rent-collection-card .rent-donut-chart {
-    width: 158px;
-    height: 158px;
+    width: 158px !important;
+    height: 158px !important;
     min-width: 158px;
     min-height: 158px;
+    flex-basis: 158px;
+  }
+
+  .rent-collection-card .rent-donut-hole {
+    width: 114px !important;
+    height: 114px !important;
+    min-width: 114px;
+    min-height: 114px;
   }
 
   .rent-collection-card .rent-record-row {

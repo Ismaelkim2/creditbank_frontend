@@ -2643,17 +2643,16 @@
   font-size: 10px;
 }
 
-
 /* ================================================================
-   21. TODAY'S REMINDERS STRIP — FULL-WIDTH RESPONSIVE
+   21. TODAY'S REMINDERS STRIP
+   Desktop: Preserve original layout
+   Mobile: Full width with message and View all on the same row
 ================================================================ */
 
 .today-reminders-section {
-  display: block;
-  width: 100%;
-  max-width: 100%;
   min-width: 0;
-  margin: 0 0 12px;
+  width: 100%;
+  margin-bottom: 12px;
   padding: 13px 15px;
   box-sizing: border-box;
 
@@ -2672,41 +2671,65 @@
 
 .today-reminder-content {
   display: flex;
-  width: 100%;
-  min-width: 0;
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 12px;
-  box-sizing: border-box;
 }
 
-/* Tablets and smaller screens */
+/* Keep the original desktop arrangement */
+.today-date-heading {
+  min-width: 0;
+}
+
+.today-events-bottom {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: 1;
+  min-width: 0;
+  gap: 12px;
+}
+
+.today-events-list {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 8px;
+}
+
+.no-reminders-message,
+.today-loading-message,
+.today-error-message {
+  display: flex;
+  align-items: center;
+  min-width: 0;
+  gap: 7px;
+}
+
+.view-all-reminders {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+/* ================================================================
+   MOBILE AND TABLET
+================================================================ */
+
 @media (max-width: 768px) {
   .today-reminders-section {
-    width: 100%;
-    max-width: 100%;
-    margin: 0 0 12px;
-    padding: 12px;
-    border-radius: 11px;
-  }
-
-  .today-reminder-content {
-    width: 100%;
-    justify-content: flex-start;
-    gap: 10px;
-  }
-}
-
-/* Mobile screens */
-@media (max-width: 576px) {
-  .today-reminders-section {
+    display: block;
     width: 100%;
     max-width: 100%;
     min-width: 0;
-    margin: 0 0 10px;
-    padding: 11px 10px;
-    border-radius: 10px;
+    margin-bottom: 12px;
+    padding: 12px;
+    box-sizing: border-box;
   }
 
   .today-reminder-content {
@@ -2715,19 +2738,116 @@
     align-items: stretch;
     justify-content: flex-start;
     width: 100%;
+    gap: 9px;
+  }
+
+  .today-date-heading {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    width: 100%;
+    gap: 5px 10px;
+  }
+
+  .today-events-bottom {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: nowrap;
+    width: 100%;
+    min-width: 0;
     gap: 10px;
+  }
+
+  .today-events-list {
+    flex: 1;
+    min-width: 0;
+  }
+
+  .no-reminders-message,
+  .today-loading-message,
+  .today-error-message {
+    flex: 1 1 auto;
+    min-width: 0;
+    font-size: 13px;
+    line-height: 1.4;
+    gap: 6px;
+  }
+
+  .no-reminders-message span,
+  .today-loading-message span,
+  .today-error-message span {
+    min-width: 0;
+  }
+
+  .view-all-reminders {
+    flex: 0 0 auto;
+    margin-left: auto;
+    white-space: nowrap;
+    font-size: 13px;
   }
 }
 
-/* Extra-small screens */
-@media (max-width: 380px) {
+/* ================================================================
+   SMALL MOBILE
+================================================================ */
+
+@media (max-width: 480px) {
   .today-reminders-section {
-    padding: 10px 8px;
-    border-radius: 9px;
+    width: 100%;
+    max-width: 100%;
+    padding: 11px 10px;
+    border-radius: 10px;
   }
 
   .today-reminder-content {
     gap: 8px;
+  }
+
+  .today-date-heading {
+    gap: 4px 8px;
+  }
+
+  .today-events-bottom {
+    gap: 7px;
+  }
+
+  .no-reminders-message,
+  .today-loading-message,
+  .today-error-message {
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .view-all-reminders {
+    font-size: 12px;
+    gap: 5px;
+  }
+}
+
+/* ================================================================
+   EXTRA-SMALL MOBILE
+================================================================ */
+
+@media (max-width: 360px) {
+  .today-reminders-section {
+    padding: 10px 8px;
+  }
+
+  .today-events-bottom {
+    gap: 5px;
+  }
+
+  .no-reminders-message,
+  .today-loading-message,
+  .today-error-message {
+    font-size: 11px;
+  }
+
+  .view-all-reminders {
+    font-size: 11px;
   }
 }
 

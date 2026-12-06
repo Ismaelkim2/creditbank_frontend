@@ -741,65 +741,71 @@
 
 <!-- =====================================================
      PROPERTY OCCUPANCY INTELLIGENCE
+     OCCUPIED: BLUE | VACANT: PINK
 ====================================================== -->
 
-<div class="col-12 col-md-6 col-xl-4">
+<div class="col-12 col-xl-6">
 
-  <article class="insight-card rent-collection-card h-100">
+  <article class="insight-card occupancy-intelligence-card h-100">
 
     <!-- HEADER -->
     <div class="insight-card-heading">
 
       <div class="insight-title-group">
+
         <span class="insight-icon insight-icon-blue">
-          <i class="fa-solid fa-building-circle-check"></i>
+          <i class="fa-solid fa-building"></i>
         </span>
 
         <div>
           <h6>Property Occupancy</h6>
-          <p>Portfolio utilization performance</p>
+          <p>Portfolio utilization and unit availability</p>
         </div>
+
       </div>
 
       <span class="insight-tag insight-tag-blue">
         <i class="fa-solid fa-chart-pie me-1"></i>
-        Occupancy
+        Portfolio
       </span>
 
     </div>
 
-    <!-- CHART AND RECORDS -->
-    <div class="rent-chart-container">
+    <!-- OCCUPANCY CHART AND PORTFOLIO RECORDS -->
+    <div class="occupancy-intelligence-layout">
 
-      <!-- OCCUPANCY DONUT -->
-      <div class="rent-chart-visual">
+      <!-- SHARED OCCUPANCY / VACANCY DONUT -->
+      <div class="occupancy-chart-visual">
 
         <div
-          class="rent-donut-chart"
+          class="occupancy-intelligence-donut"
           [style.background]="
             'conic-gradient(#2563eb 0 ' +
             clampPercent(dashboard?.occupancyRate ?? 0) +
-            '%, #e8eef5 ' +
+            '%, #ed8bb5 ' +
             clampPercent(dashboard?.occupancyRate ?? 0) +
             '% 100%)'
           "
           role="img"
           [attr.aria-label]="
-            'Property occupancy rate: ' +
-            (dashboard?.occupancyRate ?? 0) + ' percent'
+            'Occupied: ' +
+            (dashboard?.occupancyRate ?? 0) +
+            ' percent. Vacant: ' +
+            (100 - clampPercent(dashboard?.occupancyRate ?? 0)) +
+            ' percent.'
           ">
 
-          <div class="rent-donut-hole">
+          <div class="occupancy-intelligence-hole">
 
-            <span class="rent-chart-center-label">
-              Occupancy Rate
+            <span class="occupancy-chart-label">
+              OCCUPANCY RATE
             </span>
 
             <strong>
-              {{ dashboard?.occupancyRate ?? 0 | number:'1.1-1' }}%
+              {{ clampPercent(dashboard?.occupancyRate ?? 0) | number:'1.1-1' }}%
             </strong>
 
-            <span class="rent-chart-center-caption">
+            <span class="occupancy-chart-caption">
               Units occupied
             </span>
 
@@ -807,26 +813,58 @@
 
         </div>
 
-        <div class="rent-chart-caption">
+        <!-- CHART LEGEND -->
+        <div class="occupancy-chart-legend">
+
+          <div class="occupancy-chart-legend-item">
+
+            <span class="occupancy-legend-dot occupancy-dot-occupied"></span>
+
+            <div>
+              <strong>Occupied</strong>
+              <small>
+                {{ dashboard?.occupiedUnits ?? 0 | number }} units
+              </small>
+            </div>
+
+          </div>
+
+          <div class="occupancy-chart-legend-item">
+
+            <span class="occupancy-legend-dot occupancy-dot-vacant"></span>
+
+            <div>
+              <strong>Vacant</strong>
+              <small>
+                {{ dashboard?.vacantUnits ?? 0 | number }} units
+              </small>
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="occupancy-chart-description">
           <i class="fa-solid fa-chart-pie"></i>
-          Occupancy composition
+          Occupied vs vacant units
         </div>
 
       </div>
 
-      <!-- OCCUPANCY RECORDS -->
-      <div class="rent-chart-records">
+      <!-- PORTFOLIO RECORDS -->
+      <div class="occupancy-chart-records mt-3">
 
-        <div class="rent-records-heading">
+        <div class="occupancy-records-heading">
           <strong>Portfolio records</strong>
           <span>Current overview</span>
         </div>
 
         <!-- TOTAL UNITS -->
-        <div class="rent-record-row">
+        <div class="occupancy-record-row">
 
-          <div class="rent-record-information">
-            <span class="rent-record-indicator rent-indicator-blue">
+          <div class="occupancy-record-information">
+
+            <span class="occupancy-record-icon occupancy-icon-total">
               <i class="fa-solid fa-layer-group"></i>
             </span>
 
@@ -834,272 +872,43 @@
               <strong>Total registered units</strong>
               <small>Entire property portfolio</small>
             </div>
+
           </div>
 
-          <strong class="rent-record-amount rent-amount-blue">
+          <strong class="occupancy-record-value occupancy-value-total">
             {{ dashboard?.totalUnits ?? 0 | number }}
           </strong>
 
         </div>
 
-        <!-- OCCUPIED -->
-        <div class="rent-record-row">
+        <!-- OCCUPIED UNITS -->
+        <div class="occupancy-record-row">
 
-          <div class="rent-record-information">
-            <span class="rent-record-indicator rent-indicator-green">
+          <div class="occupancy-record-information">
+
+            <span class="occupancy-record-icon occupancy-icon-occupied">
               <i class="fa-solid fa-house-circle-check"></i>
             </span>
 
             <div>
               <strong>Occupied units</strong>
-              <small>Currently let and occupied</small>
+              <small>Currently occupied</small>
             </div>
+
           </div>
 
-          <strong class="rent-record-amount rent-amount-green">
+          <strong class="occupancy-record-value occupancy-value-occupied">
             {{ dashboard?.occupiedUnits ?? 0 | number }}
           </strong>
 
         </div>
 
-        <!-- VACANT -->
-        <div class="rent-record-row">
-
-          <div class="rent-record-information">
-            <span class="rent-record-indicator rent-indicator-amber">
-              <i class="fa-solid fa-house"></i>
-            </span>
-
-            <div>
-              <strong>Vacant units</strong>
-              <small>Awaiting tenant placement</small>
-            </div>
-          </div>
-
-          <strong class="rent-record-amount rent-amount-amber">
-            {{ dashboard?.vacantUnits ?? 0 | number }}
-          </strong>
-
-        </div>
-
-        <!-- ACTIVE TENANTS -->
-        <div class="rent-record-row">
-
-          <div class="rent-record-information">
-            <span class="rent-record-indicator rent-indicator-blue">
-              <i class="fa-solid fa-users"></i>
-            </span>
-
-            <div>
-              <strong>Active tenants</strong>
-              <small>Currently registered tenants</small>
-            </div>
-          </div>
-
-          <strong class="rent-record-amount rent-amount-blue">
-            {{ dashboard?.activeTenants ?? 0 | number }}
-          </strong>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- OCCUPANCY PERFORMANCE -->
-    <div class="rent-collection-progress">
-
-      <div class="rent-progress-heading">
-        <div>
-          <strong>Occupancy performance</strong>
-          <small>Occupied units against total registered units</small>
-        </div>
-
-        <strong class="rent-progress-rate">
-          {{ dashboard?.occupancyRate ?? 0 | number:'1.1-1' }}%
-        </strong>
-      </div>
-
-      <div
-        class="rent-progress-track"
-        role="progressbar"
-        [attr.aria-valuenow]="
-          clampPercent(dashboard?.occupancyRate ?? 0)
-        "
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-label="Property occupancy performance">
-
-        <div
-          class="rent-progress-fill"
-          [style.width.%]="
-            clampPercent(dashboard?.occupancyRate ?? 0)
-          ">
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- FOOTER -->
-    <div class="rent-insight-footer">
-
-      <span class="rent-active-leases">
-        <i class="fa-solid fa-building"></i>
-        <strong>{{ dashboard?.totalProperties ?? 0 }}</strong>
-        Properties
-      </span>
-
-      <span
-        class="rent-collection-status"
-        [class.status-success]="
-          dashboard?.totalUnits &&
-          (dashboard?.occupancyRate ?? 0) >= 90
-        "
-        [class.status-warning]="
-          dashboard?.totalUnits &&
-          (dashboard?.occupancyRate ?? 0) > 0 &&
-          (dashboard?.occupancyRate ?? 0) < 90
-        "
-        [class.status-neutral]="
-          !dashboard?.totalUnits
-        ">
-
-        <i
-          class="fa-solid"
-          [ngClass]="
-            !dashboard?.totalUnits
-              ? 'fa-circle-info'
-              : (dashboard?.occupancyRate ?? 0) >= 90
-                ? 'fa-circle-check'
-                : 'fa-chart-line'
-          ">
-        </i>
-
-        {{
-          !dashboard?.totalUnits
-            ? 'Awaiting registrations'
-            : (dashboard?.occupancyRate ?? 0) >= 90
-              ? 'High occupancy'
-              : 'Occupancy in progress'
-        }}
-
-      </span>
-
-    </div>
-
-  </article>
-
-</div>
-
-
-<!-- =====================================================
-     VACANT UNITS & LETTING OPPORTUNITIES
-====================================================== -->
-
-<div class="col-12 col-md-6 col-xl-4">
-
-  <article class="insight-card rent-collection-card h-100">
-
-    <!-- HEADER -->
-    <div class="insight-card-heading">
-
-      <div class="insight-title-group">
-
-        <span class="insight-icon insight-icon-green">
-          <i class="fa-solid fa-house-circle-exclamation"></i>
-        </span>
-
-        <div>
-          <h6>Vacant Units</h6>
-          <p>Rental availability and letting opportunities</p>
-        </div>
-
-      </div>
-
-      <span class="insight-tag insight-tag-green">
-        <i class="fa-solid fa-key me-1"></i>
-        Availability
-      </span>
-
-    </div>
-
-    <!-- CHART AND RECORDS -->
-    <div class="rent-chart-container">
-
-      <!-- VACANCY DONUT -->
-      <div class="rent-chart-visual">
-
-        <div
-          class="rent-donut-chart"
-          [style.background]="
-            'conic-gradient(#f59e0b 0 ' +
-            (
-              (dashboard?.totalUnits ?? 0) > 0
-                ? clampPercent(
-                    ((dashboard?.vacantUnits ?? 0) /
-                    (dashboard?.totalUnits ?? 1)) * 100
-                  )
-                : 0
-            ) +
-            '%, #e8eef5 ' +
-            (
-              (dashboard?.totalUnits ?? 0) > 0
-                ? clampPercent(
-                    ((dashboard?.vacantUnits ?? 0) /
-                    (dashboard?.totalUnits ?? 1)) * 100
-                  )
-                : 0
-            ) +
-            '% 100%)'
-          "
-          role="img"
-          [attr.aria-label]="
-            'Vacant units: ' +
-            (dashboard?.vacantUnits ?? 0) +
-            ' out of ' +
-            (dashboard?.totalUnits ?? 0)
-          ">
-
-          <div class="rent-donut-hole">
-
-            <span class="rent-chart-center-label">
-              Available Units
-            </span>
-
-            <strong>
-              {{ dashboard?.vacantUnits ?? 0 | number }}
-            </strong>
-
-            <span class="rent-chart-center-caption">
-              Vacant properties
-            </span>
-
-          </div>
-
-        </div>
-
-        <div class="rent-chart-caption">
-          <i class="fa-solid fa-house"></i>
-          Unit availability
-        </div>
-
-      </div>
-
-      <!-- AVAILABILITY RECORDS -->
-      <div class="rent-chart-records">
-
-        <div class="rent-records-heading">
-          <strong>Availability records</strong>
-          <span>Current overview</span>
-        </div>
-
         <!-- VACANT UNITS -->
-        <div class="rent-record-row">
+        <div class="occupancy-record-row">
 
-          <div class="rent-record-information">
+          <div class="occupancy-record-information">
 
-            <span class="rent-record-indicator rent-indicator-amber">
+            <span class="occupancy-record-icon occupancy-icon-vacant">
               <i class="fa-solid fa-house"></i>
             </span>
 
@@ -1110,82 +919,30 @@
 
           </div>
 
-          <strong class="rent-record-amount rent-amount-amber">
+          <strong class="occupancy-record-value occupancy-value-vacant">
             {{ dashboard?.vacantUnits ?? 0 | number }}
           </strong>
 
         </div>
 
-        <!-- TOTAL UNITS -->
-        <div class="rent-record-row">
+        <!-- ACTIVE TENANTS -->
+        <div class="occupancy-record-row">
 
-          <div class="rent-record-information">
+          <div class="occupancy-record-information">
 
-            <span class="rent-record-indicator rent-indicator-blue">
-              <i class="fa-solid fa-layer-group"></i>
+            <span class="occupancy-record-icon occupancy-icon-tenants">
+              <i class="fa-solid fa-users"></i>
             </span>
 
             <div>
-              <strong>Total registered units</strong>
-              <small>Available rental inventory</small>
+              <strong>Active tenants</strong>
+              <small>Registered tenant occupancy</small>
             </div>
 
           </div>
 
-          <strong class="rent-record-amount rent-amount-blue">
-            {{ dashboard?.totalUnits ?? 0 | number }}
-          </strong>
-
-        </div>
-
-        <!-- OCCUPIED UNITS -->
-        <div class="rent-record-row">
-
-          <div class="rent-record-information">
-
-            <span class="rent-record-indicator rent-indicator-green">
-              <i class="fa-solid fa-house-circle-check"></i>
-            </span>
-
-            <div>
-              <strong>Occupied units</strong>
-              <small>Currently let</small>
-            </div>
-
-          </div>
-
-          <strong class="rent-record-amount rent-amount-green">
-            {{ dashboard?.occupiedUnits ?? 0 | number }}
-          </strong>
-
-        </div>
-
-        <!-- VACANCY RATE -->
-        <div class="rent-record-row">
-
-          <div class="rent-record-information">
-
-            <span class="rent-record-indicator rent-indicator-red">
-              <i class="fa-solid fa-chart-line"></i>
-            </span>
-
-            <div>
-              <strong>Vacancy rate</strong>
-              <small>Share of units currently vacant</small>
-            </div>
-
-          </div>
-
-          <strong class="rent-record-amount rent-amount-red">
-            {{
-              (dashboard?.totalUnits ?? 0) > 0
-                ? (
-                    (dashboard?.vacantUnits ?? 0) /
-                    (dashboard?.totalUnits ?? 1)
-                  ) * 100
-                : 0
-              | number:'1.1-1'
-            }}%
+          <strong class="occupancy-record-value occupancy-value-tenants">
+            {{ dashboard?.activeTenants ?? 0 | number }}
           </strong>
 
         </div>
@@ -1194,92 +951,113 @@
 
     </div>
 
-    <!-- VACANCY PERFORMANCE -->
-    <div class="rent-collection-progress">
+    <!-- UNIT DISTRIBUTION -->
+    <div class="occupancy-composition">
 
-      <div class="rent-progress-heading">
-
-        <div>
-          <strong>Available rental inventory</strong>
-          <small>Vacant units against total registered units</small>
-        </div>
-
-        <strong class="rent-progress-rate">
-          {{
-            (dashboard?.totalUnits ?? 0) > 0
-              ? (
-                  (dashboard?.vacantUnits ?? 0) /
-                  (dashboard?.totalUnits ?? 1)
-                ) * 100
-              : 0
-            | number:'1.1-1'
-          }}%
-        </strong>
-
+      <div class="occupancy-composition-heading">
+        <strong>Unit distribution</strong>
+        <span>
+          {{ dashboard?.totalUnits ?? 0 | number }} total units
+        </span>
       </div>
 
+      <!-- BLUE: OCCUPIED | PINK: VACANT -->
       <div
-        class="rent-progress-track"
-        role="progressbar"
-        [attr.aria-valuenow]="
-          (dashboard?.totalUnits ?? 0) > 0
-            ? clampPercent(
-                ((dashboard?.vacantUnits ?? 0) /
-                (dashboard?.totalUnits ?? 1)) * 100
-              )
-            : 0
-        "
-        aria-valuemin="0"
-        aria-valuemax="100"
-        aria-label="Vacant unit percentage">
+        class="occupancy-distribution-bar"
+        role="img"
+        [attr.aria-label]="
+          'Occupied units: ' +
+          (dashboard?.occupiedUnits ?? 0) +
+          '. Vacant units: ' +
+          (dashboard?.vacantUnits ?? 0)
+        ">
 
         <div
-          class="rent-progress-fill"
+          class="occupancy-distribution-occupied"
+          [style.width.%]="clampPercent(dashboard?.occupancyRate ?? 0)">
+        </div>
+
+        <div
+          class="occupancy-distribution-vacant"
           [style.width.%]="
-            (dashboard?.totalUnits ?? 0) > 0
-              ? clampPercent(
-                  ((dashboard?.vacantUnits ?? 0) /
-                  (dashboard?.totalUnits ?? 1)) * 100
-                )
-              : 0
+            100 - clampPercent(dashboard?.occupancyRate ?? 0)
           ">
         </div>
 
       </div>
 
+      <!-- DISTRIBUTION LEGEND -->
+      <div class="occupancy-distribution-legend">
+
+        <span>
+          <i class="occupancy-legend-dot occupancy-dot-occupied"></i>
+          Occupied
+          <strong>
+            {{ clampPercent(dashboard?.occupancyRate ?? 0) | number:'1.1-1' }}%
+          </strong>
+        </span>
+
+        <span>
+          <i class="occupancy-legend-dot occupancy-dot-vacant"></i>
+          Vacant
+          <strong>
+            {{
+              100 - clampPercent(dashboard?.occupancyRate ?? 0)
+              | number:'1.1-1'
+            }}%
+          </strong>
+        </span>
+
+      </div>
+
     </div>
 
-    <!-- FOOTER -->
-    <div class="rent-insight-footer">
+    <!-- PORTFOLIO FOOTER -->
+    <div class="occupancy-intelligence-footer">
 
-      <span class="rent-active-leases">
+      <span class="occupancy-footer-item">
         <i class="fa-solid fa-building"></i>
-        <strong>{{ dashboard?.totalProperties ?? 0 }}</strong>
+        <strong>{{ dashboard?.totalProperties ?? 0 | number }}</strong>
         Properties
       </span>
 
       <span
-        class="rent-collection-status"
-        [class.status-success]="
-          (dashboard?.vacantUnits ?? 0) > 0
+        class="occupancy-status"
+        [class.occupancy-status-excellent]="
+          dashboard?.totalUnits && (dashboard?.occupancyRate ?? 0) >= 90
         "
-        [class.status-neutral]="
-          (dashboard?.vacantUnits ?? 0) === 0
-        ">
+        [class.occupancy-status-good]="
+          dashboard?.totalUnits &&
+          (dashboard?.occupancyRate ?? 0) >= 70 &&
+          (dashboard?.occupancyRate ?? 0) < 90
+        "
+        [class.occupancy-status-warning]="
+          dashboard?.totalUnits &&
+          (dashboard?.occupancyRate ?? 0) < 70
+        "
+        [class.occupancy-status-neutral]="!dashboard?.totalUnits">
 
         <i
           class="fa-solid"
           [ngClass]="
-            (dashboard?.vacantUnits ?? 0) > 0
-              ? 'fa-key'
-              : 'fa-circle-check'
+            !dashboard?.totalUnits
+              ? 'fa-circle-info'
+              : (dashboard?.occupancyRate ?? 0) >= 90
+                ? 'fa-circle-check'
+                : (dashboard?.occupancyRate ?? 0) >= 70
+                  ? 'fa-chart-line'
+                  : 'fa-triangle-exclamation'
           ">
         </i>
 
         {{
-          (dashboard?.vacantUnits ?? 0) > 0
-            ? 'Units available for letting'
-            : 'All units occupied'
+          !dashboard?.totalUnits
+            ? 'Awaiting registrations'
+            : (dashboard?.occupancyRate ?? 0) >= 90
+              ? 'High occupancy'
+              : (dashboard?.occupancyRate ?? 0) >= 70
+                ? 'Good occupancy'
+                : 'Vacancy attention needed'
         }}
 
       </span>

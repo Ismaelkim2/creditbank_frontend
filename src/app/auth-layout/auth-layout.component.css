@@ -1,14 +1,27 @@
+
+/* ==============================================================
+   CREDICORE — ENTERPRISE AUTHENTICATION LAYOUT
+   Premium Dual-Panel Design
+   Compatible with Angular Router Outlet
+================================================================ */
+
+/* ==============================================================
+   DESIGN TOKENS
+================================================================ */
+
 :host {
   display: block;
   width: 100%;
   min-height: 100vh;
+  min-height: 100svh;
 
-  /* CrediCore premium design system */
-  --cc-ink: #111827;
-  --cc-midnight: #151d2d;
-  --cc-indigo: #253b60;
+  --cc-midnight: #111c30;
+  --cc-navy: #172943;
+  --cc-indigo: #263e60;
+
   --cc-blue: #3478e5;
-  --cc-blue-light: #8dbbff;
+  --cc-blue-dark: #2059b5;
+  --cc-blue-soft: #8dbbff;
   --cc-teal: #43c6b5;
 
   --cc-white: #ffffff;
@@ -16,30 +29,32 @@
   --cc-muted: #748196;
   --cc-border: #e3e8ef;
 
-  --cc-panel-light: #f2f5f9;
-  --cc-radius: 15px;
+  --cc-pearl: #f4f6fa;
+  --cc-radius: 16px;
+
+  font-family: "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
 }
 
-/* =========================================================
-   MAIN LAYOUT
-========================================================= */
+/* ==============================================================
+   MAIN AUTHENTICATION LAYOUT
+================================================================ */
 
 .auth-wrapper {
-  display: grid !important;
-  grid-template-columns: minmax(0, 1.08fr) minmax(400px, .92fr);
+  display: grid;
+  grid-template-columns: minmax(0, 1.08fr) minmax(420px, .92fr);
 
   width: 100%;
   min-height: 100vh;
   min-height: 100svh;
 
-  background: #f2f5f9;
   overflow: hidden;
+
+  background: var(--cc-pearl);
 }
 
-/* =========================================================
+/* ==============================================================
    LEFT BRANDING PANEL
-   Premium midnight graphite / indigo
-========================================================= */
+================================================================ */
 
 .left-panel {
   position: relative;
@@ -47,53 +62,59 @@
 
   display: flex;
   flex-direction: column;
+  justify-content: space-between;
 
   min-width: 0;
   min-height: 100vh;
   min-height: 100svh;
 
-  padding: clamp(24px, 2.8vw, 40px);
+  padding: clamp(25px, 3vw, 42px);
+
+  overflow: hidden;
 
   color: #ffffff;
 
   background:
     radial-gradient(
-      ellipse at 12% 8%,
-      rgba(54, 104, 174, .25),
-      transparent 40%
+      circle at 10% 8%,
+      rgba(64, 112, 183, .25),
+      transparent 38%
     ),
     linear-gradient(
-      140deg,
-      #111827 0%,
-      #172338 48%,
-      #1d3048 100%
+      145deg,
+      #111c30 0%,
+      #172943 52%,
+      #203954 100%
     );
-
-  overflow: hidden;
 }
 
-/* Background photography */
+/* ==============================================================
+   BACKGROUND IMAGE
+================================================================ */
 
 .slider {
   position: absolute;
   inset: 0;
   z-index: -2;
+
   overflow: hidden;
 }
 
 .slider-image {
   display: block;
+
   width: 100%;
   height: 100%;
 
   object-fit: cover;
   object-position: center;
 
-  opacity: .24;
-  transform: scale(1.025);
-}
+  opacity: .25;
 
-/* Sophisticated image treatment */
+  transform: scale(1.04);
+
+  animation: backgroundZoom 24s ease-in-out infinite alternate;
+}
 
 .slider-overlay {
   position: absolute;
@@ -101,19 +122,31 @@
 
   background:
     linear-gradient(
-      105deg,
-      rgba(12, 20, 34, .96) 0%,
-      rgba(17, 29, 48, .91) 48%,
-      rgba(26, 48, 72, .82) 100%
+      110deg,
+      rgba(12, 21, 36, .95) 0%,
+      rgba(16, 31, 52, .89) 52%,
+      rgba(24, 46, 69, .79) 100%
     ),
     linear-gradient(
       0deg,
-      rgba(12, 20, 34, .35),
-      transparent 65%
+      rgba(9, 18, 32, .55),
+      transparent 70%
     );
 }
 
-/* Ambient decorative lighting */
+@keyframes backgroundZoom {
+  from {
+    transform: scale(1.04);
+  }
+
+  to {
+    transform: scale(1.10);
+  }
+}
+
+/* ==============================================================
+   DECORATIVE LIGHTING
+================================================================ */
 
 .left-panel::before {
   content: "";
@@ -121,19 +154,19 @@
   position: absolute;
   z-index: -1;
 
-  width: 440px;
-  height: 440px;
+  top: -220px;
+  right: -160px;
 
-  top: -250px;
-  right: -180px;
+  width: 420px;
+  height: 420px;
 
+  border: 1px solid rgba(164, 198, 240, .12);
   border-radius: 50%;
-  border: 1px solid rgba(155, 190, 235, .10);
 
   box-shadow:
-    0 0 0 45px rgba(155, 190, 235, .025),
-    0 0 0 95px rgba(155, 190, 235, .018),
-    0 0 0 150px rgba(155, 190, 235, .012);
+    0 0 0 45px rgba(164, 198, 240, .025),
+    0 0 0 90px rgba(164, 198, 240, .018),
+    0 0 0 140px rgba(164, 198, 240, .012);
 
   pointer-events: none;
 }
@@ -144,33 +177,34 @@
   position: absolute;
   z-index: -1;
 
+  bottom: -200px;
+  left: -160px;
+
   width: 340px;
   height: 340px;
 
-  bottom: -220px;
-  left: -160px;
-
+  background: rgba(44, 117, 190, .20);
   border-radius: 50%;
 
-  background: rgba(39, 112, 180, .20);
   filter: blur(75px);
 
   pointer-events: none;
 }
 
-/* =========================================================
+/* ==============================================================
    BRAND HEADER
-========================================================= */
+================================================================ */
 
 .left-top {
   position: relative;
-  z-index: 2;
+  z-index: 3;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
   gap: 15px;
+
   width: 100%;
   flex-shrink: 0;
 }
@@ -179,7 +213,7 @@
   display: flex;
   align-items: center;
 
-  gap: 11px;
+  gap: 12px;
   min-width: 0;
 }
 
@@ -187,22 +221,23 @@
   display: grid;
   place-items: center;
 
-  width: 45px;
-  height: 45px;
-  flex: 0 0 45px;
+  width: 48px;
+  height: 48px;
+  flex: 0 0 48px;
 
-  padding: 5px;
+  padding: 6px;
 
   background: #ffffff;
   border: 1px solid rgba(255,255,255,.8);
-  border-radius: 12px;
+  border-radius: 13px;
 
-  box-shadow: 0 5px 18px rgba(0,0,0,.18);
+  box-shadow: 0 7px 20px rgba(0,0,0,.20);
 }
 
 .brand-logo img {
   width: 100%;
   height: 100%;
+
   object-fit: contain;
 }
 
@@ -214,82 +249,90 @@
   margin: 0;
 
   color: #ffffff;
-  font-size: 22px;
+
+  font-size: 23px;
   font-weight: 800;
-  letter-spacing: -.65px;
-  line-height: 1.1;
+  letter-spacing: -.6px;
+  line-height: 1.15;
 }
 
 .brand-copy span {
   display: block;
+
   margin-top: 4px;
 
-  color: rgba(222, 233, 248, .72);
+  color: rgba(226, 237, 251, .75);
+
   font-size: 9px;
   font-weight: 600;
-  letter-spacing: .45px;
+  letter-spacing: .7px;
 }
+
+/* ==============================================================
+   LIVE CLOCK
+================================================================ */
 
 .clock {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
+  gap: 8px;
 
   flex-shrink: 0;
 
-  padding: 8px 12px;
+  padding: 9px 13px;
 
-  color: rgba(255,255,255,.9);
+  color: rgba(255,255,255,.92);
 
-  background: rgba(255,255,255,.065);
-  border: 1px solid rgba(255,255,255,.11);
+  background: rgba(255,255,255,.075);
+  border: 1px solid rgba(255,255,255,.13);
   border-radius: 30px;
 
-  font-size: 10px;
+  font-size: 11px;
   font-weight: 600;
 }
 
 .clock i {
-  color: #8bbdff;
+  color: #8dbbff;
   font-size: 13px;
 }
 
-/* =========================================================
+/* ==============================================================
    HERO CONTENT
-   Controlled width and compact vertical spacing
-========================================================= */
+================================================================ */
 
 .hero-content {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 
   width: 100%;
   max-width: 650px;
 
   margin: auto;
-  padding: 25px 0;
-
+  padding: 28px 0;
 }
 
-/* Welcome indicator */
+/* ==============================================================
+   WELCOME BADGE
+================================================================ */
 
 .welcome-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
+  gap: 9px;
 
-  padding: 7px 11px;
-  margin-bottom: 15px;
+  padding: 8px 13px;
+  margin-bottom: 17px;
 
-  color: #dceaff;
+  color: #e1edff;
 
   background: rgba(85, 139, 205, .13);
-  border: 1px solid rgba(128, 176, 232, .22);
+  border: 1px solid rgba(141, 187, 255, .23);
   border-radius: 30px;
 
   font-size: 9px;
   font-weight: 750;
-  letter-spacing: .8px;
+  letter-spacing: .9px;
+  text-transform: uppercase;
 }
 
 .badge-indicator {
@@ -303,17 +346,20 @@
   box-shadow: 0 0 0 4px rgba(88,216,187,.12);
 }
 
-/* Hero typography */
+/* ==============================================================
+   HERO TYPOGRAPHY
+================================================================ */
 
 .hero-kicker {
   display: block;
-  margin-bottom: 9px;
 
-  color: #8dbbff;
+  margin-bottom: 10px;
 
-  font-size: 9px;
+  color: #91bfff;
+
+  font-size: 10px;
   font-weight: 800;
-  letter-spacing: 1.5px;
+  letter-spacing: 1.7px;
 }
 
 .hero-heading h1 {
@@ -321,49 +367,50 @@
 
   color: #ffffff;
 
-  font-size: clamp(33px, 3.2vw, 46px);
-  line-height: 1.08;
+  font-size: clamp(34px, 3.25vw, 48px);
   font-weight: 800;
+  line-height: 1.12;
   letter-spacing: -1.8px;
 }
 
 .hero-heading h1 span {
   display: block;
+
+  margin-top: 3px;
+
   color: #91bfff;
 }
 
 .hero-description {
-  max-width: 450px;
+  max-width: 460px;
 
-  margin: 12px 0 0;
+  margin: 14px 0 0;
 
-  color: rgba(228, 237, 249, .78);
+  color: rgba(229, 238, 250, .79);
 
   font-size: 12px;
-  line-height: 1.65;
+  line-height: 1.75;
 }
 
-/* =========================================================
-   SELLING POINTS
-   Hidden because the solution cards below communicate
-   the same information without unnecessary repetition.
-========================================================= */
+/* ==============================================================
+   OPTIONAL DUPLICATE SELLING POINTS
+================================================================ */
 
 .selling-points {
   display: none !important;
 }
 
-/* =========================================================
+/* ==============================================================
    SOLUTION CARDS
-   Compact premium information cards
-========================================================= */
+================================================================ */
 
 .features {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
 
-  gap: 12px;
-  margin-top: 23px;
+  gap: 13px;
+
+  margin-top: 25px;
 }
 
 .feature-card {
@@ -373,31 +420,32 @@
   flex-direction: column;
 
   min-width: 0;
-  min-height: 145px;
+  min-height: 150px;
 
-  padding: 14px 15px 12px;
+  padding: 15px 16px 13px;
 
   overflow: hidden;
 
   background: linear-gradient(
     145deg,
-    rgba(255,255,255,.98),
-    rgba(243,247,252,.97)
+    #ffffff 0%,
+    #f4f7fb 100%
   );
 
-  border: 1px solid rgba(255,255,255,.85);
-  border-radius: 12px;
+  border: 1px solid rgba(255,255,255,.9);
+  border-radius: 13px;
 
-  box-shadow: 0 8px 22px rgba(0,0,0,.12);
+  box-shadow: 0 8px 23px rgba(0,0,0,.13);
 
   transition:
-    transform .22s ease,
-    box-shadow .22s ease;
+    transform .25s ease,
+    box-shadow .25s ease;
 }
 
 .feature-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 13px 28px rgba(0,0,0,.18);
+  transform: translateY(-4px);
+
+  box-shadow: 0 14px 30px rgba(0,0,0,.19);
 }
 
 .feature-top {
@@ -405,32 +453,34 @@
   align-items: center;
   justify-content: space-between;
 
-  margin-bottom: 10px;
+  margin-bottom: 11px;
 }
 
 .feature-icon {
   display: grid;
   place-items: center;
 
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 36px;
 
-  border-radius: 9px;
+  border-radius: 10px;
+
   font-size: 16px;
 }
 
 .property-icon {
   color: #3478e5;
-  background: #e9f1ff;
+  background: #eaf1ff;
 }
 
 .credit-icon {
   color: #159e91;
-  background: #e4f6f1;
+  background: #e3f6f1;
 }
 
 .feature-number {
-  color: #a3adba;
+  color: #a4afbd;
+
   font-size: 9px;
   font-weight: 800;
 }
@@ -442,32 +492,33 @@
 
 .feature-eyebrow {
   display: block;
+
   margin-bottom: 4px;
 
-  color: #8793a4;
+  color: #8794a7;
 
-  font-size: 7.5px;
+  font-size: 8px;
   font-weight: 800;
-  letter-spacing: .85px;
+  letter-spacing: .9px;
 }
 
 .feature-copy h5 {
   margin: 0 0 5px;
 
-  color: #1b2a40;
+  color: #1b2b43;
 
   font-size: 12px;
   font-weight: 800;
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .feature-copy p {
   margin: 0;
 
-  color: #68768a;
+  color: #6c7a8e;
 
   font-size: 9px;
-  line-height: 1.5;
+  line-height: 1.55;
 }
 
 .feature-bottom {
@@ -475,16 +526,16 @@
   align-items: center;
   justify-content: space-between;
 
-  gap: 7px;
+  gap: 8px;
 
-  margin-top: 10px;
+  margin-top: 11px;
   padding-top: 8px;
 
   border-top: 1px solid #e9edf3;
 
   color: #3478e5;
 
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 750;
 }
 
@@ -496,19 +547,19 @@
   color: #159e91;
 }
 
-/* =========================================================
+/* ==============================================================
    PLATFORM ASSURANCE
-========================================================= */
+================================================================ */
 
 .platform-assurance {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
 
-  gap: 9px 19px;
+  gap: 10px 19px;
 
-  margin-top: 17px;
-  padding-top: 13px;
+  margin-top: 19px;
+  padding-top: 14px;
 
   border-top: 1px solid rgba(255,255,255,.13);
 }
@@ -516,11 +567,11 @@
 .platform-assurance span {
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
 
-  color: rgba(226, 236, 249, .78);
+  color: rgba(228, 238, 250, .79);
 
-  font-size: 8.5px;
+  font-size: 9px;
   font-weight: 600;
 }
 
@@ -529,40 +580,40 @@
   font-size: 12px;
 }
 
-/* =========================================================
+/* ==============================================================
    LEFT FOOTER
-========================================================= */
+================================================================ */
 
 .left-footer {
   position: relative;
-  z-index: 1;
+  z-index: 2;
 
   display: flex;
   align-items: center;
   justify-content: space-between;
 
   flex-wrap: wrap;
-  gap: 7px 12px;
+  gap: 8px 15px;
 
-  padding-top: 11px;
+  padding-top: 13px;
 
-  border-top: 1px solid rgba(255,255,255,.11);
+  border-top: 1px solid rgba(255,255,255,.12);
 
-  color: rgba(218, 230, 245, .58);
-  font-size: 8px;
+  color: rgba(222, 233, 247, .59);
+
+  font-size: 9px;
 }
 
-/* =========================================================
-   RIGHT AUTHENTICATION PANEL
-   Premium pearl / cool silver background
-========================================================= */
+/* ==============================================================
+   RIGHT PANEL
+   Pearl-white authentication background
+================================================================ */
 
 .right-panel {
   position: relative;
   isolation: isolate;
-  z-index: 2;
 
-  display: flex !important;
+  display: flex;
   align-items: center;
   justify-content: center;
 
@@ -572,32 +623,33 @@
   min-height: 100vh;
   min-height: 100svh;
 
-  padding: clamp(24px, 3.5vw, 48px);
+  padding: clamp(25px, 3.5vw, 48px);
+
+  overflow-x: hidden;
+  overflow-y: auto;
 
   background:
     radial-gradient(
-      ellipse at 88% 10%,
-      rgba(119, 159, 214, .13),
+      ellipse at 90% 8%,
+      rgba(99, 148, 211, .12),
       transparent 38%
     ),
     radial-gradient(
-      ellipse at 5% 92%,
-      rgba(115, 192, 181, .09),
+      ellipse at 8% 94%,
+      rgba(83, 181, 165, .07),
       transparent 35%
     ),
     linear-gradient(
       145deg,
-      #f7f9fc 0%,
+      #f8fafc 0%,
       #edf1f6 52%,
       #f5f7fa 100%
     );
 
-  border-left: 1px solid rgba(255,255,255,.85);
-
-  overflow: hidden;
+  border-left: 1px solid rgba(255,255,255,.9);
 }
 
-/* Subtle ambient decorative shape */
+/* Right panel decorative rings */
 
 .right-panel::before {
   content: "";
@@ -605,19 +657,18 @@
   position: absolute;
   z-index: -1;
 
-  width: 380px;
-  height: 380px;
-
-  top: -235px;
+  top: -220px;
   right: -170px;
 
-  border-radius: 50%;
+  width: 400px;
+  height: 400px;
 
   border: 1px solid rgba(74, 111, 164, .09);
+  border-radius: 50%;
 
   box-shadow:
-    0 0 0 40px rgba(74,111,164,.025),
-    0 0 0 85px rgba(74,111,164,.018);
+    0 0 0 45px rgba(74,111,164,.025),
+    0 0 0 90px rgba(74,111,164,.016);
 
   pointer-events: none;
 }
@@ -628,20 +679,23 @@
   position: absolute;
   z-index: -1;
 
-  width: 280px;
-  height: 280px;
-
   bottom: -190px;
-  left: -150px;
+  left: -160px;
 
-  border-radius: 50%;
+  width: 300px;
+  height: 300px;
+
   background: rgba(65, 130, 190, .07);
-  filter: blur(55px);
+  border-radius: 50%;
+
+  filter: blur(60px);
 
   pointer-events: none;
 }
 
-/* Login / registration content */
+/* ==============================================================
+   ROUTED AUTHENTICATION CONTENT
+================================================================ */
 
 .auth-content {
   position: relative;
@@ -650,13 +704,13 @@
   display: block;
 
   width: 100%;
-  max-width: 430px;
+  max-width: 460px;
   min-width: 0;
 
   margin: auto;
-}
 
-/* Routed authentication component */
+  color: #26364d;
+}
 
 .auth-content > * {
   display: block;
@@ -664,55 +718,27 @@
   min-width: 0;
 }
 
-/* =========================================================
-   LARGE DESKTOP SCREENS
-========================================================= */
+/* ==============================================================
+   IMPORTANT: KEEP CHILD LOGIN STYLES IN CONTROL
+   Do not globally override headings, labels or inputs here.
+   The login component has its own light-theme stylesheet.
+================================================================ */
 
-@media (min-width: 1500px) {
+/* ==============================================================
+   LAPTOPS
+================================================================ */
+
+@media (max-width: 1250px) and (min-width: 993px) {
   .auth-wrapper {
-    grid-template-columns: minmax(0, 1.08fr) minmax(440px, .92fr);
+    grid-template-columns: minmax(0, 1fr) minmax(370px, .9fr);
   }
 
   .left-panel {
-    padding: 38px 48px;
-  }
-
-  .hero-content {
-    max-width: 700px;
+    padding: 24px;
   }
 
   .hero-heading h1 {
-    font-size: 49px;
-  }
-
-  .feature-card {
-    min-height: 150px;
-  }
-
-  .auth-content {
-    max-width: 440px;
-  }
-}
-
-/* =========================================================
-   STANDARD LAPTOPS
-========================================================= */
-
-@media (max-width: 1200px) and (min-width: 993px) {
-  .auth-wrapper {
-    grid-template-columns: minmax(0, 1fr) minmax(360px, .9fr);
-  }
-
-  .left-panel {
-    padding: 23px;
-  }
-
-  .hero-content {
-    padding: 20px 0;
-  }
-
-  .hero-heading h1 {
-    font-size: 36px;
+    font-size: 37px;
   }
 
   .hero-description {
@@ -720,8 +746,8 @@
   }
 
   .features {
-    gap: 9px;
-    margin-top: 18px;
+    gap: 10px;
+    margin-top: 19px;
   }
 
   .feature-card {
@@ -737,22 +763,18 @@
     font-size: 8px;
   }
 
-  .platform-assurance {
-    gap: 8px 12px;
-  }
-
   .right-panel {
-    padding: 26px 20px;
+    padding: 25px 20px;
   }
 
   .auth-content {
-    max-width: 410px;
+    max-width: 440px;
   }
 }
 
-/* =========================================================
-   SHORT LAPTOP / DESKTOP SCREENS
-========================================================= */
+/* ==============================================================
+   SHORT DESKTOP SCREENS
+================================================================ */
 
 @media (min-width: 993px) and (max-height: 800px) {
   .left-panel {
@@ -761,17 +783,13 @@
   }
 
   .brand-logo {
-    width: 41px;
-    height: 41px;
-    flex-basis: 41px;
-  }
-
-  .brand-copy h3 {
-    font-size: 20px;
+    width: 42px;
+    height: 42px;
+    flex-basis: 42px;
   }
 
   .hero-content {
-    padding: 15px 0;
+    padding: 16px 0;
   }
 
   .welcome-badge {
@@ -780,12 +798,12 @@
   }
 
   .hero-heading h1 {
-    font-size: clamp(30px, 2.8vw, 39px);
+    font-size: clamp(29px, 2.8vw, 39px);
   }
 
   .hero-description {
     margin-top: 8px;
-    line-height: 1.5;
+    line-height: 1.55;
   }
 
   .features {
@@ -793,8 +811,8 @@
   }
 
   .feature-card {
-    min-height: 128px;
-    padding: 11px 12px 10px;
+    min-height: 125px;
+    padding: 11px 12px;
   }
 
   .feature-top {
@@ -802,13 +820,8 @@
   }
 
   .feature-icon {
-    width: 30px;
-    height: 30px;
-  }
-
-  .feature-bottom {
-    margin-top: 7px;
-    padding-top: 6px;
+    width: 31px;
+    height: 31px;
   }
 
   .platform-assurance {
@@ -821,9 +834,10 @@
   }
 }
 
-/* =========================================================
-   TABLETS
-========================================================= */
+/* ==============================================================
+   TABLET AND MOBILE
+   Keep branding and login side by side on smaller tablets
+================================================================ */
 
 @media (max-width: 992px) {
   .auth-wrapper {
@@ -833,25 +847,21 @@
 
   .left-panel {
     min-height: auto;
-    padding: 28px clamp(22px, 5vw, 50px) 23px;
+    padding: 25px clamp(20px, 5vw, 45px);
   }
 
   .hero-content {
     max-width: 720px;
-    padding: 30px 0 22px;
+    padding: 28px 0 22px;
   }
 
   .hero-heading h1 {
-    font-size: clamp(35px, 5vw, 45px);
-  }
-
-  .features {
-    margin-top: 20px;
+    font-size: clamp(34px, 5vw, 44px);
   }
 
   .right-panel {
-    min-height: 620px;
-    padding: 45px 24px;
+    min-height: 650px;
+    padding: 40px 22px;
 
     border-left: 0;
     border-top: 1px solid #ffffff;
@@ -862,18 +872,17 @@
   }
 }
 
-/* =========================================================
+/* ==============================================================
    MOBILE
-========================================================= */
+================================================================ */
 
 @media (max-width: 600px) {
   .left-panel {
-    padding: 20px 18px 18px;
+    padding: 20px 18px;
   }
 
   .left-top {
-    align-items: center;
-    gap: 8px;
+    gap: 10px;
   }
 
   .brand {
@@ -901,17 +910,17 @@
   }
 
   .hero-content {
-    padding: 29px 0 20px;
+    padding: 27px 0 19px;
   }
 
   .welcome-badge {
-    margin-bottom: 13px;
+    margin-bottom: 12px;
     font-size: 8px;
   }
 
   .hero-heading h1 {
-    font-size: clamp(31px, 8vw, 39px);
-    letter-spacing: -1.3px;
+    font-size: clamp(30px, 8vw, 39px);
+    letter-spacing: -1.2px;
   }
 
   .hero-description {
@@ -925,7 +934,7 @@
   }
 
   .feature-card {
-    min-height: 135px;
+    min-height: 132px;
     padding: 11px;
   }
 
@@ -934,10 +943,6 @@
   }
 
   .feature-copy p {
-    font-size: 8.5px;
-  }
-
-  .feature-bottom {
     font-size: 8px;
   }
 
@@ -958,26 +963,22 @@
   }
 
   .right-panel {
-    min-height: 580px;
-    padding: 32px 17px;
+    min-height: 600px;
+    padding: 30px 16px;
   }
 }
 
-/* =========================================================
-   VERY SMALL PHONES
-========================================================= */
+/* ==============================================================
+   SMALL PHONES
+================================================================ */
 
 @media (max-width: 380px) {
   .clock {
     display: none;
   }
 
-  .brand-copy h3 {
-    font-size: 18px;
-  }
-
   .hero-heading h1 {
-    font-size: 30px;
+    font-size: 29px;
   }
 
   .features {
@@ -985,20 +986,24 @@
   }
 
   .feature-card {
-    min-height: 125px;
+    min-height: 120px;
   }
 
   .right-panel {
     min-height: 560px;
-    padding: 27px 13px;
+    padding: 25px 12px;
   }
 }
 
-/* =========================================================
+/* ==============================================================
    ACCESSIBILITY
-========================================================= */
+================================================================ */
 
 @media (prefers-reduced-motion: reduce) {
+  .slider-image {
+    animation: none !important;
+  }
+
   *,
   *::before,
   *::after {
@@ -1007,124 +1012,4 @@
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
   }
-}
-
-button:focus-visible,
-a:focus-visible,
-input:focus-visible,
-select:focus-visible {
-  outline: 3px solid rgba(52, 120, 229, .55);
-  outline-offset: 3px;
-}
-
-/* =========================================================
-   AUTH CONTENT VISIBILITY FIX
-   Dark readable content on the light pearl background
-========================================================= */
-
-.right-panel {
-  background:
-    radial-gradient(
-      circle at 90% 10%,
-      rgba(52, 120, 229, .10),
-      transparent 38%
-    ),
-    linear-gradient(
-      145deg,
-      #eef2f8 0%,
-      #e8edf5 50%,
-      #f3f6fa 100%
-    ) !important;
-}
-
-/* Keep the routed authentication content readable */
-.auth-content {
-  color: #202c3d !important;
-}
-
-/* Authentication headings */
-.auth-content h1,
-.auth-content h2,
-.auth-content h3,
-.auth-content h4,
-.auth-content h5,
-.auth-content label {
-  color: #202c3d !important;
-}
-
-/* Supporting text */
-.auth-content p,
-.auth-content small,
-.auth-content .form-text {
-  color: #68768a !important;
-}
-
-/* Input fields */
-.auth-content input,
-.auth-content select,
-.auth-content textarea {
-  color: #243247 !important;
-  background: #ffffff !important;
-  border: 1px solid #d6deea !important;
-  border-radius: 9px !important;
-}
-
-.auth-content input::placeholder,
-.auth-content textarea::placeholder {
-  color: #98a3b3 !important;
-  opacity: 1;
-}
-
-/* Focus states */
-.auth-content input:focus,
-.auth-content select:focus,
-.auth-content textarea:focus {
-  border-color: #3478e5 !important;
-  box-shadow: 0 0 0 3px rgba(52, 120, 229, .12) !important;
-  outline: none;
-}
-
-/* Links */
-.auth-content a {
-  color: #2869cc !important;
-  font-weight: 600;
-}
-
-/* Primary actions */
-.auth-content .btn-primary {
-  color: #ffffff !important;
-  background: linear-gradient(135deg, #3478e5, #245fc4) !important;
-  border: none !important;
-}
-
-/* Secondary buttons */
-.auth-content .btn-outline-primary {
-  color: #2869cc !important;
-  background: #ffffff !important;
-  border-color: #cbd9ed !important;
-}
-
-/* Checkbox labels */
-.auth-content .form-check-label {
-  color: #536176 !important;
-}
-
-/* Authentication cards */
-.auth-content .card {
-  color: #243247 !important;
-  background: #ffffff !important;
-  border: 1px solid #e4eaf2 !important;
-  border-radius: 15px !important;
-  box-shadow: 0 15px 40px rgba(31, 48, 75, .07) !important;
-}
-
-/* Validation messages */
-.auth-content .text-danger,
-.auth-content .invalid-feedback {
-  color: #cf3e4b !important;
-}
-
-/* Muted information */
-.auth-content .text-muted {
-  color: #758196 !important;
 }

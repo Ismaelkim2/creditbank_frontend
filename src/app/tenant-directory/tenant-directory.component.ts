@@ -10,6 +10,8 @@ import {
   TenantUnitRecord,
   TenantResidentRecord
 } from '../services/tenant-directory.service';
+import { TenantInvitationChannel, TenantInvitationRequest, TenantInvitationResponse, TenantOnboardingService } from '../services/tenant-onboarding.service';
+import { TenantResidentResponse } from '../services/tenant-resident-request.service';
 
 type DirectoryType = 'properties' | 'units' | 'tenants';
 
@@ -56,11 +58,50 @@ export class TenantDirectoryComponent implements OnInit, OnDestroy {
   unitImageErrors: Record<number, boolean> = {};
   tenantImageErrors: Record<number, boolean> = {};
 
-  constructor(
-    private readonly directoryService: TenantDirectoryService,
-    private readonly route: ActivatedRoute,
-    private readonly router: Router
-  ) {}
+
+// =========================================================
+// TENANT SELF-ONBOARDING
+// =========================================================
+
+pendingRegistrations: TenantResidentResponse[] = [];
+
+tenantInvitations: TenantInvitationResponse[] = [];
+
+loadingPendingRegistrations = false;
+loadingInvitations = false;
+
+sendingInvitation = false;
+processingTenantId: number | null = null;
+processingInvitationId: number | null = null;
+
+onboardingError = '';
+onboardingSuccess = '';
+
+invitationForm = {
+  tenantName: '',
+  email: '',
+  phoneNumber: '',
+  channel: 'SMS' as TenantInvitationChannel
+};
+
+invitationLinkToShare = '';
+selectedInvitation: TenantInvitationResponse | null = null;
+
+showInvitationForm = false;
+showPendingApprovals = true;
+
+pendingRejectionReasons: Record<number, string> = {};
+onInvitationChannelChanged(channel: TenantInvitationChannel): void {
+  this.invitationForm.channel = channel;
+}
+
+
+ constructor(
+  private readonly directoryService: TenantDirectoryService,
+  private readonly onboardingService: TenantOnboardingService,
+  private readonly route: ActivatedRoute,
+  private readonly router: Router
+) {}
 
   // =========================================================
   // INITIALIZATION
@@ -487,19 +528,28 @@ if (this.directoryType === 'properties') {
     // TENANT DIRECTORY
     // -------------------------------------------------------
 
-    if (this.directoryType === 'tenants') {
-      this.directoryService.getResidents()
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-          next: records => {
-            this.residents = records ?? [];
-            this.loading = false;
-          },
-          error: error => this.handleLoadError(error)
-        });
+   if (this.directoryType === 'tenants') {
 
-      return;
-    }
+  this.directoryService.getResidents()
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+
+      next: records => {
+
+        this.residents = records ?? [];
+        this.loading = false;
+
+        // Load onboarding workflows independently.
+        this.loadPendingRegistrations();
+        this.loadTenantInvitations();
+      },
+
+      error: error => this.handleLoadError(error)
+
+    });
+
+  return;
+}
 
     // -------------------------------------------------------
     // UNIT DIRECTORY
@@ -1138,6 +1188,511 @@ getPropertyMonthlyPotential(propertyId: number): number {
     0
   );
 }
+
+
+
+// =========================================================
+// TENANT SELF-ONBOARDING WORKFLOW
+// =========================================================
+
+get pendingRegistrationCount(): number {
+  return this.pendingRegistrations.length;
+}
+
+get pendingInvitationCount(): number {
+  return this.tenantInvitations.filter(invitation =>
+    invitation.status === 'PENDING'
+  ).length;
+}
+
+// ---------------------------------------------------------
+// LOAD PENDING REGISTRATIONS
+// ---------------------------------------------------------
+
+loadPendingRegistrations(): void {
+
+  this.loadingPendingRegistrations = true;
+  this.onboardingError = '';
+
+  this.onboardingService.getPendingRegistrations()
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+
+      next: records => {
+
+        this.pendingRegistrations = records ?? [];
+        this.loadingPendingRegistrations = false;
+
+      },
+
+      error: error => {
+
+        console.error(
+          'Could not load pending tenant registrations:',
+          error
+        );
+
+        this.loadingPendingRegistrations = false;
+        this.onboardingError =
+          error.message || 'Pending registrations could not be loaded.';
+
+      }
+
+    });
+}
+
+// ---------------------------------------------------------
+// LOAD INVITATION HISTORY
+// ---------------------------------------------------------
+
+loadTenantInvitations(): void {
+
+  this.loadingInvitations = true;
+
+  this.onboardingService.getInvitations()
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+
+      next: invitations => {
+
+        this.tenantInvitations = invitations ?? [];
+        this.loadingInvitations = false;
+
+      },
+
+      error: error => {
+
+        console.error(
+          'Could not load tenant invitations:',
+          error
+        );
+
+        this.loadingInvitations = false;
+
+      }
+
+    });
+}
+
+// ---------------------------------------------------------
+// TOGGLE INVITATION FORM
+// ---------------------------------------------------------
+
+openInvitationForm(): void {
+
+  this.onboardingError = '';
+  this.onboardingSuccess = '';
+  this.invitationLinkToShare = '';
+
+  this.invitationForm = {
+    tenantName: '',
+    email: '',
+    phoneNumber: '',
+    channel: 'SMS'
+  };
+
+  this.showInvitationForm = true;
+}
+
+closeInvitationForm(): void {
+
+  if (this.sendingInvitation) {
+    return;
+  }
+
+  this.showInvitationForm = false;
+}
+
+// ---------------------------------------------------------
+// CHANGE DELIVERY CHANNEL
+// ---------------------------------------------------------
+
+setInvitationChannel(
+  channel: TenantInvitationChannel
+): void {
+
+  this.invitationForm.channel = channel;
+}
+
+// ---------------------------------------------------------
+// CREATE AND SEND INVITATION
+// ---------------------------------------------------------
+
+sendTenantInvitation(): void {
+
+  this.onboardingError = '';
+  this.onboardingSuccess = '';
+  this.invitationLinkToShare = '';
+
+  const tenantName = this.invitationForm.tenantName.trim();
+  const email = this.invitationForm.email.trim().toLowerCase();
+  const phoneNumber = this.invitationForm.phoneNumber.trim();
+
+  if (!tenantName) {
+
+    this.onboardingError = 'Enter the tenant full name.';
+    return;
+  }
+
+  if (
+    this.invitationForm.channel === 'EMAIL' &&
+    !email
+  ) {
+
+    this.onboardingError =
+      'Enter the tenant email address before sending an email invitation.';
+
+    return;
+  }
+
+  if (
+    this.invitationForm.channel === 'SMS' &&
+    !phoneNumber
+  ) {
+
+    this.onboardingError =
+      'Enter the tenant phone number before sending an SMS invitation.';
+
+    return;
+  }
+
+  const request: TenantInvitationRequest = {
+    tenantName,
+    email: email || null,
+    phoneNumber: phoneNumber || null,
+    channel: this.invitationForm.channel
+  };
+
+  this.sendingInvitation = true;
+
+  this.onboardingService.createInvitation(request)
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+
+      next: invitation => {
+
+        this.sendingInvitation = false;
+
+        this.tenantInvitations = [
+          invitation,
+          ...this.tenantInvitations.filter(
+            item => item.id !== invitation.id
+          )
+        ];
+
+        this.selectedInvitation = invitation;
+        this.invitationLinkToShare =
+          invitation.invitationUrl || '';
+
+        this.showInvitationForm = false;
+
+        if (
+          invitation.deliveryStatus === 'EMAIL_SENT' ||
+          invitation.deliveryStatus === 'SMS_SENT'
+        ) {
+
+          this.onboardingSuccess =
+            `Invitation successfully sent to ${invitation.tenantName}.`;
+
+        } else {
+
+          this.onboardingSuccess =
+            'The invitation was created, but automatic delivery was unsuccessful. You can share the invitation link manually.';
+
+        }
+
+      },
+
+      error: error => {
+
+        this.sendingInvitation = false;
+
+        console.error(
+          'Tenant invitation creation failed:',
+          error
+        );
+
+        this.onboardingError =
+          error.message || 'Could not create tenant invitation.';
+
+      }
+
+    });
+}
+
+// ---------------------------------------------------------
+// COPY INVITATION LINK
+// ---------------------------------------------------------
+
+copyInvitationLink(
+  invitation?: TenantInvitationResponse
+): void {
+
+  const link =
+    invitation?.invitationUrl || this.invitationLinkToShare;
+
+  if (!link) {
+
+    this.onboardingError =
+      'There is no invitation link available to copy.';
+
+    return;
+  }
+
+  if (!navigator.clipboard?.writeText) {
+
+    this.onboardingError =
+      'Your browser does not support automatic copying. Open the invitation link and copy it manually.';
+
+    return;
+  }
+
+  navigator.clipboard.writeText(link)
+    .then(() => {
+
+      this.onboardingSuccess =
+        'Invitation link copied successfully.';
+
+      this.onboardingError = '';
+
+    })
+    .catch(error => {
+
+      console.error('Could not copy invitation link:', error);
+
+      this.onboardingError =
+        'Could not copy the invitation link. Please copy it manually.';
+
+    });
+}
+
+// ---------------------------------------------------------
+// APPROVE TENANT REGISTRATION
+// ---------------------------------------------------------
+
+approveTenantRegistration(
+  tenantId: number
+): void {
+
+  if (
+    !Number.isFinite(tenantId) ||
+    tenantId <= 0 ||
+    this.processingTenantId !== null
+  ) {
+    return;
+  }
+
+  this.onboardingError = '';
+  this.onboardingSuccess = '';
+
+  this.processingTenantId = tenantId;
+
+  this.onboardingService.approveTenant(tenantId)
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+
+      next: approvedTenant => {
+
+        this.processingTenantId = null;
+
+        this.pendingRegistrations =
+          this.pendingRegistrations.filter(
+            tenant => tenant.id !== tenantId
+          );
+
+        this.onboardingSuccess =
+          `${approvedTenant.fullName} has been approved successfully.`;
+
+        // Refresh the ordinary tenant directory.
+        this.loadDirectory();
+
+      },
+
+      error: error => {
+
+        this.processingTenantId = null;
+
+        this.onboardingError =
+          error.message || 'Tenant approval failed.';
+
+      }
+
+    });
+}
+
+// ---------------------------------------------------------
+// REJECT TENANT REGISTRATION
+// ---------------------------------------------------------
+
+rejectTenantRegistration(
+  tenantId: number,
+  reason: string
+): void {
+
+  const rejectionReason = (reason || '').trim();
+
+  if (!rejectionReason) {
+
+    this.onboardingError =
+      'Provide a reason for rejecting this registration.';
+
+    return;
+  }
+
+  if (rejectionReason.length > 500) {
+
+    this.onboardingError =
+      'The rejection reason cannot exceed 500 characters.';
+
+    return;
+  }
+
+  if (
+    !Number.isFinite(tenantId) ||
+    tenantId <= 0 ||
+    this.processingTenantId !== null
+  ) {
+    return;
+  }
+
+  this.onboardingError = '';
+  this.onboardingSuccess = '';
+
+  this.processingTenantId = tenantId;
+
+  this.onboardingService.rejectTenant(
+    tenantId,
+    rejectionReason
+  )
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+
+      next: rejectedTenant => {
+
+        this.processingTenantId = null;
+
+        this.pendingRegistrations =
+          this.pendingRegistrations.filter(
+            tenant => tenant.id !== tenantId
+          );
+
+        this.onboardingSuccess =
+          `${rejectedTenant.fullName}'s registration has been rejected.`;
+
+        this.loadDirectory();
+
+      },
+
+      error: error => {
+
+        this.processingTenantId = null;
+
+        this.onboardingError =
+          error.message || 'Tenant rejection failed.';
+
+      }
+
+    });
+}
+
+// ---------------------------------------------------------
+// REVOKE INVITATION
+// ---------------------------------------------------------
+
+revokeTenantInvitation(
+  invitationId: number
+): void {
+
+  if (
+    !Number.isFinite(invitationId) ||
+    invitationId <= 0 ||
+    this.processingInvitationId !== null
+  ) {
+    return;
+  }
+
+  this.onboardingError = '';
+  this.onboardingSuccess = '';
+
+  this.processingInvitationId = invitationId;
+
+  this.onboardingService.revokeInvitation(invitationId)
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+
+      next: () => {
+
+        this.processingInvitationId = null;
+
+        this.onboardingSuccess =
+          'Tenant invitation revoked successfully.';
+
+        this.loadTenantInvitations();
+
+      },
+
+      error: error => {
+
+        this.processingInvitationId = null;
+
+        this.onboardingError =
+          error.message || 'Could not revoke the invitation.';
+
+      }
+
+    });
+}
+
+// ---------------------------------------------------------
+// DELIVERY STATUS DISPLAY
+// ---------------------------------------------------------
+
+getInvitationDeliveryLabel(
+  status: string
+): string {
+
+  const labels: Record<string, string> = {
+    EMAIL_SENT: 'Email sent',
+    EMAIL_FAILED: 'Email delivery failed',
+    SMS_SENT: 'SMS sent',
+    SMS_FAILED: 'SMS delivery failed',
+    MANUAL_SHARE: 'Manual sharing'
+  };
+
+  return labels[status] || this.prettyLabel(status);
+}
+
+getInvitationStatusClass(status: string): string {
+
+  const classes: Record<string, string> = {
+    PENDING: 'status-warning',
+    COMPLETED: 'status-positive',
+    EXPIRED: 'status-neutral',
+    REVOKED: 'status-negative'
+  };
+
+  return classes[status] || 'status-neutral';
+}
+
+
+getInvitationDeliveryClass(status: string): string {
+  switch (status) {
+    case 'EMAIL_SENT':
+    case 'SMS_SENT':
+      return 'delivery-success';
+
+    case 'EMAIL_FAILED':
+    case 'SMS_FAILED':
+      return 'delivery-failed';
+
+    case 'MANUAL_SHARE':
+      return 'delivery-manual';
+
+    default:
+      return 'delivery-unknown';
+  }
+}
+
 
   // =========================================================
   // CLEANUP

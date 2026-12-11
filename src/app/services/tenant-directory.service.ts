@@ -59,7 +59,18 @@ export interface TenantResidentRecord {
 
   createdAt: string;
   updatedAt: string;
+
+  registrationStatus:
+  | 'PENDING_APPROVAL'
+  | 'APPROVED'
+  | 'REJECTED';
+
+approvedAt?: string | null;
+rejectionReason?: string | null;
 }
+
+
+
 
 export interface TenantLeaseAssignment {
   leaseId: number;

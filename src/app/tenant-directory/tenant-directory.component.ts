@@ -107,27 +107,54 @@ onInvitationChannelChanged(channel: TenantInvitationChannel): void {
   // INITIALIZATION
   // =========================================================
 
-  ngOnInit(): void {
-    this.route.data
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(data => {
-        const type = data['directory'] as DirectoryType;
+ ngOnInit(): void {
+  this.route.data
+    .pipe(takeUntil(this.destroy$))
+    .subscribe(data => {
 
-        if (!['properties', 'units', 'tenants'].includes(type)) {
-          this.errorMessage = 'The requested directory is invalid.';
-          return;
-        }
+      const routeDirectory = data['directory'];
 
-        this.directoryType = type;
-        this.searchTerm = '';
-        this.statusFilter = 'ALL';
-        this.selectedRecordId = null;
-        this.page = 1;
+      // Route data is preferred; URL is the fallback.
+      const url = this.router.url.split('?')[0].split('#')[0];
 
-        this.loadDirectory();
-      });
-  }
+      const directoryFromUrl: DirectoryType | null =
+        url.includes('/tenant/tenants') ? 'tenants' :
+        url.includes('/tenant/units') ? 'units' :
+        url.includes('/tenant/properties') ? 'properties' :
+        null;
 
+      const resolvedDirectory: unknown =
+        routeDirectory ?? directoryFromUrl;
+
+      if (
+        resolvedDirectory !== 'properties' &&
+        resolvedDirectory !== 'units' &&
+        resolvedDirectory !== 'tenants'
+      ) {
+        this.loading = false;
+        this.errorMessage =
+          'Unable to determine the requested directory. Please check the navigation route.';
+        console.error('Invalid directory route:', {
+          routeDirectory,
+          currentUrl: url
+        });
+        return;
+      }
+
+      this.directoryType = resolvedDirectory;
+
+      // Reset directory-specific UI state.
+      this.searchTerm = '';
+      this.statusFilter = 'ALL';
+      this.selectedRecordId = null;
+      this.page = 1;
+      this.errorMessage = '';
+      this.warningMessage = '';
+
+      // Load the selected directory.
+      this.loadDirectory();
+    });
+}
   // =========================================================
   // PAGE INFORMATION
   // =========================================================
@@ -789,16 +816,37 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
   // =========================================================
 
   openRoute(path: string): void {
-    if (!path.startsWith('/app/')) {
-      console.error('Invalid directory navigation path:', path);
-      return;
-    }
 
-    this.router.navigateByUrl(path).catch(error => {
-      console.error('Directory navigation failed:', error);
-      this.errorMessage = 'Navigation failed. Please try again.';
-    });
+  if (!path.startsWith('/app/tenant/')) {
+    console.error('Invalid tenant navigation path:', path);
+    return;
   }
+
+  if (this.router.url.split('?')[0] === path) {
+    return;
+  }
+
+  this.errorMessage = '';
+  this.warningMessage = '';
+
+  this.router.navigateByUrl(path)
+    .then(navigated => {
+
+      if (!navigated) {
+        this.errorMessage =
+          'Navigation was cancelled. Please try again.';
+      }
+
+    })
+    .catch(error => {
+
+      console.error('Tenant directory navigation failed:', error);
+
+      this.errorMessage =
+        'Unable to open the requested directory. Please try again.';
+
+    });
+}
 
   // =========================================================
   // STATUS DISPLAY

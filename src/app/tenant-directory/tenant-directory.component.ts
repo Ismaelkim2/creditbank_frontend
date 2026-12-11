@@ -1742,6 +1742,12 @@ getInvitationDeliveryClass(status: string): string {
 }
 
 
+getOccupiedUnitCount(): number {
+  return (this.units || []).filter(unit =>
+    (unit.status || '').toUpperCase() === 'OCCUPIED'
+  ).length;
+}
+
   // =========================================================
   // CLEANUP
   // =========================================================

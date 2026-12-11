@@ -626,10 +626,10 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
 
             });
 
-            if (result.failedPropertyIds.length) {
-              this.warningMessage =
-                `Units could not be loaded for ${result.failedPropertyIds.length} property or properties. The directory may be incomplete.`;
-            }
+           if ((result.failedPropertyIds ?? []).length > 0) {
+  this.warningMessage =
+    `Units could not be loaded for ${result.failedPropertyIds.length} property or properties. The directory may be incomplete.`;
+}
 
             this.loading = false;
           },
@@ -905,8 +905,8 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
         break;
 
       case 'units':
-        this.openRoute('/app/tenant/units');
-        break;
+  this.openRoute('/app/tenant/units/directory');
+  break;
 
       case 'register-tenant':
         this.openRoute('/app/tenant/register');
@@ -1055,11 +1055,11 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
         type: 'properties'
       },
       {
-        label: 'Units',
-        icon: 'fa-door-open',
-        route: '/app/tenant/units',
-        type: 'units'
-      },
+  label: 'Units',
+  icon: 'fa-door-open',
+  route: '/app/tenant/units/directory',
+  type: 'units'
+},
       {
         label: 'Tenants',
         icon: 'fa-users',

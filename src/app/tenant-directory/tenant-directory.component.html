@@ -1,6 +1,50 @@
+
 <!-- ============================================================
-     10. SHARED DIRECTORY LOADING STATE
-     Must remain OUTSIDE all directory-specific sections.
+     10. DIRECTORY WORKSPACE NAVIGATION
+============================================================ -->
+
+<nav class="directory-navigation"
+     aria-label="Rental management directories">
+
+  <button type="button"
+          class="directory-navigation-link"
+          [class.active]="directoryType === 'properties'"
+          [attr.aria-current]="directoryType === 'properties' ? 'page' : null"
+          (click)="openRoute('/app/tenant/properties')">
+
+    <i class="fa-solid fa-building"></i>
+    <span>Properties</span>
+
+  </button>
+
+  <button type="button"
+          class="directory-navigation-link"
+          [class.active]="directoryType === 'units'"
+          [attr.aria-current]="directoryType === 'units' ? 'page' : null"
+          (click)="openRoute('/app/tenant/units/directory')">
+
+    <i class="fa-solid fa-door-open"></i>
+    <span>Units</span>
+
+  </button>
+
+  <button type="button"
+          class="directory-navigation-link"
+          [class.active]="directoryType === 'tenants'"
+          [attr.aria-current]="directoryType === 'tenants' ? 'page' : null"
+          (click)="openRoute('/app/tenant/tenants')">
+
+    <i class="fa-solid fa-users"></i>
+    <span>Tenants</span>
+
+  </button>
+
+</nav>
+
+
+<!-- ============================================================
+     11. SHARED DIRECTORY LOADING STATE
+     Outside all directory-specific sections.
 ============================================================ -->
 
 <section *ngIf="loading"
@@ -8,26 +52,69 @@
          aria-live="polite"
          aria-label="Loading directory">
 
-  <div class="spinner-border text-primary" role="status">
+  <div class="spinner-border text-primary"
+       role="status">
+
     <span class="visually-hidden">Loading...</span>
+
   </div>
 
   <div class="mt-3">
-    <strong>Loading {{ pageTitle }}...</strong>
+
+    <strong>
+      Loading {{ pageTitle || 'directory' }}...
+    </strong>
 
     <p class="text-muted mb-0">
       Please wait while your records are retrieved.
     </p>
+
   </div>
 
 </section>
 
 
 <!-- ============================================================
-     11. TENANT DIRECTORY — CREDICORE PREMIUM WORKSPACE
+     12. SHARED DIRECTORY ERROR STATE
+     Must be outside directory-specific sections.
 ============================================================ -->
 
-<section *ngIf="directoryType === 'tenants' && !loading"
+<section *ngIf="!loading && errorMessage"
+         class="directory-error-state"
+         role="alert"
+         aria-live="assertive">
+
+  <div class="directory-error-icon">
+    <i class="fa-solid fa-triangle-exclamation"></i>
+  </div>
+
+  <div class="directory-error-content">
+
+    <h6>Unable to load {{ pageTitle || 'directory' }}</h6>
+
+    <p>{{ errorMessage }}</p>
+
+    <button type="button"
+            class="btn btn-outline-primary btn-sm"
+            (click)="refresh()">
+
+      <i class="fa-solid fa-rotate me-2"></i>
+      Try again
+
+    </button>
+
+  </div>
+
+</section>
+
+
+<!-- ============================================================
+     13. TENANT DIRECTORY — CREDICORE PREMIUM WORKSPACE
+============================================================ -->
+
+<section *ngIf="directoryType === 'tenants' &&
+                !loading &&
+                !errorMessage"
          class="directory-table-card tenant-directory-workspace"
          aria-label="Tenant directory and onboarding">
 
@@ -45,6 +132,7 @@
       </span>
 
       <div>
+
         <span class="tenant-section-eyebrow">
           RESIDENT MANAGEMENT
         </span>
@@ -55,10 +143,10 @@
           Manage tenant records, onboard residents and review
           registration applications.
         </p>
+
       </div>
 
     </div>
-
 
     <div class="tenant-header-actions">
 
@@ -126,9 +214,6 @@
   <section class="tenant-onboarding-overview"
            aria-label="Tenant onboarding statistics">
 
-
-    <!-- REGISTERED TENANTS -->
-
     <article class="onboarding-summary-card">
 
       <span class="onboarding-summary-icon onboarding-blue">
@@ -138,9 +223,7 @@
       <div class="onboarding-summary-content">
 
         <small>Registered tenants</small>
-
         <strong>{{ totalRecords | number }}</strong>
-
         <span>All tenant records</span>
 
       </div>
@@ -149,8 +232,6 @@
 
     </article>
 
-
-    <!-- AWAITING APPROVAL -->
 
     <article class="onboarding-summary-card">
 
@@ -161,9 +242,7 @@
       <div class="onboarding-summary-content">
 
         <small>Awaiting approval</small>
-
         <strong>{{ pendingRegistrationCount | number }}</strong>
-
         <span>Applications to review</span>
 
       </div>
@@ -172,8 +251,6 @@
 
     </article>
 
-
-    <!-- PENDING INVITATIONS -->
 
     <article class="onboarding-summary-card">
 
@@ -184,9 +261,7 @@
       <div class="onboarding-summary-content">
 
         <small>Pending invitations</small>
-
         <strong>{{ pendingInvitationCount | number }}</strong>
-
         <span>Awaiting registration</span>
 
       </div>
@@ -195,8 +270,6 @@
 
     </article>
 
-
-    <!-- ACTIVE TENANTS -->
 
     <article class="onboarding-summary-card">
 
@@ -207,9 +280,7 @@
       <div class="onboarding-summary-content">
 
         <small>Active tenants</small>
-
         <strong>{{ activeRecords | number }}</strong>
-
         <span>Operational accounts</span>
 
       </div>
@@ -251,7 +322,6 @@
 
     </div>
 
-
     <button type="button"
             class="btn tenant-invite-btn"
             (click)="showInvitationForm = !showInvitationForm">
@@ -262,9 +332,7 @@
            : 'fa-paper-plane'">
       </i>
 
-      {{ showInvitationForm
-        ? 'Close invitation'
-        : 'Invite tenant' }}
+      {{ showInvitationForm ? 'Close invitation' : 'Invite tenant' }}
 
     </button>
 
@@ -300,9 +368,6 @@
 
     <div class="row g-3">
 
-
-      <!-- TENANT NAME -->
-
       <div class="col-12 col-lg-6">
 
         <label class="form-label"
@@ -329,8 +394,6 @@
       </div>
 
 
-      <!-- DELIVERY CHANNEL -->
-
       <div class="col-12 col-lg-6">
 
         <label class="form-label"
@@ -350,13 +413,8 @@
                   [(ngModel)]="invitationForm.channel"
                   (ngModelChange)="onInvitationChannelChanged($event)">
 
-            <option value="SMS">
-              SMS invitation
-            </option>
-
-            <option value="EMAIL">
-              Email invitation
-            </option>
+            <option value="SMS">SMS invitation</option>
+            <option value="EMAIL">Email invitation</option>
 
           </select>
 
@@ -364,8 +422,6 @@
 
       </div>
 
-
-      <!-- EMAIL ADDRESS -->
 
       <div class="col-12 col-lg-6"
            *ngIf="invitationForm.channel === 'EMAIL'">
@@ -392,8 +448,6 @@
 
       </div>
 
-
-      <!-- PHONE NUMBER -->
 
       <div class="col-12 col-lg-6"
            *ngIf="invitationForm.channel === 'SMS'">
@@ -423,8 +477,6 @@
     </div>
 
 
-    <!-- FORM FOOTER -->
-
     <div class="tenant-form-footer">
 
       <div class="tenant-form-security-note">
@@ -437,7 +489,6 @@
 
       </div>
 
-
       <div class="tenant-form-actions">
 
         <button type="button"
@@ -448,7 +499,6 @@
           Cancel
 
         </button>
-
 
         <button type="button"
                 class="btn tenant-invite-submit"
@@ -491,9 +541,7 @@
 
       <div>
 
-        <strong>
-          Tenant invitation link generated
-        </strong>
+        <strong>Tenant invitation link generated</strong>
 
         <small>
           Copy and share this secure link directly with the
@@ -503,7 +551,6 @@
       </div>
 
     </div>
-
 
     <div class="invitation-link-actions">
 
@@ -554,16 +601,12 @@
 
       </div>
 
-
       <div class="tenant-subsection-actions">
 
         <span class="pending-count-badge">
-
           <i class="fa-solid fa-clock me-1"></i>
           {{ pendingRegistrationCount }} pending
-
         </span>
-
 
         <button type="button"
                 class="btn btn-sm btn-outline-primary"
@@ -583,21 +626,15 @@
     </div>
 
 
-    <!-- APPROVAL LOADING -->
-
     <div *ngIf="loadingPendingRegistrations"
          class="tenant-queue-loading">
 
       <span class="spinner-border spinner-border-sm text-primary"></span>
 
-      <span>
-        Loading registration applications...
-      </span>
+      <span>Loading registration applications...</span>
 
     </div>
 
-
-    <!-- EMPTY APPROVAL QUEUE -->
 
     <div *ngIf="!loadingPendingRegistrations &&
                 pendingRegistrations.length === 0"
@@ -621,17 +658,12 @@
     </div>
 
 
-    <!-- APPROVAL APPLICATIONS -->
-
     <div *ngIf="!loadingPendingRegistrations &&
                 pendingRegistrations.length > 0"
          class="tenant-approval-list">
 
       <article class="tenant-approval-card"
                *ngFor="let tenant of pendingRegistrations; trackBy: trackById">
-
-
-        <!-- TENANT IDENTITY -->
 
         <div class="approval-tenant-identity">
 
@@ -641,9 +673,7 @@
 
           <div class="approval-tenant-information">
 
-            <strong>
-              {{ tenant.fullName }}
-            </strong>
+            <strong>{{ tenant.fullName }}</strong>
 
             <span class="approval-identity-number">
 
@@ -655,17 +685,13 @@
             </span>
 
             <span>
-
               <i class="fa-solid fa-phone me-1"></i>
               {{ tenant.phoneNumber }}
-
             </span>
 
             <span *ngIf="tenant.email">
-
               <i class="fa-solid fa-envelope me-1"></i>
               {{ tenant.email }}
-
             </span>
 
           </div>
@@ -673,15 +699,11 @@
         </div>
 
 
-        <!-- APPLICATION STATUS -->
-
         <div class="approval-tenant-meta">
 
           <span class="registration-pending-badge">
-
             <i class="fa-solid fa-clock me-1"></i>
             Awaiting approval
-
           </span>
 
           <small>
@@ -699,8 +721,6 @@
         </div>
 
 
-        <!-- REJECTION REASON -->
-
         <div class="approval-rejection-input">
 
           <label class="form-label"
@@ -708,9 +728,7 @@
 
             Rejection reason
 
-            <small>
-              (Required only when rejecting)
-            </small>
+            <small>(Required only when rejecting)</small>
 
           </label>
 
@@ -723,8 +741,6 @@
 
         </div>
 
-
-        <!-- APPROVAL ACTIONS -->
 
         <div class="approval-actions">
 
@@ -744,7 +760,6 @@
             Approve
 
           </button>
-
 
           <button type="button"
                   class="btn btn-sm btn-outline-danger"
@@ -795,7 +810,6 @@
 
       </div>
 
-
       <button type="button"
               class="btn btn-sm btn-outline-primary"
               (click)="loadTenantInvitations()"
@@ -812,21 +826,15 @@
     </div>
 
 
-    <!-- INVITATION LOADING -->
-
     <div *ngIf="loadingInvitations"
          class="tenant-queue-loading">
 
       <span class="spinner-border spinner-border-sm text-primary"></span>
 
-      <span>
-        Loading tenant invitations...
-      </span>
+      <span>Loading tenant invitations...</span>
 
     </div>
 
-
-    <!-- EMPTY INVITATIONS -->
 
     <div *ngIf="!loadingInvitations &&
                 tenantInvitations.length === 0"
@@ -841,8 +849,6 @@
 
     </div>
 
-
-    <!-- INVITATIONS TABLE -->
 
     <div *ngIf="!loadingInvitations &&
                 tenantInvitations.length > 0"
@@ -863,13 +869,9 @@
 
         </thead>
 
-
         <tbody>
 
           <tr *ngFor="let invitation of tenantInvitations; trackBy: trackById">
-
-
-            <!-- INVITATION RECIPIENT -->
 
             <td>
 
@@ -881,9 +883,7 @@
 
                 <span>
 
-                  <strong>
-                    {{ invitation.tenantName }}
-                  </strong>
+                  <strong>{{ invitation.tenantName }}</strong>
 
                   <small>
                     {{ invitation.email ||
@@ -896,9 +896,6 @@
               </div>
 
             </td>
-
-
-            <!-- DELIVERY CHANNEL -->
 
             <td>
 
@@ -915,9 +912,6 @@
               </span>
 
             </td>
-
-
-            <!-- DELIVERY RESULT -->
 
             <td>
 
@@ -941,9 +935,6 @@
 
             </td>
 
-
-            <!-- INVITATION STATUS -->
-
             <td>
 
               <span class="invitation-status-badge"
@@ -954,9 +945,6 @@
               </span>
 
             </td>
-
-
-            <!-- EXPIRY -->
 
             <td>
 
@@ -972,13 +960,9 @@
 
             </td>
 
-
-            <!-- INVITATION ACTIONS -->
-
             <td class="text-end">
 
               <div class="directory-row-actions">
-
 
                 <button *ngIf="invitation.invitationUrl"
                         type="button"
@@ -989,7 +973,6 @@
                   Copy link
 
                 </button>
-
 
                 <button *ngIf="invitation.status === 'PENDING'"
                         type="button"
@@ -1027,9 +1010,7 @@
 
       <div class="tenant-register-title">
 
-        <span class="section-eyebrow">
-          TENANT MANAGEMENT
-        </span>
+        <span class="section-eyebrow">TENANT MANAGEMENT</span>
 
         <h6>Registered tenants</h6>
 
@@ -1039,7 +1020,6 @@
         </p>
 
       </div>
-
 
       <div class="tenant-register-actions">
 
@@ -1052,10 +1032,7 @@
                 (click)="refresh()"
                 [disabled]="loading">
 
-          <i class="fa-solid fa-rotate me-1"
-             [class.fa-spin]="loading">
-          </i>
-
+          <i class="fa-solid fa-rotate me-1"></i>
           Refresh directory
 
         </button>
@@ -1064,8 +1041,6 @@
 
     </div>
 
-
-    <!-- TENANT TABLE -->
 
     <div class="table-responsive tenant-register-table-wrap">
 
@@ -1085,20 +1060,11 @@
 
         </thead>
 
-
         <tbody>
 
           <ng-container *ngFor="let resident of paginatedResidents; trackBy: trackById">
 
-
-            <!-- ==================================================
-                 TENANT RECORD
-            =================================================== -->
-
             <tr [class.tenant-row-expanded]="isExpanded(resident.id)">
-
-
-              <!-- TENANT IDENTITY -->
 
               <td>
 
@@ -1121,7 +1087,6 @@
 
                   </span>
 
-
                   <span class="tenant-record-name">
 
                     <strong>
@@ -1138,9 +1103,6 @@
 
               </td>
 
-
-              <!-- IDENTIFICATION -->
-
               <td>
 
                 <strong>
@@ -1152,9 +1114,6 @@
                 </small>
 
               </td>
-
-
-              <!-- PHONE -->
 
               <td>
 
@@ -1168,9 +1127,6 @@
 
               </td>
 
-
-              <!-- EMAIL -->
-
               <td>
 
                 <span class="tenant-contact-value">
@@ -1183,9 +1139,6 @@
 
               </td>
 
-
-              <!-- ACCOUNT STATUS -->
-
               <td>
 
                 <span class="status-badge"
@@ -1194,7 +1147,6 @@
                   {{ resident.status || 'UNKNOWN' }}
 
                 </span>
-
 
                 <small class="tenant-registration-label"
                        *ngIf="resident.registrationStatus">
@@ -1208,9 +1160,6 @@
                 </small>
 
               </td>
-
-
-              <!-- CURRENT TENANCY -->
 
               <td class="tenant-property-unit-cell">
 
@@ -1241,13 +1190,11 @@
 
                 </ng-container>
 
-
                 <ng-template #noTenantAssignment>
 
                   <span class="status-badge tenant-unassigned-badge">
 
                     <i class="fa-solid fa-minus-circle me-1"></i>
-
                     NOT ASSIGNED
 
                   </span>
@@ -1256,13 +1203,9 @@
 
               </td>
 
-
-              <!-- TENANT ACTIONS -->
-
               <td class="text-end">
 
                 <div class="directory-row-actions tenant-row-actions">
-
 
                   <button type="button"
                           class="btn btn-sm btn-outline-primary view-record-btn"
@@ -1278,16 +1221,13 @@
 
                   </button>
 
-
                   <details class="record-action-menu">
 
                     <summary aria-label="More tenant actions">
                       <i class="fa-solid fa-ellipsis-vertical"></i>
                     </summary>
 
-
                     <div class="record-action-popover" role="menu">
-
 
                       <button type="button"
                               role="menuitem"
@@ -1298,7 +1238,6 @@
 
                       </button>
 
-
                       <button type="button"
                               role="menuitem"
                               (click)="runRecordAction('edit', resident.id)">
@@ -1307,7 +1246,6 @@
                         Edit tenant
 
                       </button>
-
 
                       <button type="button"
                               role="menuitem"
@@ -1318,7 +1256,6 @@
 
                       </button>
 
-
                       <button type="button"
                               role="menuitem"
                               (click)="runRecordAction('payments', resident.id)">
@@ -1327,7 +1264,6 @@
                         View rent payments
 
                       </button>
-
 
                       <button type="button"
                               role="menuitem"
@@ -1349,9 +1285,7 @@
             </tr>
 
 
-            <!-- ==================================================
-                 EXPANDED TENANT PROFILE
-            =================================================== -->
+            <!-- EXPANDED TENANT PROFILE -->
 
             <tr *ngIf="isExpanded(resident.id)"
                 class="detail-row tenant-expanded-row">
@@ -1360,13 +1294,9 @@
 
                 <div class="record-detail-panel tenant-detail-panel">
 
-
-                  <!-- PROFILE HERO -->
-
                   <div class="tenant-detail-hero">
 
                     <div class="tenant-detail-image-wrapper">
-
 
                       <img *ngIf="resident.imageUrl &&
                                  !tenantImageErrors[resident.id]"
@@ -1376,16 +1306,13 @@
                            loading="lazy"
                            (error)="onTenantImageError(resident.id)">
 
-
                       <div *ngIf="!resident.imageUrl ||
                                   tenantImageErrors[resident.id]"
                            class="tenant-detail-image-placeholder">
 
                         <i class="fa-solid fa-user"></i>
 
-                        <strong>
-                          No photograph available
-                        </strong>
+                        <strong>No photograph available</strong>
 
                         <small>
                           Add a photograph when registering or editing
@@ -1395,7 +1322,6 @@
                       </div>
 
                     </div>
-
 
                     <div class="tenant-detail-image-caption">
 
@@ -1419,7 +1345,6 @@
 
                       </div>
 
-
                       <span class="tenant-image-code">
                         TENANT #{{ resident.id }}
                       </span>
@@ -1428,10 +1353,6 @@
 
                   </div>
 
-
-                  <!-- ==================================================
-                       PERSONAL INFORMATION
-                  =================================================== -->
 
                   <div class="tenant-information-section">
 
@@ -1443,9 +1364,7 @@
 
                       <div>
 
-                        <h6>
-                          Personal and contact information
-                        </h6>
+                        <h6>Personal and contact information</h6>
 
                         <p>
                           Tenant identity, contact details and account history.
@@ -1456,64 +1375,52 @@
                     </div>
 
 
-                    <!-- TENANT DETAILS GRID -->
-
                     <div class="detail-grid">
-
 
                       <div>
                         <span>Tenant ID</span>
                         <strong>{{ resident.id }}</strong>
                       </div>
 
-
                       <div>
                         <span>Full name</span>
                         <strong>{{ resident.fullName || '—' }}</strong>
                       </div>
-
 
                       <div>
                         <span>Identification type</span>
                         <strong>{{ resident.identificationType || '—' }}</strong>
                       </div>
 
-
                       <div>
                         <span>Identification number</span>
                         <strong>{{ resident.identificationNumber || '—' }}</strong>
                       </div>
-
 
                       <div>
                         <span>Phone number</span>
                         <strong>{{ resident.phoneNumber || '—' }}</strong>
                       </div>
 
-
                       <div>
                         <span>Email address</span>
                         <strong>{{ resident.email || '—' }}</strong>
                       </div>
-
 
                       <div>
                         <span>Residential address</span>
                         <strong>{{ resident.address || '—' }}</strong>
                       </div>
 
-
                       <div>
                         <span>Emergency contact</span>
                         <strong>{{ resident.emergencyContactName || '—' }}</strong>
                       </div>
 
-
                       <div>
                         <span>Emergency contact phone</span>
                         <strong>{{ resident.emergencyContactPhone || '—' }}</strong>
                       </div>
-
 
                       <div>
                         <span>Date registered</span>
@@ -1526,7 +1433,6 @@
 
                       </div>
 
-
                       <div>
                         <span>Last modified</span>
 
@@ -1538,18 +1444,15 @@
 
                       </div>
 
-
                       <div>
                         <span>Account status</span>
                         <strong>{{ resident.status || 'UNKNOWN' }}</strong>
                       </div>
 
-
                       <div>
                         <span>Registration status</span>
                         <strong>{{ resident.registrationStatus || 'APPROVED' }}</strong>
                       </div>
-
 
                       <div *ngIf="resident.approvedAt">
 
@@ -1564,16 +1467,11 @@
                     </div>
 
 
-                    <!-- ADDITIONAL NOTES -->
-
                     <div class="detail-notes">
 
                       <span>
-
                         <i class="fa-solid fa-note-sticky me-1"></i>
-
                         Additional notes
-
                       </span>
 
                       <p>
@@ -1583,10 +1481,6 @@
 
                     </div>
 
-
-                    <!-- ==================================================
-                         TENANCY ASSIGNMENTS
-                    =================================================== -->
 
                     <div class="tenant-assignment-details">
 
@@ -1598,9 +1492,7 @@
 
                         <div>
 
-                          <h6>
-                            Current tenancy assignments
-                          </h6>
+                          <h6>Current tenancy assignments</h6>
 
                           <p>
                             Properties and units associated with this tenant.
@@ -1611,15 +1503,12 @@
                       </div>
 
 
-                      <!-- ASSIGNMENTS AVAILABLE -->
-
                       <div *ngIf="resident.assignments?.length;
                                   else noExpandedAssignment"
                            class="tenant-expanded-assignments">
 
                         <div *ngFor="let assignment of resident.assignments"
                              class="property-unit-item">
-
 
                           <span class="property-name">
 
@@ -1628,7 +1517,6 @@
                             {{ assignment.propertyName || 'UNKNOWN PROPERTY' }}
 
                           </span>
-
 
                           <span class="unit-details"
                                 [ngClass]="statusClass(assignment.leaseStatus)">
@@ -1639,7 +1527,6 @@
 
                           </span>
 
-
                           <span class="status-badge">
                             {{ assignment.leaseStatus || 'UNKNOWN' }}
                           </span>
@@ -1648,8 +1535,6 @@
 
                       </div>
 
-
-                      <!-- NO ASSIGNMENTS -->
 
                       <ng-template #noExpandedAssignment>
 
@@ -1669,12 +1554,7 @@
                     </div>
 
 
-                    <!-- ==================================================
-                         PROFILE ACTIONS
-                    =================================================== -->
-
                     <div class="detail-action-strip">
-
 
                       <button type="button"
                               class="btn btn-sm btn-outline-primary"
@@ -1685,7 +1565,6 @@
 
                       </button>
 
-
                       <button type="button"
                               class="btn btn-sm btn-outline-primary"
                               (click)="runRecordAction('reminder', resident.id)">
@@ -1695,7 +1574,6 @@
 
                       </button>
 
-
                       <button type="button"
                               class="btn btn-sm btn-outline-primary"
                               (click)="runRecordAction('payments', resident.id)">
@@ -1704,7 +1582,6 @@
                         View payments
 
                       </button>
-
 
                       <button type="button"
                               class="btn btn-sm btn-outline-primary"
@@ -1728,9 +1605,7 @@
           </ng-container>
 
 
-          <!-- ==================================================
-               EMPTY TENANT DIRECTORY
-          =================================================== -->
+          <!-- EMPTY TENANT DIRECTORY -->
 
           <tr *ngIf="filteredResidents.length === 0">
 
@@ -1742,9 +1617,7 @@
                   <i class="fa-solid fa-users"></i>
                 </span>
 
-                <h6>
-                  No registered tenants found
-                </h6>
+                <h6>No registered tenants found</h6>
 
                 <p>
                   No tenant records match your search or selected filters.
@@ -1756,7 +1629,6 @@
                         (click)="openRoute('/app/tenant/register')">
 
                   <i class="fa-solid fa-user-plus me-2"></i>
-
                   Register a tenant
 
                 </button>
@@ -1779,43 +1651,35 @@
 
 
 <!-- ============================================================
-     12. SHARED DIRECTORY PAGINATION
+     14. SHARED DIRECTORY PAGINATION
 ============================================================ -->
 
 <section class="directory-pagination"
-         *ngIf="!loading && visibleRecords > 0"
+         *ngIf="!loading &&
+                !errorMessage &&
+                visibleRecords > 0"
          aria-label="Directory pagination">
-
-
-  <!-- PAGINATION INFORMATION -->
 
   <div class="pagination-info">
 
     <span>Showing</span>
 
-    <strong>
-      {{ pageStart }}–{{ pageEnd }}
-    </strong>
+    <strong>{{ pageStart }}–{{ pageEnd }}</strong>
 
     <span>of</span>
 
-    <strong>
-      {{ visibleRecords }}
-    </strong>
+    <strong>{{ visibleRecords }}</strong>
 
     <span>records</span>
 
   </div>
 
 
-  <!-- PAGINATION CONTROLS -->
-
   <div class="pagination-controls">
 
     <label for="pageSize">
       Rows per page
     </label>
-
 
     <select id="pageSize"
             class="form-select pagination-size"
@@ -1824,15 +1688,11 @@
 
       <option *ngFor="let size of pageSizeOptions"
               [ngValue]="size">
-
         {{ size }}
-
       </option>
 
     </select>
 
-
-    <!-- PREVIOUS PAGE -->
 
     <button type="button"
             class="pagination-btn"
@@ -1845,8 +1705,6 @@
     </button>
 
 
-    <!-- PAGE NUMBERS -->
-
     <button type="button"
             class="pagination-btn"
             *ngFor="let number of pageNumbers"
@@ -1858,8 +1716,6 @@
 
     </button>
 
-
-    <!-- NEXT PAGE -->
 
     <button type="button"
             class="pagination-btn"
@@ -1877,11 +1733,11 @@
 
 
 <!-- ============================================================
-     13. SHARED DIRECTORY FOOTER
+     15. SHARED DIRECTORY FOOTER
 ============================================================ -->
 
 <footer class="directory-footer"
-        *ngIf="!loading">
+        *ngIf="!loading && !errorMessage">
 
   <span>
     Showing {{ visibleRecords }} of {{ totalRecords }} registered records

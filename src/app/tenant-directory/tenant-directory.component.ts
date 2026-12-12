@@ -100,9 +100,6 @@ onInvitationChannelChanged(channel: TenantInvitationChannel): void {
 }
 
 showManualShare = false;
-invitationLink = '';
-tenantName = '';
-
 
  constructor(
   private readonly directoryService: TenantDirectoryService,
@@ -1374,41 +1371,32 @@ setInvitationChannel(
 // CREATE AND SEND INVITATION
 // ---------------------------------------------------------
 
+
 sendTenantInvitation(): void {
 
   this.onboardingError = '';
   this.onboardingSuccess = '';
   this.invitationLinkToShare = '';
+  this.showManualShare = false;
 
   const tenantName = this.invitationForm.tenantName.trim();
   const email = this.invitationForm.email.trim().toLowerCase();
   const phoneNumber = this.invitationForm.phoneNumber.trim();
 
   if (!tenantName) {
-
     this.onboardingError = 'Enter the tenant full name.';
     return;
   }
 
-  if (
-    this.invitationForm.channel === 'EMAIL' &&
-    !email
-  ) {
-
+  if (this.invitationForm.channel === 'EMAIL' && !email) {
     this.onboardingError =
       'Enter the tenant email address before sending an email invitation.';
-
     return;
   }
 
-  if (
-    this.invitationForm.channel === 'SMS' &&
-    !phoneNumber
-  ) {
-
+  if (this.invitationForm.channel === 'SMS' && !phoneNumber) {
     this.onboardingError =
       'Enter the tenant phone number before sending an SMS invitation.';
-
     return;
   }
 
@@ -1429,6 +1417,8 @@ sendTenantInvitation(): void {
 
         this.sendingInvitation = false;
 
+        console.log('Tenant invitation API response:', invitation);
+
         this.tenantInvitations = [
           invitation,
           ...this.tenantInvitations.filter(
@@ -1437,8 +1427,20 @@ sendTenantInvitation(): void {
         ];
 
         this.selectedInvitation = invitation;
+
+        // Use ONE consistent invitation-link variable.
         this.invitationLinkToShare =
-          invitation.invitationUrl || '';
+          invitation.invitationUrl?.trim() || '';
+
+        const deliveryFailed =
+          invitation.deliveryStatus === 'EMAIL_FAILED' ||
+          invitation.deliveryStatus === 'SMS_FAILED' ||
+          invitation.deliveryStatus === 'MANUAL_SHARE';
+
+        // Display manual sharing only when automatic delivery fails
+        // and the backend has returned a valid invitation URL.
+        this.showManualShare =
+          deliveryFailed && !!this.invitationLinkToShare;
 
         this.showInvitationForm = false;
 
@@ -1450,11 +1452,17 @@ sendTenantInvitation(): void {
           this.onboardingSuccess =
             `Invitation successfully sent to ${invitation.tenantName}.`;
 
-        } else {
+        } else if (this.showManualShare) {
 
           this.onboardingSuccess =
-            'The invitation was created, but automatic delivery was unsuccessful. You can share the invitation link manually.';
+            'Invitation created successfully. Automatic delivery failed. You can now share the registration link manually.';
 
+        } else {
+
+          this.onboardingError =
+            'The invitation response did not contain a usable registration link. Check the backend invitation response.';
+
+          console.error('Invitation URL missing:', invitation);
         }
 
       },
@@ -1469,7 +1477,9 @@ sendTenantInvitation(): void {
         );
 
         this.onboardingError =
-          error.message || 'Could not create tenant invitation.';
+          error.error?.message ||
+          error.message ||
+          'Could not create tenant invitation.';
 
       }
 
@@ -1480,46 +1490,77 @@ sendTenantInvitation(): void {
 // COPY INVITATION LINK
 // ---------------------------------------------------------
 
-copyInvitationLink(
-  invitation?: TenantInvitationResponse
-): void {
 
-  const link =
-    invitation?.invitationUrl || this.invitationLinkToShare;
+copyInvitationLink(): void {
+
+  const link = this.invitationLinkToShare;
 
   if (!link) {
-
     this.onboardingError =
       'There is no invitation link available to copy.';
-
     return;
   }
 
-  if (!navigator.clipboard?.writeText) {
+  if (navigator.clipboard?.writeText) {
+
+    navigator.clipboard.writeText(link)
+      .then(() => {
+
+        this.onboardingError = '';
+        this.onboardingSuccess =
+          'Invitation link copied successfully.';
+
+      })
+      .catch(error => {
+
+        console.error('Clipboard operation failed:', error);
+
+        this.copyInvitationLinkFallback(link);
+
+      });
+
+  } else {
+
+    this.copyInvitationLinkFallback(link);
+
+  }
+}
+
+
+// ---------------------------------------------------------
+// FALLBACK COPY FOR BROWSERS WITHOUT CLIPBOARD API
+// ---------------------------------------------------------
+
+private copyInvitationLinkFallback(link: string): void {
+
+  const textarea = document.createElement('textarea');
+
+  textarea.value = link;
+  textarea.setAttribute('readonly', '');
+
+  textarea.style.position = 'fixed';
+  textarea.style.left = '-9999px';
+
+  document.body.appendChild(textarea);
+
+  textarea.select();
+
+  const copied = document.execCommand('copy');
+
+  document.body.removeChild(textarea);
+
+  if (copied) {
+
+    this.onboardingError = '';
+    this.onboardingSuccess =
+      'Invitation link copied successfully.';
+
+  } else {
 
     this.onboardingError =
-      'Your browser does not support automatic copying. Open the invitation link and copy it manually.';
+      'Copying failed. Please select and copy the invitation link manually.';
 
-    return;
   }
-
-  navigator.clipboard.writeText(link)
-    .then(() => {
-
-      this.onboardingSuccess =
-        'Invitation link copied successfully.';
-
-      this.onboardingError = '';
-
-    })
-    .catch(error => {
-
-      console.error('Could not copy invitation link:', error);
-
-      this.onboardingError =
-        'Could not copy the invitation link. Please copy it manually.';
-
-    });
 }
 
 
@@ -1527,12 +1568,9 @@ copyInvitationLink(
 // SHARE INVITATION THROUGH WHATSAPP
 // ---------------------------------------------------------
 
-shareInvitationViaWhatsApp(
-  invitation?: TenantInvitationResponse
-): void {
+shareInvitationViaWhatsApp(): void {
 
-  const link =
-    invitation?.invitationUrl || this.invitationLinkToShare;
+  const link = this.invitationLinkToShare;
 
   if (!link) {
     this.onboardingError =
@@ -1541,7 +1579,6 @@ shareInvitationViaWhatsApp(
   }
 
   const tenantName =
-    invitation?.tenantName ||
     this.selectedInvitation?.tenantName ||
     this.invitationForm.tenantName ||
     'Tenant';
@@ -1555,9 +1592,12 @@ shareInvitationViaWhatsApp(
 
   const whatsappUrl = `https://wa.me/?text=${message}`;
 
-  window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+  window.open(
+    whatsappUrl,
+    '_blank',
+    'noopener,noreferrer'
+  );
 }
-
 
 // ---------------------------------------------------------
 // CHECK WHETHER MANUAL SHARING IS AVAILABLE

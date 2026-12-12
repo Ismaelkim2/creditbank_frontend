@@ -1,6 +1,8 @@
+
 <div class="tenant-directory-page">
+
   <!-- =====================================================
-       2. QUICK NAVIGATION
+       1. QUICK NAVIGATION
   ====================================================== -->
   <nav class="directory-quick-nav"
        aria-label="Property management navigation">
@@ -23,7 +25,7 @@
 
 
   <!-- =====================================================
-       3. GLOBAL FEEDBACK
+       2. GLOBAL FEEDBACK
   ====================================================== -->
   <div *ngIf="errorMessage"
        class="directory-alert directory-alert-danger"
@@ -69,11 +71,12 @@
 
 
   <!-- =====================================================
-       4. LOADING STATE
+       3. LOADING STATE
   ====================================================== -->
   <section *ngIf="loading"
            class="directory-loading-state"
-           aria-live="polite">
+           aria-live="polite"
+           aria-label="Loading directory">
 
     <div class="loading-animation">
       <span></span>
@@ -91,13 +94,13 @@
 
 
   <!-- =====================================================
-       5. DIRECTORY WORKSPACE
+       4. DIRECTORY WORKSPACE
   ====================================================== -->
   <ng-container *ngIf="!loading">
 
 
     <!-- ===================================================
-         5A. PROPERTY DIRECTORY
+         4A. PROPERTY DIRECTORY
     ==================================================== -->
     <section *ngIf="directoryType === 'properties'"
              class="directory-workspace property-directory-workspace">
@@ -385,6 +388,7 @@
                           !propertyImageErrors[property.id]"
                    [src]="getPropertyImageUrl(property.imageUrl)"
                    [alt]="property.name"
+                   loading="lazy"
                    (error)="onPropertyImageError(property.id)">
 
               <div class="property-image-placeholder"
@@ -638,7 +642,7 @@
 
 
     <!-- ===================================================
-         6. UNIT DIRECTORY
+         5. UNIT DIRECTORY
     ==================================================== -->
     <section *ngIf="directoryType === 'units'"
              class="directory-workspace unit-directory-workspace">
@@ -813,9 +817,7 @@
         </div>
 
 
-        <!-- ===============================================
-             UNIT CARD VIEW
-        ================================================ -->
+        <!-- UNIT CARD VIEW -->
         <div class="unit-card-grid"
              *ngIf="filteredUnits.length && unitDisplayMode === 'cards'">
 
@@ -828,6 +830,7 @@
                           !unitImageErrors[unit.id]"
                    [src]="getUnitImageUrl(unit.imageUrl)"
                    [alt]="unit.unitNumber"
+                   loading="lazy"
                    (error)="onUnitImageError(unit.id)">
 
               <div class="unit-image-placeholder"
@@ -949,7 +952,7 @@
               </div>
 
 
-              <!-- UNIT DETAILS -->
+              <!-- UNIT CARD DETAILS -->
               <div class="record-expanded-details"
                    *ngIf="isExpanded(unit.id)">
 
@@ -996,6 +999,7 @@
               </div>
 
 
+              <!-- UNIT CARD ACTIONS -->
               <div class="unit-card-actions">
 
                 <button type="button"
@@ -1028,199 +1032,216 @@
         </div>
 
 
-      
-<!-- ===============================================
-     UNIT TABLE VIEW
-================================================ -->
-<div class="directory-table-wrapper"
-     *ngIf="filteredUnits.length && unitDisplayMode === 'table'">
+        <!-- UNIT TABLE VIEW -->
+        <div class="directory-table-wrapper"
+             *ngIf="filteredUnits.length && unitDisplayMode === 'table'">
 
-  <table class="directory-data-table unit-directory-data-table">
-    <thead>
-      <tr>
-        <th>Unit</th>
-        <th>Property</th>
-        <th>Unit type</th>
-        <th>Monthly rent</th>
-        <th>Deposit</th>
-        <th>Occupant</th>
-        <th>Status</th>
-        <th class="text-end">Actions</th>
-      </tr>
-    </thead>
+          <table class="directory-data-table unit-directory-data-table">
 
-    <tbody>
-      <ng-container *ngFor="let unit of paginatedUnits; trackBy: trackById">
+            <thead>
+              <tr>
+                <th>Unit</th>
+                <th>Property</th>
+                <th>Unit type</th>
+                <th>Monthly rent</th>
+                <th>Deposit</th>
+                <th>Occupant</th>
+                <th>Status</th>
+                <th class="text-end">Actions</th>
+              </tr>
+            </thead>
 
-        <!-- UNIT ROW -->
-        <tr>
-          <td>
-            <div class="table-primary-cell unit-table-primary">
+            <tbody>
 
-             
-<div class="unit-table-image">
+              <ng-container *ngFor="let unit of paginatedUnits; trackBy: trackById">
 
-  <img *ngIf="unit.imageUrl && !unitImageErrors[unit.id]"
-       [src]="getUnitImageUrl(unit.imageUrl)"
-       [alt]="unit.unitNumber + ' unit image'"
-       loading="lazy"
-       (error)="onUnitImageError(unit.id)">
+                <!-- UNIT ROW -->
+                <tr>
 
-  <div class="unit-table-image-fallback"
-       *ngIf="!unit.imageUrl || unitImageErrors[unit.id]">
-    <i class="fas fa-door-open"></i>
-  </div>
+                  <td>
+                    <div class="table-primary-cell unit-table-primary">
 
-</div>
+                      <div class="unit-table-image">
 
+                        <img *ngIf="unit.imageUrl && !unitImageErrors[unit.id]"
+                             [src]="getUnitImageUrl(unit.imageUrl)"
+                             [alt]="unit.unitNumber + ' unit image'"
+                             loading="lazy"
+                             (error)="onUnitImageError(unit.id)">
 
-              <div class="table-primary-info">
-                <strong>{{ unit.unitNumber }}</strong>
-                <small>{{ unit.propertyCode || 'No property code' }}</small>
-              </div>
+                        <div class="unit-table-image-fallback"
+                             *ngIf="!unit.imageUrl || unitImageErrors[unit.id]">
+                          <i class="fas fa-door-open"></i>
+                        </div>
 
-            </div>
-          </td>
+                      </div>
 
-          <td>
-            <span class="table-main-text">
-              {{ unit.propertyName || 'Not specified' }}
-            </span>
-          </td>
+                      <div class="table-primary-info">
+                        <strong>{{ unit.unitNumber }}</strong>
+                        <small>{{ unit.propertyCode || 'No property code' }}</small>
+                      </div>
 
-          <td>{{ prettyLabel(unit.unitType) }}</td>
+                    </div>
+                  </td>
 
-          <td>
-            <strong class="unit-table-amount">
-              KES {{ unit.monthlyRent | number:'1.0-2' }}
-            </strong>
-          </td>
+                  <td>
+                    <span class="table-main-text">
+                      {{ unit.propertyName || 'Not specified' }}
+                    </span>
+                  </td>
 
-          <td>
-            <span class="unit-table-secondary-amount">
-              KES {{ unit.depositAmount | number:'1.0-2' }}
-            </span>
-          </td>
+                  <td>{{ prettyLabel(unit.unitType) }}</td>
 
-          <td>
-            <div *ngIf="unit.tenants?.length; else noUnitOccupant"
-                 class="table-occupant-cell">
+                  <td>
+                    <strong class="unit-table-amount">
+                      KES {{ unit.monthlyRent | number:'1.0-2' }}
+                    </strong>
+                  </td>
 
-              <span class="table-avatar">
-                {{ unit.tenants[0].fullName?.charAt(0) || 'T' }}
-              </span>
+                  <td>
+                    <span class="unit-table-secondary-amount">
+                      KES {{ unit.depositAmount | number:'1.0-2' }}
+                    </span>
+                  </td>
 
-              <span class="table-occupant-name">
-                {{ unit.tenants[0].fullName }}
-              </span>
+                  <td>
+                    <div *ngIf="unit.tenants?.length; else noUnitOccupant"
+                         class="table-occupant-cell">
 
-              <small *ngIf="unit.tenants.length > 1">
-                +{{ unit.tenants.length - 1 }} more
-              </small>
-            </div>
+                      <span class="table-avatar">
+                        {{ unit.tenants[0].fullName?.charAt(0) || 'T' }}
+                      </span>
 
-            <ng-template #noUnitOccupant>
-              <span class="table-muted">
-                No active tenant
-              </span>
-            </ng-template>
-          </td>
+                      <span class="table-occupant-name">
+                        {{ unit.tenants[0].fullName }}
+                      </span>
 
-          <td>
-            <span class="record-status-badge"
-                  [ngClass]="statusClass(unit.status)">
-              <span class="status-indicator"></span>
-              {{ prettyLabel(unit.status) }}
-            </span>
-          </td>
+                      <small *ngIf="unit.tenants.length > 1">
+                        +{{ unit.tenants.length - 1 }} more
+                      </small>
+                    </div>
 
-          <td>
-            <div class="table-action-group">
+                    <ng-template #noUnitOccupant>
+                      <span class="table-muted">
+                        No active tenant
+                      </span>
+                    </ng-template>
+                  </td>
 
-              <button type="button"
-                      class="record-action-icon"
-                      (click)="toggleDetails(unit.id)"
-                      [attr.aria-label]="isExpanded(unit.id) ? 'Hide details' : 'View details'">
-                <i class="fas"
-                   [ngClass]="isExpanded(unit.id) ? 'fa-chevron-up' : 'fa-eye'"></i>
-              </button>
+                  <td>
+                    <span class="record-status-badge"
+                          [ngClass]="statusClass(unit.status)">
+                      <span class="status-indicator"></span>
+                      {{ prettyLabel(unit.status) }}
+                    </span>
+                  </td>
 
-              <button type="button"
-                      class="record-action-icon"
-                      (click)="runRecordAction('edit', unit.id)"
-                      aria-label="Edit unit">
-                <i class="fas fa-pen"></i>
-              </button>
+                  <td>
+                    <div class="table-action-group">
 
-              <button type="button"
-                      class="record-action-icon"
-                      (click)="openRoute('/app/tenant/units')"
-                      aria-label="Manage units">
-                <i class="fas fa-cog"></i>
-              </button>
+                      <button type="button"
+                              class="record-action-icon"
+                              (click)="toggleDetails(unit.id)"
+                              [attr.aria-label]="isExpanded(unit.id) ? 'Hide details' : 'View details'">
+                        <i class="fas"
+                           [ngClass]="isExpanded(unit.id) ? 'fa-chevron-up' : 'fa-eye'"></i>
+                      </button>
 
-            </div>
-          </td>
-        </tr>
+                      <button type="button"
+                              class="record-action-icon"
+                              (click)="runRecordAction('edit', unit.id)"
+                              aria-label="Edit unit">
+                        <i class="fas fa-pen"></i>
+                      </button>
 
-        <!-- EXPANDED UNIT DETAILS -->
-        <tr *ngIf="isExpanded(unit.id)"
-            class="directory-table-detail-row">
+                      <button type="button"
+                              class="record-action-icon"
+                              (click)="openRoute('/app/tenant/units')"
+                              aria-label="Manage units">
+                        <i class="fas fa-cog"></i>
+                      </button>
 
-          <td colspan="8">
-            <div class="table-expanded-details unit-table-expanded-details">
+                    </div>
+                  </td>
 
-             
-
-<div class="unit-expanded-image">
-
-  <img *ngIf="unit.imageUrl && !unitImageErrors[unit.id]"
-       [src]="getUnitImageUrl(unit.imageUrl)"
-       [alt]="unit.unitNumber + ' unit image'">
-
-  <div *ngIf="!unit.imageUrl || unitImageErrors[unit.id]"
-       class="unit-expanded-image-fallback">
-    <i class="fas fa-building"></i>
-  </div>
-
-</div>
+                </tr>
 
 
-              <div class="unit-expanded-information">
+                <!-- EXPANDED UNIT DETAILS -->
+                <tr *ngIf="isExpanded(unit.id)"
+                    class="directory-table-detail-row">
 
-                <div>
-                  <small>Unit number</small>
-                  <strong>{{ unit.unitNumber }}</strong>
-                </div>
+                  <td colspan="8">
 
-                <div>
-                  <small>Floor</small>
-                  <strong>{{ unit.floor || 'Not specified' }}</strong>
-                </div>
+                    <div class="table-expanded-details unit-table-expanded-details">
 
-                <div>
-                  <small>Created</small>
-                  <strong>
-                    {{ unit.createdAt ? (unit.createdAt | date:'mediumDate') : 'Not available' }}
-                  </strong>
-                </div>
+                      <div class="unit-expanded-image">
 
-                <div class="table-detail-wide">
-                  <small>Description</small>
-                  <strong>
-                    {{ unit.description || 'No unit description available.' }}
-                  </strong>
-                </div>
+                        <img *ngIf="unit.imageUrl && !unitImageErrors[unit.id]"
+                             [src]="getUnitImageUrl(unit.imageUrl)"
+                             [alt]="unit.unitNumber + ' unit image'"
+                             loading="lazy">
 
-              </div>
-            </div>
-          </td>
-        </tr>
+                        <div *ngIf="!unit.imageUrl || unitImageErrors[unit.id]"
+                             class="unit-expanded-image-fallback">
+                          <i class="fas fa-building"></i>
+                        </div>
 
-      </ng-container>
-    </tbody>
-  </table>
-</div>
+                      </div>
+
+
+                      <div class="unit-expanded-information">
+
+                        <div>
+                          <small>Unit number</small>
+                          <strong>{{ unit.unitNumber }}</strong>
+                        </div>
+
+                        <div>
+                          <small>Property</small>
+                          <strong>{{ unit.propertyName || 'Not specified' }}</strong>
+                        </div>
+
+                        <div>
+                          <small>Property code</small>
+                          <strong>{{ unit.propertyCode || 'Not provided' }}</strong>
+                        </div>
+
+                        <div>
+                          <small>Unit type</small>
+                          <strong>{{ prettyLabel(unit.unitType) }}</strong>
+                        </div>
+
+                        <div>
+                          <small>Floor</small>
+                          <strong>{{ unit.floor || 'Not specified' }}</strong>
+                        </div>
+
+                        <div>
+                          <small>Created</small>
+                          <strong>
+                            {{ unit.createdAt ? (unit.createdAt | date:'mediumDate') : 'Not available' }}
+                          </strong>
+                        </div>
+
+                        <div class="table-detail-wide">
+                          <small>Description</small>
+                          <strong>
+                            {{ unit.description || 'No unit description available.' }}
+                          </strong>
+                        </div>
+
+                      </div>
+                    </div>
+
+                  </td>
+                </tr>
+
+              </ng-container>
+
+            </tbody>
+          </table>
+        </div>
 
 
         <!-- UNIT PAGINATION -->
@@ -1273,7 +1294,7 @@
 
 
     <!-- ===================================================
-         7. TENANT DIRECTORY
+         6. TENANT DIRECTORY
     ==================================================== -->
     <section *ngIf="directoryType === 'tenants'"
              class="directory-workspace tenant-directory-workspace">
@@ -1290,17 +1311,6 @@
             <span>Registered tenants</span>
             <strong>{{ residents.length | number }}</strong>
             <small>Tenant directory</small>
-          </div>
-        </article>
-
-        <article class="tenant-overview-card">
-          <span class="tenant-overview-icon tenant-icon-green">
-            <i class="fas fa-user-check"></i>
-          </span>
-          <div>
-            <span>Active tenants</span>
-            <strong>{{ activeRecords | number }}</strong>
-            <small>Active account statuses</small>
           </div>
         </article>
 
@@ -1328,8 +1338,9 @@
 
       </div>
 
+
       <!-- =================================================
-           7A. TENANT ONBOARDING CENTRE
+           6A. TENANT ONBOARDING CENTRE
       ================================================== -->
       <div class="tenant-onboarding-workspace">
 
@@ -1849,7 +1860,7 @@
 
 
       <!-- =================================================
-           7B. TENANT RECORDS
+           6B. TENANT RECORDS
       ================================================== -->
       <div class="directory-record-panel">
 
@@ -2000,9 +2011,7 @@
         </div>
 
 
-        <!-- ===============================================
-             TENANT CARD VIEW
-        ================================================ -->
+        <!-- TENANT CARD VIEW -->
         <div class="tenant-card-grid"
              *ngIf="filteredResidents.length && tenantDisplayMode === 'cards'">
 
@@ -2019,6 +2028,7 @@
                             !tenantImageErrors[resident.id]"
                      [src]="getTenantImageUrl(resident.imageUrl)"
                      [alt]="resident.fullName"
+                     loading="lazy"
                      (error)="onTenantImageError(resident.id)">
 
                 <div class="tenant-image-fallback"
@@ -2285,9 +2295,7 @@
         </div>
 
 
-        <!-- ===============================================
-             TENANT TABLE VIEW
-        ================================================ -->
+        <!-- TENANT TABLE VIEW -->
         <div class="directory-table-wrapper"
              *ngIf="filteredResidents.length && tenantDisplayMode === 'table'">
 
@@ -2314,9 +2322,21 @@
                   <td>
                     <div class="table-person-cell">
 
-                      <span class="table-avatar">
-                        {{ resident.fullName?.charAt(0) || 'T' }}
-                      </span>
+                      <div class="tenant-table-avatar">
+
+                        <img *ngIf="resident.imageUrl &&
+                                    !tenantImageErrors[resident.id]"
+                             [src]="getTenantImageUrl(resident.imageUrl)"
+                             [alt]="resident.fullName"
+                             loading="lazy"
+                             (error)="onTenantImageError(resident.id)">
+
+                        <span *ngIf="!resident.imageUrl ||
+                                     tenantImageErrors[resident.id]">
+                          {{ resident.fullName?.charAt(0) || 'T' }}
+                        </span>
+
+                      </div>
 
                       <div class="table-primary-cell">
                         <strong>{{ resident.fullName }}</strong>
@@ -2541,7 +2561,7 @@
 
 
     <!-- ===================================================
-         8. SHARED FOOTER
+         7. SHARED FOOTER
     ==================================================== -->
     <footer class="directory-footer">
 

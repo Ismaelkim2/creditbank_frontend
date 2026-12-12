@@ -7900,120 +7900,188 @@ tbody tr:not(.directory-table-detail-row):hover
 }
 
 
-/* =========================================================
-   CREDICORE — PREMIUM UNIT THREE-DOT ACTION MENUS
-   Scoped exclusively to the unit directory action menus
-========================================================= */
+/* ============================================================
+   CREDICORE — PREMIUM UNIT ACTION MENU SYSTEM
+   Card view | Table view | Expanded rows | Mobile
+   Blue / White / Gold visual identity
+============================================================ */
+
+/* ============================================================
+   1. UNIT DIRECTORY LAYERING
+============================================================ */
+
+.directory-record-panel {
+  position: relative;
+  isolation: isolate;
+  min-width: 0;
+}
+
+.unit-card-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 22px;
+  align-items: start;
+  overflow: visible;
+}
+
+.unit-record-card {
+  position: relative;
+  min-width: 0;
+  overflow: visible !important;
+  isolation: auto;
+}
+
+.unit-record-card:has(.unit-action-dropdown) {
+  z-index: 100;
+}
+
+.unit-record-card .unit-card-body,
+.unit-record-card .unit-card-title-row {
+  position: relative;
+  overflow: visible !important;
+}
+
+.unit-record-card .unit-card-title-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+
+/* ============================================================
+   2. THREE-DOT BUTTON
+============================================================ */
 
 .unit-action-menu-wrapper {
   position: relative;
   display: inline-flex;
+  flex: 0 0 auto;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  z-index: 15;
+  z-index: 30;
 }
 
-/* =========================================================
-   1. THREE-DOT TRIGGER BUTTON
-========================================================= */
-
 .unit-action-menu-wrapper .unit-more-button {
-  width: 39px;
-  height: 39px;
-  min-width: 39px;
+  width: 42px;
+  height: 42px;
+  min-width: 42px;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border: 1px solid #e2eaf4;
+
+  color: #496582;
+  background: #ffffff;
+  border: 1px solid #dce6f1;
   border-radius: 12px;
-  background: #f7faff;
-  color: #526b8b;
-  font-size: 16px;
+
+  font-size: 17px;
+  line-height: 1;
   cursor: pointer;
-  position: relative;
-  z-index: 2;
+
+  box-shadow: 0 2px 7px rgba(20, 53, 91, 0.045);
+
   transition:
-    background 0.22s ease,
-    color 0.22s ease,
-    border-color 0.22s ease,
-    box-shadow 0.22s ease,
-    transform 0.22s ease;
+    color 0.2s ease,
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
 }
 
 .unit-action-menu-wrapper .unit-more-button:hover {
-  background: #eaf2ff;
   color: #0755a5;
-  border-color: #b8d1f3;
-  box-shadow: 0 5px 13px rgba(17, 73, 139, 0.10);
+  background: #edf5ff;
+  border-color: #a9c9ed;
+  box-shadow: 0 5px 13px rgba(14, 76, 145, 0.11);
   transform: translateY(-1px);
 }
 
-.unit-action-menu-wrapper .unit-more-button:focus-visible {
-  outline: 3px solid rgba(39, 119, 216, 0.22);
-  outline-offset: 3px;
+.unit-action-menu-wrapper .unit-more-button:active {
+  transform: scale(0.95);
 }
 
 .unit-action-menu-wrapper .unit-more-button.menu-open {
-  background: #073b78;
   color: #ffffff;
+  background: #073b78;
   border-color: #073b78;
   box-shadow: 0 5px 15px rgba(7, 59, 120, 0.22);
 }
 
 .unit-action-menu-wrapper .unit-more-button.menu-open:hover {
-  background: #0a4b91;
   color: #ffffff;
+  background: #0b4c91;
+  border-color: #0b4c91;
+}
+
+.unit-action-menu-wrapper .unit-more-button:focus-visible {
+  outline: 3px solid rgba(35, 119, 214, 0.25);
+  outline-offset: 3px;
 }
 
 .unit-action-menu-wrapper .unit-more-button i {
-  line-height: 1;
   pointer-events: none;
 }
 
 
-/* =========================================================
-   2. DROPDOWN CONTAINER
-========================================================= */
+/* ============================================================
+   3. DROPDOWN PANEL
+============================================================ */
 
 .unit-action-menu-wrapper .unit-action-dropdown {
   position: absolute;
   top: calc(100% + 10px);
   right: 0;
-  width: 276px;
-  max-width: min(276px, calc(100vw - 36px));
-  padding: 9px;
+
+  width: 290px;
+  max-width: min(290px, calc(100vw - 28px));
+  max-height: min(540px, calc(100dvh - 32px));
+
+  padding: 10px;
+
+  display: flex;
+  flex-direction: column;
+
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+
   background: #ffffff;
-  border: 1px solid #e3ebf5;
-  border-radius: 16px;
+  border: 1px solid #e1eaf4;
+  border-radius: 17px;
+
   box-shadow:
-    0 18px 45px rgba(12, 39, 76, 0.16),
-    0 4px 12px rgba(12, 39, 76, 0.06);
-  z-index: 1000;
+    0 22px 55px rgba(14, 42, 77, 0.19),
+    0 5px 15px rgba(14, 42, 77, 0.07);
+
+  z-index: 9999;
   transform-origin: top right;
-  animation: unitMenuEnter 0.18s ease-out;
-  overflow: visible;
+
+  animation: unitDropdownOpen 0.19s ease-out;
+
+  scrollbar-width: thin;
+  scrollbar-color: #b9cbe0 transparent;
 }
 
-/* Small decorative dropdown pointer */
-.unit-action-menu-wrapper .unit-action-dropdown::before {
-  content: "";
-  position: absolute;
-  top: -7px;
-  right: 15px;
-  width: 13px;
-  height: 13px;
-  background: #ffffff;
-  border-left: 1px solid #e3ebf5;
-  border-top: 1px solid #e3ebf5;
-  transform: rotate(45deg);
+.unit-action-dropdown::-webkit-scrollbar {
+  width: 5px;
 }
 
-@keyframes unitMenuEnter {
+.unit-action-dropdown::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.unit-action-dropdown::-webkit-scrollbar-thumb {
+  background: #c4d4e6;
+  border-radius: 10px;
+}
+
+@keyframes unitDropdownOpen {
   from {
     opacity: 0;
-    transform: translateY(-6px) scale(0.98);
+    transform: translateY(-7px) scale(0.985);
   }
 
   to {
@@ -8023,44 +8091,73 @@ tbody tr:not(.directory-table-detail-row):hover
 }
 
 
-/* =========================================================
-   3. DROPDOWN HEADING
-========================================================= */
+/* ============================================================
+   4. DROPDOWN POINTER
+============================================================ */
+
+.unit-action-menu-wrapper .unit-action-dropdown::before {
+  content: "";
+  position: absolute;
+  top: -7px;
+  right: 15px;
+
+  width: 13px;
+  height: 13px;
+
+  background: #ffffff;
+  border-top: 1px solid #e1eaf4;
+  border-left: 1px solid #e1eaf4;
+
+  transform: rotate(45deg);
+  pointer-events: none;
+}
+
+
+/* ============================================================
+   5. DROPDOWN HEADING
+============================================================ */
 
 .unit-action-menu-heading {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding: 12px 11px 14px;
-  margin-bottom: 6px;
-  border-bottom: 1px solid #edf1f7;
   position: relative;
   z-index: 1;
+
+  display: flex;
+  align-items: center;
+  gap: 12px;
+
+  padding: 12px 10px 14px;
+  margin-bottom: 7px;
+
+  border-bottom: 1px solid #edf1f7;
+  flex-shrink: 0;
 }
 
 .unit-action-menu-icon {
-  width: 38px;
-  height: 38px;
-  flex-shrink: 0;
+  width: 41px;
+  height: 41px;
+  flex: 0 0 41px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #e9f2ff, #d9e9ff);
+
   color: #0755a5;
-  font-size: 15px;
-  box-shadow: inset 0 0 0 1px rgba(31, 103, 180, 0.06);
+  background: linear-gradient(145deg, #eaf3ff, #d9e9ff);
+  border: 1px solid #dceaff;
+  border-radius: 12px;
+
+  font-size: 16px;
 }
 
 .unit-action-menu-heading > div {
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .unit-action-menu-heading strong {
-  color: #15375e;
+  color: #173b64;
   font-size: 13px;
   font-weight: 800;
   line-height: 1.3;
@@ -8068,49 +8165,61 @@ tbody tr:not(.directory-table-detail-row):hover
 }
 
 .unit-action-menu-heading small {
-  color: #8495aa;
+  color: #8495a9;
   font-size: 11px;
   font-weight: 600;
   line-height: 1.3;
 }
 
 
-/* =========================================================
-   4. MENU ACTION ITEMS
-========================================================= */
+/* ============================================================
+   6. MENU ACTION ITEMS
+============================================================ */
 
 .unit-action-menu-item {
+  position: relative;
+  z-index: 1;
+
   width: 100%;
-  min-height: 53px;
-  padding: 9px 10px;
+  min-height: 56px;
+  flex: 0 0 auto;
+
   display: flex;
   align-items: center;
-  gap: 11px;
+  gap: 12px;
+
+  padding: 9px 10px;
+
   border: 0;
-  border-radius: 10px;
+  border-radius: 11px;
+
   background: transparent;
-  color: #60738c;
+  color: #5a708b;
+
   text-align: left;
   cursor: pointer;
+
   transition:
     background 0.18s ease,
     color 0.18s ease,
     transform 0.18s ease;
-  position: relative;
-  z-index: 1;
 }
 
 .unit-action-menu-item > i {
-  width: 33px;
-  height: 33px;
-  flex: 0 0 33px;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  border-radius: 9px;
+
+  border-radius: 10px;
   background: #f0f5fb;
-  color: #376a9e;
+  color: #386c9e;
+
   font-size: 13px;
+
   transition:
     background 0.18s ease,
     color 0.18s ease;
@@ -8120,26 +8229,25 @@ tbody tr:not(.directory-table-detail-row):hover
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .unit-action-menu-item strong {
-  color: #263f5f;
+  color: #294461;
   font-size: 12px;
   font-weight: 750;
   line-height: 1.3;
 }
 
 .unit-action-menu-item small {
-  color: #8a9aae;
+  color: #899aaf;
   font-size: 10.5px;
   font-weight: 500;
   line-height: 1.35;
 }
 
 .unit-action-menu-item:hover {
-  background: #f0f6ff;
-  color: #0755a5;
+  background: #eff6ff;
   transform: translateX(2px);
 }
 
@@ -8153,60 +8261,68 @@ tbody tr:not(.directory-table-detail-row):hover
 }
 
 .unit-action-menu-item:focus-visible {
-  outline: 2px solid #8bb9ee;
+  outline: 2px solid #8db9eb;
   outline-offset: -2px;
 }
 
 .unit-action-menu-item:active {
-  background: #e6f0ff;
+  background: #e7f0fc;
   transform: scale(0.99);
 }
 
 
-/* =========================================================
-   5. MENU DIVIDERS
-========================================================= */
+/* ============================================================
+   7. MENU DIVIDERS
+============================================================ */
 
 .unit-action-menu-divider {
   height: 1px;
-  margin: 7px 8px;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    #e6edf5 12%,
-    #e6edf5 88%,
-    transparent
-  );
+  min-height: 1px;
+  flex: 0 0 auto;
+
+  margin: 7px 9px;
+
+  background: #eaf0f6;
 }
 
 
-/* =========================================================
-   6. CURRENT OCCUPANT INFORMATION
-========================================================= */
+/* ============================================================
+   8. CURRENT OCCUPANT PANEL
+============================================================ */
 
 .unit-menu-occupant {
   display: flex;
   align-items: center;
   gap: 10px;
-  margin: 7px 2px 2px;
+
+  margin: 6px 1px 1px;
   padding: 11px 10px;
-  border: 1px solid #dceee8;
-  border-radius: 11px;
-  background: linear-gradient(135deg, #f1faf6, #f8fcfa);
-  position: relative;
-  z-index: 1;
+
+  border: 1px solid #dceee5;
+  border-radius: 12px;
+
+  background: linear-gradient(
+    135deg,
+    #f0faf5,
+    #f8fcfa
+  );
+
+  flex-shrink: 0;
 }
 
 .unit-menu-occupant-avatar {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
+  width: 36px;
+  height: 36px;
+  flex: 0 0 36px;
+
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
+  color: #18714d;
+  background: linear-gradient(145deg, #d9f3e7, #bce7d3);
   border-radius: 50%;
-  background: linear-gradient(145deg, #d7f2e6, #b9e5d1);
-  color: #18734e;
+
   font-size: 13px;
   font-weight: 800;
   text-transform: uppercase;
@@ -8216,11 +8332,11 @@ tbody tr:not(.directory-table-detail-row):hover
   min-width: 0;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 4px;
 }
 
 .unit-menu-occupant small {
-  color: #779589;
+  color: #789486;
   font-size: 10px;
   font-weight: 650;
 }
@@ -8233,137 +8349,253 @@ tbody tr:not(.directory-table-detail-row):hover
 }
 
 
-/* =========================================================
-   7. CARD VIEW POSITIONING
-========================================================= */
+/* ============================================================
+   9. CARD VIEW — MENU LAYERING
+============================================================ */
 
-.unit-record-card {
+.unit-record-card:has(.unit-action-dropdown) .unit-card-title-row {
+  z-index: 120;
+}
+
+.unit-record-card:has(.unit-action-dropdown) .unit-action-menu-wrapper {
+  z-index: 130;
+}
+
+.unit-record-card .unit-card-image {
   position: relative;
-  overflow: visible;
+  z-index: 1;
 }
 
-.unit-record-card .unit-card-body {
+.unit-record-card .unit-financial-grid,
+.unit-record-card .unit-occupant-panel,
+.unit-record-card .record-expanded-details,
+.unit-record-card .unit-card-actions {
   position: relative;
-  overflow: visible;
-}
-
-.unit-record-card .unit-card-title-row {
-  position: relative;
-  overflow: visible;
-  align-items: flex-start;
-}
-
-.unit-record-card .unit-action-menu-wrapper {
-  margin-left: 8px;
-}
-
-.unit-record-card .unit-action-dropdown {
-  right: 0;
+  z-index: 1;
 }
 
 
-/* =========================================================
-   8. TABLE VIEW POSITIONING
-========================================================= */
+/* ============================================================
+   10. TABLE VIEW — ACTION GROUP
+============================================================ */
+
+.unit-directory-data-table {
+  border-collapse: separate;
+  border-spacing: 0;
+}
 
 .unit-directory-data-table td:last-child {
-  overflow: visible;
+  position: relative;
+  overflow: visible !important;
 }
 
 .unit-directory-data-table .table-action-group {
+  position: relative;
+
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 7px;
-  overflow: visible;
+  gap: 8px;
+
+  overflow: visible !important;
 }
 
 .unit-table-menu-wrapper {
   position: relative;
-  z-index: 20;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  z-index: 40;
 }
 
-.unit-table-menu-wrapper .unit-action-dropdown {
-  top: calc(100% + 9px);
-  right: 0;
+.unit-directory-data-table tbody tr:has(.unit-table-menu-wrapper .unit-action-dropdown) {
+  position: relative;
+  z-index: 150;
+}
+
+.unit-directory-data-table tbody tr:has(.unit-table-menu-wrapper .unit-action-dropdown) > td {
+  position: relative;
+  z-index: 150;
 }
 
 .unit-table-menu-wrapper .unit-more-button {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
+  width: 38px;
+  height: 38px;
+  min-width: 38px;
   border-radius: 10px;
 }
 
-/* Keep the active menu above neighboring table rows */
-.unit-directory-data-table tbody tr:has(.unit-table-menu-wrapper .menu-open) {
-  position: relative;
-  z-index: 25;
+.unit-table-menu-wrapper .unit-table-action-dropdown {
+  top: calc(100% + 10px);
+  right: 0;
+  z-index: 9999;
 }
 
 
-/* =========================================================
-   9. RESPONSIVE DESIGN — TABLETS
-========================================================= */
+/* ============================================================
+   11. TABLE SCROLLING
+   Horizontal table scrolling should not hide the menu
+============================================================ */
 
-@media (max-width: 768px) {
+.directory-table-wrapper:has(.unit-directory-data-table) {
+  position: relative;
+  width: 100%;
+  max-width: 100%;
+
+  overflow-x: auto;
+  overflow-y: visible;
+
+  scrollbar-width: thin;
+  scrollbar-color: #b8cce2 #f2f6fb;
+
+  -webkit-overflow-scrolling: touch;
+}
+
+.directory-table-wrapper:has(.unit-directory-data-table)::-webkit-scrollbar {
+  height: 7px;
+}
+
+.directory-table-wrapper:has(.unit-directory-data-table)::-webkit-scrollbar-track {
+  background: #f1f5fa;
+  border-radius: 10px;
+}
+
+.directory-table-wrapper:has(.unit-directory-data-table)::-webkit-scrollbar-thumb {
+  background: #bdcee1;
+  border-radius: 10px;
+}
+
+
+/* ============================================================
+   12. EXPANDED ROWS
+============================================================ */
+
+.unit-directory-data-table .directory-table-detail-row {
+  position: relative;
+  z-index: 1;
+}
+
+.unit-directory-data-table .directory-table-detail-row > td {
+  overflow: visible;
+}
+
+.unit-table-expanded-details {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+
+/* ============================================================
+   13. GOLD ACCENT — ACTIVE MENU DETAIL
+============================================================ */
+
+.unit-action-menu-wrapper .unit-more-button.menu-open::after {
+  content: "";
+  position: absolute;
+
+  width: 5px;
+  height: 5px;
+
+  top: 5px;
+  right: 5px;
+
+  border-radius: 50%;
+  background: #ffd166;
+  box-shadow: 0 0 0 2px #073b78;
+}
+
+
+/* ============================================================
+   14. TABLET RESPONSIVENESS
+============================================================ */
+
+@media (max-width: 992px) {
+
+  .unit-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 17px;
+  }
 
   .unit-action-menu-wrapper .unit-action-dropdown {
-    width: 264px;
-    max-width: calc(100vw - 28px);
+    width: 278px;
   }
 
   .unit-action-menu-item {
-    min-height: 51px;
-  }
-
-  .unit-action-menu-heading {
-    padding: 10px 9px 12px;
+    min-height: 54px;
   }
 
 }
 
 
-/* =========================================================
-   10. RESPONSIVE DESIGN — MOBILE
-========================================================= */
+/* ============================================================
+   15. MOBILE RESPONSIVENESS
+============================================================ */
 
-@media (max-width: 480px) {
+@media (max-width: 680px) {
+
+  .unit-card-grid {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+
+  .unit-record-card {
+    width: 100%;
+    min-width: 0;
+  }
 
   .unit-action-menu-wrapper .unit-more-button {
-    width: 36px;
-    height: 36px;
-    min-width: 36px;
-    border-radius: 10px;
+    width: 39px;
+    height: 39px;
+    min-width: 39px;
   }
 
   .unit-action-menu-wrapper .unit-action-dropdown {
-    width: min(270px, calc(100vw - 24px));
+    width: min(290px, calc(100vw - 24px));
     max-width: calc(100vw - 24px);
-    padding: 8px;
-    border-radius: 14px;
+
+    max-height: min(480px, calc(100dvh - 24px));
+
+    border-radius: 15px;
   }
 
   .unit-action-menu-heading {
-    gap: 9px;
     padding: 10px 9px 12px;
   }
 
-  .unit-action-menu-icon {
-    width: 35px;
-    height: 35px;
-  }
-
   .unit-action-menu-item {
-    min-height: 49px;
+    min-height: 52px;
     padding: 8px;
-    gap: 9px;
+    gap: 10px;
   }
 
   .unit-action-menu-item > i {
-    width: 31px;
-    height: 31px;
-    flex-basis: 31px;
+    width: 33px;
+    height: 33px;
+    flex-basis: 33px;
+  }
+
+  .unit-menu-occupant {
+    padding: 9px;
+  }
+
+}
+
+
+/* ============================================================
+   16. SMALL MOBILE — COMPACT ACTIONS
+============================================================ */
+
+@media (max-width: 380px) {
+
+  .unit-card-title-row {
+    gap: 7px;
+  }
+
+  .unit-action-menu-wrapper .unit-action-dropdown {
+    width: min(270px, calc(100vw - 20px));
+    max-width: calc(100vw - 20px);
+    right: 0;
   }
 
   .unit-action-menu-item strong {
@@ -8374,25 +8606,51 @@ tbody tr:not(.directory-table-detail-row):hover
     font-size: 10px;
   }
 
-  .unit-menu-occupant {
-    padding: 9px;
+}
+
+
+/* ============================================================
+   17. SHORT SCREENS / LANDSCAPE PHONES
+============================================================ */
+
+@media (max-height: 560px) {
+
+  .unit-action-menu-wrapper .unit-action-dropdown {
+    max-height: calc(100dvh - 20px);
   }
 
 }
 
 
-/* =========================================================
-   11. REDUCED MOTION ACCESSIBILITY
-========================================================= */
+/* ============================================================
+   18. ACCESSIBILITY — REDUCED MOTION
+============================================================ */
 
 @media (prefers-reduced-motion: reduce) {
 
   .unit-action-menu-wrapper *,
   .unit-action-menu-wrapper *::before,
   .unit-action-menu-wrapper *::after {
-    animation-duration: 0.01ms !important;
-    animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+}
+
+
+/* ============================================================
+   19. FALLBACK FOR BROWSERS WITHOUT :HAS()
+============================================================ */
+
+@supports not selector(:has(*)) {
+
+  .unit-record-card,
+  .unit-card-body,
+  .unit-card-title-row,
+  .unit-action-menu-wrapper,
+  .unit-directory-data-table td,
+  .unit-directory-data-table .table-action-group {
+    overflow: visible;
   }
 
 }

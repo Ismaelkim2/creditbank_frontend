@@ -2,7 +2,7 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { Subject, takeUntil } from 'rxjs';
+import { interval, Subject, takeUntil } from 'rxjs';
 
 import {
   TenantDirectoryService,
@@ -101,6 +101,8 @@ onInvitationChannelChanged(channel: TenantInvitationChannel): void {
 
 showManualShare = false;
 
+invitationClock = Date.now();
+
  constructor(
   private readonly directoryService: TenantDirectoryService,
   private readonly onboardingService: TenantOnboardingService,
@@ -113,6 +115,13 @@ showManualShare = false;
   // =========================================================
 
  ngOnInit(): void {
+
+interval(60_000)
+  .pipe(takeUntil(this.destroy$))
+  .subscribe(() => {
+    this.invitationClock = Date.now();
+  });
+
   this.route.data
     .pipe(takeUntil(this.destroy$))
     .subscribe(data => {
@@ -1562,21 +1571,22 @@ private copyInvitationLinkFallback(link: string): void {
 }
 
 
-// ---------------------------------------------------------
-// SHARE INVITATION THROUGH WHATSAPP
-// ---------------------------------------------------------
+shareInvitationViaWhatsApp(
+  invitation?: TenantInvitationResponse
+): void {
 
-shareInvitationViaWhatsApp(): void {
-
-  const link = this.invitationLinkToShare;
+  const link =
+    invitation?.invitationUrl ||
+    this.invitationLinkToShare;
 
   if (!link) {
     this.onboardingError =
-      'There is no invitation link available to share.';
+      'There is no registration link available to share.';
     return;
   }
 
   const tenantName =
+    invitation?.tenantName ||
     this.selectedInvitation?.tenantName ||
     this.invitationForm.tenantName ||
     'Tenant';
@@ -1584,14 +1594,12 @@ shareInvitationViaWhatsApp(): void {
   const message = encodeURIComponent(
     `Hello ${tenantName},\n\n` +
     `You have been invited to complete your tenant registration on CrediCore.\n\n` +
-    `Please use the secure invitation link below:\n${link}\n\n` +
-    `Kindly complete your registration before the invitation expires.`
+    `Please use this secure registration link:\n${link}\n\n` +
+    `Kindly complete your registration before the link expires.`
   );
 
-  const whatsappUrl = `https://wa.me/?text=${message}`;
-
   window.open(
-    whatsappUrl,
+    `https://wa.me/?text=${message}`,
     '_blank',
     'noopener,noreferrer'
   );
@@ -1846,6 +1854,276 @@ getOccupiedUnitCount(): number {
   return (this.units || []).filter(unit =>
     (unit.status || '').toUpperCase() === 'OCCUPIED'
   ).length;
+}
+
+
+// =========================================================
+// INVITATION LINK VALIDITY AND EXPIRY
+// =========================================================
+
+getInvitationLinkState(
+  invitation: TenantInvitationResponse
+): 'COMPLETED' | 'REVOKED' | 'EXPIRED' | 'EXPIRING_SOON' | 'ACTIVE' {
+
+  if (invitation.status === 'COMPLETED') {
+    return 'COMPLETED';
+  }
+
+  if (invitation.status === 'REVOKED') {
+    return 'REVOKED';
+  }
+
+  if (invitation.status === 'EXPIRED') {
+    return 'EXPIRED';
+  }
+
+  const expiry = new Date(invitation.expiresAt).getTime();
+
+  if (!Number.isFinite(expiry) || expiry <= this.invitationClock) {
+    return 'EXPIRED';
+  }
+
+  const remaining = expiry - this.invitationClock;
+
+  // Highlight links with less than 24 hours remaining.
+  if (remaining <= 24 * 60 * 60 * 1000) {
+    return 'EXPIRING_SOON';
+  }
+
+  return 'ACTIVE';
+}
+
+getInvitationExpiryLabel(
+  invitation: TenantInvitationResponse
+): string {
+
+  const state = this.getInvitationLinkState(invitation);
+
+  if (state === 'COMPLETED') {
+    return 'Registration completed';
+  }
+
+  if (state === 'REVOKED') {
+    return 'Link revoked';
+  }
+
+  if (state === 'EXPIRED') {
+    return 'Link expired';
+  }
+
+  const expiry = new Date(invitation.expiresAt).getTime();
+  const remaining = expiry - this.invitationClock;
+
+  const totalMinutes = Math.floor(remaining / 60_000);
+
+  const days = Math.floor(totalMinutes / 1440);
+  const hours = Math.floor((totalMinutes % 1440) / 60);
+  const minutes = totalMinutes % 60;
+
+  if (days > 0) {
+    return `Expires in ${days}d ${hours}h`;
+  }
+
+  if (hours > 0) {
+    return `Expires in ${hours}h ${minutes}m`;
+  }
+
+  return `Expires in ${minutes} minutes`;
+}
+
+getInvitationExpiryClass(
+  invitation: TenantInvitationResponse
+): string {
+
+  const state = this.getInvitationLinkState(invitation);
+
+  switch (state) {
+    case 'ACTIVE':
+      return 'link-active';
+
+    case 'EXPIRING_SOON':
+      return 'link-expiring';
+
+    case 'EXPIRED':
+      return 'link-expired';
+
+    case 'COMPLETED':
+      return 'link-completed';
+
+    case 'REVOKED':
+      return 'link-revoked';
+
+    default:
+      return 'link-expired';
+  }
+}
+
+canResendInvitation(
+  invitation: TenantInvitationResponse
+): boolean {
+
+  return invitation.status === 'PENDING' &&
+    this.getInvitationLinkState(invitation) !== 'EXPIRED' &&
+    this.getInvitationLinkState(invitation) !== 'REVOKED' &&
+    !!invitation.invitationUrl;
+}
+
+canRegenerateInvitation(
+  invitation: TenantInvitationResponse
+): boolean {
+
+  return invitation.status === 'PENDING' ||
+    invitation.status === 'EXPIRED' ||
+    invitation.status === 'REVOKED';
+}
+
+
+getInvitationDisplayStatus(
+  invitation: TenantInvitationResponse
+): string {
+
+  const state = this.getInvitationLinkState(invitation);
+
+  if (state === 'EXPIRING_SOON') return 'Expiring soon';
+  if (state === 'ACTIVE') return 'Active link';
+  if (state === 'EXPIRED') return 'Expired';
+  if (state === 'COMPLETED') return 'Completed';
+  if (state === 'REVOKED') return 'Revoked';
+
+  return this.prettyLabel(invitation.status);
+}
+
+getInvitationDisplayStatusClass(
+  invitation: TenantInvitationResponse
+): string {
+
+  const state = this.getInvitationLinkState(invitation);
+
+  switch (state) {
+    case 'ACTIVE':
+    case 'COMPLETED':
+      return 'status-positive';
+
+    case 'EXPIRING_SOON':
+      return 'status-warning';
+
+    case 'EXPIRED':
+      return 'status-neutral';
+
+    case 'REVOKED':
+      return 'status-negative';
+
+    default:
+      return 'status-neutral';
+  }
+}
+
+
+resendTenantInvitation(invitation: TenantInvitationResponse): void {
+  if (!invitation?.id || !this.canResendInvitation(invitation)) {
+    return;
+  }
+
+  this.processingInvitationId = invitation.id;
+  this.onboardingError = '';
+  this.onboardingSuccess = '';
+
+  this.onboardingService
+    .resendInvitation(invitation.id)
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+      next: (updatedInvitation: TenantInvitationResponse) => {
+        this.updateInvitationInList(updatedInvitation);
+
+        this.selectedInvitation = updatedInvitation;
+        this.invitationLinkToShare =
+          updatedInvitation.invitationUrl || '';
+
+        this.onboardingSuccess =
+          `The invitation link for ${updatedInvitation.tenantName} has been resent.`;
+
+        this.processingInvitationId = null;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.onboardingError =
+          error?.error?.message ||
+          error?.message ||
+          'Unable to resend the invitation. Please try again.';
+
+        this.processingInvitationId = null;
+      }
+    });
+}
+
+
+regenerateTenantInvitation(invitation: TenantInvitationResponse): void {
+  if (!invitation?.id || !this.canRegenerateInvitation(invitation)) {
+    return;
+  }
+
+  const confirmed = window.confirm(
+    `Generate a new invitation link for ${invitation.tenantName}?\n\n` +
+    'The previous link will become invalid.'
+  );
+
+  if (!confirmed) {
+    return;
+  }
+
+  this.processingInvitationId = invitation.id;
+  this.onboardingError = '';
+  this.onboardingSuccess = '';
+
+  this.onboardingService
+    .regenerateInvitation(invitation.id)
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+      next: (updatedInvitation: TenantInvitationResponse) => {
+        this.updateInvitationInList(updatedInvitation);
+
+        this.selectedInvitation = updatedInvitation;
+        this.invitationLinkToShare =
+          updatedInvitation.invitationUrl || '';
+
+        this.onboardingSuccess =
+          `A new invitation link has been generated for ${updatedInvitation.tenantName}.`;
+
+        this.processingInvitationId = null;
+      },
+      error: (error: HttpErrorResponse) => {
+        this.onboardingError =
+          error?.error?.message ||
+          error?.message ||
+          'Unable to generate a new invitation link. Please try again.';
+
+        this.processingInvitationId = null;
+      }
+    });
+}
+
+
+/**
+ * Updates an invitation without duplicating it in the history list.
+ */
+private updateInvitationInList(
+  updatedInvitation: TenantInvitationResponse
+): void {
+  const index = this.tenantInvitations.findIndex(
+    item => item.id === updatedInvitation.id
+  );
+
+  if (index !== -1) {
+    this.tenantInvitations = this.tenantInvitations.map(item =>
+      item.id === updatedInvitation.id
+        ? updatedInvitation
+        : item
+    );
+  } else {
+    this.tenantInvitations = [
+      updatedInvitation,
+      ...this.tenantInvitations
+    ];
+  }
 }
 
   // =========================================================

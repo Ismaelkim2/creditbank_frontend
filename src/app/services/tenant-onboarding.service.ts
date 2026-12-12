@@ -113,6 +113,40 @@ export class TenantOnboardingService {
   }
 
   // ==========================================================
+// AGENT: RESEND EXISTING INVITATION
+// Reuses the same valid registration token and URL.
+// ==========================================================
+
+resendInvitation(
+  invitationId: number
+): Observable<TenantInvitationResponse> {
+
+  return this.http.post<TenantInvitationResponse>(
+    `${this.endpoint}/invitations/${invitationId}/resend`,
+    {}
+  ).pipe(
+    catchError(this.handleError)
+  );
+}
+
+// ==========================================================
+// AGENT: REGENERATE INVITATION LINK
+// Rotates the token and expiry for the same tenant.
+// ==========================================================
+
+regenerateInvitation(
+  invitationId: number
+): Observable<TenantInvitationResponse> {
+
+  return this.http.post<TenantInvitationResponse>(
+    `${this.endpoint}/invitations/${invitationId}/regenerate`,
+    {}
+  ).pipe(
+    catchError(this.handleError)
+  );
+}
+
+  // ==========================================================
   // PUBLIC: VALIDATE INVITATION
   // ==========================================================
 

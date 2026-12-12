@@ -698,274 +698,852 @@
       </div>
 
 
-      <!-- UNIT RECORD PANEL -->
-      <div class="directory-record-panel">
 
-        <div class="record-panel-heading">
+<!-- =========================================================
+     UNIT RECORD PANEL
+========================================================== -->
+<div class="directory-record-panel">
+
+  <!-- PANEL HEADING -->
+  <div class="record-panel-heading">
+    <div>
+      <span class="section-eyebrow">RENTAL INVENTORY</span>
+      <h2>Registered units</h2>
+    </div>
+
+    <button type="button"
+            class="directory-btn directory-btn-primary"
+            (click)="openRoute('/app/tenant/units')">
+      <i class="fas fa-cog"></i>
+      Manage / register units
+    </button>
+  </div>
+
+
+  <!-- =====================================================
+       UNIT FILTERS AND DISPLAY SWITCH
+  ====================================================== -->
+  <div class="directory-filter-toolbar">
+
+    <div class="directory-search-box">
+      <i class="fas fa-search"></i>
+
+      <input type="text"
+             [(ngModel)]="searchTerm"
+             (ngModelChange)="onFiltersChanged()"
+             placeholder="Search unit, property, code or unit type..."
+             aria-label="Search units">
+
+      <button type="button"
+              *ngIf="searchTerm"
+              (click)="searchTerm = ''; onFiltersChanged()"
+              aria-label="Clear search">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="directory-filter-control">
+      <i class="fas fa-filter"></i>
+
+      <select [(ngModel)]="statusFilter"
+              (ngModelChange)="onFiltersChanged()"
+              aria-label="Filter units by status">
+        <option *ngFor="let option of statusOptions"
+                [value]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </div>
+
+    <button type="button"
+            class="directory-clear-filter"
+            (click)="clearFilters()">
+      <i class="fas fa-undo"></i>
+      Clear filters
+    </button>
+
+    <div class="directory-result-count">
+      Showing <strong>{{ visibleRecords }}</strong> of
+      <strong>{{ totalRecords }}</strong>
+    </div>
+
+    <div class="directory-view-switch"
+         role="group"
+         aria-label="Unit display mode">
+
+      <button type="button"
+              [class.active]="unitDisplayMode === 'cards'"
+              [attr.aria-pressed]="unitDisplayMode === 'cards'"
+              (click)="unitDisplayMode = 'cards'; closeUnitMenu()">
+        <i class="fas fa-th-large"></i>
+        Cards
+      </button>
+
+      <button type="button"
+              [class.active]="unitDisplayMode === 'table'"
+              [attr.aria-pressed]="unitDisplayMode === 'table'"
+              (click)="unitDisplayMode = 'table'; closeUnitMenu()">
+        <i class="fas fa-list"></i>
+        Table
+      </button>
+
+    </div>
+  </div>
+
+
+  <!-- =====================================================
+       UNIT EMPTY STATE
+  ====================================================== -->
+  <div *ngIf="filteredUnits.length === 0"
+       class="directory-empty-state">
+
+    <div class="empty-state-icon">
+      <i class="fas fa-door-open"></i>
+    </div>
+
+    <h3>
+      {{ units.length ? 'No matching units' : 'No units registered yet' }}
+    </h3>
+
+    <p>
+      {{
+        units.length
+          ? 'Try changing your search term or status filter.'
+          : 'Start building your rental inventory by registering units under your properties.'
+      }}
+    </p>
+
+    <button type="button"
+            class="directory-btn directory-btn-primary"
+            (click)="openRoute('/app/tenant/units')">
+      <i class="fas fa-cog"></i>
+      Open unit management
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       UNIT CARD VIEW
+  ====================================================== -->
+  <div class="unit-card-grid"
+       *ngIf="filteredUnits.length && unitDisplayMode === 'cards'">
+
+    <article class="unit-record-card"
+             *ngFor="let unit of paginatedUnits; trackBy: trackById">
+
+      <!-- UNIT IMAGE -->
+      <div class="unit-card-image">
+
+        <img *ngIf="unit.imageUrl && !unitImageErrors[unit.id]"
+             [src]="getUnitImageUrl(unit.imageUrl)"
+             [alt]="unit.unitNumber"
+             loading="lazy"
+             (error)="onUnitImageError(unit.id)">
+
+        <div class="unit-image-placeholder"
+             *ngIf="!unit.imageUrl || unitImageErrors[unit.id]">
+          <i class="fas fa-door-closed"></i>
+          <span>Unit image</span>
+        </div>
+
+        <span class="unit-image-property">
+          {{ unit.propertyCode || 'PROPERTY' }}
+        </span>
+
+        <span class="record-status-badge"
+              [ngClass]="statusClass(unit.status)">
+          <span class="status-indicator"></span>
+          {{ prettyLabel(unit.status) }}
+        </span>
+
+      </div>
+
+
+      <!-- UNIT BODY -->
+      <div class="unit-card-body">
+
+        <!-- UNIT TITLE AND THREE-DOT MENU -->
+        <div class="unit-card-title-row">
+
           <div>
-            <span class="section-eyebrow">RENTAL INVENTORY</span>
-            <h2>Registered units</h2>
+            <span class="record-category-label">
+              {{ prettyLabel(unit.unitType) }}
+            </span>
+
+            <h3>{{ unit.unitNumber }}</h3>
+
+            <p class="unit-property-name">
+              <i class="fas fa-building"></i>
+              {{ unit.propertyName || 'Property not specified' }}
+            </p>
           </div>
 
-          <button type="button"
-                  class="directory-btn directory-btn-primary"
-                  (click)="openRoute('/app/tenant/units')">
-            <i class="fas fa-cog"></i>
-            Manage / register units
-          </button>
-        </div>
 
-
-        <!-- UNIT FILTERS AND DISPLAY SWITCH -->
-        <div class="directory-filter-toolbar">
-
-          <div class="directory-search-box">
-            <i class="fas fa-search"></i>
-
-            <input type="text"
-                   [(ngModel)]="searchTerm"
-                   (ngModelChange)="onFiltersChanged()"
-                   placeholder="Search unit, property, code or unit type..."
-                   aria-label="Search units">
+          <!-- THREE-DOT ACTION MENU -->
+          <div class="unit-action-menu-wrapper"
+               (click)="$event.stopPropagation()">
 
             <button type="button"
-                    *ngIf="searchTerm"
-                    (click)="searchTerm = ''; onFiltersChanged()"
-                    aria-label="Clear search">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
+                    class="record-more-button unit-more-button"
+                    [class.menu-open]="activeUnitMenuId === unit.id"
+                    (click)="toggleUnitMenu(unit.id, $event)"
+                    [attr.aria-expanded]="activeUnitMenuId === unit.id"
+                    [attr.aria-controls]="'unit-actions-card-' + unit.id"
+                    aria-haspopup="true"
+                    [attr.aria-label]="'More actions for unit ' + unit.unitNumber">
 
-          <div class="directory-filter-control">
-            <i class="fas fa-filter"></i>
-
-            <select [(ngModel)]="statusFilter"
-                    (ngModelChange)="onFiltersChanged()"
-                    aria-label="Filter units by status">
-
-              <option *ngFor="let option of statusOptions"
-                      [value]="option.value">
-                {{ option.label }}
-              </option>
-            </select>
-          </div>
-
-          <button type="button"
-                  class="directory-clear-filter"
-                  (click)="clearFilters()">
-            <i class="fas fa-undo"></i>
-            Clear filters
-          </button>
-
-          <div class="directory-result-count">
-            Showing <strong>{{ visibleRecords }}</strong> of
-            <strong>{{ totalRecords }}</strong>
-          </div>
-
-          <div class="directory-view-switch"
-               role="group"
-               aria-label="Unit display mode">
-
-            <button type="button"
-                    [class.active]="unitDisplayMode === 'cards'"
-                    [attr.aria-pressed]="unitDisplayMode === 'cards'"
-                    (click)="unitDisplayMode = 'cards'">
-              <i class="fas fa-th-large"></i>
-              Cards
+              <i class="fas fa-ellipsis-v"></i>
             </button>
 
-            <button type="button"
-                    [class.active]="unitDisplayMode === 'table'"
-                    [attr.aria-pressed]="unitDisplayMode === 'table'"
-                    (click)="unitDisplayMode = 'table'">
-              <i class="fas fa-list"></i>
-              Table
-            </button>
 
-          </div>
+            <!-- CARD ACTION MENU -->
+            <div class="unit-action-dropdown"
+                 *ngIf="activeUnitMenuId === unit.id"
+                 [id]="'unit-actions-card-' + unit.id"
+                 role="menu"
+                 (click)="$event.stopPropagation()">
 
-        </div>
+              <div class="unit-action-menu-heading">
+                <span class="unit-action-menu-icon">
+                  <i class="fas fa-door-open"></i>
+                </span>
 
-
-        <!-- UNIT EMPTY STATE -->
-        <div *ngIf="filteredUnits.length === 0"
-             class="directory-empty-state">
-
-          <div class="empty-state-icon">
-            <i class="fas fa-door-open"></i>
-          </div>
-
-          <h3>
-            {{ units.length ? 'No matching units' : 'No units registered yet' }}
-          </h3>
-
-          <p>
-            {{
-              units.length
-                ? 'Try changing your search term or status filter.'
-                : 'Start building your rental inventory by registering units under your properties.'
-            }}
-          </p>
-
-          <button type="button"
-                  class="directory-btn directory-btn-primary"
-                  (click)="openRoute('/app/tenant/units')">
-            <i class="fas fa-cog"></i>
-            Open unit management
-          </button>
-
-        </div>
-
-
-        <!-- UNIT CARD VIEW -->
-        <div class="unit-card-grid"
-             *ngIf="filteredUnits.length && unitDisplayMode === 'cards'">
-
-          <article class="unit-record-card"
-                   *ngFor="let unit of paginatedUnits; trackBy: trackById">
-
-            <div class="unit-card-image">
-
-              <img *ngIf="unit.imageUrl &&
-                          !unitImageErrors[unit.id]"
-                   [src]="getUnitImageUrl(unit.imageUrl)"
-                   [alt]="unit.unitNumber"
-                   loading="lazy"
-                   (error)="onUnitImageError(unit.id)">
-
-              <div class="unit-image-placeholder"
-                   *ngIf="!unit.imageUrl ||
-                          unitImageErrors[unit.id]">
-                <i class="fas fa-door-closed"></i>
-                <span>Unit image</span>
+                <div>
+                  <strong>{{ unit.unitNumber }}</strong>
+                  <small>Unit actions</small>
+                </div>
               </div>
 
-              <span class="unit-image-property">
-                {{ unit.propertyCode || 'PROPERTY' }}
+
+              <!-- VIEW DETAILS -->
+              <button type="button"
+                      role="menuitem"
+                      class="unit-action-menu-item"
+                      (click)="toggleDetails(unit.id); closeUnitMenu()">
+
+                <i class="fas fa-eye"></i>
+
+                <span>
+                  <strong>View details</strong>
+                  <small>View complete unit information</small>
+                </span>
+              </button>
+
+
+              <!-- EDIT UNIT -->
+              <button type="button"
+                      role="menuitem"
+                      class="unit-action-menu-item"
+                      (click)="closeUnitMenu(); runRecordAction('edit', unit.id)">
+
+                <i class="fas fa-pen"></i>
+
+                <span>
+                  <strong>Edit unit</strong>
+                  <small>Update unit information</small>
+                </span>
+              </button>
+
+
+              <!-- UNIT MANAGEMENT -->
+              <button type="button"
+                      role="menuitem"
+                      class="unit-action-menu-item"
+                      (click)="closeUnitMenu(); openRoute('/app/tenant/units')">
+
+                <i class="fas fa-cog"></i>
+
+                <span>
+                  <strong>Manage units</strong>
+                  <small>Open unit management</small>
+                </span>
+              </button>
+
+
+              <div class="unit-action-menu-divider"></div>
+
+
+              <!-- PROPERTY -->
+              <button type="button"
+                      role="menuitem"
+                      class="unit-action-menu-item"
+                      (click)="closeUnitMenu(); openRoute('/app/tenant/properties')">
+
+                <i class="fas fa-building"></i>
+
+                <span>
+                  <strong>View properties</strong>
+                  <small>Open property portfolio</small>
+                </span>
+              </button>
+
+
+              <!-- LEASES -->
+              <button type="button"
+                      role="menuitem"
+                      class="unit-action-menu-item"
+                      (click)="closeUnitMenu(); openRoute('/app/tenant/leases')">
+
+                <i class="fas fa-file-contract"></i>
+
+                <span>
+                  <strong>Manage leases</strong>
+                  <small>View and manage tenancy agreements</small>
+                </span>
+              </button>
+
+
+              <!-- RENT -->
+              <button type="button"
+                      role="menuitem"
+                      class="unit-action-menu-item"
+                      (click)="closeUnitMenu(); openRoute('/app/tenant/rent')">
+
+                <i class="fas fa-money-bill-wave"></i>
+
+                <span>
+                  <strong>Rent and payments</strong>
+                  <small>Open rent management</small>
+                </span>
+              </button>
+
+
+              <!-- CURRENT OCCUPANT -->
+              <ng-container *ngIf="unit.tenants?.length">
+
+                <div class="unit-action-menu-divider"></div>
+
+                <div class="unit-menu-occupant">
+
+                  <span class="unit-menu-occupant-avatar">
+                    {{ unit.tenants[0].fullName?.charAt(0) || 'T' }}
+                  </span>
+
+                  <div>
+                    <small>Current occupant</small>
+                    <strong>{{ unit.tenants[0].fullName }}</strong>
+                  </div>
+
+                </div>
+
+              </ng-container>
+
+            </div>
+          </div>
+
+        </div>
+
+
+        <!-- FINANCIAL INFORMATION -->
+        <div class="unit-financial-grid">
+
+          <div class="unit-financial-item">
+            <span>
+              <i class="fas fa-money-bill-wave"></i>
+              Monthly rent
+            </span>
+
+            <strong>
+              KES {{ unit.monthlyRent | number:'1.0-2' }}
+            </strong>
+          </div>
+
+          <div class="unit-financial-item">
+            <span>
+              <i class="fas fa-shield-alt"></i>
+              Deposit
+            </span>
+
+            <strong>
+              KES {{ unit.depositAmount | number:'1.0-2' }}
+            </strong>
+          </div>
+
+        </div>
+
+
+        <!-- CURRENT OCCUPANCY -->
+        <div class="unit-occupant-panel">
+
+          <div class="occupant-heading">
+            <span class="occupant-heading-icon">
+              <i class="fas fa-users"></i>
+            </span>
+
+            <strong>Current occupancy</strong>
+          </div>
+
+
+          <div *ngIf="unit.tenants?.length"
+               class="unit-occupant-list">
+
+            <div class="unit-occupant-row"
+                 *ngFor="let tenant of unit.tenants">
+
+              <span class="occupant-avatar">
+                {{ tenant.fullName?.charAt(0) || 'T' }}
               </span>
 
-              <span class="record-status-badge"
-                    [ngClass]="statusClass(unit.status)">
-                <span class="status-indicator"></span>
-                {{ prettyLabel(unit.status) }}
+              <div class="occupant-details">
+                <strong>{{ tenant.fullName }}</strong>
+                <small>
+                  {{ tenant.phoneNumber || 'Phone not provided' }}
+                </small>
+              </div>
+
+              <span class="occupant-active-label">
+                <i class="fas fa-check-circle"></i>
+                Active
               </span>
 
             </div>
 
+          </div>
 
-            <div class="unit-card-body">
 
-              <div class="unit-card-title-row">
-                <div>
-                  <span class="record-category-label">
-                    {{ prettyLabel(unit.unitType) }}
-                  </span>
+          <div *ngIf="!unit.tenants?.length"
+               class="unit-no-occupant">
 
-                  <h3>{{ unit.unitNumber }}</h3>
+            <i class="fas fa-info-circle"></i>
 
-                  <p class="unit-property-name">
-                    <i class="fas fa-building"></i>
-                    {{ unit.propertyName || 'Property not specified' }}
-                  </p>
+            <span>
+              {{
+                unit.status?.toUpperCase() === 'VACANT'
+                  ? 'No active tenant assigned.'
+                  : 'No active tenant details available.'
+              }}
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <!-- EXPANDED CARD DETAILS -->
+        <div class="record-expanded-details"
+             *ngIf="isExpanded(unit.id)">
+
+          <div class="expanded-details-heading">
+            <i class="fas fa-info-circle"></i>
+            Unit information
+          </div>
+
+          <div class="expanded-details-grid">
+
+            <div>
+              <small>Unit number</small>
+              <strong>{{ unit.unitNumber }}</strong>
+            </div>
+
+            <div>
+              <small>Property code</small>
+              <strong>{{ unit.propertyCode || 'Not provided' }}</strong>
+            </div>
+
+            <div>
+              <small>Floor</small>
+              <strong>{{ unit.floor || 'Not specified' }}</strong>
+            </div>
+
+            <div>
+              <small>Unit type</small>
+              <strong>{{ prettyLabel(unit.unitType) }}</strong>
+            </div>
+
+            <div>
+              <small>Created</small>
+              <strong>
+                {{ unit.createdAt ? (unit.createdAt | date:'mediumDate') : 'Not available' }}
+              </strong>
+            </div>
+
+            <div class="expanded-full-width">
+              <small>Description</small>
+              <p>
+                {{ unit.description || 'No unit description available.' }}
+              </p>
+            </div>
+
+          </div>
+        </div>
+
+
+        <!-- CARD ACTIONS -->
+        <div class="unit-card-actions">
+
+          <button type="button"
+                  class="record-action-primary"
+                  (click)="runRecordAction('edit', unit.id)">
+            <i class="fas fa-pen"></i>
+            Edit unit
+          </button>
+
+          <button type="button"
+                  class="record-action-secondary"
+                  (click)="openRoute('/app/tenant/units')">
+            <i class="fas fa-cog"></i>
+            Manage
+          </button>
+
+          <button type="button"
+                  class="record-action-icon"
+                  (click)="toggleDetails(unit.id)"
+                  [attr.aria-label]="isExpanded(unit.id) ? 'Hide details' : 'View details'">
+
+            <i class="fas"
+               [ngClass]="isExpanded(unit.id) ? 'fa-chevron-up' : 'fa-eye'"></i>
+          </button>
+
+        </div>
+
+      </div>
+    </article>
+
+  </div>
+
+
+  <!-- =====================================================
+       UNIT TABLE VIEW
+  ====================================================== -->
+  <div class="directory-table-wrapper"
+       *ngIf="filteredUnits.length && unitDisplayMode === 'table'">
+
+    <table class="directory-data-table unit-directory-data-table">
+
+      <thead>
+        <tr>
+          <th>Unit</th>
+          <th>Property</th>
+          <th>Unit type</th>
+          <th>Monthly rent</th>
+          <th>Deposit</th>
+          <th>Occupant</th>
+          <th>Status</th>
+          <th class="text-end">Actions</th>
+        </tr>
+      </thead>
+
+
+      <tbody>
+
+        <ng-container *ngFor="let unit of paginatedUnits; trackBy: trackById">
+
+          <!-- UNIT ROW -->
+          <tr>
+
+            <td>
+              <div class="table-primary-cell unit-table-primary">
+
+                <div class="unit-table-image">
+
+                  <img *ngIf="unit.imageUrl && !unitImageErrors[unit.id]"
+                       [src]="getUnitImageUrl(unit.imageUrl)"
+                       [alt]="unit.unitNumber + ' unit image'"
+                       loading="lazy"
+                       (error)="onUnitImageError(unit.id)">
+
+                  <div class="unit-table-image-fallback"
+                       *ngIf="!unit.imageUrl || unitImageErrors[unit.id]">
+                    <i class="fas fa-door-open"></i>
+                  </div>
+
                 </div>
 
+                <div class="table-primary-info">
+                  <strong>{{ unit.unitNumber }}</strong>
+                  <small>{{ unit.propertyCode || 'No property code' }}</small>
+                </div>
+
+              </div>
+            </td>
+
+
+            <td>
+              <span class="table-main-text">
+                {{ unit.propertyName || 'Not specified' }}
+              </span>
+            </td>
+
+
+            <td>{{ prettyLabel(unit.unitType) }}</td>
+
+
+            <td>
+              <strong class="unit-table-amount">
+                KES {{ unit.monthlyRent | number:'1.0-2' }}
+              </strong>
+            </td>
+
+
+            <td>
+              <span class="unit-table-secondary-amount">
+                KES {{ unit.depositAmount | number:'1.0-2' }}
+              </span>
+            </td>
+
+
+            <td>
+
+              <div *ngIf="unit.tenants?.length; else noUnitOccupant"
+                   class="table-occupant-cell">
+
+                <span class="table-avatar">
+                  {{ unit.tenants[0].fullName?.charAt(0) || 'T' }}
+                </span>
+
+                <span class="table-occupant-name">
+                  {{ unit.tenants[0].fullName }}
+                </span>
+
+                <small *ngIf="unit.tenants.length > 1">
+                  +{{ unit.tenants.length - 1 }} more
+                </small>
+
+              </div>
+
+              <ng-template #noUnitOccupant>
+                <span class="table-muted">
+                  No active tenant
+                </span>
+              </ng-template>
+
+            </td>
+
+
+            <td>
+              <span class="record-status-badge"
+                    [ngClass]="statusClass(unit.status)">
+
+                <span class="status-indicator"></span>
+                {{ prettyLabel(unit.status) }}
+
+              </span>
+            </td>
+
+
+            <!-- TABLE ACTIONS -->
+            <td>
+              <div class="table-action-group">
+
+                <!-- VIEW DETAILS -->
                 <button type="button"
-                        class="record-more-button"
+                        class="record-action-icon"
                         (click)="toggleDetails(unit.id)"
-                        [attr.aria-expanded]="isExpanded(unit.id)"
-                        aria-label="Toggle unit details">
+                        [attr.aria-label]="isExpanded(unit.id) ? 'Hide details' : 'View details'">
+
                   <i class="fas"
-                     [ngClass]="isExpanded(unit.id) ? 'fa-chevron-up' : 'fa-ellipsis-v'"></i>
+                     [ngClass]="isExpanded(unit.id) ? 'fa-chevron-up' : 'fa-eye'"></i>
+
                 </button>
-              </div>
 
 
-              <div class="unit-financial-grid">
+                <!-- EDIT -->
+                <button type="button"
+                        class="record-action-icon"
+                        (click)="runRecordAction('edit', unit.id)"
+                        aria-label="Edit unit">
 
-                <div class="unit-financial-item">
-                  <span>
-                    <i class="fas fa-money-bill-wave"></i>
-                    Monthly rent
-                  </span>
-                  <strong>
-                    KES {{ unit.monthlyRent | number:'1.0-2' }}
-                  </strong>
-                </div>
+                  <i class="fas fa-pen"></i>
 
-                <div class="unit-financial-item">
-                  <span>
-                    <i class="fas fa-shield-alt"></i>
-                    Deposit
-                  </span>
-                  <strong>
-                    KES {{ unit.depositAmount | number:'1.0-2' }}
-                  </strong>
-                </div>
-
-              </div>
+                </button>
 
 
-              <div class="unit-occupant-panel">
+                <!-- THREE-DOT ACTION MENU -->
+                <div class="unit-action-menu-wrapper unit-table-menu-wrapper"
+                     (click)="$event.stopPropagation()">
 
-                <div class="occupant-heading">
-                  <span class="occupant-heading-icon">
-                    <i class="fas fa-users"></i>
-                  </span>
-                  <strong>Current occupancy</strong>
-                </div>
+                  <button type="button"
+                          class="record-more-button unit-more-button"
+                          [class.menu-open]="activeUnitMenuId === unit.id"
+                          (click)="toggleUnitMenu(unit.id, $event)"
+                          [attr.aria-expanded]="activeUnitMenuId === unit.id"
+                          [attr.aria-controls]="'unit-actions-table-' + unit.id"
+                          aria-haspopup="true"
+                          [attr.aria-label]="'More actions for unit ' + unit.unitNumber">
 
-                <div *ngIf="unit.tenants?.length"
-                     class="unit-occupant-list">
+                    <i class="fas fa-ellipsis-v"></i>
 
-                  <div class="unit-occupant-row"
-                       *ngFor="let tenant of unit.tenants">
+                  </button>
 
-                    <span class="occupant-avatar">
-                      {{ tenant.fullName?.charAt(0) || 'T' }}
-                    </span>
 
-                    <div class="occupant-details">
-                      <strong>{{ tenant.fullName }}</strong>
-                      <small>{{ tenant.phoneNumber || 'Phone not provided' }}</small>
+                  <!-- TABLE ACTION MENU -->
+                  <div class="unit-action-dropdown unit-table-action-dropdown"
+                       *ngIf="activeUnitMenuId === unit.id"
+                       [id]="'unit-actions-table-' + unit.id"
+                       role="menu"
+                       (click)="$event.stopPropagation()">
+
+                    <div class="unit-action-menu-heading">
+
+                      <span class="unit-action-menu-icon">
+                        <i class="fas fa-door-open"></i>
+                      </span>
+
+                      <div>
+                        <strong>{{ unit.unitNumber }}</strong>
+                        <small>Unit actions</small>
+                      </div>
+
                     </div>
 
-                    <span class="occupant-active-label">
-                      <i class="fas fa-check-circle"></i>
-                      Active
-                    </span>
+
+                    <button type="button"
+                            role="menuitem"
+                            class="unit-action-menu-item"
+                            (click)="toggleDetails(unit.id); closeUnitMenu()">
+
+                      <i class="fas fa-eye"></i>
+
+                      <span>
+                        <strong>View details</strong>
+                        <small>View complete unit information</small>
+                      </span>
+
+                    </button>
+
+
+                    <button type="button"
+                            role="menuitem"
+                            class="unit-action-menu-item"
+                            (click)="closeUnitMenu(); runRecordAction('edit', unit.id)">
+
+                      <i class="fas fa-pen"></i>
+
+                      <span>
+                        <strong>Edit unit</strong>
+                        <small>Update unit information</small>
+                      </span>
+
+                    </button>
+
+
+                    <button type="button"
+                            role="menuitem"
+                            class="unit-action-menu-item"
+                            (click)="closeUnitMenu(); openRoute('/app/tenant/units')">
+
+                      <i class="fas fa-cog"></i>
+
+                      <span>
+                        <strong>Manage units</strong>
+                        <small>Open unit management</small>
+                      </span>
+
+                    </button>
+
+
+                    <div class="unit-action-menu-divider"></div>
+
+
+                    <button type="button"
+                            role="menuitem"
+                            class="unit-action-menu-item"
+                            (click)="closeUnitMenu(); openRoute('/app/tenant/properties')">
+
+                      <i class="fas fa-building"></i>
+
+                      <span>
+                        <strong>View properties</strong>
+                        <small>Open property portfolio</small>
+                      </span>
+
+                    </button>
+
+
+                    <button type="button"
+                            role="menuitem"
+                            class="unit-action-menu-item"
+                            (click)="closeUnitMenu(); openRoute('/app/tenant/leases')">
+
+                      <i class="fas fa-file-contract"></i>
+
+                      <span>
+                        <strong>Manage leases</strong>
+                        <small>View tenancy agreements</small>
+                      </span>
+
+                    </button>
+
+
+                    <button type="button"
+                            role="menuitem"
+                            class="unit-action-menu-item"
+                            (click)="closeUnitMenu(); openRoute('/app/tenant/rent')">
+
+                      <i class="fas fa-money-bill-wave"></i>
+
+                      <span>
+                        <strong>Rent and payments</strong>
+                        <small>Open rent management</small>
+                      </span>
+
+                    </button>
+
+
+                    <ng-container *ngIf="unit.tenants?.length">
+
+                      <div class="unit-action-menu-divider"></div>
+
+                      <div class="unit-menu-occupant">
+
+                        <span class="unit-menu-occupant-avatar">
+                          {{ unit.tenants[0].fullName?.charAt(0) || 'T' }}
+                        </span>
+
+                        <div>
+                          <small>Current occupant</small>
+                          <strong>{{ unit.tenants[0].fullName }}</strong>
+                        </div>
+
+                      </div>
+
+                    </ng-container>
 
                   </div>
                 </div>
 
-                <div *ngIf="!unit.tenants?.length"
-                     class="unit-no-occupant">
-                  <i class="fas fa-info-circle"></i>
-                  <span>
-                    {{
-                      unit.status?.toUpperCase() === 'VACANT'
-                        ? 'No active tenant assigned.'
-                        : 'No active tenant details available.'
-                    }}
-                  </span>
-                </div>
-
               </div>
+            </td>
+
+          </tr>
 
 
-              <!-- UNIT CARD DETAILS -->
-              <div class="record-expanded-details"
-                   *ngIf="isExpanded(unit.id)">
+          <!-- EXPANDED UNIT DETAILS -->
+          <tr *ngIf="isExpanded(unit.id)"
+              class="directory-table-detail-row">
 
-                <div class="expanded-details-heading">
-                  <i class="fas fa-info-circle"></i>
-                  Unit information
+            <td colspan="8">
+
+              <div class="table-expanded-details unit-table-expanded-details">
+
+                <div class="unit-expanded-image">
+
+                  <img *ngIf="unit.imageUrl && !unitImageErrors[unit.id]"
+                       [src]="getUnitImageUrl(unit.imageUrl)"
+                       [alt]="unit.unitNumber + ' unit image'"
+                       loading="lazy">
+
+                  <div *ngIf="!unit.imageUrl || unitImageErrors[unit.id]"
+                       class="unit-expanded-image-fallback">
+
+                    <i class="fas fa-building"></i>
+
+                  </div>
+
                 </div>
 
-                <div class="expanded-details-grid">
+
+                <div class="unit-expanded-information">
 
                   <div>
                     <small>Unit number</small>
                     <strong>{{ unit.unitNumber }}</strong>
+                  </div>
+
+                  <div>
+                    <small>Property</small>
+                    <strong>{{ unit.propertyName || 'Not specified' }}</strong>
                   </div>
 
                   <div>
@@ -974,13 +1552,13 @@
                   </div>
 
                   <div>
-                    <small>Floor</small>
-                    <strong>{{ unit.floor || 'Not specified' }}</strong>
+                    <small>Unit type</small>
+                    <strong>{{ prettyLabel(unit.unitType) }}</strong>
                   </div>
 
                   <div>
-                    <small>Unit type</small>
-                    <strong>{{ prettyLabel(unit.unitType) }}</strong>
+                    <small>Floor</small>
+                    <strong>{{ unit.floor || 'Not specified' }}</strong>
                   </div>
 
                   <div>
@@ -990,305 +1568,87 @@
                     </strong>
                   </div>
 
-                  <div class="expanded-full-width">
+                  <div class="table-detail-wide">
                     <small>Description</small>
-                    <p>{{ unit.description || 'No unit description available.' }}</p>
+                    <strong>
+                      {{ unit.description || 'No unit description available.' }}
+                    </strong>
                   </div>
 
                 </div>
-              </div>
-
-
-              <!-- UNIT CARD ACTIONS -->
-              <div class="unit-card-actions">
-
-                <button type="button"
-                        class="record-action-primary"
-                        (click)="runRecordAction('edit', unit.id)">
-                  <i class="fas fa-pen"></i>
-                  Edit unit
-                </button>
-
-                <button type="button"
-                        class="record-action-secondary"
-                        (click)="openRoute('/app/tenant/units')">
-                  <i class="fas fa-cog"></i>
-                  Manage
-                </button>
-
-                <button type="button"
-                        class="record-action-icon"
-                        (click)="toggleDetails(unit.id)"
-                        [attr.aria-label]="isExpanded(unit.id) ? 'Hide details' : 'View details'">
-                  <i class="fas"
-                     [ngClass]="isExpanded(unit.id) ? 'fa-chevron-up' : 'fa-eye'"></i>
-                </button>
 
               </div>
 
-            </div>
-          </article>
+            </td>
+          </tr>
 
-        </div>
+        </ng-container>
 
+      </tbody>
+    </table>
 
-        <!-- UNIT TABLE VIEW -->
-        <div class="directory-table-wrapper"
-             *ngIf="filteredUnits.length && unitDisplayMode === 'table'">
-
-          <table class="directory-data-table unit-directory-data-table">
-
-            <thead>
-              <tr>
-                <th>Unit</th>
-                <th>Property</th>
-                <th>Unit type</th>
-                <th>Monthly rent</th>
-                <th>Deposit</th>
-                <th>Occupant</th>
-                <th>Status</th>
-                <th class="text-end">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-
-              <ng-container *ngFor="let unit of paginatedUnits; trackBy: trackById">
-
-                <!-- UNIT ROW -->
-                <tr>
-
-                  <td>
-                    <div class="table-primary-cell unit-table-primary">
-
-                      <div class="unit-table-image">
-
-                        <img *ngIf="unit.imageUrl && !unitImageErrors[unit.id]"
-                             [src]="getUnitImageUrl(unit.imageUrl)"
-                             [alt]="unit.unitNumber + ' unit image'"
-                             loading="lazy"
-                             (error)="onUnitImageError(unit.id)">
-
-                        <div class="unit-table-image-fallback"
-                             *ngIf="!unit.imageUrl || unitImageErrors[unit.id]">
-                          <i class="fas fa-door-open"></i>
-                        </div>
-
-                      </div>
-
-                      <div class="table-primary-info">
-                        <strong>{{ unit.unitNumber }}</strong>
-                        <small>{{ unit.propertyCode || 'No property code' }}</small>
-                      </div>
-
-                    </div>
-                  </td>
-
-                  <td>
-                    <span class="table-main-text">
-                      {{ unit.propertyName || 'Not specified' }}
-                    </span>
-                  </td>
-
-                  <td>{{ prettyLabel(unit.unitType) }}</td>
-
-                  <td>
-                    <strong class="unit-table-amount">
-                      KES {{ unit.monthlyRent | number:'1.0-2' }}
-                    </strong>
-                  </td>
-
-                  <td>
-                    <span class="unit-table-secondary-amount">
-                      KES {{ unit.depositAmount | number:'1.0-2' }}
-                    </span>
-                  </td>
-
-                  <td>
-                    <div *ngIf="unit.tenants?.length; else noUnitOccupant"
-                         class="table-occupant-cell">
-
-                      <span class="table-avatar">
-                        {{ unit.tenants[0].fullName?.charAt(0) || 'T' }}
-                      </span>
-
-                      <span class="table-occupant-name">
-                        {{ unit.tenants[0].fullName }}
-                      </span>
-
-                      <small *ngIf="unit.tenants.length > 1">
-                        +{{ unit.tenants.length - 1 }} more
-                      </small>
-                    </div>
-
-                    <ng-template #noUnitOccupant>
-                      <span class="table-muted">
-                        No active tenant
-                      </span>
-                    </ng-template>
-                  </td>
-
-                  <td>
-                    <span class="record-status-badge"
-                          [ngClass]="statusClass(unit.status)">
-                      <span class="status-indicator"></span>
-                      {{ prettyLabel(unit.status) }}
-                    </span>
-                  </td>
-
-                  <td>
-                    <div class="table-action-group">
-
-                      <button type="button"
-                              class="record-action-icon"
-                              (click)="toggleDetails(unit.id)"
-                              [attr.aria-label]="isExpanded(unit.id) ? 'Hide details' : 'View details'">
-                        <i class="fas"
-                           [ngClass]="isExpanded(unit.id) ? 'fa-chevron-up' : 'fa-eye'"></i>
-                      </button>
-
-                      <button type="button"
-                              class="record-action-icon"
-                              (click)="runRecordAction('edit', unit.id)"
-                              aria-label="Edit unit">
-                        <i class="fas fa-pen"></i>
-                      </button>
-
-                      <button type="button"
-                              class="record-action-icon"
-                              (click)="openRoute('/app/tenant/units')"
-                              aria-label="Manage units">
-                        <i class="fas fa-cog"></i>
-                      </button>
-
-                    </div>
-                  </td>
-
-                </tr>
+  </div>
 
 
-                <!-- EXPANDED UNIT DETAILS -->
-                <tr *ngIf="isExpanded(unit.id)"
-                    class="directory-table-detail-row">
+  <!-- =====================================================
+       UNIT PAGINATION
+  ====================================================== -->
+  <div class="directory-pagination"
+       *ngIf="filteredUnits.length">
 
-                  <td colspan="8">
+    <div class="pagination-summary">
+      Showing <strong>{{ pageStart }}</strong>–<strong>{{ pageEnd }}</strong>
+      of <strong>{{ visibleRecords }}</strong> units
+    </div>
 
-                    <div class="table-expanded-details unit-table-expanded-details">
+    <div class="pagination-controls">
 
-                      <div class="unit-expanded-image">
+      <select [ngModel]="pageSize"
+              (ngModelChange)="onPageSizeChanged($event)"
+              aria-label="Units per page">
 
-                        <img *ngIf="unit.imageUrl && !unitImageErrors[unit.id]"
-                             [src]="getUnitImageUrl(unit.imageUrl)"
-                             [alt]="unit.unitNumber + ' unit image'"
-                             loading="lazy">
+        <option *ngFor="let size of pageSizeOptions"
+                [ngValue]="size">
+          {{ size }} per page
+        </option>
 
-                        <div *ngIf="!unit.imageUrl || unitImageErrors[unit.id]"
-                             class="unit-expanded-image-fallback">
-                          <i class="fas fa-building"></i>
-                        </div>
-
-                      </div>
-
-
-                      <div class="unit-expanded-information">
-
-                        <div>
-                          <small>Unit number</small>
-                          <strong>{{ unit.unitNumber }}</strong>
-                        </div>
-
-                        <div>
-                          <small>Property</small>
-                          <strong>{{ unit.propertyName || 'Not specified' }}</strong>
-                        </div>
-
-                        <div>
-                          <small>Property code</small>
-                          <strong>{{ unit.propertyCode || 'Not provided' }}</strong>
-                        </div>
-
-                        <div>
-                          <small>Unit type</small>
-                          <strong>{{ prettyLabel(unit.unitType) }}</strong>
-                        </div>
-
-                        <div>
-                          <small>Floor</small>
-                          <strong>{{ unit.floor || 'Not specified' }}</strong>
-                        </div>
-
-                        <div>
-                          <small>Created</small>
-                          <strong>
-                            {{ unit.createdAt ? (unit.createdAt | date:'mediumDate') : 'Not available' }}
-                          </strong>
-                        </div>
-
-                        <div class="table-detail-wide">
-                          <small>Description</small>
-                          <strong>
-                            {{ unit.description || 'No unit description available.' }}
-                          </strong>
-                        </div>
-
-                      </div>
-                    </div>
-
-                  </td>
-                </tr>
-
-              </ng-container>
-
-            </tbody>
-          </table>
-        </div>
+      </select>
 
 
-        <!-- UNIT PAGINATION -->
-        <div class="directory-pagination"
-             *ngIf="filteredUnits.length">
+      <button type="button"
+              (click)="goToPage(page - 1)"
+              [disabled]="page === 1"
+              aria-label="Previous page">
 
-          <div class="pagination-summary">
-            Showing <strong>{{ pageStart }}</strong>–<strong>{{ pageEnd }}</strong>
-            of <strong>{{ visibleRecords }}</strong> units
-          </div>
+        <i class="fas fa-chevron-left"></i>
 
-          <div class="pagination-controls">
+      </button>
 
-            <select [ngModel]="pageSize"
-                    (ngModelChange)="onPageSizeChanged($event)"
-                    aria-label="Units per page">
-              <option *ngFor="let size of pageSizeOptions"
-                      [ngValue]="size">
-                {{ size }} per page
-              </option>
-            </select>
 
-            <button type="button"
-                    (click)="goToPage(page - 1)"
-                    [disabled]="page === 1"
-                    aria-label="Previous page">
-              <i class="fas fa-chevron-left"></i>
-            </button>
+      <button type="button"
+              *ngFor="let pageNumber of pageNumbers"
+              [class.active]="page === pageNumber"
+              (click)="goToPage(pageNumber)">
 
-            <button type="button"
-                    *ngFor="let pageNumber of pageNumbers"
-                    [class.active]="page === pageNumber"
-                    (click)="goToPage(pageNumber)">
-              {{ pageNumber }}
-            </button>
+        {{ pageNumber }}
 
-            <button type="button"
-                    (click)="goToPage(page + 1)"
-                    [disabled]="page === totalPages"
-                    aria-label="Next page">
-              <i class="fas fa-chevron-right"></i>
-            </button>
+      </button>
 
-          </div>
-        </div>
 
-      </div>
+      <button type="button"
+              (click)="goToPage(page + 1)"
+              [disabled]="page === totalPages"
+              aria-label="Next page">
+
+        <i class="fas fa-chevron-right"></i>
+
+      </button>
+
+    </div>
+  </div>
+
+</div>
+
     </section>
 
 

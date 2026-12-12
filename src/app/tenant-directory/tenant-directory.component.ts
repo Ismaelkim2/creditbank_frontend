@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import { interval, Subject, takeUntil } from 'rxjs';
@@ -2286,6 +2286,39 @@ runTenantMenuAction(
       this.warningMessage = 'This tenant action is not available.';
   }
 }
+
+
+
+/**
+ * Tracks the currently open unit action menu.
+ * null means all unit menus are closed.
+ */
+activeUnitMenuId: number | null = null;
+
+/**
+ * Opens the selected unit menu or closes it
+ * when the same unit is clicked again.
+ */
+toggleUnitMenu(unitId: number, event?: MouseEvent): void {
+  event?.stopPropagation();
+
+  this.activeUnitMenuId =
+    this.activeUnitMenuId === unitId ? null : unitId;
+}
+
+/**
+ * Closes any currently open unit action menu.
+ */
+closeUnitMenu(): void {
+  this.activeUnitMenuId = null;
+}
+
+
+@HostListener('document:click')
+onDocumentClick(): void {
+  this.closeUnitMenu();
+}
+
 
   // =========================================================
   // CLEANUP

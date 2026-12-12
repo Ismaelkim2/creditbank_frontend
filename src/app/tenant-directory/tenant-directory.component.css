@@ -4304,184 +4304,166 @@
 }
 
 /* ============================================================
-   CREDICORE — PREMIUM TENANT PROFILE IMAGES
-   Scoped exclusively to tenant profile images
+   PREMIUM TENANT TABLE AVATARS
+   Scoped exclusively to the tenant directory workspace
 ============================================================ */
 
-.tenant-directory-workspace .tenant-avatar,
-.tenant-directory-workspace .tenant-profile-image,
-.tenant-directory-workspace .tenant-image,
-.tenant-directory-workspace .tenant-photo {
+.tenant-directory-workspace .directory-table-wrapper
+.tenant-table-avatar {
   position: relative;
-  display: inline-flex;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  flex: 0 0 48px;
+  display: flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
-  width: 58px;
-  height: 58px;
-  min-width: 58px;
-  border-radius: 17px;
-  padding: 3px;
   overflow: hidden;
-  background: linear-gradient(145deg, #ffffff, #eaf2ff);
-  border: 1px solid #d9e6f7;
+
+  border-radius: 15px;
+  background: linear-gradient(145deg, #eaf2ff, #dceaff);
+  border: 2px solid #ffffff;
+
   box-shadow:
-    0 3px 8px rgba(15, 45, 90, 0.08),
-    0 8px 20px rgba(15, 45, 90, 0.07);
+    0 0 0 1px rgba(37, 99, 235, 0.16),
+    0 4px 12px rgba(15, 48, 96, 0.10);
+
   transition:
     transform 0.25s ease,
     box-shadow 0.25s ease,
-    border-color 0.25s ease;
+    border-radius 0.25s ease;
 }
 
 /* Actual tenant photograph */
-.tenant-directory-workspace .tenant-avatar img,
-.tenant-directory-workspace .tenant-profile-image img,
-.tenant-directory-workspace .tenant-image img,
-.tenant-directory-workspace .tenant-photo img {
+.tenant-directory-workspace .directory-table-wrapper
+.tenant-table-avatar img {
   display: block;
   width: 100%;
   height: 100%;
   object-fit: cover;
   object-position: center;
-  border-radius: 13px;
-  background: #edf3fb;
+
+  border-radius: inherit;
   transition: transform 0.35s ease;
 }
 
-/* Hover interaction */
-.tenant-directory-workspace .tenant-avatar:hover,
-.tenant-directory-workspace .tenant-profile-image:hover,
-.tenant-directory-workspace .tenant-image:hover,
-.tenant-directory-workspace .tenant-photo:hover {
-  transform: translateY(-3px);
-  border-color: #7ba9ed;
-  box-shadow: 0 8px 22px rgba(29, 78, 160, 0.17);
+/* Elegant hover effect */
+.tenant-directory-workspace .directory-table-wrapper
+tbody tr:not(.directory-table-detail-row):hover
+.tenant-table-avatar {
+  transform: translateY(-2px);
+  border-radius: 50%;
+
+  box-shadow:
+    0 0 0 2px rgba(37, 99, 235, 0.22),
+    0 7px 16px rgba(37, 99, 235, 0.16);
 }
 
-.tenant-directory-workspace .tenant-avatar:hover img,
-.tenant-directory-workspace .tenant-profile-image:hover img,
-.tenant-directory-workspace .tenant-image:hover img,
-.tenant-directory-workspace .tenant-photo:hover img {
-  transform: scale(1.07);
+.tenant-directory-workspace .directory-table-wrapper
+tbody tr:not(.directory-table-detail-row):hover
+.tenant-table-avatar img {
+  transform: scale(1.09);
 }
 
-/* ============================================================
-   TENANT IMAGE — LARGER PROFILE PRESENTATION
-============================================================ */
-
-.tenant-directory-workspace .tenant-avatar-lg,
-.tenant-directory-workspace .tenant-profile-image-lg {
-  width: 76px;
-  height: 76px;
-  min-width: 76px;
-  border-radius: 21px;
-  padding: 4px;
-}
-
-.tenant-directory-workspace .tenant-avatar-lg img,
-.tenant-directory-workspace .tenant-profile-image-lg img {
-  border-radius: 16px;
-}
-
-/* ============================================================
-   TENANT INITIALS / DEFAULT AVATAR
-============================================================ */
-
-.tenant-directory-workspace .tenant-avatar-placeholder {
+/* Initial fallback when no image is available */
+.tenant-directory-workspace .directory-table-wrapper
+.tenant-table-avatar span {
   display: flex;
   align-items: center;
   justify-content: center;
-  width: 58px;
-  height: 58px;
-  min-width: 58px;
-  border-radius: 17px;
+
+  width: 100%;
+  height: 100%;
+
   color: #ffffff;
   font-size: 19px;
   font-weight: 800;
-  letter-spacing: 0.5px;
+  line-height: 1;
   text-transform: uppercase;
-  background: linear-gradient(135deg, #124a9c, #2679d9 60%, #55a6ed);
-  box-shadow: 0 5px 14px rgba(24, 89, 171, 0.20);
+
+  background: linear-gradient(135deg, #2563eb 0%, #0e7490 100%);
+  border-radius: inherit;
 }
 
-/* ============================================================
-   TENANT IDENTITY ROW
-============================================================ */
-
-.tenant-directory-workspace .tenant-identity {
+/* Tenant name and reference alignment */
+.tenant-directory-workspace .directory-table-wrapper
+.table-person-cell {
   display: flex;
   align-items: center;
   gap: 13px;
-  min-width: 0;
+  min-width: 190px;
 }
 
-.tenant-directory-workspace .tenant-identity-details {
+/* Name and tenant ID */
+.tenant-directory-workspace .directory-table-wrapper
+.table-person-cell .table-primary-cell {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  min-width: 0;
   gap: 4px;
+  min-width: 0;
 }
 
-.tenant-directory-workspace .tenant-identity-details .tenant-name {
-  color: #17345e;
-  font-size: 13.5px;
+.tenant-directory-workspace .directory-table-wrapper
+.table-person-cell .table-primary-cell strong {
+  color: #172b4d;
+  font-size: 13px;
   font-weight: 750;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-.tenant-directory-workspace .tenant-identity-details .tenant-reference {
-  color: #8292a8;
+.tenant-directory-workspace .directory-table-wrapper
+.table-person-cell .table-primary-cell small {
+  color: #8492a6;
   font-size: 11px;
   font-weight: 600;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.2px;
+}
+
+/* Subtle table row presentation */
+.tenant-directory-workspace .directory-table-wrapper
+.directory-data-table tbody tr:not(.directory-table-detail-row) {
+  transition: background 0.2s ease;
+}
+
+.tenant-directory-workspace .directory-table-wrapper
+.directory-data-table tbody tr:not(.directory-table-detail-row):hover {
+  background: #f5f9ff;
 }
 
 /* ============================================================
-   RESPONSIVE TENANT IMAGES
+   RESPONSIVE AVATAR SIZES
 ============================================================ */
 
 @media (max-width: 768px) {
-  .tenant-directory-workspace .tenant-avatar,
-  .tenant-directory-workspace .tenant-profile-image,
-  .tenant-directory-workspace .tenant-image,
-  .tenant-directory-workspace .tenant-photo {
-    width: 52px;
-    height: 52px;
-    min-width: 52px;
-    border-radius: 15px;
+  .tenant-directory-workspace .directory-table-wrapper
+  .tenant-table-avatar {
+    width: 43px;
+    height: 43px;
+    min-width: 43px;
+    flex-basis: 43px;
+    border-radius: 13px;
   }
 
-  .tenant-directory-workspace .tenant-avatar img,
-  .tenant-directory-workspace .tenant-profile-image img,
-  .tenant-directory-workspace .tenant-image img,
-  .tenant-directory-workspace .tenant-photo img {
-    border-radius: 11px;
-  }
-
-  .tenant-directory-workspace .tenant-identity {
+  .tenant-directory-workspace .directory-table-wrapper
+  .table-person-cell {
     gap: 10px;
+    min-width: 165px;
+  }
+
+  .tenant-directory-workspace .directory-table-wrapper
+  .tenant-table-avatar span {
+    font-size: 17px;
   }
 }
 
 @media (max-width: 480px) {
-  .tenant-directory-workspace .tenant-avatar,
-  .tenant-directory-workspace .tenant-profile-image,
-  .tenant-directory-workspace .tenant-image,
-  .tenant-directory-workspace .tenant-photo {
-    width: 46px;
-    height: 46px;
-    min-width: 46px;
-    border-radius: 13px;
-  }
-
-  .tenant-directory-workspace .tenant-avatar-placeholder {
-    width: 46px;
-    height: 46px;
-    min-width: 46px;
-    font-size: 16px;
-    border-radius: 13px;
+  .tenant-directory-workspace .directory-table-wrapper
+  .tenant-table-avatar {
+    width: 40px;
+    height: 40px;
+    min-width: 40px;
+    flex-basis: 40px;
   }
 }

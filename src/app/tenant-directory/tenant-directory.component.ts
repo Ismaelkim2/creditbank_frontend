@@ -8,7 +8,8 @@ import {
   TenantDirectoryService,
   TenantPropertyRecord,
   TenantUnitRecord,
-  TenantResidentRecord
+  TenantResidentRecord,
+  TenantLeaseAssignment
 } from '../services/tenant-directory.service';
 import { TenantInvitationChannel, TenantInvitationRequest, TenantInvitationResponse, TenantOnboardingService } from '../services/tenant-onboarding.service';
 import { TenantResidentResponse } from '../services/tenant-resident-request.service';
@@ -49,6 +50,9 @@ tenantDisplayMode: 'cards' | 'table' = 'cards';
   searchTerm = '';
   statusFilter = 'ALL';
   selectedRecordId: number | null = null;
+
+  // Independent state for the three-dot tenant action menu.
+activeTenantMenuId: number | null = null;
 
   page = 1;
   pageSize = 10;
@@ -441,6 +445,7 @@ interval(60_000)
     this.selectedRecordId = null;
     this.page = 1;
 
+    this.closeTenantMenu();
     // -------------------------------------------------------
     // PROPERTY DIRECTORY
     // -------------------------------------------------------
@@ -687,6 +692,7 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
   onFiltersChanged(): void {
     this.page = 1;
     this.selectedRecordId = null;
+    this.closeTenantMenu();
   }
 
   onPageSizeChanged(value: string | number): void {
@@ -704,6 +710,7 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
       this.page = page;
       this.selectedRecordId = null;
     }
+    this.closeTenantMenu();
   }
 
   get pageNumbers(): number[] {
@@ -725,6 +732,7 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
     this.statusFilter = 'ALL';
     this.page = 1;
     this.selectedRecordId = null;
+    this.closeTenantMenu();
   }
 
   // =========================================================
@@ -2123,6 +2131,159 @@ private updateInvitationInList(
       updatedInvitation,
       ...this.tenantInvitations
     ];
+  }
+}
+
+
+// =========================================================
+// TENANT ACTION MENU
+// =========================================================
+
+toggleTenantMenu(tenantId: number, event?: MouseEvent): void {
+  event?.stopPropagation();
+
+  this.activeTenantMenuId =
+    this.activeTenantMenuId === tenantId ? null : tenantId;
+}
+
+closeTenantMenu(): void {
+  this.activeTenantMenuId = null;
+}
+
+isTenantMenuOpen(tenantId: number): boolean {
+  return this.activeTenantMenuId === tenantId;
+}
+
+/**
+ * Returns the tenant's current active lease assignment.
+ */
+getActiveTenantAssignment(
+  resident: TenantResidentRecord
+): TenantLeaseAssignment | null {
+
+  return (resident.assignments ?? []).find(assignment =>
+    (assignment.leaseStatus ?? '').toUpperCase() === 'ACTIVE'
+  ) ?? null;
+}
+
+hasActiveTenantLease(resident: TenantResidentRecord): boolean {
+  return this.getActiveTenantAssignment(resident) !== null;
+}
+
+hasTenantContactDetails(resident: TenantResidentRecord): boolean {
+  return !!(resident.phoneNumber?.trim() || resident.email?.trim());
+}
+
+/**
+ * Handles actions from either the tenant card or table menu.
+ * Existing profile expansion remains independent.
+ */
+runTenantMenuAction(
+  action: string,
+  resident: TenantResidentRecord
+): void {
+
+  if (!resident?.id) {
+    this.errorMessage = 'The selected tenant could not be identified.';
+    return;
+  }
+
+  this.closeTenantMenu();
+
+  const activeAssignment = this.getActiveTenantAssignment(resident);
+
+  this.errorMessage = '';
+  this.warningMessage = '';
+
+  switch (action) {
+
+    case 'view':
+      this.toggleDetails(resident.id);
+      break;
+
+    case 'edit':
+      this.editRecord(resident.id);
+      break;
+
+    case 'lease':
+      if (!activeAssignment) {
+        this.warningMessage =
+          'This tenant does not currently have an active lease.';
+        return;
+      }
+
+      this.router.navigate(
+        ['/app/tenant/leases'],
+        {
+          queryParams: {
+            tenantId: resident.id,
+            leaseId: activeAssignment.leaseId
+          }
+        }
+      ).catch(error => {
+        console.error('Could not open tenant lease:', error);
+        this.errorMessage = 'Unable to open lease management.';
+      });
+      break;
+
+    case 'units':
+      this.router.navigate(
+        ['/app/tenant/units/directory'],
+        {
+          queryParams: {
+            tenantId: resident.id
+          }
+        }
+      ).catch(error => {
+        console.error('Could not open unit directory:', error);
+        this.errorMessage = 'Unable to open the unit directory.';
+      });
+      break;
+
+    case 'payments':
+      this.router.navigate(
+        ['/app/tenant/rent'],
+        {
+          queryParams: {
+            tenantId: resident.id
+          }
+        }
+      ).catch(error => {
+        console.error('Could not open rent management:', error);
+        this.errorMessage = 'Unable to open rent and payments.';
+      });
+      break;
+
+    case 'reminders':
+      this.router.navigate(
+        ['/app/tenant/reminders'],
+        {
+          queryParams: {
+            tenantId: resident.id
+          }
+        }
+      ).catch(error => {
+        console.error('Could not open reminders:', error);
+        this.errorMessage = 'Unable to open reminders.';
+      });
+      break;
+
+    case 'maintenance':
+      this.router.navigate(
+        ['/app/tenant/maintenance'],
+        {
+          queryParams: {
+            tenantId: resident.id
+          }
+        }
+      ).catch(error => {
+        console.error('Could not open maintenance:', error);
+        this.errorMessage = 'Unable to open maintenance.';
+      });
+      break;
+
+    default:
+      this.warningMessage = 'This tenant action is not available.';
   }
 }
 

@@ -2380,703 +2380,1332 @@
 
 
 
-      <!-- =================================================
-           6B. TENANT RECORDS
-      ================================================== -->
-      <div class="directory-record-panel">
 
-        <div class="record-panel-heading">
-          <div>
-            <span class="section-eyebrow">RESIDENT MANAGEMENT</span>
-            <h2>Registered tenant directory</h2>
+<!-- =================================================
+     6B. TENANT RECORDS
+================================================== -->
+<div class="directory-record-panel">
+
+  <!-- =================================================
+       TENANT DIRECTORY HEADER
+  ================================================== -->
+  <div class="record-panel-heading">
+
+    <div>
+      <span class="section-eyebrow">RESIDENT MANAGEMENT</span>
+      <h2>Registered tenant directory</h2>
+    </div>
+
+    <div class="tenant-record-header-actions">
+
+      <button type="button"
+              class="directory-btn directory-btn-outline"
+              (click)="openRoute('/app/tenant/register')">
+        <i class="fas fa-user-plus"></i>
+        Register tenant
+      </button>
+
+      <button type="button"
+              class="directory-btn directory-btn-primary"
+              (click)="openInvitationForm()">
+        <i class="fas fa-paper-plane"></i>
+        Invite tenant
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =================================================
+       TENANT FILTERS AND DISPLAY SWITCH
+  ================================================== -->
+  <div class="directory-filter-toolbar">
+
+    <div class="directory-search-box">
+
+      <i class="fas fa-search"></i>
+
+      <input type="text"
+             [(ngModel)]="searchTerm"
+             (ngModelChange)="onFiltersChanged()"
+             placeholder="Search tenant name, ID, phone or email..."
+             aria-label="Search tenants">
+
+      <button type="button"
+              *ngIf="searchTerm"
+              (click)="searchTerm = ''; onFiltersChanged()"
+              aria-label="Clear search">
+        <i class="fas fa-times"></i>
+      </button>
+
+    </div>
+
+
+    <div class="directory-filter-control">
+
+      <i class="fas fa-filter"></i>
+
+      <select [(ngModel)]="statusFilter"
+              (ngModelChange)="onFiltersChanged()"
+              aria-label="Filter tenants by status">
+
+        <option *ngFor="let option of statusOptions"
+                [value]="option.value">
+          {{ option.label }}
+        </option>
+
+      </select>
+
+    </div>
+
+
+    <button type="button"
+            class="directory-clear-filter"
+            (click)="clearFilters()">
+      <i class="fas fa-undo"></i>
+      Clear filters
+    </button>
+
+
+    <div class="directory-result-count">
+      Showing <strong>{{ visibleRecords }}</strong> of
+      <strong>{{ totalRecords }}</strong>
+    </div>
+
+
+    <div class="directory-view-switch"
+         role="group"
+         aria-label="Tenant display mode">
+
+      <button type="button"
+              [class.active]="tenantDisplayMode === 'cards'"
+              [attr.aria-pressed]="tenantDisplayMode === 'cards'"
+              (click)="tenantDisplayMode = 'cards'; closeTenantMenu()">
+
+        <i class="fas fa-th-large"></i>
+        Cards
+
+      </button>
+
+      <button type="button"
+              [class.active]="tenantDisplayMode === 'table'"
+              [attr.aria-pressed]="tenantDisplayMode === 'table'"
+              (click)="tenantDisplayMode = 'table'; closeTenantMenu()">
+
+        <i class="fas fa-list"></i>
+        Table
+
+      </button>
+
+    </div>
+
+  </div>
+
+
+  <!-- =================================================
+       DIRECTORY FEEDBACK
+  ================================================== -->
+  <div class="tenant-directory-feedback"
+       *ngIf="errorMessage || warningMessage">
+
+    <div class="tenant-feedback-error"
+         *ngIf="errorMessage">
+      <i class="fas fa-exclamation-circle"></i>
+      {{ errorMessage }}
+    </div>
+
+    <div class="tenant-feedback-warning"
+         *ngIf="warningMessage">
+      <i class="fas fa-info-circle"></i>
+      {{ warningMessage }}
+    </div>
+
+  </div>
+
+
+  <!-- =================================================
+       TENANT EMPTY STATE
+  ================================================== -->
+  <div *ngIf="filteredResidents.length === 0"
+       class="directory-empty-state">
+
+    <div class="empty-state-icon">
+      <i class="fas fa-users"></i>
+    </div>
+
+    <h3>
+      {{ residents.length
+        ? 'No matching tenants'
+        : 'No tenants registered yet' }}
+    </h3>
+
+    <p>
+      {{
+        residents.length
+          ? 'Adjust your search or status filters to find a tenant.'
+          : 'Register a tenant directly or invite them to complete self-onboarding.'
+      }}
+    </p>
+
+    <div class="empty-state-actions"
+         *ngIf="!residents.length">
+
+      <button type="button"
+              class="directory-btn directory-btn-primary"
+              (click)="openRoute('/app/tenant/register')">
+
+        <i class="fas fa-user-plus"></i>
+        Register tenant
+
+      </button>
+
+      <button type="button"
+              class="directory-btn directory-btn-outline"
+              (click)="openInvitationForm()">
+
+        <i class="fas fa-paper-plane"></i>
+        Send invitation
+
+      </button>
+
+    </div>
+
+    <button type="button"
+            class="directory-btn directory-btn-outline"
+            *ngIf="residents.length"
+            (click)="clearFilters()">
+
+      Clear filters
+
+    </button>
+
+  </div>
+
+
+  <!-- =================================================
+       TENANT CARD VIEW
+  ================================================== -->
+  <div class="tenant-card-grid"
+       *ngIf="filteredResidents.length &&
+              tenantDisplayMode === 'cards'">
+
+    <article class="tenant-record-card"
+             *ngFor="let resident of paginatedResidents; trackBy: trackById">
+
+
+      <!-- =============================================
+           TENANT CARD HEADER
+      ============================================== -->
+      <div class="tenant-card-header">
+
+        <div class="tenant-profile-image">
+
+          <img *ngIf="resident.imageUrl &&
+                      !tenantImageErrors[resident.id]"
+               [src]="getTenantImageUrl(resident.imageUrl)"
+               [alt]="resident.fullName"
+               loading="lazy"
+               (error)="onTenantImageError(resident.id)">
+
+          <div class="tenant-image-fallback"
+               *ngIf="!resident.imageUrl ||
+                      tenantImageErrors[resident.id]">
+
+            <span>
+              {{ resident.fullName?.charAt(0) || 'T' }}
+            </span>
+
           </div>
 
-          <div class="tenant-record-header-actions">
-
-            <button type="button"
-                    class="directory-btn directory-btn-outline"
-                    (click)="openRoute('/app/tenant/register')">
-              <i class="fas fa-user-plus"></i>
-              Register tenant
-            </button>
-
-            <button type="button"
-                    class="directory-btn directory-btn-primary"
-                    (click)="openInvitationForm()">
-              <i class="fas fa-paper-plane"></i>
-              Invite tenant
-            </button>
-
-          </div>
         </div>
 
 
-        <!-- TENANT FILTERS AND DISPLAY SWITCH -->
-        <div class="directory-filter-toolbar">
+        <div class="tenant-profile-main">
 
-          <div class="directory-search-box">
-            <i class="fas fa-search"></i>
+          <div class="tenant-profile-name-row">
 
-            <input type="text"
-                   [(ngModel)]="searchTerm"
-                   (ngModelChange)="onFiltersChanged()"
-                   placeholder="Search tenant name, ID, phone or email..."
-                   aria-label="Search tenants">
+            <div>
+              <h3>{{ resident.fullName }}</h3>
 
-            <button type="button"
-                    *ngIf="searchTerm"
-                    (click)="searchTerm = ''; onFiltersChanged()"
-                    aria-label="Clear search">
-              <i class="fas fa-times"></i>
-            </button>
-          </div>
-
-          <div class="directory-filter-control">
-            <i class="fas fa-filter"></i>
-
-            <select [(ngModel)]="statusFilter"
-                    (ngModelChange)="onFiltersChanged()"
-                    aria-label="Filter tenants by status">
-
-              <option *ngFor="let option of statusOptions"
-                      [value]="option.value">
-                {{ option.label }}
-              </option>
-
-            </select>
-          </div>
-
-          <button type="button"
-                  class="directory-clear-filter"
-                  (click)="clearFilters()">
-            <i class="fas fa-undo"></i>
-            Clear filters
-          </button>
-
-          <div class="directory-result-count">
-            Showing <strong>{{ visibleRecords }}</strong> of
-            <strong>{{ totalRecords }}</strong>
-          </div>
-
-          <div class="directory-view-switch"
-               role="group"
-               aria-label="Tenant display mode">
-
-            <button type="button"
-                    [class.active]="tenantDisplayMode === 'cards'"
-                    [attr.aria-pressed]="tenantDisplayMode === 'cards'"
-                    (click)="tenantDisplayMode = 'cards'">
-              <i class="fas fa-th-large"></i>
-              Cards
-            </button>
-
-            <button type="button"
-                    [class.active]="tenantDisplayMode === 'table'"
-                    [attr.aria-pressed]="tenantDisplayMode === 'table'"
-                    (click)="tenantDisplayMode = 'table'">
-              <i class="fas fa-list"></i>
-              Table
-            </button>
-
-          </div>
-
-        </div>
+              <span class="tenant-reference">
+                Tenant ID #{{ resident.id }}
+              </span>
+            </div>
 
 
-        <!-- TENANT EMPTY STATE -->
-        <div *ngIf="filteredResidents.length === 0"
-             class="directory-empty-state">
+            <!-- =======================================
+                 THREE-DOT ACTION MENU
+            ======================================== -->
+            <div class="tenant-action-menu-wrapper">
 
-          <div class="empty-state-icon">
-            <i class="fas fa-users"></i>
-          </div>
+              <button type="button"
+                      class="record-more-button tenant-menu-trigger"
+                      [class.menu-active]="isTenantMenuOpen(resident.id)"
+                      [attr.aria-expanded]="isTenantMenuOpen(resident.id)"
+                      [attr.aria-controls]="'tenant-menu-card-' + resident.id"
+                      aria-label="Open tenant actions"
+                      title="Tenant actions"
+                      (click)="toggleTenantMenu(resident.id, $event)">
 
-          <h3>
-            {{ residents.length ? 'No matching tenants' : 'No tenants registered yet' }}
-          </h3>
+                <i class="fas fa-ellipsis-v"></i>
 
-          <p>
-            {{
-              residents.length
-                ? 'Adjust your search or status filters to find a tenant.'
-                : 'Register a tenant directly or invite them to complete self-onboarding.'
-            }}
-          </p>
-
-          <div class="empty-state-actions"
-               *ngIf="!residents.length">
-
-            <button type="button"
-                    class="directory-btn directory-btn-primary"
-                    (click)="openRoute('/app/tenant/register')">
-              <i class="fas fa-user-plus"></i>
-              Register tenant
-            </button>
-
-            <button type="button"
-                    class="directory-btn directory-btn-outline"
-                    (click)="openInvitationForm()">
-              <i class="fas fa-paper-plane"></i>
-              Send invitation
-            </button>
-
-          </div>
-
-          <button type="button"
-                  class="directory-btn directory-btn-outline"
-                  *ngIf="residents.length"
-                  (click)="clearFilters()">
-            Clear filters
-          </button>
-
-        </div>
+              </button>
 
 
-        <!-- TENANT CARD VIEW -->
-        <div class="tenant-card-grid"
-             *ngIf="filteredResidents.length && tenantDisplayMode === 'cards'">
-
-          <article class="tenant-record-card"
-                   *ngFor="let resident of paginatedResidents; trackBy: trackById">
-
-
-            <!-- TENANT CARD HEADER -->
-            <div class="tenant-card-header">
-
-              <div class="tenant-profile-image">
-
-                <img *ngIf="resident.imageUrl &&
-                            !tenantImageErrors[resident.id]"
-                     [src]="getTenantImageUrl(resident.imageUrl)"
-                     [alt]="resident.fullName"
-                     loading="lazy"
-                     (error)="onTenantImageError(resident.id)">
-
-                <div class="tenant-image-fallback"
-                     *ngIf="!resident.imageUrl ||
-                            tenantImageErrors[resident.id]">
-                  <span>{{ resident.fullName?.charAt(0) || 'T' }}</span>
-                </div>
-
-              </div>
+              <!-- TENANT DROPDOWN -->
+              <div class="tenant-action-menu tenant-card-action-menu"
+                   *ngIf="isTenantMenuOpen(resident.id)"
+                   [id]="'tenant-menu-card-' + resident.id"
+                   (click)="$event.stopPropagation()">
 
 
-              <div class="tenant-profile-main">
+                <div class="tenant-menu-heading">
 
-                <div class="tenant-profile-name-row">
+                  <div class="tenant-menu-heading-icon">
+                    <i class="fas fa-user-circle"></i>
+                  </div>
+
                   <div>
-                    <h3>{{ resident.fullName }}</h3>
-                    <span class="tenant-reference">
-                      Tenant ID #{{ resident.id }}
-                    </span>
+                    <strong>Tenant actions</strong>
+                    <small>{{ resident.fullName }}</small>
                   </div>
 
                   <button type="button"
-                          class="record-more-button"
-                          (click)="toggleDetails(resident.id)"
-                          [attr.aria-expanded]="isExpanded(resident.id)"
-                          aria-label="Toggle tenant details">
-                    <i class="fas"
-                       [ngClass]="isExpanded(resident.id)
-                         ? 'fa-chevron-up'
-                         : 'fa-ellipsis-v'"></i>
+                          class="tenant-menu-close"
+                          aria-label="Close tenant menu"
+                          (click)="closeTenantMenu()">
+                    <i class="fas fa-times"></i>
                   </button>
+
                 </div>
 
-                <div class="tenant-status-row">
 
-                  <span class="record-status-badge"
-                        [ngClass]="statusClass(resident.status)">
-                    <span class="status-indicator"></span>
-                    {{ prettyLabel(resident.status) }}
+                <!-- PROFILE -->
+                <button type="button"
+                        class="tenant-menu-item"
+                        (click)="runTenantMenuAction('view', resident)">
+
+                  <span class="tenant-menu-icon menu-icon-blue">
+                    <i class="fas fa-user"></i>
                   </span>
 
-                  <span class="tenant-registration-label"
-                        *ngIf="resident.registrationStatus">
-                    {{ prettyLabel(resident.registrationStatus) }}
+                  <span>View tenant profile</span>
+
+                </button>
+
+
+                <!-- EDIT -->
+                <button type="button"
+                        class="tenant-menu-item"
+                        (click)="runTenantMenuAction('edit', resident)">
+
+                  <span class="tenant-menu-icon menu-icon-purple">
+                    <i class="fas fa-user-edit"></i>
                   </span>
+
+                  <span>Edit tenant details</span>
+
+                </button>
+
+
+                <div class="tenant-menu-divider"></div>
+
+
+                <!-- ACTIVE LEASE -->
+                <ng-container *ngIf="hasActiveTenantLease(resident); else cardNoActiveLease">
+
+                  <button type="button"
+                          class="tenant-menu-item"
+                          (click)="runTenantMenuAction('lease', resident)">
+
+                    <span class="tenant-menu-icon menu-icon-green">
+                      <i class="fas fa-file-contract"></i>
+                    </span>
+
+                    <span>Manage active lease</span>
+
+                  </button>
+
+                </ng-container>
+
+
+                <!-- NO ACTIVE LEASE -->
+                <ng-template #cardNoActiveLease>
+
+                  <button type="button"
+                          class="tenant-menu-item"
+                          (click)="runTenantMenuAction('units', resident)">
+
+                    <span class="tenant-menu-icon menu-icon-orange">
+                      <i class="fas fa-door-open"></i>
+                    </span>
+
+                    <span>Browse available units</span>
+
+                  </button>
+
+                </ng-template>
+
+
+                <!-- RENT AND PAYMENTS -->
+                <button type="button"
+                        class="tenant-menu-item"
+                        (click)="runTenantMenuAction('payments', resident)">
+
+                  <span class="tenant-menu-icon menu-icon-green">
+                    <i class="fas fa-money-bill-wave"></i>
+                  </span>
+
+                  <span>Rent and payments</span>
+
+                </button>
+
+
+                <!-- REMINDERS -->
+                <button type="button"
+                        class="tenant-menu-item"
+                        (click)="runTenantMenuAction('reminders', resident)">
+
+                  <span class="tenant-menu-icon menu-icon-orange">
+                    <i class="fas fa-bell"></i>
+                  </span>
+
+                  <span>Reminders</span>
+
+                </button>
+
+
+                <!-- MAINTENANCE -->
+                <button type="button"
+                        class="tenant-menu-item"
+                        (click)="runTenantMenuAction('maintenance', resident)">
+
+                  <span class="tenant-menu-icon menu-icon-purple">
+                    <i class="fas fa-tools"></i>
+                  </span>
+
+                  <span>Maintenance</span>
+
+                </button>
+
+
+                <div class="tenant-menu-divider"></div>
+
+
+                <!-- CALL -->
+                <a *ngIf="resident.phoneNumber"
+                   class="tenant-menu-item"
+                   [href]="'tel:' + resident.phoneNumber"
+                   (click)="closeTenantMenu()">
+
+                  <span class="tenant-menu-icon menu-icon-green">
+                    <i class="fas fa-phone-alt"></i>
+                  </span>
+
+                  <span>Call tenant</span>
+
+                </a>
+
+
+                <!-- EMAIL -->
+                <a *ngIf="resident.email"
+                   class="tenant-menu-item"
+                   [href]="'mailto:' + resident.email"
+                   (click)="closeTenantMenu()">
+
+                  <span class="tenant-menu-icon menu-icon-blue">
+                    <i class="fas fa-envelope"></i>
+                  </span>
+
+                  <span>Email tenant</span>
+
+                </a>
+
+
+                <div class="tenant-menu-empty-contact"
+                     *ngIf="!hasTenantContactDetails(resident)">
+
+                  <i class="fas fa-info-circle"></i>
+                  No contact details available.
 
                 </div>
 
               </div>
+
             </div>
 
+          </div>
 
-            <!-- TENANT CONTACT DETAILS -->
-            <div class="tenant-contact-grid">
 
-              <div class="tenant-contact-item">
-                <span class="tenant-contact-icon">
-                  <i class="fas fa-phone"></i>
+          <!-- TENANT STATUS -->
+          <div class="tenant-status-row">
+
+            <span class="record-status-badge"
+                  [ngClass]="statusClass(resident.status)">
+
+              <span class="status-indicator"></span>
+              {{ prettyLabel(resident.status) }}
+
+            </span>
+
+            <span class="tenant-registration-label"
+                  *ngIf="resident.registrationStatus">
+
+              {{ prettyLabel(resident.registrationStatus) }}
+
+            </span>
+
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- =============================================
+           TENANT CONTACT DETAILS
+      ============================================== -->
+      <div class="tenant-contact-grid">
+
+        <div class="tenant-contact-item">
+
+          <span class="tenant-contact-icon">
+            <i class="fas fa-phone"></i>
+          </span>
+
+          <div>
+            <small>Phone number</small>
+            <strong>{{ resident.phoneNumber || 'Not provided' }}</strong>
+          </div>
+
+        </div>
+
+
+        <div class="tenant-contact-item">
+
+          <span class="tenant-contact-icon">
+            <i class="fas fa-envelope"></i>
+          </span>
+
+          <div>
+            <small>Email address</small>
+            <strong>{{ resident.email || 'Not provided' }}</strong>
+          </div>
+
+        </div>
+
+
+        <div class="tenant-contact-item">
+
+          <span class="tenant-contact-icon">
+            <i class="fas fa-id-card"></i>
+          </span>
+
+          <div>
+            <small>Identification</small>
+
+            <strong>
+              {{ resident.identificationType || 'ID' }}
+              {{ resident.identificationNumber || 'Not provided' }}
+            </strong>
+
+          </div>
+
+        </div>
+
+
+        <div class="tenant-contact-item">
+
+          <span class="tenant-contact-icon">
+            <i class="fas fa-map-marker-alt"></i>
+          </span>
+
+          <div>
+            <small>Address</small>
+            <strong>{{ resident.address || 'Not provided' }}</strong>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- =============================================
+           TENANT LEASE ASSIGNMENTS
+      ============================================== -->
+      <div class="tenant-assignment-panel">
+
+        <div class="tenant-assignment-heading">
+
+          <div>
+            <i class="fas fa-file-contract"></i>
+            <strong>Lease assignments</strong>
+          </div>
+
+          <span class="assignment-count">
+
+            {{ resident.assignments?.length || 0 }}
+
+            {{ resident.assignments?.length === 1
+              ? 'assignment'
+              : 'assignments' }}
+
+          </span>
+
+        </div>
+
+
+        <div *ngIf="resident.assignments?.length"
+             class="tenant-assignment-list">
+
+          <div class="tenant-assignment-item"
+               *ngFor="let assignment of resident.assignments">
+
+            <div class="assignment-property-icon">
+              <i class="fas fa-building"></i>
+            </div>
+
+            <div class="assignment-property-info">
+
+              <strong>
+                {{ assignment.propertyName || 'Property' }}
+              </strong>
+
+              <small>
+                Unit {{ assignment.unitNumber || 'Not specified' }}
+
+                <span *ngIf="assignment.propertyCode">
+                  · {{ assignment.propertyCode }}
                 </span>
+              </small>
 
-                <div>
-                  <small>Phone number</small>
-                  <strong>{{ resident.phoneNumber || 'Not provided' }}</strong>
+              <small *ngIf="assignment.leaseCode">
+                Lease: {{ assignment.leaseCode }}
+              </small>
+
+            </div>
+
+            <span class="assignment-status"
+                  [ngClass]="statusClass(assignment.leaseStatus)">
+
+              {{ prettyLabel(assignment.leaseStatus) }}
+
+            </span>
+
+          </div>
+
+        </div>
+
+
+        <div *ngIf="!resident.assignments?.length"
+             class="tenant-no-assignment">
+
+          <i class="fas fa-info-circle"></i>
+
+          <span>
+            No lease assignments are currently listed for this tenant.
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <!-- =============================================
+           EXPANDED TENANT DETAILS
+      ============================================== -->
+      <div class="record-expanded-details"
+           *ngIf="isExpanded(resident.id)">
+
+        <div class="expanded-details-heading">
+          <i class="fas fa-user-circle"></i>
+          Complete tenant profile
+        </div>
+
+        <div class="expanded-details-grid">
+
+          <div>
+            <small>Identification type</small>
+            <strong>
+              {{ resident.identificationType || 'Not provided' }}
+            </strong>
+          </div>
+
+          <div>
+            <small>Identification number</small>
+            <strong>
+              {{ resident.identificationNumber || 'Not provided' }}
+            </strong>
+          </div>
+
+          <div>
+            <small>Emergency contact</small>
+            <strong>
+              {{ resident.emergencyContactName || 'Not provided' }}
+            </strong>
+          </div>
+
+          <div>
+            <small>Emergency phone</small>
+            <strong>
+              {{ resident.emergencyContactPhone || 'Not provided' }}
+            </strong>
+          </div>
+
+          <div>
+            <small>Created</small>
+            <strong>
+              {{ resident.createdAt
+                ? (resident.createdAt | date:'mediumDate')
+                : 'Not available' }}
+            </strong>
+          </div>
+
+          <div>
+            <small>Last updated</small>
+            <strong>
+              {{ resident.updatedAt
+                ? (resident.updatedAt | date:'mediumDate')
+                : 'Not available' }}
+            </strong>
+          </div>
+
+          <div>
+            <small>Approved on</small>
+            <strong>
+              {{ resident.approvedAt
+                ? (resident.approvedAt | date:'mediumDate')
+                : 'Not available' }}
+            </strong>
+          </div>
+
+          <div class="expanded-full-width">
+            <small>Additional notes</small>
+            <p>
+              {{ resident.notes || 'No additional notes available.' }}
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+
+      <!-- =============================================
+           TENANT CARD QUICK ACTIONS
+      ============================================== -->
+      <div class="tenant-card-actions">
+
+        <button type="button"
+                class="record-action-primary"
+                (click)="toggleDetails(resident.id)">
+
+          <i class="fas fa-eye"></i>
+
+          {{ isExpanded(resident.id)
+            ? 'Hide details'
+            : 'View profile' }}
+
+        </button>
+
+
+        <button type="button"
+                class="record-action-secondary"
+                (click)="runRecordAction('edit', resident.id)">
+
+          <i class="fas fa-pen"></i>
+          Edit tenant
+
+        </button>
+
+
+        <button type="button"
+                class="record-action-icon"
+                (click)="runTenantMenuAction(
+                  hasActiveTenantLease(resident) ? 'lease' : 'units',
+                  resident
+                )"
+                [attr.aria-label]="hasActiveTenantLease(resident)
+                  ? 'Manage active lease'
+                  : 'Browse available units'">
+
+          <i class="fas"
+             [ngClass]="hasActiveTenantLease(resident)
+               ? 'fa-file-contract'
+               : 'fa-door-open'">
+          </i>
+
+        </button>
+
+
+        <button type="button"
+                class="record-action-icon"
+                (click)="runTenantMenuAction('payments', resident)"
+                aria-label="Open rent and payments">
+
+          <i class="fas fa-wallet"></i>
+
+        </button>
+
+      </div>
+
+    </article>
+
+  </div>
+
+
+  <!-- =================================================
+       TENANT TABLE VIEW
+  ================================================== -->
+  <div class="directory-table-wrapper"
+       *ngIf="filteredResidents.length &&
+              tenantDisplayMode === 'table'">
+
+    <table class="directory-data-table">
+
+      <thead>
+
+        <tr>
+          <th>Tenant</th>
+          <th>Contact</th>
+          <th>Identification</th>
+          <th>Lease assignments</th>
+          <th>Account status</th>
+          <th>Registration</th>
+          <th class="text-end">Actions</th>
+        </tr>
+
+      </thead>
+
+
+      <tbody>
+
+        <ng-container
+          *ngFor="let resident of paginatedResidents; trackBy: trackById">
+
+          <tr>
+
+            <!-- TENANT -->
+            <td>
+
+              <div class="table-person-cell">
+
+                <div class="tenant-table-avatar">
+
+                  <img *ngIf="resident.imageUrl &&
+                              !tenantImageErrors[resident.id]"
+                       [src]="getTenantImageUrl(resident.imageUrl)"
+                       [alt]="resident.fullName"
+                       loading="lazy"
+                       (error)="onTenantImageError(resident.id)">
+
+                  <span *ngIf="!resident.imageUrl ||
+                               tenantImageErrors[resident.id]">
+
+                    {{ resident.fullName?.charAt(0) || 'T' }}
+
+                  </span>
+
                 </div>
+
+                <div class="table-primary-cell">
+
+                  <strong>{{ resident.fullName }}</strong>
+                  <small>Tenant #{{ resident.id }}</small>
+
+                </div>
+
               </div>
 
-              <div class="tenant-contact-item">
-                <span class="tenant-contact-icon">
-                  <i class="fas fa-envelope"></i>
-                </span>
+            </td>
 
-                <div>
-                  <small>Email address</small>
-                  <strong>{{ resident.email || 'Not provided' }}</strong>
-                </div>
+
+            <!-- CONTACT -->
+            <td>
+
+              <div class="table-primary-cell">
+
+                <strong>
+                  {{ resident.phoneNumber || 'No phone provided' }}
+                </strong>
+
+                <small>
+                  {{ resident.email || 'No email provided' }}
+                </small>
+
               </div>
 
-              <div class="tenant-contact-item">
-                <span class="tenant-contact-icon">
-                  <i class="fas fa-id-card"></i>
-                </span>
+            </td>
 
-                <div>
-                  <small>Identification</small>
-                  <strong>
-                    {{ resident.identificationType || 'ID' }}
-                    {{ resident.identificationNumber || 'Not provided' }}
-                  </strong>
-                </div>
+
+            <!-- IDENTIFICATION -->
+            <td>
+
+              <div class="table-primary-cell">
+
+                <strong>
+                  {{ resident.identificationType || 'ID' }}
+                </strong>
+
+                <small>
+                  {{ resident.identificationNumber || 'Not provided' }}
+                </small>
+
               </div>
 
-              <div class="tenant-contact-item">
-                <span class="tenant-contact-icon">
-                  <i class="fas fa-map-marker-alt"></i>
-                </span>
+            </td>
+
+
+            <!-- ASSIGNMENTS -->
+            <td>
+
+              <span class="table-assignment-count">
+
+                <i class="fas fa-file-contract"></i>
+
+                {{ resident.assignments?.length || 0 }}
+
+                {{ resident.assignments?.length === 1
+                  ? 'assignment'
+                  : 'assignments' }}
+
+              </span>
+
+            </td>
+
+
+            <!-- ACCOUNT STATUS -->
+            <td>
+
+              <span class="record-status-badge"
+                    [ngClass]="statusClass(resident.status)">
+
+                <span class="status-indicator"></span>
+                {{ prettyLabel(resident.status) }}
+
+              </span>
+
+            </td>
+
+
+            <!-- REGISTRATION -->
+            <td>
+
+              <span class="table-muted">
+                {{ prettyLabel(resident.registrationStatus || 'Not specified') }}
+              </span>
+
+            </td>
+
+
+            <!-- TABLE ACTIONS -->
+            <td>
+
+              <div class="table-action-group tenant-table-actions">
+
+
+                <!-- VIEW DETAILS -->
+                <button type="button"
+                        class="record-action-icon"
+                        (click)="toggleDetails(resident.id)"
+                        [attr.aria-label]="isExpanded(resident.id)
+                          ? 'Hide details'
+                          : 'View details'">
+
+                  <i class="fas"
+                     [ngClass]="isExpanded(resident.id)
+                       ? 'fa-chevron-up'
+                       : 'fa-eye'">
+                  </i>
+
+                </button>
+
+
+                <!-- EDIT -->
+                <button type="button"
+                        class="record-action-icon"
+                        (click)="runRecordAction('edit', resident.id)"
+                        aria-label="Edit tenant">
+
+                  <i class="fas fa-pen"></i>
+
+                </button>
+
+
+                <!-- THREE-DOT MENU -->
+                <div class="tenant-action-menu-wrapper tenant-table-menu-wrapper">
+
+                  <button type="button"
+                          class="record-more-button tenant-menu-trigger"
+                          [class.menu-active]="isTenantMenuOpen(resident.id)"
+                          [attr.aria-expanded]="isTenantMenuOpen(resident.id)"
+                          [attr.aria-controls]="'tenant-menu-table-' + resident.id"
+                          aria-label="Open tenant actions"
+                          title="More tenant actions"
+                          (click)="toggleTenantMenu(resident.id, $event)">
+
+                    <i class="fas fa-ellipsis-v"></i>
+
+                  </button>
+
+
+                  <div class="tenant-action-menu tenant-table-action-menu"
+                       *ngIf="isTenantMenuOpen(resident.id)"
+                       [id]="'tenant-menu-table-' + resident.id"
+                       (click)="$event.stopPropagation()">
+
+
+                    <div class="tenant-menu-heading">
+
+                      <div class="tenant-menu-heading-icon">
+                        <i class="fas fa-user-circle"></i>
+                      </div>
+
+                      <div>
+                        <strong>Tenant actions</strong>
+                        <small>{{ resident.fullName }}</small>
+                      </div>
+
+                      <button type="button"
+                              class="tenant-menu-close"
+                              aria-label="Close tenant menu"
+                              (click)="closeTenantMenu()">
+
+                        <i class="fas fa-times"></i>
+
+                      </button>
+
+                    </div>
+
+
+                    <button type="button"
+                            class="tenant-menu-item"
+                            (click)="runTenantMenuAction('view', resident)">
+
+                      <span class="tenant-menu-icon menu-icon-blue">
+                        <i class="fas fa-user"></i>
+                      </span>
+
+                      <span>View tenant profile</span>
+
+                    </button>
+
+
+                    <button type="button"
+                            class="tenant-menu-item"
+                            (click)="runTenantMenuAction('edit', resident)">
+
+                      <span class="tenant-menu-icon menu-icon-purple">
+                        <i class="fas fa-user-edit"></i>
+                      </span>
+
+                      <span>Edit tenant details</span>
+
+                    </button>
+
+
+                    <div class="tenant-menu-divider"></div>
+
+
+                    <button *ngIf="hasActiveTenantLease(resident)"
+                            type="button"
+                            class="tenant-menu-item"
+                            (click)="runTenantMenuAction('lease', resident)">
+
+                      <span class="tenant-menu-icon menu-icon-green">
+                        <i class="fas fa-file-contract"></i>
+                      </span>
+
+                      <span>Manage active lease</span>
+
+                    </button>
+
+
+                    <button *ngIf="!hasActiveTenantLease(resident)"
+                            type="button"
+                            class="tenant-menu-item"
+                            (click)="runTenantMenuAction('units', resident)">
+
+                      <span class="tenant-menu-icon menu-icon-orange">
+                        <i class="fas fa-door-open"></i>
+                      </span>
+
+                      <span>Browse available units</span>
+
+                    </button>
+
+
+                    <button type="button"
+                            class="tenant-menu-item"
+                            (click)="runTenantMenuAction('payments', resident)">
+
+                      <span class="tenant-menu-icon menu-icon-green">
+                        <i class="fas fa-money-bill-wave"></i>
+                      </span>
+
+                      <span>Rent and payments</span>
+
+                    </button>
+
+
+                    <button type="button"
+                            class="tenant-menu-item"
+                            (click)="runTenantMenuAction('reminders', resident)">
+
+                      <span class="tenant-menu-icon menu-icon-orange">
+                        <i class="fas fa-bell"></i>
+                      </span>
+
+                      <span>Reminders</span>
+
+                    </button>
+
+
+                    <button type="button"
+                            class="tenant-menu-item"
+                            (click)="runTenantMenuAction('maintenance', resident)">
+
+                      <span class="tenant-menu-icon menu-icon-purple">
+                        <i class="fas fa-tools"></i>
+                      </span>
+
+                      <span>Maintenance</span>
+
+                    </button>
+
+
+                    <div class="tenant-menu-divider"></div>
+
+
+                    <a *ngIf="resident.phoneNumber"
+                       class="tenant-menu-item"
+                       [href]="'tel:' + resident.phoneNumber"
+                       (click)="closeTenantMenu()">
+
+                      <span class="tenant-menu-icon menu-icon-green">
+                        <i class="fas fa-phone-alt"></i>
+                      </span>
+
+                      <span>Call tenant</span>
+
+                    </a>
+
+
+                    <a *ngIf="resident.email"
+                       class="tenant-menu-item"
+                       [href]="'mailto:' + resident.email"
+                       (click)="closeTenantMenu()">
+
+                      <span class="tenant-menu-icon menu-icon-blue">
+                        <i class="fas fa-envelope"></i>
+                      </span>
+
+                      <span>Email tenant</span>
+
+                    </a>
+
+
+                    <div class="tenant-menu-empty-contact"
+                         *ngIf="!hasTenantContactDetails(resident)">
+
+                      <i class="fas fa-info-circle"></i>
+                      No contact details available.
+
+                    </div>
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+
+          <!-- =========================================
+               EXPANDED TENANT TABLE DETAILS
+          ========================================== -->
+          <tr *ngIf="isExpanded(resident.id)"
+              class="directory-table-detail-row">
+
+            <td colspan="7">
+
+              <div class="table-expanded-details">
 
                 <div>
                   <small>Address</small>
-                  <strong>{{ resident.address || 'Not provided' }}</strong>
-                </div>
-              </div>
-
-            </div>
-
-
-            <!-- TENANT LEASE ASSIGNMENTS -->
-            <div class="tenant-assignment-panel">
-
-              <div class="tenant-assignment-heading">
-                <div>
-                  <i class="fas fa-file-contract"></i>
-                  <strong>Lease assignments</strong>
-                </div>
-
-                <span class="assignment-count">
-                  {{ resident.assignments?.length || 0 }}
-                  {{ resident.assignments?.length === 1 ? 'assignment' : 'assignments' }}
-                </span>
-              </div>
-
-
-              <div *ngIf="resident.assignments?.length"
-                   class="tenant-assignment-list">
-
-                <div class="tenant-assignment-item"
-                     *ngFor="let assignment of resident.assignments">
-
-                  <div class="assignment-property-icon">
-                    <i class="fas fa-building"></i>
-                  </div>
-
-                  <div class="assignment-property-info">
-
-                    <strong>
-                      {{ assignment.propertyName || 'Property' }}
-                    </strong>
-
-                    <small>
-                      Unit {{ assignment.unitNumber || 'Not specified' }}
-                      <span *ngIf="assignment.propertyCode">
-                        · {{ assignment.propertyCode }}
-                      </span>
-                    </small>
-
-                    <small *ngIf="assignment.leaseCode">
-                      Lease: {{ assignment.leaseCode }}
-                    </small>
-
-                  </div>
-
-                  <span class="assignment-status"
-                        [ngClass]="statusClass(assignment.leaseStatus)">
-                    {{ prettyLabel(assignment.leaseStatus) }}
-                  </span>
-
-                </div>
-              </div>
-
-
-              <div *ngIf="!resident.assignments?.length"
-                   class="tenant-no-assignment">
-                <i class="fas fa-info-circle"></i>
-                <span>No lease assignments are currently listed for this tenant.</span>
-              </div>
-
-            </div>
-
-
-            <!-- TENANT EXPANDED DETAILS -->
-            <div class="record-expanded-details"
-                 *ngIf="isExpanded(resident.id)">
-
-              <div class="expanded-details-heading">
-                <i class="fas fa-user-circle"></i>
-                Complete tenant profile
-              </div>
-
-              <div class="expanded-details-grid">
-
-                <div>
-                  <small>Identification type</small>
-                  <strong>{{ resident.identificationType || 'Not provided' }}</strong>
-                </div>
-
-                <div>
-                  <small>Identification number</small>
-                  <strong>{{ resident.identificationNumber || 'Not provided' }}</strong>
+                  <strong>
+                    {{ resident.address || 'Not provided' }}
+                  </strong>
                 </div>
 
                 <div>
                   <small>Emergency contact</small>
-                  <strong>{{ resident.emergencyContactName || 'Not provided' }}</strong>
+                  <strong>
+                    {{ resident.emergencyContactName || 'Not provided' }}
+                  </strong>
                 </div>
 
                 <div>
                   <small>Emergency phone</small>
-                  <strong>{{ resident.emergencyContactPhone || 'Not provided' }}</strong>
+                  <strong>
+                    {{ resident.emergencyContactPhone || 'Not provided' }}
+                  </strong>
                 </div>
 
                 <div>
                   <small>Created</small>
                   <strong>
-                    {{ resident.createdAt ? (resident.createdAt | date:'mediumDate') : 'Not available' }}
+                    {{ resident.createdAt
+                      ? (resident.createdAt | date:'mediumDate')
+                      : 'Not available' }}
                   </strong>
                 </div>
 
                 <div>
                   <small>Last updated</small>
                   <strong>
-                    {{ resident.updatedAt ? (resident.updatedAt | date:'mediumDate') : 'Not available' }}
+                    {{ resident.updatedAt
+                      ? (resident.updatedAt | date:'mediumDate')
+                      : 'Not available' }}
                   </strong>
                 </div>
 
                 <div>
                   <small>Approved on</small>
                   <strong>
-                    {{ resident.approvedAt ? (resident.approvedAt | date:'mediumDate') : 'Not available' }}
+                    {{ resident.approvedAt
+                      ? (resident.approvedAt | date:'mediumDate')
+                      : 'Not available' }}
                   </strong>
                 </div>
 
-                <div class="expanded-full-width">
+
+                <div class="table-detail-wide">
+
+                  <small>Lease assignments</small>
+
+                  <div *ngIf="resident.assignments?.length"
+                       class="table-assignment-list">
+
+                    <span *ngFor="let assignment of resident.assignments">
+
+                      <i class="fas fa-building"></i>
+
+                      {{ assignment.propertyName || 'Property' }}
+
+                      — Unit {{ assignment.unitNumber || 'Not specified' }}
+
+                      <span *ngIf="assignment.leaseCode">
+                        ({{ assignment.leaseCode }})
+                      </span>
+
+                      · {{ prettyLabel(assignment.leaseStatus) }}
+
+                    </span>
+
+                  </div>
+
+                  <strong *ngIf="!resident.assignments?.length">
+                    No lease assignments currently listed.
+                  </strong>
+
+                </div>
+
+
+                <div class="table-detail-wide">
+
                   <small>Additional notes</small>
-                  <p>{{ resident.notes || 'No additional notes available.' }}</p>
+
+                  <strong>
+                    {{ resident.notes || 'No additional notes available.' }}
+                  </strong>
+
                 </div>
 
               </div>
-            </div>
 
+            </td>
 
-            <!-- TENANT ACTIONS -->
-            <div class="tenant-card-actions">
-
-              <button type="button"
-                      class="record-action-primary"
-                      (click)="runRecordAction('view', resident.id)">
-                <i class="fas fa-eye"></i>
-                {{ isExpanded(resident.id) ? 'Hide details' : 'View profile' }}
-              </button>
+          </tr>
 
-              <button type="button"
-                      class="record-action-secondary"
-                      (click)="runRecordAction('edit', resident.id)">
-                <i class="fas fa-pen"></i>
-                Edit tenant
-              </button>
+        </ng-container>
 
-              <button type="button"
-                      class="record-action-icon"
-                      (click)="runRecordAction('lease', resident.id)"
-                      aria-label="Open lease management">
-                <i class="fas fa-file-contract"></i>
-              </button>
+      </tbody>
 
-              <button type="button"
-                      class="record-action-icon"
-                      (click)="runRecordAction('payments', resident.id)"
-                      aria-label="Open payment history">
-                <i class="fas fa-wallet"></i>
-              </button>
+    </table>
 
-            </div>
+  </div>
 
-          </article>
-        </div>
 
+  <!-- =================================================
+       TENANT PAGINATION
+  ================================================== -->
+  <div class="directory-pagination"
+       *ngIf="filteredResidents.length">
 
-        <!-- TENANT TABLE VIEW -->
-        <div class="directory-table-wrapper"
-             *ngIf="filteredResidents.length && tenantDisplayMode === 'table'">
-
-          <table class="directory-data-table">
-
-            <thead>
-              <tr>
-                <th>Tenant</th>
-                <th>Contact</th>
-                <th>Identification</th>
-                <th>Lease assignments</th>
-                <th>Account status</th>
-                <th>Registration</th>
-                <th class="text-end">Actions</th>
-              </tr>
-            </thead>
-
-            <tbody>
-
-              <ng-container *ngFor="let resident of paginatedResidents; trackBy: trackById">
-
-                <tr>
-
-                  <td>
-                    <div class="table-person-cell">
-
-                      <div class="tenant-table-avatar">
-
-                        <img *ngIf="resident.imageUrl &&
-                                    !tenantImageErrors[resident.id]"
-                             [src]="getTenantImageUrl(resident.imageUrl)"
-                             [alt]="resident.fullName"
-                             loading="lazy"
-                             (error)="onTenantImageError(resident.id)">
-
-                        <span *ngIf="!resident.imageUrl ||
-                                     tenantImageErrors[resident.id]">
-                          {{ resident.fullName?.charAt(0) || 'T' }}
-                        </span>
+    <div class="pagination-summary">
 
-                      </div>
-
-                      <div class="table-primary-cell">
-                        <strong>{{ resident.fullName }}</strong>
-                        <small>Tenant #{{ resident.id }}</small>
-                      </div>
-
-                    </div>
-                  </td>
-
-
-                  <td>
-                    <div class="table-primary-cell">
-                      <strong>{{ resident.phoneNumber || 'No phone provided' }}</strong>
-                      <small>{{ resident.email || 'No email provided' }}</small>
-                    </div>
-                  </td>
-
-
-                  <td>
-                    <div class="table-primary-cell">
-                      <strong>{{ resident.identificationType || 'ID' }}</strong>
-                      <small>{{ resident.identificationNumber || 'Not provided' }}</small>
-                    </div>
-                  </td>
-
-
-                  <td>
-                    <span class="table-assignment-count">
-                      <i class="fas fa-file-contract"></i>
-                      {{ resident.assignments?.length || 0 }}
-                      {{ resident.assignments?.length === 1 ? 'assignment' : 'assignments' }}
-                    </span>
-                  </td>
-
-
-                  <td>
-                    <span class="record-status-badge"
-                          [ngClass]="statusClass(resident.status)">
-                      <span class="status-indicator"></span>
-                      {{ prettyLabel(resident.status) }}
-                    </span>
-                  </td>
-
-
-                  <td>
-                    <span class="table-muted">
-                      {{ prettyLabel(resident.registrationStatus || 'Not specified') }}
-                    </span>
-                  </td>
-
-
-                  <td>
-                    <div class="table-action-group">
-
-                      <button type="button"
-                              class="record-action-icon"
-                              (click)="toggleDetails(resident.id)"
-                              [attr.aria-label]="isExpanded(resident.id) ? 'Hide details' : 'View details'">
-                        <i class="fas"
-                           [ngClass]="isExpanded(resident.id) ? 'fa-chevron-up' : 'fa-eye'"></i>
-                      </button>
-
-                      <button type="button"
-                              class="record-action-icon"
-                              (click)="runRecordAction('edit', resident.id)"
-                              aria-label="Edit tenant">
-                        <i class="fas fa-pen"></i>
-                      </button>
-
-                      <button type="button"
-                              class="record-action-icon"
-                              (click)="runRecordAction('lease', resident.id)"
-                              aria-label="Open lease management">
-                        <i class="fas fa-file-contract"></i>
-                      </button>
-
-                      <button type="button"
-                              class="record-action-icon"
-                              (click)="runRecordAction('payments', resident.id)"
-                              aria-label="Open payment history">
-                        <i class="fas fa-wallet"></i>
-                      </button>
-
-                    </div>
-                  </td>
-
-                </tr>
-
-
-                <!-- EXPANDED TENANT TABLE DETAILS -->
-                <tr *ngIf="isExpanded(resident.id)"
-                    class="directory-table-detail-row">
-
-                  <td colspan="7">
-
-                    <div class="table-expanded-details">
-
-                      <div>
-                        <small>Address</small>
-                        <strong>{{ resident.address || 'Not provided' }}</strong>
-                      </div>
-
-                      <div>
-                        <small>Emergency contact</small>
-                        <strong>{{ resident.emergencyContactName || 'Not provided' }}</strong>
-                      </div>
-
-                      <div>
-                        <small>Emergency phone</small>
-                        <strong>{{ resident.emergencyContactPhone || 'Not provided' }}</strong>
-                      </div>
-
-                      <div>
-                        <small>Created</small>
-                        <strong>
-                          {{ resident.createdAt ? (resident.createdAt | date:'mediumDate') : 'Not available' }}
-                        </strong>
-                      </div>
-
-                      <div>
-                        <small>Last updated</small>
-                        <strong>
-                          {{ resident.updatedAt ? (resident.updatedAt | date:'mediumDate') : 'Not available' }}
-                        </strong>
-                      </div>
-
-                      <div>
-                        <small>Approved on</small>
-                        <strong>
-                          {{ resident.approvedAt ? (resident.approvedAt | date:'mediumDate') : 'Not available' }}
-                        </strong>
-                      </div>
-
-                      <div class="table-detail-wide">
-                        <small>Lease assignments</small>
-
-                        <div *ngIf="resident.assignments?.length"
-                             class="table-assignment-list">
-
-                          <span *ngFor="let assignment of resident.assignments">
-                            <i class="fas fa-building"></i>
-                            {{ assignment.propertyName || 'Property' }}
-                            — Unit {{ assignment.unitNumber || 'Not specified' }}
-                            <span *ngIf="assignment.leaseCode">
-                              ({{ assignment.leaseCode }})
-                            </span>
-                            · {{ prettyLabel(assignment.leaseStatus) }}
-                          </span>
-
-                        </div>
-
-                        <strong *ngIf="!resident.assignments?.length">
-                          No lease assignments currently listed.
-                        </strong>
-                      </div>
-
-                      <div class="table-detail-wide">
-                        <small>Additional notes</small>
-                        <strong>{{ resident.notes || 'No additional notes available.' }}</strong>
-                      </div>
-
-                    </div>
-
-                  </td>
-                </tr>
-
-              </ng-container>
-
-            </tbody>
-          </table>
-
-        </div>
-
-
-        <!-- TENANT PAGINATION -->
-        <div class="directory-pagination"
-             *ngIf="filteredResidents.length">
-
-          <div class="pagination-summary">
-            Showing <strong>{{ pageStart }}</strong>–<strong>{{ pageEnd }}</strong>
-            of <strong>{{ visibleRecords }}</strong> tenants
-          </div>
-
-          <div class="pagination-controls">
-
-            <select [ngModel]="pageSize"
-                    (ngModelChange)="onPageSizeChanged($event)"
-                    aria-label="Tenants per page">
-              <option *ngFor="let size of pageSizeOptions"
-                      [ngValue]="size">
-                {{ size }} per page
-              </option>
-            </select>
-
-            <button type="button"
-                    (click)="goToPage(page - 1)"
-                    [disabled]="page === 1"
-                    aria-label="Previous page">
-              <i class="fas fa-chevron-left"></i>
-            </button>
-
-            <button type="button"
-                    *ngFor="let pageNumber of pageNumbers"
-                    [class.active]="page === pageNumber"
-                    (click)="goToPage(pageNumber)">
-              {{ pageNumber }}
-            </button>
-
-            <button type="button"
-                    (click)="goToPage(page + 1)"
-                    [disabled]="page === totalPages"
-                    aria-label="Next page">
-              <i class="fas fa-chevron-right"></i>
-            </button>
-
-          </div>
-        </div>
-
-      </div>
+      Showing <strong>{{ pageStart }}</strong>–<strong>{{ pageEnd }}</strong>
+      of <strong>{{ visibleRecords }}</strong> tenants
+
+    </div>
+
+
+    <div class="pagination-controls">
+
+      <select [ngModel]="pageSize"
+              (ngModelChange)="onPageSizeChanged($event)"
+              aria-label="Tenants per page">
+
+        <option *ngFor="let size of pageSizeOptions"
+                [ngValue]="size">
+
+          {{ size }} per page
+
+        </option>
+
+      </select>
+
+
+      <button type="button"
+              (click)="goToPage(page - 1)"
+              [disabled]="page === 1"
+              aria-label="Previous page">
+
+        <i class="fas fa-chevron-left"></i>
+
+      </button>
+
+
+      <button type="button"
+              *ngFor="let pageNumber of pageNumbers"
+              [class.active]="page === pageNumber"
+              (click)="goToPage(pageNumber)">
+
+        {{ pageNumber }}
+
+      </button>
+
+
+      <button type="button"
+              (click)="goToPage(page + 1)"
+              [disabled]="page === totalPages"
+              aria-label="Next page">
+
+        <i class="fas fa-chevron-right"></i>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
     </section>
 
 

@@ -8659,644 +8659,97 @@ tbody tr:not(.directory-table-detail-row):hover
 
 /* =========================================================
    CREDICORE — PROPERTY PORTFOLIO
-   PREMIUM FLUID PROPERTY CARD SYSTEM
-   Container-responsive | Full-width | Balanced | Responsive
+   FULL-WIDTH FLUID PROPERTY CARD GRID
+   Cards stretch evenly across all available panel width
 ========================================================= */
 
+/* PROPERTY PANEL */
 .property-record-panel {
-  display: block;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  overflow: visible;
+  display: block !important;
+  position: relative;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
   box-sizing: border-box;
 }
 
+.property-record-panel,
 .property-record-panel *,
 .property-record-panel *::before,
 .property-record-panel *::after {
   box-sizing: border-box;
 }
 
-/* =========================================================
-   1. FLUID PROPERTY GRID
-   Uses available panel width instead of viewport width.
-========================================================= */
-
+/* PROPERTY GRID — DEFAULT */
 .property-record-panel .property-card-grid {
   display: grid !important;
+
+  /* Automatically fit as many cards as the width allows.
+     Every column expands equally to fill the entire row. */
   grid-template-columns:
-    repeat(auto-fit, minmax(min(100%, 255px), 1fr)) !important;
+    repeat(auto-fit, minmax(min(100%, 260px), 1fr)) !important;
+
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+
   gap: 20px !important;
-  align-items: stretch;
-  justify-content: stretch;
-  width: 100%;
-  max-width: 100%;
-  min-width: 0;
-  margin: 0;
-  padding: 2px 1px 12px;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  justify-items: stretch !important;
+
+  margin: 0 !important;
+  padding: 3px 0 18px !important;
 }
 
-/* Wide screens: use four balanced columns when space permits. */
-@media (min-width: 1450px) {
+/* PROPERTY CARDS */
+.property-record-panel .property-record-card {
+  display: flex !important;
+  flex-direction: column !important;
+
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 100% !important;
+
+  justify-self: stretch !important;
+}
+
+/* =========================================================
+   WIDE LAPTOPS AND DESKTOPS
+   3 cards stretch across the entire row.
+========================================================= */
+
+@media (min-width: 1200px) {
   .property-record-panel .property-card-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 21px !important;
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 22px !important;
   }
 }
 
-/* Standard laptop and desktop: four columns where each can
-   maintain a comfortable minimum width. */
-@media (min-width: 1100px) and (max-width: 1449px) {
+/* Extra-wide screens:
+   4 cards stretch across the available width. */
+@media (min-width: 1600px) {
   .property-record-panel .property-card-grid {
-    grid-template-columns:
-      repeat(auto-fit, minmax(min(100%, 245px), 1fr)) !important;
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 22px !important;
+  }
+}
+
+/* =========================================================
+   TABLET / SMALL LAPTOP
+========================================================= */
+
+@media (min-width: 651px) and (max-width: 1199px) {
+  .property-record-panel .property-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
     gap: 17px !important;
   }
 }
 
 /* =========================================================
-   2. PREMIUM PROPERTY CARD
-========================================================= */
-
-.property-record-panel .property-record-card {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  overflow: visible;
-  border: 1px solid #e0eaf5;
-  border-radius: 17px;
-  background: #ffffff;
-  box-shadow:
-    0 3px 12px rgba(22, 55, 91, .045),
-    0 10px 25px rgba(22, 55, 91, .035);
-  transition:
-    transform .22s ease,
-    box-shadow .22s ease,
-    border-color .22s ease;
-}
-
-.property-record-panel .property-record-card:hover {
-  transform: translateY(-4px);
-  border-color: #a9cbea;
-  box-shadow:
-    0 8px 22px rgba(28, 82, 139, .09),
-    0 18px 35px rgba(28, 82, 139, .075);
-}
-
-.property-record-panel .property-record-card.property-menu-active {
-  z-index: 40;
-}
-
-/* =========================================================
-   3. PROPERTY IMAGE
-========================================================= */
-
-.property-record-panel .property-card-image {
-  position: relative;
-  width: 100%;
-  height: clamp(135px, 12vw, 170px) !important;
-  min-height: 135px !important;
-  flex: 0 0 auto;
-  overflow: hidden;
-  border-radius: 16px 16px 0 0;
-  background: linear-gradient(135deg, #e5f0fc, #d6e8fa);
-}
-
-.property-record-panel .property-card-image img {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: center;
-  transition: transform .45s ease;
-}
-
-.property-record-panel .property-record-card:hover
-.property-card-image img {
-  transform: scale(1.045);
-}
-
-.property-record-panel .property-image-placeholder {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 100%;
-  height: 100%;
-  background:
-    radial-gradient(circle at 80% 15%, rgba(255,255,255,.9), transparent 35%),
-    linear-gradient(135deg, #e9f3ff, #d7e8fa);
-  color: #3979b8;
-}
-
-.property-record-panel .property-image-placeholder i {
-  font-size: 36px;
-  opacity: .85;
-}
-
-.property-record-panel .property-image-code {
-  position: absolute;
-  top: 11px;
-  left: 11px;
-  max-width: 65%;
-  padding: 6px 9px;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,.18);
-  border-radius: 7px;
-  background: rgba(12, 38, 69, .88);
-  color: #fff;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .55px;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  backdrop-filter: blur(8px);
-}
-
-.property-record-panel .record-status-badge {
-  position: absolute;
-  top: 11px;
-  right: 10px;
-  max-width: 50%;
-  padding: 6px 9px;
-  overflow: hidden;
-  border: 1px solid rgba(255,255,255,.45);
-  border-radius: 7px;
-  background: rgba(255,255,255,.94);
-  color: #245b8c;
-  font-size: 9px;
-  font-weight: 800;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  backdrop-filter: blur(8px);
-}
-
-/* =========================================================
-   4. CARD BODY
-========================================================= */
-
-.property-record-panel .property-card-body {
-  display: flex;
-  flex: 1 1 auto;
-  flex-direction: column;
-  width: 100%;
-  min-width: 0;
-  padding: 16px !important;
-}
-
-.property-record-panel .property-card-title-row {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 9px;
-  min-width: 0;
-  margin-bottom: 15px;
-}
-
-.property-record-panel .property-title-content {
-  flex: 1 1 auto;
-  min-width: 0;
-}
-
-.property-record-panel .record-category-label {
-  display: inline-block;
-  margin-bottom: 5px;
-  color: #347bc1;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: 1px;
-  text-transform: uppercase;
-}
-
-.property-record-panel .property-card-title-row h3 {
-  margin: 0 0 6px;
-  color: #153c64;
-  font-size: clamp(14px, 1vw, 17px);
-  font-weight: 800;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.property-record-panel .property-location {
-  display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  color: #73869c;
-  font-size: 11px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.property-record-panel .property-location i {
-  flex: 0 0 auto;
-  margin-top: 2px;
-  color: #3982c4;
-}
-
-/* =========================================================
-   5. THREE-DOT ACTION BUTTON
-========================================================= */
-
-.property-record-panel .property-action-menu-wrapper {
-  position: relative;
-  flex: 0 0 34px;
-  min-width: 34px;
-  z-index: 10;
-}
-
-.property-record-panel .property-more-button {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  border: 1px solid #dce8f5;
-  border-radius: 10px;
-  background: #f3f8fe;
-  color: #3576b7;
-  font-size: 13px;
-  cursor: pointer;
-  transition: .2s ease;
-}
-
-.property-record-panel .property-more-button:hover,
-.property-record-panel .property-more-button.menu-open {
-  border-color: #91bce7;
-  background: #e2f0ff;
-  color: #155b9e;
-}
-
-.property-record-panel .property-action-dropdown {
-  position: absolute;
-  top: calc(100% + 8px);
-  right: 0;
-  z-index: 100;
-  width: min(265px, calc(100vw - 30px));
-  padding: 8px;
-  border: 1px solid #d7e5f4;
-  border-radius: 13px;
-  background: #fff;
-  box-shadow: 0 16px 38px rgba(16, 48, 82, .2);
-}
-
-/* =========================================================
-   6. PROPERTY METRICS
-========================================================= */
-
-.property-record-panel .property-card-metrics {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-  width: 100%;
-  margin-bottom: 16px;
-}
-
-.property-record-panel .property-mini-metric {
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  justify-content: center;
-  gap: 6px;
-  min-width: 0;
-  min-height: 76px;
-  padding: 9px 8px;
-  border: 1px solid #e6edf5;
-  border-radius: 11px;
-  background: #f8fbff;
-}
-
-.property-record-panel .property-mini-metric:nth-child(1) {
-  border-color: #d8e8fb;
-  background: linear-gradient(145deg, #f0f6ff, #e8f1ff);
-}
-
-.property-record-panel .property-mini-metric:nth-child(2) {
-  border-color: #d5efdf;
-  background: linear-gradient(145deg, #effbf5, #e5f7ed);
-}
-
-.property-record-panel .property-mini-metric:nth-child(3) {
-  border-color: #f5e5c9;
-  background: linear-gradient(145deg, #fff8ed, #fff1dd);
-}
-
-.property-record-panel .mini-metric-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 25px;
-  height: 25px;
-  flex: 0 0 25px;
-  border-radius: 8px;
-  background: rgba(255,255,255,.78);
-  font-size: 11px;
-}
-
-.property-record-panel .property-mini-metric strong {
-  color: #193e65;
-  font-size: 14px;
-  font-weight: 900;
-  line-height: 1.2;
-  overflow-wrap: anywhere;
-}
-
-.property-record-panel .property-mini-metric small {
-  display: block;
-  margin-top: 2px;
-  color: #6e829a;
-  font-size: 9px;
-  font-weight: 700;
-  line-height: 1.3;
-  overflow-wrap: anywhere;
-}
-
-/* =========================================================
-   7. OCCUPANCY
-========================================================= */
-
-.property-record-panel .property-occupancy-section {
-  width: 100%;
-  padding-bottom: 14px;
-}
-
-.property-record-panel .occupancy-heading {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  margin-bottom: 9px;
-}
-
-.property-record-panel .occupancy-heading span {
-  color: #647b94;
-  font-size: 11px;
-  font-weight: 700;
-}
-
-.property-record-panel .occupancy-heading strong {
-  flex: 0 0 auto;
-  padding: 4px 8px;
-  border-radius: 7px;
-  background: #eaf3ff;
-  color: #2369ad;
-  font-size: 11px;
-  font-weight: 900;
-}
-
-.property-record-panel .occupancy-track {
-  width: 100%;
-  height: 8px;
-  overflow: hidden;
-  border-radius: 20px;
-  background: #e8eef5;
-}
-
-.property-record-panel .occupancy-track > span {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(90deg, #3487d0, #20b58a);
-  box-shadow: 0 1px 4px rgba(32, 181, 138, .25);
-  transition: width .35s ease;
-}
-
-/* =========================================================
-   8. RENTAL POTENTIAL
-========================================================= */
-
-.property-record-panel .property-potential-row {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 9px;
-  width: 100%;
-  padding: 13px 0;
-  border-top: 1px solid #edf2f7;
-  border-bottom: 1px solid #edf2f7;
-}
-
-.property-record-panel .property-potential-information {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-width: 0;
-  gap: 4px;
-}
-
-.property-record-panel .property-potential-information span {
-  color: #75869a;
-  font-size: 10px;
-  font-weight: 700;
-}
-
-.property-record-panel .property-potential-information strong {
-  color: #157a58;
-  font-size: clamp(13px, 1vw, 16px);
-  font-weight: 900;
-  line-height: 1.4;
-  overflow-wrap: anywhere;
-}
-
-.property-record-panel .potential-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  border: 1px solid #f2e0bd;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #fff5e5, #ffebc9);
-  color: #bd842b;
-}
-
-/* =========================================================
-   9. EXPANDED DETAILS
-========================================================= */
-
-.property-record-panel .record-expanded-details {
-  width: 100%;
-  min-width: 0;
-  margin-top: 12px;
-  padding: 13px;
-  border: 1px solid #d6e6f7;
-  border-radius: 11px;
-  background: linear-gradient(145deg, #f4f9ff, #ffffff);
-}
-
-.property-record-panel .expanded-details-heading {
-  color: #244f79;
-  font-size: 12px;
-  font-weight: 800;
-}
-
-.property-record-panel .expanded-details-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 13px 10px;
-  min-width: 0;
-}
-
-.property-record-panel .expanded-details-grid > * {
-  min-width: 0;
-  overflow-wrap: anywhere;
-}
-
-.property-record-panel .expanded-details-grid small {
-  display: block;
-  margin-bottom: 4px;
-  color: #8292a5;
-  font-size: 9px;
-}
-
-.property-record-panel .expanded-details-grid strong,
-.property-record-panel .expanded-details-grid p {
-  color: #34516e;
-  font-size: 11px;
-  overflow-wrap: anywhere;
-}
-
-/* =========================================================
-   10. CARD ACTIONS
-========================================================= */
-
-.property-record-panel .property-card-actions {
-  display: flex;
-  align-items: center;
-  gap: 7px;
-  width: 100%;
-  margin-top: auto;
-  padding-top: 14px;
-}
-
-.property-record-panel .record-action-primary,
-.property-record-panel .record-action-secondary,
-.property-record-panel .record-action-icon {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  min-width: 0;
-  min-height: 37px;
-  gap: 6px;
-  border-radius: 9px;
-  font-size: 10px;
-  font-weight: 800;
-  transition: .2s ease;
-}
-
-.property-record-panel .record-action-primary {
-  flex: 1 1 auto;
-  padding: 0 10px;
-  border: 1px solid #286cae;
-  background: linear-gradient(135deg, #287fc5, #205d9d);
-  color: #fff;
-}
-
-.property-record-panel .record-action-primary:hover {
-  background: linear-gradient(135deg, #1e6eaf, #174e87);
-  box-shadow: 0 5px 12px rgba(32, 93, 157, .2);
-}
-
-.property-record-panel .record-action-secondary {
-  flex: 1 1 auto;
-  padding: 0 9px;
-  border: 1px solid #dce7f2;
-  background: #f3f7fc;
-  color: #37668f;
-}
-
-.property-record-panel .record-action-secondary:hover {
-  border-color: #b8d3ed;
-  background: #e9f3fd;
-}
-
-.property-record-panel .record-action-icon {
-  width: 37px;
-  flex: 0 0 37px;
-  border: 1px solid #e0e9f3;
-  background: #fff;
-  color: #52718f;
-}
-
-/* =========================================================
-   11. PANEL HEADING AND FILTERS
-========================================================= */
-
-.property-record-panel .record-panel-heading {
-  width: 100%;
-  min-width: 0;
-}
-
-.property-record-panel .record-panel-heading h2 {
-  color: #12385e;
-  font-size: clamp(20px, 1.5vw, 25px);
-  font-weight: 850;
-}
-
-.property-record-panel .section-eyebrow {
-  display: inline-block;
-  padding: 5px 9px;
-  border-radius: 6px;
-  background: #eaf3ff;
-  color: #2874bb;
-  font-size: 9px;
-  font-weight: 800;
-  letter-spacing: .8px;
-}
-
-.property-record-panel .property-filter-toolbar,
-.property-record-panel .directory-filter-toolbar {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  width: 100%;
-  min-width: 0;
-  gap: 10px;
-  margin-bottom: 20px;
-  padding: 13px;
-  border: 1px solid #dce8f5;
-  border-radius: 13px;
-  background: linear-gradient(120deg, #f3f8ff, #fbfdff);
-}
-
-.property-record-panel .directory-search-box,
-.property-record-panel .directory-filter-control {
-  min-width: 0;
-  max-width: 100%;
-  height: 40px;
-  border-color: #d9e5f1;
-  border-radius: 9px;
-}
-
-.property-record-panel .directory-clear-filter {
-  min-height: 40px;
-  border-radius: 9px;
-}
-
-/* =========================================================
-   12. TABLET
-========================================================= */
-
-@media (max-width: 1050px) {
-  .property-record-panel .property-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 16px !important;
-  }
-
-  .property-record-panel .property-card-image {
-    height: 155px !important;
-  }
-
-  .property-record-panel .property-card-body {
-    padding: 14px !important;
-  }
-}
-
-/* =========================================================
-   13. MOBILE
+   MOBILE
 ========================================================= */
 
 @media (max-width: 650px) {
@@ -9305,124 +8758,14 @@ tbody tr:not(.directory-table-detail-row):hover
     gap: 16px !important;
   }
 
-  .property-record-panel .property-card-image {
-    height: 195px !important;
-    min-height: 195px !important;
-  }
-
-  .property-record-panel .property-card-body {
-    padding: 16px !important;
-  }
-
-  .property-record-panel .property-card-title-row h3 {
-    font-size: 16px;
-  }
-
-  .property-record-panel .property-mini-metric {
-    min-height: 72px;
-    padding: 9px 7px;
-  }
-
-  .property-record-panel .property-mini-metric strong {
-    font-size: 14px;
-  }
-
-  .property-record-panel .property-mini-metric small {
-    font-size: 9px;
-  }
-
-  .property-record-panel .record-action-primary,
-  .property-record-panel .record-action-secondary {
-    font-size: 10px;
+  .property-record-panel .property-record-card {
+    width: 100% !important;
   }
 }
 
 /* =========================================================
-   14. VERY SMALL MOBILE
+   ENSURE PANEL CONTENT USES THE AVAILABLE WIDTH
 ========================================================= */
-
-@media (max-width: 370px) {
-  .property-record-panel .property-card-metrics {
-    gap: 4px;
-  }
-
-  .property-record-panel .property-mini-metric {
-    padding: 7px 5px;
-  }
-
-  .property-record-panel .property-mini-metric small {
-    font-size: 8px;
-  }
-
-  .property-record-panel .property-card-actions {
-    gap: 4px;
-  }
-
-  .property-record-panel .record-action-primary,
-  .property-record-panel .record-action-secondary {
-    padding: 0 5px;
-    font-size: 9px;
-  }
-}
-
-/* =========================================================
-   15. ACCESSIBILITY
-========================================================= */
-
-@media (prefers-reduced-motion: reduce) {
-  .property-record-panel .property-record-card,
-  .property-record-panel .property-card-image img {
-    transition: none !important;
-  }
-}
-
-
-/* =========================================================
-   CREDICORE — PROPERTY DIRECTORY
-   FULL-WIDTH DESKTOP WORKSPACE
-   Fixes constrained parent width and unused right space
-========================================================= */
-
-/* 1. Allow the dashboard content to use all available space */
-
-.dashboard-main {
-  flex: 1 1 0% !important;
-  width: 100% !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  box-sizing: border-box;
-}
-
-/* 2. Remove width restrictions from the directory workspace */
-
-.tenant-directory-page,
-.tenant-directory-workspace,
-.property-directory-workspace {
-  display: block;
-  width: 100% !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  margin-right: 0 !important;
-  margin-left: 0 !important;
-  box-sizing: border-box;
-}
-
-/* 3. Make the property record panel occupy the complete workspace */
-
-.property-record-panel {
-  display: block !important;
-  position: relative;
-  width: 100% !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  margin: 0 !important;
-  padding: 0 !important;
-  justify-self: stretch;
-  align-self: stretch;
-  box-sizing: border-box;
-}
-
-/* 4. Ensure the panel heading and filters also stretch */
 
 .property-record-panel > .record-panel-heading,
 .property-record-panel > .property-filter-toolbar,
@@ -9434,88 +8777,14 @@ tbody tr:not(.directory-table-detail-row):hover
   min-width: 0 !important;
 }
 
-/* 5. Remove any parent grid column restriction */
-
-.property-directory-workspace,
-.property-record-panel {
-  grid-column: 1 / -1;
-}
-
-/* 6. Actual property card grid */
-
-.property-record-panel .property-card-grid {
-  display: grid !important;
-  width: 100% !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-  gap: 20px !important;
-  justify-content: stretch !important;
-  align-items: stretch !important;
-  margin: 0 !important;
-  padding: 2px 0 18px !important;
-}
-
-/* 7. Cards fill their grid cells */
-
-.property-record-panel .property-record-card {
-  display: flex;
-  flex-direction: column;
-  width: 100% !important;
-  max-width: none !important;
-  min-width: 0 !important;
-  height: 100%;
-}
-
-/* 8. Laptop */
-
-@media (min-width: 1100px) and (max-width: 1399px) {
-  .property-record-panel .property-card-grid {
-    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
-    gap: 16px !important;
-  }
-}
-
-/* 9. Large laptop / desktop */
-
-@media (min-width: 1400px) {
-  .property-record-panel .property-card-grid {
-    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
-    gap: 20px !important;
-  }
-}
-
-/* 10. Tablet */
-
-@media (min-width: 651px) and (max-width: 1099px) {
-  .property-record-panel .property-card-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
-    gap: 15px !important;
-  }
-}
-
-/* 11. Mobile */
-
-@media (max-width: 650px) {
-  .property-record-panel .property-card-grid {
-    grid-template-columns: minmax(0, 1fr) !important;
-    gap: 15px !important;
-  }
-
-  .property-record-panel .property-record-card {
-    width: 100% !important;
-  }
-}
-
-/* 12. Prevent child content from forcing horizontal overflow */
-
+/* Prevent card contents from forcing uneven widths */
 .property-record-panel .property-card-body,
 .property-record-panel .property-card-title-row,
 .property-record-panel .property-title-content,
 .property-record-panel .property-card-metrics,
 .property-record-panel .property-potential-row {
-  min-width: 0;
+  width: 100%;
   max-width: 100%;
+  min-width: 0;
 }
-
 

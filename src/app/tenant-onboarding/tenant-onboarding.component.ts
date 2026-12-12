@@ -66,6 +66,77 @@ export class TenantOnboardingComponent implements OnInit {
   }
 
   // ==========================================================
+// TENANT PROFILE IMAGE
+// ==========================================================
+
+selectedImage: File | null = null;
+imagePreview: string | null = null;
+
+onProfileImageSelected(event: Event): void {
+
+  const input = event.target as HTMLInputElement;
+  const file = input.files?.[0];
+
+  if (!file) {
+    return;
+  }
+
+  const allowedTypes = [
+    'image/jpeg',
+    'image/png',
+    'image/webp'
+  ];
+
+  if (!allowedTypes.includes(file.type)) {
+    this.errorMessage =
+      'Please select a JPG, PNG or WEBP image.';
+
+    input.value = '';
+    return;
+  }
+
+  if (file.size > 5 * 1024 * 1024) {
+    this.errorMessage =
+      'The profile photograph must not exceed 5 MB.';
+
+    input.value = '';
+    return;
+  }
+
+  this.errorMessage = '';
+
+  this.selectedImage = file;
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    this.imagePreview = reader.result as string;
+  };
+
+  reader.onerror = () => {
+    this.removeProfileImage();
+    this.errorMessage =
+      'Unable to preview this photograph. Please select another image.';
+  };
+
+  reader.readAsDataURL(file);
+}
+
+removeProfileImage(): void {
+
+  this.selectedImage = null;
+  this.imagePreview = null;
+
+  const input = document.getElementById(
+    'tenantProfileImage'
+  ) as HTMLInputElement | null;
+
+  if (input) {
+    input.value = '';
+  }
+}
+
+  // ==========================================================
   // FORM INITIALIZATION
   // ==========================================================
 
@@ -189,77 +260,85 @@ export class TenantOnboardingComponent implements OnInit {
   // SUBMIT TENANT REGISTRATION
   // ==========================================================
 
-  submitRegistration(): void {
+ // ==========================================================
+// SUBMIT TENANT REGISTRATION WITH PROFILE IMAGE
+// ==========================================================
 
-    this.errorMessage = '';
-    this.successMessage = '';
+submitRegistration(): void {
 
-    if (!this.invitationValid || !this.invitationToken) {
-      this.errorMessage =
-        'Your invitation is not valid. Please request a new invitation.';
-      return;
-    }
+  this.errorMessage = '';
+  this.successMessage = '';
 
-    if (this.submittingRegistration) {
-      return;
-    }
-
-    if (!this.validateForm()) {
-      return;
-    }
-
-    const request: TenantResidentRequest = {
-
-      fullName: this.form.fullName.trim(),
-
-      identificationType: this.form.identificationType,
-
-      identificationNumber:
-        this.form.identificationNumber.trim(),
-
-      phoneNumber: this.form.phoneNumber.trim(),
-
-      email: this.form.email?.trim() || null,
-
-      address: this.form.address?.trim() || null,
-
-      emergencyContactName:
-        this.form.emergencyContactName?.trim() || null,
-
-      emergencyContactPhone:
-        this.form.emergencyContactPhone?.trim() || null,
-
-      notes: this.form.notes?.trim() || null
-    };
-
-    this.submittingRegistration = true;
-
-    this.onboardingService
-      .registerTenant(this.invitationToken, request)
-      .subscribe({
-
-        next: (response: TenantResidentResponse) => {
-
-          this.submittingRegistration = false;
-          this.registrationCompleted = true;
-          this.invitationValid = false;
-
-          this.successMessage =
-            'Your registration has been submitted successfully. ' +
-            'Your property management team will review your details.';
-
-        },
-
-        error: (error: Error) => {
-
-          this.submittingRegistration = false;
-
-          this.errorMessage =
-            error.message ||
-            'Registration could not be completed. Please try again.';
-        }
-      });
+  if (!this.invitationValid || !this.invitationToken) {
+    this.errorMessage =
+      'Your invitation is not valid. Please request a new invitation.';
+    return;
   }
+
+  if (this.submittingRegistration) {
+    return;
+  }
+
+  if (!this.validateForm()) {
+    return;
+  }
+
+  const request: TenantResidentRequest = {
+
+    fullName: this.form.fullName.trim(),
+
+    identificationType: this.form.identificationType,
+
+    identificationNumber:
+      this.form.identificationNumber.trim(),
+
+    phoneNumber: this.form.phoneNumber.trim(),
+
+    email: this.form.email?.trim() || null,
+
+    address: this.form.address?.trim() || null,
+
+    emergencyContactName:
+      this.form.emergencyContactName?.trim() || null,
+
+    emergencyContactPhone:
+      this.form.emergencyContactPhone?.trim() || null,
+
+    notes: this.form.notes?.trim() || null
+  };
+
+  this.submittingRegistration = true;
+
+  this.onboardingService.registerTenant(
+    this.invitationToken,
+    request,
+    this.selectedImage || undefined
+  ).subscribe({
+
+    next: (response: TenantResidentResponse) => {
+
+      this.submittingRegistration = false;
+      this.registrationCompleted = true;
+      this.invitationValid = false;
+
+      this.successMessage =
+        'Your registration and profile photograph have been submitted successfully. ' +
+        'Your property management team will review your details.';
+
+      this.selectedImage = null;
+      this.imagePreview = null;
+    },
+
+    error: (error: Error) => {
+
+      this.submittingRegistration = false;
+
+      this.errorMessage =
+        error.message ||
+        'Registration could not be completed. Please try again.';
+    }
+  });
+}
 
   // ==========================================================
   // NAVIGATION

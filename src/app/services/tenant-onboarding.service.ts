@@ -134,14 +134,52 @@ export class TenantOnboardingService {
   // PUBLIC: REGISTER TENANT
   // ==========================================================
 
+  
+  // ==========================================================
+  // PUBLIC: REGISTER TENANT WITH OPTIONAL PROFILE PHOTOGRAPH
+  // ==========================================================
+
   registerTenant(
     token: string,
-    request: TenantResidentRequest
+    request: TenantResidentRequest,
+    image: File | null = null
   ): Observable<TenantResidentResponse> {
+
+    // Preserve the existing JSON registration when no image
+    // has been selected.
+    if (!image) {
+
+      return this.http.post<TenantResidentResponse>(
+        `${this.endpoint}/register`,
+        request,
+        {
+          params: { token }
+        }
+      ).pipe(
+        catchError(this.handleError)
+      );
+    }
+
+    // Multipart registration when a photograph is selected.
+    const formData = new FormData();
+
+    formData.append(
+      'request',
+      new Blob(
+        [JSON.stringify(request)],
+        { type: 'application/json' }
+      )
+    );
+
+    formData.append(
+      'image',
+      image,
+      image.name
+    );
 
     return this.http.post<TenantResidentResponse>(
       `${this.endpoint}/register`,
-      request,
+      formData,
       {
         params: { token }
       }
@@ -149,6 +187,7 @@ export class TenantOnboardingService {
       catchError(this.handleError)
     );
   }
+
 
   // ==========================================================
   // AGENT: GET PENDING REGISTRATIONS

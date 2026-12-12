@@ -1,3 +1,4 @@
+
 <div class="tenant-onboarding-page">
 
   <div class="onboarding-background-shape shape-one"></div>
@@ -55,8 +56,10 @@
         <button type="button"
                 class="btn-onboarding-secondary"
                 (click)="goToLogin()">
+
           <i class="fas fa-arrow-left"></i>
           Back to login
+
         </button>
       </div>
 
@@ -83,8 +86,10 @@
       <button type="button"
               class="btn-onboarding-primary"
               (click)="goToLogin()">
+
         Continue to login
         <i class="fas fa-arrow-right"></i>
+
       </button>
 
     </section>
@@ -96,6 +101,7 @@
                     !registrationCompleted"
              class="onboarding-card">
 
+
       <!-- CARD HEADER -->
       <div class="onboarding-card-header">
 
@@ -104,7 +110,10 @@
         </div>
 
         <div class="header-content">
-          <span class="eyebrow">TENANT SELF-ONBOARDING</span>
+
+          <span class="eyebrow">
+            TENANT SELF-ONBOARDING
+          </span>
 
           <h1>Complete your registration</h1>
 
@@ -112,6 +121,7 @@
             Welcome! Please provide your details to complete your
             tenant registration.
           </p>
+
         </div>
 
         <div class="invitation-status">
@@ -132,7 +142,9 @@
 
         <div>
           <span>Invitation prepared for</span>
-          <strong>{{ invitation.tenantName || 'New tenant' }}</strong>
+          <strong>
+            {{ invitation.tenantName || 'New tenant' }}
+          </strong>
         </div>
 
         <i class="fas fa-check-circle welcome-check"></i>
@@ -156,7 +168,114 @@
             (ngSubmit)="submitRegistration()"
             novalidate>
 
-        <!-- PERSONAL INFORMATION -->
+
+        <!-- =================================================
+             PROFILE PHOTOGRAPH
+        ================================================== -->
+        <div class="tenant-photo-section">
+
+          <div class="tenant-photo-heading">
+
+            <div>
+              <h3>Profile photograph</h3>
+              <p>
+                Add a photograph to help identify your tenant profile.
+              </p>
+            </div>
+
+            <span class="optional-tag">
+              OPTIONAL
+            </span>
+
+          </div>
+
+
+          <div class="tenant-photo-content">
+
+            <!-- IMAGE PREVIEW -->
+            <div class="tenant-photo-preview">
+
+              <img *ngIf="imagePreview"
+                   [src]="imagePreview"
+                   alt="Selected tenant profile photograph">
+
+              <div *ngIf="!imagePreview"
+                   class="tenant-photo-placeholder">
+
+                <i class="fas fa-user"></i>
+
+              </div>
+
+            </div>
+
+
+            <!-- IMAGE UPLOAD DETAILS -->
+            <div class="tenant-photo-upload-details">
+
+              <strong>
+                {{ selectedImage ? 'Photograph selected' : 'Upload your photograph' }}
+              </strong>
+
+              <p>
+                Choose a recent, clear photograph showing your face.
+                Supported formats: JPG, JPEG, PNG or WEBP.
+                Maximum size: 5 MB.
+              </p>
+
+
+              <div class="tenant-photo-actions">
+
+                <label for="tenantProfileImage"
+                       class="tenant-photo-upload-button">
+
+                  <i class="fas fa-cloud-upload-alt"></i>
+
+                  {{ selectedImage ? 'Change photograph' : 'Choose photograph' }}
+
+                </label>
+
+
+                <button *ngIf="selectedImage"
+                        type="button"
+                        class="tenant-photo-remove-button"
+                        (click)="removeProfileImage()">
+
+                  <i class="fas fa-trash-alt"></i>
+                  Remove
+
+                </button>
+
+              </div>
+
+
+              <!-- FILE INPUT -->
+              <input type="file"
+                     id="tenantProfileImage"
+                     name="tenantProfileImage"
+                     accept="image/jpeg,image/png,image/webp"
+                     (change)="onProfileImageSelected($event)"
+                     hidden>
+
+
+              <!-- SELECTED IMAGE NAME -->
+              <span *ngIf="selectedImage"
+                    class="selected-image-name">
+
+                <i class="fas fa-check-circle"></i>
+                {{ selectedImage.name }}
+
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- =================================================
+             PERSONAL INFORMATION
+        ================================================== -->
         <div class="form-section">
 
           <div class="form-section-heading">
@@ -175,6 +294,7 @@
 
           <div class="form-grid">
 
+
             <!-- FULL NAME -->
             <div class="form-field full-width">
 
@@ -183,6 +303,7 @@
               </label>
 
               <div class="input-wrapper">
+
                 <i class="fas fa-user"></i>
 
                 <input type="text"
@@ -192,6 +313,7 @@
                        placeholder="Enter your full legal name"
                        autocomplete="name"
                        required>
+
               </div>
 
             </div>
@@ -205,6 +327,7 @@
               </label>
 
               <div class="input-wrapper">
+
                 <i class="fas fa-id-card"></i>
 
                 <select id="identificationType"
@@ -221,6 +344,7 @@
                   </option>
 
                 </select>
+
               </div>
 
             </div>
@@ -234,6 +358,7 @@
               </label>
 
               <div class="input-wrapper">
+
                 <i class="fas fa-fingerprint"></i>
 
                 <input type="text"
@@ -242,6 +367,7 @@
                        [(ngModel)]="form.identificationNumber"
                        placeholder="Enter identification number"
                        required>
+
               </div>
 
             </div>
@@ -255,6 +381,7 @@
               </label>
 
               <div class="input-wrapper">
+
                 <i class="fas fa-phone"></i>
 
                 <input type="tel"
@@ -264,6 +391,7 @@
                        placeholder="e.g. 07XXXXXXXX"
                        autocomplete="tel"
                        required>
+
               </div>
 
             </div>
@@ -277,6 +405,7 @@
               </label>
 
               <div class="input-wrapper">
+
                 <i class="fas fa-envelope"></i>
 
                 <input type="email"
@@ -285,6 +414,7 @@
                        [(ngModel)]="form.email"
                        placeholder="you@example.com"
                        autocomplete="email">
+
               </div>
 
             </div>
@@ -298,6 +428,7 @@
               </label>
 
               <div class="input-wrapper">
+
                 <i class="fas fa-map-marker-alt"></i>
 
                 <input type="text"
@@ -306,6 +437,7 @@
                        [(ngModel)]="form.address"
                        placeholder="Enter your residential address"
                        autocomplete="street-address">
+
               </div>
 
             </div>
@@ -315,7 +447,9 @@
         </div>
 
 
-        <!-- EMERGENCY CONTACT -->
+        <!-- =================================================
+             EMERGENCY CONTACT
+        ================================================== -->
         <div class="form-section">
 
           <div class="form-section-heading">
@@ -336,6 +470,8 @@
 
           <div class="form-grid">
 
+
+            <!-- CONTACT NAME -->
             <div class="form-field">
 
               <label for="emergencyContactName">
@@ -343,6 +479,7 @@
               </label>
 
               <div class="input-wrapper">
+
                 <i class="fas fa-user-friends"></i>
 
                 <input type="text"
@@ -350,11 +487,13 @@
                        name="emergencyContactName"
                        [(ngModel)]="form.emergencyContactName"
                        placeholder="Emergency contact name">
+
               </div>
 
             </div>
 
 
+            <!-- CONTACT PHONE -->
             <div class="form-field">
 
               <label for="emergencyContactPhone">
@@ -362,6 +501,7 @@
               </label>
 
               <div class="input-wrapper">
+
                 <i class="fas fa-phone-alt"></i>
 
                 <input type="tel"
@@ -369,6 +509,7 @@
                        name="emergencyContactPhone"
                        [(ngModel)]="form.emergencyContactPhone"
                        placeholder="Emergency contact number">
+
               </div>
 
             </div>
@@ -378,7 +519,9 @@
         </div>
 
 
-        <!-- ADDITIONAL INFORMATION -->
+        <!-- =================================================
+             ADDITIONAL INFORMATION
+        ================================================== -->
         <div class="form-section">
 
           <div class="form-section-heading">
@@ -407,28 +550,32 @@
                       name="notes"
                       [(ngModel)]="form.notes"
                       rows="3"
-                      placeholder="Additional information...">
-            </textarea>
+                      placeholder="Additional information..."></textarea>
 
           </div>
 
         </div>
 
 
-        <!-- PRIVACY NOTICE -->
+        <!-- =================================================
+             PRIVACY NOTICE
+        ================================================== -->
         <div class="privacy-notice">
 
           <i class="fas fa-lock"></i>
 
           <p>
-            Your information is submitted securely to your property
-            management team for registration and verification.
+            Your information and profile photograph will be submitted
+            securely to your property management team for registration
+            and verification.
           </p>
 
         </div>
 
 
-        <!-- ACTIONS -->
+        <!-- =================================================
+             FORM ACTIONS
+        ================================================== -->
         <div class="form-actions">
 
           <button type="button"
@@ -446,13 +593,17 @@
                   [disabled]="submittingRegistration || !tenantForm.valid">
 
             <span *ngIf="!submittingRegistration">
+
               Submit registration
               <i class="fas fa-arrow-right"></i>
+
             </span>
 
             <span *ngIf="submittingRegistration">
+
               <span class="spinner-border spinner-border-sm"></span>
               Submitting...
+
             </span>
 
           </button>

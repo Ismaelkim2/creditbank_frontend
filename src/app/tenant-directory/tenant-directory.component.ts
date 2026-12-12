@@ -99,6 +99,10 @@ onInvitationChannelChanged(channel: TenantInvitationChannel): void {
   this.invitationForm.channel = channel;
 }
 
+showManualShare = false;
+invitationLink = '';
+tenantName = '';
+
 
  constructor(
   private readonly directoryService: TenantDirectoryService,
@@ -1516,6 +1520,60 @@ copyInvitationLink(
         'Could not copy the invitation link. Please copy it manually.';
 
     });
+}
+
+
+// ---------------------------------------------------------
+// SHARE INVITATION THROUGH WHATSAPP
+// ---------------------------------------------------------
+
+shareInvitationViaWhatsApp(
+  invitation?: TenantInvitationResponse
+): void {
+
+  const link =
+    invitation?.invitationUrl || this.invitationLinkToShare;
+
+  if (!link) {
+    this.onboardingError =
+      'There is no invitation link available to share.';
+    return;
+  }
+
+  const tenantName =
+    invitation?.tenantName ||
+    this.selectedInvitation?.tenantName ||
+    this.invitationForm.tenantName ||
+    'Tenant';
+
+  const message = encodeURIComponent(
+    `Hello ${tenantName},\n\n` +
+    `You have been invited to complete your tenant registration on CrediCore.\n\n` +
+    `Please use the secure invitation link below:\n${link}\n\n` +
+    `Kindly complete your registration before the invitation expires.`
+  );
+
+  const whatsappUrl = `https://wa.me/?text=${message}`;
+
+  window.open(whatsappUrl, '_blank', 'noopener,noreferrer');
+}
+
+
+// ---------------------------------------------------------
+// CHECK WHETHER MANUAL SHARING IS AVAILABLE
+// ---------------------------------------------------------
+
+canShareInvitationManually(
+  invitation: TenantInvitationResponse
+): boolean {
+
+  return invitation.status === 'PENDING' &&
+    !!invitation.invitationUrl &&
+    (
+      invitation.deliveryStatus === 'EMAIL_FAILED' ||
+      invitation.deliveryStatus === 'SMS_FAILED' ||
+      invitation.deliveryStatus === 'MANUAL_SHARE'
+    );
 }
 
 // ---------------------------------------------------------

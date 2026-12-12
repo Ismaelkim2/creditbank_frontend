@@ -1491,9 +1491,13 @@ sendTenantInvitation(): void {
 // ---------------------------------------------------------
 
 
-copyInvitationLink(): void {
+copyInvitationLink(
+  invitation?: TenantInvitationResponse
+): void {
 
-  const link = this.invitationLinkToShare;
+  const link =
+    invitation?.invitationUrl ||
+    this.invitationLinkToShare;
 
   if (!link) {
     this.onboardingError =
@@ -1505,18 +1509,13 @@ copyInvitationLink(): void {
 
     navigator.clipboard.writeText(link)
       .then(() => {
-
         this.onboardingError = '';
         this.onboardingSuccess =
           'Invitation link copied successfully.';
-
       })
       .catch(error => {
-
         console.error('Clipboard operation failed:', error);
-
         this.copyInvitationLinkFallback(link);
-
       });
 
   } else {
@@ -1525,7 +1524,6 @@ copyInvitationLink(): void {
 
   }
 }
-
 
 // ---------------------------------------------------------
 // FALLBACK COPY FOR BROWSERS WITHOUT CLIPBOARD API

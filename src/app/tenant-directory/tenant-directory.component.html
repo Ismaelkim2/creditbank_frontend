@@ -268,375 +268,489 @@
       </div>
 
 
-      <!-- PROPERTY RECORDS -->
-      <div class="directory-record-panel">
+     
+<!-- =====================================================
+     PROPERTY RECORDS
+====================================================== -->
+<div class="directory-record-panel property-record-panel">
 
-        <div class="record-panel-heading">
-          <div>
-            <span class="section-eyebrow">PROPERTY MANAGEMENT</span>
-            <h2>Registered properties</h2>
-            <p>Manage buildings, locations, unit inventory and occupancy.</p>
-          </div>
+  <!-- PANEL HEADING -->
+  <div class="record-panel-heading">
+    <div class="record-heading-content">
+      <span class="section-eyebrow">PROPERTY MANAGEMENT</span>
+      <h2>Registered properties</h2>
+      <p>Manage buildings, locations, unit inventory and occupancy.</p>
+    </div>
 
-          <button type="button"
-                  class="directory-btn directory-btn-primary"
-                  (click)="openRoute('/app/tenant/properties/register')">
-            <i class="fas fa-plus"></i>
-            Register property
-          </button>
+    <button type="button"
+            class="directory-btn directory-btn-primary"
+            (click)="openRoute('/app/tenant/properties/register')">
+      <i class="fas fa-plus"></i>
+      <span>Register property</span>
+    </button>
+  </div>
+
+  <!-- PROPERTY FILTERS -->
+  <div class="directory-filter-toolbar property-filter-toolbar">
+
+    <div class="directory-search-box">
+      <i class="fas fa-search"></i>
+
+      <input type="text"
+             [(ngModel)]="searchTerm"
+             (ngModelChange)="onFiltersChanged()"
+             placeholder="Search property, code, town or county..."
+             aria-label="Search properties">
+
+      <button type="button"
+              *ngIf="searchTerm"
+              (click)="searchTerm = ''; onFiltersChanged()"
+              aria-label="Clear search">
+        <i class="fas fa-times"></i>
+      </button>
+    </div>
+
+    <div class="directory-filter-control">
+      <i class="fas fa-filter"></i>
+
+      <select [(ngModel)]="statusFilter"
+              (ngModelChange)="onFiltersChanged()"
+              aria-label="Filter properties by status">
+        <option *ngFor="let option of statusOptions"
+                [value]="option.value">
+          {{ option.label }}
+        </option>
+      </select>
+    </div>
+
+    <button type="button"
+            class="directory-clear-filter"
+            (click)="clearFilters()">
+      <i class="fas fa-undo"></i>
+      <span>Clear filters</span>
+    </button>
+
+    <div class="directory-result-count">
+      Showing <strong>{{ visibleRecords }}</strong> of
+      <strong>{{ totalRecords }}</strong>
+    </div>
+
+  </div>
+
+  <!-- EMPTY STATE -->
+  <div *ngIf="filteredProperties.length === 0"
+       class="directory-empty-state property-empty-state">
+
+    <div class="empty-state-icon">
+      <i class="fas fa-building"></i>
+    </div>
+
+    <h3>
+      {{ properties.length
+        ? 'No matching properties'
+        : 'Your portfolio starts here' }}
+    </h3>
+
+    <p>
+      {{
+        properties.length
+          ? 'Try adjusting your search or status filters.'
+          : 'Register your first property to begin managing your rental portfolio.'
+      }}
+    </p>
+
+    <button type="button"
+            class="directory-btn directory-btn-primary"
+            *ngIf="!properties.length"
+            (click)="openRoute('/app/tenant/properties/register')">
+      <i class="fas fa-plus"></i>
+      Register your first property
+    </button>
+
+    <button type="button"
+            class="directory-btn directory-btn-outline"
+            *ngIf="properties.length"
+            (click)="clearFilters()">
+      <i class="fas fa-filter-circle-xmark"></i>
+      Clear filters
+    </button>
+
+  </div>
+
+  <!-- PROPERTY CARDS -->
+  <div class="property-card-grid"
+       *ngIf="filteredProperties.length">
+
+    <article class="property-record-card"
+             *ngFor="let property of paginatedProperties; trackBy: trackById"
+             [class.property-menu-active]="activePropertyMenuId === property.id">
+
+      <!-- PROPERTY IMAGE -->
+      <div class="property-card-image">
+
+        <img *ngIf="property.imageUrl &&
+                    !propertyImageErrors[property.id]"
+             [src]="getPropertyImageUrl(property.imageUrl)"
+             [alt]="property.name || 'Property image'"
+             loading="lazy"
+             (error)="onPropertyImageError(property.id)">
+
+        <div class="property-image-placeholder"
+             *ngIf="!property.imageUrl ||
+                    propertyImageErrors[property.id]">
+          <i class="fas fa-building"></i>
+          <span>Property image</span>
         </div>
 
+        <span class="property-image-code">
+          {{ property.propertyCode || 'PROPERTY' }}
+        </span>
 
-        <!-- PROPERTY FILTERS -->
-        <div class="directory-filter-toolbar">
+        <span class="record-status-badge"
+              [ngClass]="statusClass(property.status)">
+          <span class="status-indicator"></span>
+          {{ prettyLabel(property.status) }}
+        </span>
 
-          <div class="directory-search-box">
-            <i class="fas fa-search"></i>
+      </div>
 
-            <input type="text"
-                   [(ngModel)]="searchTerm"
-                   (ngModelChange)="onFiltersChanged()"
-                   placeholder="Search property, code, town or county..."
-                   aria-label="Search properties">
+      <!-- PROPERTY BODY -->
+      <div class="property-card-body">
+
+        <!-- TITLE AND THREE-DOT MENU -->
+        <div class="property-card-title-row">
+
+          <div class="property-title-content">
+
+            <span class="record-category-label">
+              {{ prettyLabel(property.propertyType) }}
+            </span>
+
+            <h3>{{ property.name || 'Unnamed property' }}</h3>
+
+            <p class="property-location">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>
+                {{ property.town || 'Town not specified' }}
+                <ng-container *ngIf="property.county">
+                  , {{ property.county }}
+                </ng-container>
+              </span>
+            </p>
+
+          </div>
+
+          <!-- THREE-DOT ACTION MENU -->
+          <div class="property-action-menu-wrapper"
+               (click)="$event.stopPropagation()">
 
             <button type="button"
-                    *ngIf="searchTerm"
-                    (click)="searchTerm = ''; onFiltersChanged()"
-                    aria-label="Clear search">
-              <i class="fas fa-times"></i>
+                    class="record-more-button property-more-button"
+                    [class.menu-open]="activePropertyMenuId === property.id"
+                    [attr.aria-expanded]="activePropertyMenuId === property.id"
+                    [attr.aria-controls]="'property-menu-' + property.id"
+                    [attr.aria-label]="'Actions for ' + property.name"
+                    (click)="togglePropertyMenu(property.id, $event)">
+
+              <i class="fas fa-ellipsis-v"></i>
+
             </button>
-          </div>
 
-          <div class="directory-filter-control">
-            <i class="fas fa-filter"></i>
+            <!-- ACTION DROPDOWN -->
+            <div class="property-action-dropdown"
+                 *ngIf="activePropertyMenuId === property.id"
+                 [id]="'property-menu-' + property.id"
+                 role="menu"
+                 [attr.aria-label]="'Property actions for ' + property.name">
 
-            <select [(ngModel)]="statusFilter"
-                    (ngModelChange)="onFiltersChanged()"
-                    aria-label="Filter properties by status">
+              <div class="property-menu-heading">
+                <div class="property-menu-heading-icon">
+                  <i class="fas fa-building"></i>
+                </div>
 
-              <option *ngFor="let option of statusOptions"
-                      [value]="option.value">
-                {{ option.label }}
-              </option>
-
-            </select>
-          </div>
-
-          <button type="button"
-                  class="directory-clear-filter"
-                  (click)="clearFilters()">
-            <i class="fas fa-undo"></i>
-            Clear filters
-          </button>
-
-          <div class="directory-result-count">
-            Showing <strong>{{ visibleRecords }}</strong> of
-            <strong>{{ totalRecords }}</strong>
-          </div>
-
-        </div>
-
-
-        <!-- PROPERTY EMPTY STATE -->
-        <div *ngIf="filteredProperties.length === 0"
-             class="directory-empty-state">
-
-          <div class="empty-state-icon">
-            <i class="fas fa-building"></i>
-          </div>
-
-          <h3>
-            {{ properties.length ? 'No matching properties' : 'Your portfolio starts here' }}
-          </h3>
-
-          <p>
-            {{
-              properties.length
-                ? 'Try adjusting your search or status filters.'
-                : 'Register your first property to begin managing your rental portfolio.'
-            }}
-          </p>
-
-          <button type="button"
-                  class="directory-btn directory-btn-primary"
-                  *ngIf="!properties.length"
-                  (click)="openRoute('/app/tenant/properties/register')">
-            <i class="fas fa-plus"></i>
-            Register your first property
-          </button>
-
-          <button type="button"
-                  class="directory-btn directory-btn-outline"
-                  *ngIf="properties.length"
-                  (click)="clearFilters()">
-            Clear filters
-          </button>
-
-        </div>
-
-
-        <!-- PROPERTY CARDS -->
-        <div class="property-card-grid"
-             *ngIf="filteredProperties.length">
-
-          <article class="property-record-card"
-                   *ngFor="let property of paginatedProperties; trackBy: trackById">
-
-            <div class="property-card-image">
-
-              <img *ngIf="property.imageUrl &&
-                          !propertyImageErrors[property.id]"
-                   [src]="getPropertyImageUrl(property.imageUrl)"
-                   [alt]="property.name"
-                   loading="lazy"
-                   (error)="onPropertyImageError(property.id)">
-
-              <div class="property-image-placeholder"
-                   *ngIf="!property.imageUrl ||
-                          propertyImageErrors[property.id]">
-                <i class="fas fa-building"></i>
-                <span>Property image</span>
-              </div>
-
-              <span class="property-image-code">
-                {{ property.propertyCode || 'PROPERTY' }}
-              </span>
-
-              <span class="record-status-badge"
-                    [ngClass]="statusClass(property.status)">
-                <span class="status-indicator"></span>
-                {{ prettyLabel(property.status) }}
-              </span>
-
-            </div>
-
-
-            <div class="property-card-body">
-
-              <div class="property-card-title-row">
                 <div>
-                  <span class="record-category-label">
-                    {{ prettyLabel(property.propertyType) }}
-                  </span>
-
-                  <h3>{{ property.name }}</h3>
-
-                  <p class="property-location">
-                    <i class="fas fa-map-marker-alt"></i>
-                    {{ property.town || 'Town not specified' }}
-                    <span *ngIf="property.county">, {{ property.county }}</span>
-                  </p>
-                </div>
-
-                <button type="button"
-                        class="record-more-button"
-                        (click)="toggleDetails(property.id)"
-                        [attr.aria-expanded]="isExpanded(property.id)"
-                        aria-label="Toggle property details">
-                  <i class="fas"
-                     [ngClass]="isExpanded(property.id)
-                       ? 'fa-chevron-up'
-                       : 'fa-ellipsis-v'"></i>
-                </button>
-              </div>
-
-
-              <!-- PROPERTY METRICS -->
-              <div class="property-card-metrics">
-
-                <div class="property-mini-metric">
-                  <span class="mini-metric-icon mini-blue">
-                    <i class="fas fa-door-open"></i>
-                  </span>
-                  <div>
-                    <strong>{{ getPropertyUnitCount(property.id) }}</strong>
-                    <small>Total units</small>
-                  </div>
-                </div>
-
-                <div class="property-mini-metric">
-                  <span class="mini-metric-icon mini-green">
-                    <i class="fas fa-users"></i>
-                  </span>
-                  <div>
-                    <strong>{{ getPropertyOccupiedCount(property.id) }}</strong>
-                    <small>Occupied</small>
-                  </div>
-                </div>
-
-                <div class="property-mini-metric">
-                  <span class="mini-metric-icon mini-amber">
-                    <i class="fas fa-door-closed"></i>
-                  </span>
-                  <div>
-                    <strong>{{ getPropertyVacantCount(property.id) }}</strong>
-                    <small>Vacant / other</small>
-                  </div>
-                </div>
-
-              </div>
-
-
-              <!-- OCCUPANCY -->
-              <div class="property-occupancy-section">
-                <div class="occupancy-heading">
-                  <span>Occupancy rate</span>
-                  <strong>{{ getPropertyOccupancyRate(property.id) }}%</strong>
-                </div>
-
-                <div class="occupancy-track">
-                  <span [ngClass]="getPropertyOccupancyClass(property.id)"
-                        [style.width.%]="getPropertyOccupancyRate(property.id)">
-                  </span>
+                  <strong>Property actions</strong>
+                  <small>{{ property.name }}</small>
                 </div>
               </div>
 
+              <div class="property-menu-divider"></div>
 
-              <!-- RENTAL POTENTIAL -->
-              <div class="property-potential-row">
-                <div>
-                  <span>Potential monthly rent</span>
-                  <strong>
-                    KES {{ getPropertyMonthlyPotential(property.id) | number:'1.0-2' }}
-                  </strong>
-                </div>
+              <!-- VIEW DETAILS -->
+              <button type="button"
+                      class="property-menu-item"
+                      role="menuitem"
+                      (click)="closePropertyMenu(); toggleDetails(property.id)">
 
-                <span class="potential-icon">
-                  <i class="fas fa-coins"></i>
+                <span class="property-menu-item-icon menu-icon-blue">
+                  <i class="fas fa-eye"></i>
                 </span>
-              </div>
 
+                <span class="property-menu-item-text">
+                  <strong>
+                    {{ isExpanded(property.id) ? 'Hide details' : 'View details' }}
+                  </strong>
+                  <small>Property information and specifications</small>
+                </span>
 
-              <!-- PROPERTY DETAILS -->
-              <div class="record-expanded-details"
-                   *ngIf="isExpanded(property.id)">
+              </button>
 
-                <div class="expanded-details-heading">
-                  <i class="fas fa-info-circle"></i>
-                  Property information
-                </div>
+              <!-- MANAGE UNITS -->
+              <button type="button"
+                      class="property-menu-item"
+                      role="menuitem"
+                      (click)="closePropertyMenu(); runRecordAction('units', property.id)">
 
-                <div class="expanded-details-grid">
-
-                  <div>
-                    <small>Property code</small>
-                    <strong>{{ property.propertyCode || 'Not provided' }}</strong>
-                  </div>
-
-                  <div>
-                    <small>Property type</small>
-                    <strong>{{ prettyLabel(property.propertyType) }}</strong>
-                  </div>
-
-                  <div>
-                    <small>County</small>
-                    <strong>{{ property.county || 'Not specified' }}</strong>
-                  </div>
-
-                  <div>
-                    <small>Town</small>
-                    <strong>{{ property.town || 'Not specified' }}</strong>
-                  </div>
-
-                  <div class="expanded-full-width">
-                    <small>Physical address</small>
-                    <strong>{{ property.address || 'Not provided' }}</strong>
-                  </div>
-
-                  <div class="expanded-full-width">
-                    <small>Description</small>
-                    <p>{{ property.description || 'No property description available.' }}</p>
-                  </div>
-
-                  <div>
-                    <small>Registered</small>
-                    <strong>
-                      {{ property.createdAt ? (property.createdAt | date:'mediumDate') : 'Not available' }}
-                    </strong>
-                  </div>
-
-                </div>
-              </div>
-
-
-              <!-- PROPERTY ACTIONS -->
-              <div class="property-card-actions">
-
-                <button type="button"
-                        class="record-action-primary"
-                        (click)="runRecordAction('units', property.id)">
+                <span class="property-menu-item-icon menu-icon-green">
                   <i class="fas fa-door-open"></i>
-                  Manage units
-                </button>
+                </span>
 
-                <button type="button"
-                        class="record-action-secondary"
-                        (click)="runRecordAction('edit', property.id)">
+                <span class="property-menu-item-text">
+                  <strong>Manage units</strong>
+                  <small>View and manage property units</small>
+                </span>
+
+              </button>
+
+              <!-- EDIT PROPERTY -->
+              <button type="button"
+                      class="property-menu-item"
+                      role="menuitem"
+                      (click)="closePropertyMenu(); runRecordAction('edit', property.id)">
+
+                <span class="property-menu-item-icon menu-icon-amber">
                   <i class="fas fa-pen"></i>
-                  Edit
-                </button>
+                </span>
 
-                <button type="button"
-                        class="record-action-icon"
-                        (click)="toggleDetails(property.id)"
-                        [attr.aria-label]="isExpanded(property.id) ? 'Hide details' : 'View details'">
-                  <i class="fas"
-                     [ngClass]="isExpanded(property.id) ? 'fa-chevron-up' : 'fa-eye'"></i>
-                </button>
+                <span class="property-menu-item-text">
+                  <strong>Edit property</strong>
+                  <small>Update property information</small>
+                </span>
 
-              </div>
+              </button>
 
             </div>
-          </article>
+          </div>
 
         </div>
 
+        <!-- PROPERTY METRICS -->
+        <div class="property-card-metrics">
 
-        <!-- PROPERTY PAGINATION -->
-        <div class="directory-pagination"
-             *ngIf="filteredProperties.length">
+          <div class="property-mini-metric">
+            <span class="mini-metric-icon mini-blue">
+              <i class="fas fa-door-open"></i>
+            </span>
 
-          <div class="pagination-summary">
-            Showing <strong>{{ pageStart }}</strong>–<strong>{{ pageEnd }}</strong>
-            of <strong>{{ visibleRecords }}</strong> properties
+            <div>
+              <strong>{{ getPropertyUnitCount(property.id) }}</strong>
+              <small>Total units</small>
+            </div>
           </div>
 
-          <div class="pagination-controls">
+          <div class="property-mini-metric">
+            <span class="mini-metric-icon mini-green">
+              <i class="fas fa-users"></i>
+            </span>
 
-            <select [ngModel]="pageSize"
-                    (ngModelChange)="onPageSizeChanged($event)"
-                    aria-label="Properties per page">
-              <option *ngFor="let size of pageSizeOptions"
-                      [ngValue]="size">
-                {{ size }} per page
-              </option>
-            </select>
+            <div>
+              <strong>{{ getPropertyOccupiedCount(property.id) }}</strong>
+              <small>Occupied</small>
+            </div>
+          </div>
 
-            <button type="button"
-                    (click)="goToPage(page - 1)"
-                    [disabled]="page === 1"
-                    aria-label="Previous page">
-              <i class="fas fa-chevron-left"></i>
-            </button>
+          <div class="property-mini-metric">
+            <span class="mini-metric-icon mini-amber">
+              <i class="fas fa-door-closed"></i>
+            </span>
 
-            <button type="button"
-                    *ngFor="let pageNumber of pageNumbers"
-                    [class.active]="page === pageNumber"
-                    (click)="goToPage(pageNumber)">
-              {{ pageNumber }}
-            </button>
+            <div>
+              <strong>{{ getPropertyVacantCount(property.id) }}</strong>
+              <small>Vacant / other</small>
+            </div>
+          </div>
 
-            <button type="button"
-                    (click)="goToPage(page + 1)"
-                    [disabled]="page === totalPages"
-                    aria-label="Next page">
-              <i class="fas fa-chevron-right"></i>
-            </button>
+        </div>
+
+        <!-- OCCUPANCY -->
+        <div class="property-occupancy-section">
+
+          <div class="occupancy-heading">
+            <span>
+              <i class="fas fa-chart-pie"></i>
+              Occupancy rate
+            </span>
+
+            <strong>{{ getPropertyOccupancyRate(property.id) }}%</strong>
+          </div>
+
+          <div class="occupancy-track">
+            <span [ngClass]="getPropertyOccupancyClass(property.id)"
+                  [style.width.%]="getPropertyOccupancyRate(property.id)">
+            </span>
+          </div>
+
+        </div>
+
+        <!-- RENTAL POTENTIAL -->
+        <div class="property-potential-row">
+
+          <div class="property-potential-information">
+            <span>Potential monthly rent</span>
+
+            <strong>
+              KES {{ getPropertyMonthlyPotential(property.id) | number:'1.0-2' }}
+            </strong>
+          </div>
+
+          <span class="potential-icon">
+            <i class="fas fa-coins"></i>
+          </span>
+
+        </div>
+
+        <!-- EXPANDED PROPERTY DETAILS -->
+        <div class="record-expanded-details"
+             *ngIf="isExpanded(property.id)">
+
+          <div class="expanded-details-heading">
+            <i class="fas fa-info-circle"></i>
+            Property information
+          </div>
+
+          <div class="expanded-details-grid">
+
+            <div>
+              <small>Property code</small>
+              <strong>{{ property.propertyCode || 'Not provided' }}</strong>
+            </div>
+
+            <div>
+              <small>Property type</small>
+              <strong>{{ prettyLabel(property.propertyType) }}</strong>
+            </div>
+
+            <div>
+              <small>County</small>
+              <strong>{{ property.county || 'Not specified' }}</strong>
+            </div>
+
+            <div>
+              <small>Town</small>
+              <strong>{{ property.town || 'Not specified' }}</strong>
+            </div>
+
+            <div class="expanded-full-width">
+              <small>Physical address</small>
+              <strong>{{ property.address || 'Not provided' }}</strong>
+            </div>
+
+            <div class="expanded-full-width">
+              <small>Description</small>
+              <p>
+                {{ property.description || 'No property description available.' }}
+              </p>
+            </div>
+
+            <div>
+              <small>Registered</small>
+              <strong>
+                {{ property.createdAt
+                  ? (property.createdAt | date:'mediumDate')
+                  : 'Not available' }}
+              </strong>
+            </div>
 
           </div>
+        </div>
+
+        <!-- PROPERTY CARD ACTIONS -->
+        <div class="property-card-actions">
+
+          <button type="button"
+                  class="record-action-primary"
+                  (click)="runRecordAction('units', property.id)">
+            <i class="fas fa-door-open"></i>
+            <span>Manage units</span>
+          </button>
+
+          <button type="button"
+                  class="record-action-secondary"
+                  (click)="runRecordAction('edit', property.id)">
+            <i class="fas fa-pen"></i>
+            <span>Edit</span>
+          </button>
+
+          <button type="button"
+                  class="record-action-icon"
+                  (click)="toggleDetails(property.id)"
+                  [attr.aria-expanded]="isExpanded(property.id)"
+                  [attr.aria-label]="isExpanded(property.id)
+                    ? 'Hide property details'
+                    : 'View property details'">
+
+            <i class="fas"
+               [ngClass]="isExpanded(property.id) ? 'fa-chevron-up' : 'fa-eye'">
+            </i>
+
+          </button>
+
         </div>
 
       </div>
+    </article>
+
+  </div>
+
+  <!-- PROPERTY PAGINATION -->
+  <div class="directory-pagination"
+       *ngIf="filteredProperties.length">
+
+    <div class="pagination-summary">
+      Showing <strong>{{ pageStart }}</strong>–<strong>{{ pageEnd }}</strong>
+      of <strong>{{ visibleRecords }}</strong> properties
+    </div>
+
+    <div class="pagination-controls">
+
+      <select [ngModel]="pageSize"
+              (ngModelChange)="onPageSizeChanged($event)"
+              aria-label="Properties per page">
+
+        <option *ngFor="let size of pageSizeOptions"
+                [ngValue]="size">
+          {{ size }} per page
+        </option>
+
+      </select>
+
+      <button type="button"
+              (click)="goToPage(page - 1)"
+              [disabled]="page === 1"
+              aria-label="Previous page">
+        <i class="fas fa-chevron-left"></i>
+      </button>
+
+      <button type="button"
+              *ngFor="let pageNumber of pageNumbers"
+              [class.active]="page === pageNumber"
+              [attr.aria-current]="page === pageNumber ? 'page' : null"
+              (click)="goToPage(pageNumber)">
+        {{ pageNumber }}
+      </button>
+
+      <button type="button"
+              (click)="goToPage(page + 1)"
+              [disabled]="page === totalPages"
+              aria-label="Next page">
+        <i class="fas fa-chevron-right"></i>
+      </button>
+
+    </div>
+  </div>
+
+</div>
+
     </section>
 
 

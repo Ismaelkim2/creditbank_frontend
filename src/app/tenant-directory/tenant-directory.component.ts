@@ -2317,7 +2317,25 @@ closeUnitMenu(): void {
 @HostListener('document:click')
 onDocumentClick(): void {
   this.closeUnitMenu();
+  this.closePropertyMenu();
 }
+
+
+activePropertyMenuId: number | null = null;
+
+togglePropertyMenu(propertyId: number, event?: MouseEvent): void {
+  event?.stopPropagation();
+
+  this.activePropertyMenuId =
+    this.activePropertyMenuId === propertyId
+      ? null
+      : propertyId;
+}
+
+closePropertyMenu(): void {
+  this.activePropertyMenuId = null;
+}
+
 
 
   // =========================================================

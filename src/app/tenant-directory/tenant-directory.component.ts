@@ -39,6 +39,10 @@ export class TenantDirectoryComponent implements OnInit, OnDestroy {
   units: TenantUnitRecord[] = [];
   residents: TenantResidentRecord[] = [];
 
+  // Independent display preferences for the two directories
+unitDisplayMode: 'cards' | 'table' = 'cards';
+tenantDisplayMode: 'cards' | 'table' = 'cards';
+
   loading = false;
   errorMessage = '';
   warningMessage = '';

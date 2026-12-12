@@ -9376,3 +9376,146 @@ tbody tr:not(.directory-table-detail-row):hover
   }
 }
 
+
+/* =========================================================
+   CREDICORE — PROPERTY DIRECTORY
+   FULL-WIDTH DESKTOP WORKSPACE
+   Fixes constrained parent width and unused right space
+========================================================= */
+
+/* 1. Allow the dashboard content to use all available space */
+
+.dashboard-main {
+  flex: 1 1 0% !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  box-sizing: border-box;
+}
+
+/* 2. Remove width restrictions from the directory workspace */
+
+.tenant-directory-page,
+.tenant-directory-workspace,
+.property-directory-workspace {
+  display: block;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin-right: 0 !important;
+  margin-left: 0 !important;
+  box-sizing: border-box;
+}
+
+/* 3. Make the property record panel occupy the complete workspace */
+
+.property-record-panel {
+  display: block !important;
+  position: relative;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  justify-self: stretch;
+  align-self: stretch;
+  box-sizing: border-box;
+}
+
+/* 4. Ensure the panel heading and filters also stretch */
+
+.property-record-panel > .record-panel-heading,
+.property-record-panel > .property-filter-toolbar,
+.property-record-panel > .directory-filter-toolbar,
+.property-record-panel > .property-card-grid,
+.property-record-panel > .directory-pagination {
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+}
+
+/* 5. Remove any parent grid column restriction */
+
+.property-directory-workspace,
+.property-record-panel {
+  grid-column: 1 / -1;
+}
+
+/* 6. Actual property card grid */
+
+.property-record-panel .property-card-grid {
+  display: grid !important;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+  gap: 20px !important;
+  justify-content: stretch !important;
+  align-items: stretch !important;
+  margin: 0 !important;
+  padding: 2px 0 18px !important;
+}
+
+/* 7. Cards fill their grid cells */
+
+.property-record-panel .property-record-card {
+  display: flex;
+  flex-direction: column;
+  width: 100% !important;
+  max-width: none !important;
+  min-width: 0 !important;
+  height: 100%;
+}
+
+/* 8. Laptop */
+
+@media (min-width: 1100px) and (max-width: 1399px) {
+  .property-record-panel .property-card-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    gap: 16px !important;
+  }
+}
+
+/* 9. Large laptop / desktop */
+
+@media (min-width: 1400px) {
+  .property-record-panel .property-card-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr)) !important;
+    gap: 20px !important;
+  }
+}
+
+/* 10. Tablet */
+
+@media (min-width: 651px) and (max-width: 1099px) {
+  .property-record-panel .property-card-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 15px !important;
+  }
+}
+
+/* 11. Mobile */
+
+@media (max-width: 650px) {
+  .property-record-panel .property-card-grid {
+    grid-template-columns: minmax(0, 1fr) !important;
+    gap: 15px !important;
+  }
+
+  .property-record-panel .property-record-card {
+    width: 100% !important;
+  }
+}
+
+/* 12. Prevent child content from forcing horizontal overflow */
+
+.property-record-panel .property-card-body,
+.property-record-panel .property-card-title-row,
+.property-record-panel .property-title-content,
+.property-record-panel .property-card-metrics,
+.property-record-panel .property-potential-row {
+  min-width: 0;
+  max-width: 100%;
+}
+
+

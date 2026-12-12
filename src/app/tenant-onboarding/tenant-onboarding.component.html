@@ -1,0 +1,481 @@
+<div class="tenant-onboarding-page">
+
+  <div class="onboarding-background-shape shape-one"></div>
+  <div class="onboarding-background-shape shape-two"></div>
+
+  <div class="onboarding-container">
+
+    <!-- BRAND HEADER -->
+    <header class="onboarding-brand">
+
+      <div class="brand-logo">
+        <i class="fas fa-building"></i>
+      </div>
+
+      <div class="brand-copy">
+        <h2>CrediCore</h2>
+        <span>Intelligent Management Platform</span>
+      </div>
+
+    </header>
+
+
+    <!-- VALIDATING INVITATION -->
+    <section *ngIf="validatingInvitation"
+             class="onboarding-state-card">
+
+      <div class="state-icon loading-icon">
+        <span class="spinner-border" role="status"></span>
+      </div>
+
+      <h2>Verifying your invitation</h2>
+
+      <p>
+        Please wait while we securely verify your tenant registration link.
+      </p>
+
+    </section>
+
+
+    <!-- INVALID INVITATION -->
+    <section *ngIf="!validatingInvitation &&
+                    !invitationValid &&
+                    !registrationCompleted"
+             class="onboarding-state-card">
+
+      <div class="state-icon error-icon">
+        <i class="fas fa-link-slash"></i>
+      </div>
+
+      <h2>Invitation unavailable</h2>
+
+      <p>{{ errorMessage }}</p>
+
+      <div class="state-actions">
+        <button type="button"
+                class="btn-onboarding-secondary"
+                (click)="goToLogin()">
+          <i class="fas fa-arrow-left"></i>
+          Back to login
+        </button>
+      </div>
+
+    </section>
+
+
+    <!-- REGISTRATION SUCCESS -->
+    <section *ngIf="registrationCompleted"
+             class="onboarding-state-card success-state">
+
+      <div class="state-icon success-icon">
+        <i class="fas fa-check"></i>
+      </div>
+
+      <h2>Registration submitted!</h2>
+
+      <p>{{ successMessage }}</p>
+
+      <div class="success-reference">
+        <i class="fas fa-shield-alt"></i>
+        Your registration details have been submitted securely.
+      </div>
+
+      <button type="button"
+              class="btn-onboarding-primary"
+              (click)="goToLogin()">
+        Continue to login
+        <i class="fas fa-arrow-right"></i>
+      </button>
+
+    </section>
+
+
+    <!-- MAIN REGISTRATION -->
+    <section *ngIf="!validatingInvitation &&
+                    invitationValid &&
+                    !registrationCompleted"
+             class="onboarding-card">
+
+      <!-- CARD HEADER -->
+      <div class="onboarding-card-header">
+
+        <div class="header-icon">
+          <i class="fas fa-user-plus"></i>
+        </div>
+
+        <div class="header-content">
+          <span class="eyebrow">TENANT SELF-ONBOARDING</span>
+
+          <h1>Complete your registration</h1>
+
+          <p>
+            Welcome! Please provide your details to complete your
+            tenant registration.
+          </p>
+        </div>
+
+        <div class="invitation-status">
+          <i class="fas fa-shield-check"></i>
+          Verified invitation
+        </div>
+
+      </div>
+
+
+      <!-- INVITATION DETAILS -->
+      <div class="invitation-welcome"
+           *ngIf="invitation">
+
+        <div class="welcome-avatar">
+          <i class="fas fa-user"></i>
+        </div>
+
+        <div>
+          <span>Invitation prepared for</span>
+          <strong>{{ invitation.tenantName || 'New tenant' }}</strong>
+        </div>
+
+        <i class="fas fa-check-circle welcome-check"></i>
+
+      </div>
+
+
+      <!-- ERROR MESSAGE -->
+      <div class="onboarding-alert error-alert"
+           *ngIf="errorMessage">
+
+        <i class="fas fa-exclamation-circle"></i>
+
+        <span>{{ errorMessage }}</span>
+
+      </div>
+
+
+      <!-- REGISTRATION FORM -->
+      <form #tenantForm="ngForm"
+            (ngSubmit)="submitRegistration()"
+            novalidate>
+
+        <!-- PERSONAL INFORMATION -->
+        <div class="form-section">
+
+          <div class="form-section-heading">
+
+            <div class="section-icon personal-icon">
+              <i class="fas fa-user"></i>
+            </div>
+
+            <div>
+              <h3>Personal information</h3>
+              <p>Provide your official identification details.</p>
+            </div>
+
+          </div>
+
+
+          <div class="form-grid">
+
+            <!-- FULL NAME -->
+            <div class="form-field full-width">
+
+              <label for="fullName">
+                Full name <span>*</span>
+              </label>
+
+              <div class="input-wrapper">
+                <i class="fas fa-user"></i>
+
+                <input type="text"
+                       id="fullName"
+                       name="fullName"
+                       [(ngModel)]="form.fullName"
+                       placeholder="Enter your full legal name"
+                       autocomplete="name"
+                       required>
+              </div>
+
+            </div>
+
+
+            <!-- IDENTIFICATION TYPE -->
+            <div class="form-field">
+
+              <label for="identificationType">
+                Identification type <span>*</span>
+              </label>
+
+              <div class="input-wrapper">
+                <i class="fas fa-id-card"></i>
+
+                <select id="identificationType"
+                        name="identificationType"
+                        [(ngModel)]="form.identificationType"
+                        required>
+
+                  <option value="NATIONAL_ID">
+                    National ID
+                  </option>
+
+                  <option value="PASSPORT">
+                    Passport
+                  </option>
+
+                </select>
+              </div>
+
+            </div>
+
+
+            <!-- IDENTIFICATION NUMBER -->
+            <div class="form-field">
+
+              <label for="identificationNumber">
+                {{ identificationLabel }} number <span>*</span>
+              </label>
+
+              <div class="input-wrapper">
+                <i class="fas fa-fingerprint"></i>
+
+                <input type="text"
+                       id="identificationNumber"
+                       name="identificationNumber"
+                       [(ngModel)]="form.identificationNumber"
+                       placeholder="Enter identification number"
+                       required>
+              </div>
+
+            </div>
+
+
+            <!-- PHONE -->
+            <div class="form-field">
+
+              <label for="phoneNumber">
+                Phone number <span>*</span>
+              </label>
+
+              <div class="input-wrapper">
+                <i class="fas fa-phone"></i>
+
+                <input type="tel"
+                       id="phoneNumber"
+                       name="phoneNumber"
+                       [(ngModel)]="form.phoneNumber"
+                       placeholder="e.g. 07XXXXXXXX"
+                       autocomplete="tel"
+                       required>
+              </div>
+
+            </div>
+
+
+            <!-- EMAIL -->
+            <div class="form-field">
+
+              <label for="email">
+                Email address
+              </label>
+
+              <div class="input-wrapper">
+                <i class="fas fa-envelope"></i>
+
+                <input type="email"
+                       id="email"
+                       name="email"
+                       [(ngModel)]="form.email"
+                       placeholder="you@example.com"
+                       autocomplete="email">
+              </div>
+
+            </div>
+
+
+            <!-- ADDRESS -->
+            <div class="form-field full-width">
+
+              <label for="address">
+                Residential address
+              </label>
+
+              <div class="input-wrapper">
+                <i class="fas fa-map-marker-alt"></i>
+
+                <input type="text"
+                       id="address"
+                       name="address"
+                       [(ngModel)]="form.address"
+                       placeholder="Enter your residential address"
+                       autocomplete="street-address">
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- EMERGENCY CONTACT -->
+        <div class="form-section">
+
+          <div class="form-section-heading">
+
+            <div class="section-icon emergency-icon">
+              <i class="fas fa-phone-volume"></i>
+            </div>
+
+            <div>
+              <h3>Emergency contact</h3>
+              <p>Provide someone we can contact when necessary.</p>
+            </div>
+
+            <span class="optional-tag">OPTIONAL</span>
+
+          </div>
+
+
+          <div class="form-grid">
+
+            <div class="form-field">
+
+              <label for="emergencyContactName">
+                Contact name
+              </label>
+
+              <div class="input-wrapper">
+                <i class="fas fa-user-friends"></i>
+
+                <input type="text"
+                       id="emergencyContactName"
+                       name="emergencyContactName"
+                       [(ngModel)]="form.emergencyContactName"
+                       placeholder="Emergency contact name">
+              </div>
+
+            </div>
+
+
+            <div class="form-field">
+
+              <label for="emergencyContactPhone">
+                Contact phone
+              </label>
+
+              <div class="input-wrapper">
+                <i class="fas fa-phone-alt"></i>
+
+                <input type="tel"
+                       id="emergencyContactPhone"
+                       name="emergencyContactPhone"
+                       [(ngModel)]="form.emergencyContactPhone"
+                       placeholder="Emergency contact number">
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ADDITIONAL INFORMATION -->
+        <div class="form-section">
+
+          <div class="form-section-heading">
+
+            <div class="section-icon notes-icon">
+              <i class="fas fa-comment-alt"></i>
+            </div>
+
+            <div>
+              <h3>Additional information</h3>
+              <p>Include any other relevant details if necessary.</p>
+            </div>
+
+            <span class="optional-tag">OPTIONAL</span>
+
+          </div>
+
+
+          <div class="form-field full-width">
+
+            <label for="notes">
+              Notes
+            </label>
+
+            <textarea id="notes"
+                      name="notes"
+                      [(ngModel)]="form.notes"
+                      rows="3"
+                      placeholder="Additional information...">
+            </textarea>
+
+          </div>
+
+        </div>
+
+
+        <!-- PRIVACY NOTICE -->
+        <div class="privacy-notice">
+
+          <i class="fas fa-lock"></i>
+
+          <p>
+            Your information is submitted securely to your property
+            management team for registration and verification.
+          </p>
+
+        </div>
+
+
+        <!-- ACTIONS -->
+        <div class="form-actions">
+
+          <button type="button"
+                  class="btn-onboarding-secondary"
+                  (click)="goToLogin()"
+                  [disabled]="submittingRegistration">
+
+            Cancel
+
+          </button>
+
+
+          <button type="submit"
+                  class="btn-onboarding-primary"
+                  [disabled]="submittingRegistration || !tenantForm.valid">
+
+            <span *ngIf="!submittingRegistration">
+              Submit registration
+              <i class="fas fa-arrow-right"></i>
+            </span>
+
+            <span *ngIf="submittingRegistration">
+              <span class="spinner-border spinner-border-sm"></span>
+              Submitting...
+            </span>
+
+          </button>
+
+        </div>
+
+      </form>
+
+    </section>
+
+
+    <!-- FOOTER -->
+    <footer class="onboarding-footer">
+
+      <span>
+        <i class="fas fa-shield-alt"></i>
+        Secure tenant registration
+      </span>
+
+      <span>Powered by CrediCore</span>
+
+    </footer>
+
+  </div>
+
+</div>

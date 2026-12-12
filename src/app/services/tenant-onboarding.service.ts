@@ -19,6 +19,8 @@ export type TenantInvitationStatus =
   | 'REVOKED';
 
 export type TenantInvitationDeliveryStatus =
+  | 'EMAIL_PENDING'
+  | 'SMS_PENDING'
   | 'EMAIL_SENT'
   | 'EMAIL_FAILED'
   | 'SMS_SENT'

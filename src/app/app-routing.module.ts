@@ -47,6 +47,7 @@ import { TenantCalendarComponent } from './tenant-calendar/tenant-calendar.compo
 import { TenantPortfolioActivityComponent } from './tenant-portfolio-activity/tenant-portfolio-activity.component';
 
 import { StaffInvitationComponent } from './staff-invitation/staff-invitation.component';
+import { TenantOnboardingComponent } from './tenant-onboarding/tenant-onboarding.component';
 
 const routes: Routes = [
 
@@ -68,6 +69,10 @@ const routes: Routes = [
     component: StaffInvitationComponent
   },
 
+  {
+  path: 'tenant-onboarding',
+  component: TenantOnboardingComponent
+},
   // =====================================================
   // PUBLIC AUTHENTICATION ROUTES
   // =====================================================

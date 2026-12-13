@@ -2464,97 +2464,101 @@
   <!-- =======================================================
        9. INVITATION HISTORY AND LINK MANAGEMENT
   ======================================================== -->
-  <section *ngIf="!showPendingApprovals"
-           class="onboarding-tab-content"
-           role="tabpanel"
-           aria-label="Tenant invitation history">
+<!-- =======================================================
+     9. INVITATION HISTORY AND LINK MANAGEMENT
+======================================================== -->
+<section *ngIf="!showPendingApprovals"
+         class="onboarding-tab-content"
+         role="tabpanel"
+         aria-label="Tenant invitation history">
 
-    <div class="onboarding-content-heading">
+  <!-- SECTION HEADER -->
+  <div class="onboarding-content-heading">
 
-      <div>
-        <h3>Invitation history</h3>
-
-        <p>
-          Monitor invitation delivery, registration link validity
-          and prospective tenant onboarding progress.
-        </p>
-      </div>
-
-      <button type="button"
-              class="directory-btn directory-btn-outline"
-              (click)="loadTenantInvitations()"
-              [disabled]="loadingInvitations">
-
-        <i class="fas fa-sync-alt"
-           [class.fa-spin]="loadingInvitations"
-           aria-hidden="true">
-        </i>
-
-        Refresh history
-
-      </button>
-
-    </div>
-
-
-    <!-- LOADING -->
-    <div *ngIf="loadingInvitations"
-         class="onboarding-loading"
-         role="status">
-
-      <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-
-      Loading invitation history...
-
-    </div>
-
-
-    <!-- EMPTY STATE -->
-    <div *ngIf="!loadingInvitations &&
-                tenantInvitations.length === 0"
-         class="onboarding-empty">
-
-      <div class="onboarding-empty-icon">
-        <i class="fas fa-envelope-open-text"
-           aria-hidden="true">
-        </i>
-      </div>
-
-      <h4>No invitations created yet</h4>
-
+    <div>
+      <h3>Invitation history</h3>
       <p>
-        Invitations you create will appear here.
-        You can monitor their delivery and manage their registration links.
+        Monitor invitation delivery, registration link validity
+        and prospective tenant onboarding progress.
       </p>
-
-      <button type="button"
-              class="directory-btn directory-btn-primary"
-              (click)="openInvitationForm()">
-
-        <i class="fas fa-paper-plane" aria-hidden="true"></i>
-
-        Create first invitation
-
-      </button>
-
     </div>
 
+    <button type="button"
+            class="directory-btn directory-btn-outline"
+            (click)="loadTenantInvitations()"
+            [disabled]="loadingInvitations">
 
-    <!-- INVITATION RECORDS -->
-    <div *ngIf="!loadingInvitations &&
-                tenantInvitations.length > 0"
-         class="invitation-history-list">
+      <i class="fas fa-sync-alt"
+         [class.fa-spin]="loadingInvitations"
+         aria-hidden="true">
+      </i>
+
+      Refresh history
+
+    </button>
+
+  </div>
+
+
+  <!-- LOADING STATE -->
+  <div *ngIf="loadingInvitations"
+       class="onboarding-loading"
+       role="status"
+       aria-live="polite">
+
+    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+
+    Loading invitation history...
+
+  </div>
+
+
+  <!-- EMPTY STATE -->
+  <div *ngIf="!loadingInvitations &&
+              tenantInvitations.length === 0"
+       class="onboarding-empty">
+
+    <div class="onboarding-empty-icon">
+      <i class="fas fa-envelope-open-text"
+         aria-hidden="true">
+      </i>
+    </div>
+
+    <h4>No invitations created yet</h4>
+
+    <p>
+      Invitations you create will appear here.
+      You can monitor their delivery and manage their registration links.
+    </p>
+
+    <button type="button"
+            class="directory-btn directory-btn-primary"
+            (click)="openInvitationForm()">
+
+      <i class="fas fa-paper-plane" aria-hidden="true"></i>
+      Create first invitation
+
+    </button>
+
+  </div>
+
+
+  <!-- INVITATION HISTORY -->
+  <div *ngIf="!loadingInvitations &&
+              tenantInvitations.length > 0"
+       class="invitation-history-container">
+
+    <!-- HISTORY RECORDS -->
+    <div class="invitation-history-list">
 
       <article class="invitation-history-card"
-               *ngFor="let invitation of tenantInvitations">
+               *ngFor="let invitation of (tenantInvitations | slice:0:(showAllInvitationHistory ? tenantInvitations.length : 1))">
 
         <!-- INVITATION ICON -->
         <div class="invitation-history-icon">
-
           <i class="fas fa-envelope-open-text"
              aria-hidden="true">
           </i>
-
         </div>
 
 
@@ -2582,19 +2586,13 @@
           <div class="invitation-history-contact">
 
             <span *ngIf="invitation.phoneNumber">
-
               <i class="fas fa-phone" aria-hidden="true"></i>
-
               {{ invitation.phoneNumber }}
-
             </span>
 
             <span *ngIf="invitation.email">
-
               <i class="fas fa-envelope" aria-hidden="true"></i>
-
               {{ invitation.email }}
-
             </span>
 
           </div>
@@ -2604,9 +2602,7 @@
           <div class="invitation-delivery-row">
 
             <span class="invitation-delivery-label"
-                  [ngClass]="getInvitationDeliveryClass(
-                    invitation.deliveryStatus
-                  )">
+                  [ngClass]="getInvitationDeliveryClass(invitation.deliveryStatus)">
 
               <i class="fas fa-paper-plane" aria-hidden="true"></i>
 
@@ -2640,49 +2636,40 @@
 
             </div>
 
-
             <div class="invitation-validity-content">
 
               <strong>
                 {{ getInvitationExpiryLabel(invitation) }}
               </strong>
 
-
+              <!-- ACTIVE OR EXPIRING -->
               <span *ngIf="
                 getInvitationLinkState(invitation) === 'ACTIVE' ||
                 getInvitationLinkState(invitation) === 'EXPIRING_SOON'
               ">
-
                 Expires:
                 {{ invitation.expiresAt | date:'medium' }}
-
               </span>
 
-
+              <!-- EXPIRED -->
               <span *ngIf="
                 getInvitationLinkState(invitation) === 'EXPIRED'
               ">
-
                 This registration link can no longer be used.
-
               </span>
 
-
+              <!-- COMPLETED -->
               <span *ngIf="
                 getInvitationLinkState(invitation) === 'COMPLETED'
               ">
-
                 The tenant has completed self-registration.
-
               </span>
 
-
+              <!-- REVOKED -->
               <span *ngIf="
                 getInvitationLinkState(invitation) === 'REVOKED'
               ">
-
                 This registration link has been cancelled.
-
               </span>
 
             </div>
@@ -2710,16 +2697,13 @@
               <input type="text"
                      readonly
                      [value]="invitation.invitationUrl"
-                     [attr.aria-label]="
-                       'Registration link for ' + invitation.tenantName
-                     ">
+                     [attr.aria-label]="'Registration link for ' + invitation.tenantName">
 
               <button type="button"
                       class="invitation-copy-button"
                       (click)="copyInvitationLink(invitation)">
 
                 <i class="fas fa-copy" aria-hidden="true"></i>
-
                 Copy
 
               </button>
@@ -2763,7 +2747,6 @@
                   (click)="shareInvitationViaWhatsApp(invitation)">
 
             <i class="fab fa-whatsapp" aria-hidden="true"></i>
-
             Share link
 
           </button>
@@ -2836,7 +2819,39 @@
 
     </div>
 
-  </section>
+
+    <!-- SHOW MORE / SHOW LESS -->
+    <div class="invitation-history-toggle"
+         *ngIf="tenantInvitations.length > 1">
+
+      <button type="button"
+              class="show-history-button"
+              [attr.aria-expanded]="showAllInvitationHistory"
+              (click)="showAllInvitationHistory = !showAllInvitationHistory">
+
+        <i class="fas"
+           [ngClass]="showAllInvitationHistory
+             ? 'fa-chevron-up'
+             : 'fa-chevron-down'"
+           aria-hidden="true">
+        </i>
+
+        {{ showAllInvitationHistory ? 'Show less' : 'Show more' }}
+
+        <span class="history-remaining-count"
+              *ngIf="!showAllInvitationHistory">
+
+          {{ tenantInvitations.length - 1 }} more
+
+        </span>
+
+      </button>
+
+    </div>
+
+  </div>
+
+</section>
 
 </section>
 

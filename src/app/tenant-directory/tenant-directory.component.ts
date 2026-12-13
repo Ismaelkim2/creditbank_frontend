@@ -85,6 +85,8 @@ processingInvitationId: number | null = null;
 onboardingError = '';
 onboardingSuccess = '';
 
+showAllInvitationHistory = false;
+
 invitationForm = {
   tenantName: '',
   email: '',

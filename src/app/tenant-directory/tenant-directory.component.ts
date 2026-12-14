@@ -2470,7 +2470,7 @@ sendTenantEmail(): void {
   this.sendingTenantEmail = false;
 
   this.tenantEmailSuccess =
-    response?.message || 'Email accepted successfully.';
+   'Email accepted successfully.';
 
   this.tenantEmailMessage = '';
 

@@ -2466,19 +2466,15 @@ sendTenantEmail(): void {
 
       next: (response) => {
 
-        this.sendingTenantEmail = false;
+   
+  this.sendingTenantEmail = false;
 
-        this.tenantEmailSuccess =
-          response?.message || 'Email submitted successfully.';
+  this.tenantEmailSuccess =
+    response?.message || 'Email accepted successfully.';
 
-        // Close composer after a short success display.
-        // The user can also close it manually.
-        this.tenantEmailMessage = '';
+  this.tenantEmailMessage = '';
 
-        console.log(
-          'Tenant email response:',
-          response
-        );
+  console.log('Tenant email response:', response);
       },
 
       error: (error: HttpErrorResponse) => {

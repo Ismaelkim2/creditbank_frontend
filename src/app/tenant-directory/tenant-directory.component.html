@@ -3079,4 +3079,154 @@
 
   </ng-container>
 
+  <!-- =====================================================
+     TENANT EMAIL COMPOSER
+====================================================== -->
+
+<div class="tenant-email-overlay"
+     *ngIf="showTenantEmailComposer"
+     (click)="closeTenantEmailComposer()">
+
+  <div class="tenant-email-modal"
+       (click)="$event.stopPropagation()">
+
+    <!-- HEADER -->
+    <div class="tenant-email-header">
+
+      <div class="tenant-email-heading">
+        <span class="tenant-email-icon">
+          <i class="fas fa-paper-plane"></i>
+        </span>
+
+        <div>
+          <h2>Send tenant email</h2>
+          <p>Communicate directly through CrediCore.</p>
+        </div>
+      </div>
+
+      <button type="button"
+              class="tenant-email-close"
+              [disabled]="sendingTenantEmail"
+              (click)="closeTenantEmailComposer()">
+        <i class="fas fa-times"></i>
+      </button>
+
+    </div>
+
+    <!-- BODY -->
+    <div class="tenant-email-body">
+
+      <!-- RECIPIENT -->
+      <div class="tenant-email-recipient">
+
+        <span class="recipient-avatar">
+          <i class="fas fa-user"></i>
+        </span>
+
+        <div>
+          <small>RECIPIENT</small>
+
+          <strong>
+            {{ selectedEmailTenant?.fullName }}
+          </strong>
+
+          <span>
+            {{ selectedEmailTenant?.email }}
+          </span>
+        </div>
+
+        <i class="fas fa-check-circle recipient-verified"></i>
+
+      </div>
+
+      <!-- SUBJECT -->
+      <div class="tenant-email-field">
+
+        <label for="tenantEmailSubject">
+          Email subject
+        </label>
+
+        <input id="tenantEmailSubject"
+               type="text"
+               [(ngModel)]="tenantEmailSubject"
+               placeholder="Enter email subject"
+               maxlength="150"
+               [disabled]="sendingTenantEmail">
+
+      </div>
+
+      <!-- MESSAGE -->
+      <div class="tenant-email-field">
+
+        <label for="tenantEmailMessage">
+          Your message
+        </label>
+
+        <textarea id="tenantEmailMessage"
+                  [(ngModel)]="tenantEmailMessage"
+                  placeholder="Write your message to the tenant..."
+                  rows="7"
+                  maxlength="10000"
+                  [disabled]="sendingTenantEmail">
+        </textarea>
+
+        <small class="tenant-email-counter">
+          {{ tenantEmailMessage.length }} / 10000 characters
+        </small>
+
+      </div>
+
+      <!-- ERROR -->
+      <div class="tenant-email-feedback error"
+           *ngIf="tenantEmailError">
+
+        <i class="fas fa-exclamation-circle"></i>
+        {{ tenantEmailError }}
+
+      </div>
+
+      <!-- SUCCESS -->
+      <div class="tenant-email-feedback success"
+           *ngIf="tenantEmailSuccess">
+
+        <i class="fas fa-check-circle"></i>
+        {{ tenantEmailSuccess }}
+
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="tenant-email-footer">
+
+      <button type="button"
+              class="tenant-email-cancel"
+              [disabled]="sendingTenantEmail"
+              (click)="closeTenantEmailComposer()">
+        Cancel
+      </button>
+
+      <button type="button"
+              class="tenant-email-send"
+              [disabled]="sendingTenantEmail ||
+                          !tenantEmailSubject.trim() ||
+                          !tenantEmailMessage.trim()"
+              (click)="sendTenantEmail()">
+
+        <i class="fas"
+           [ngClass]="sendingTenantEmail
+             ? 'fa-spinner fa-spin'
+             : 'fa-paper-plane'">
+        </i>
+
+        {{ sendingTenantEmail ? 'Sending...' : 'Send email' }}
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
 </div>

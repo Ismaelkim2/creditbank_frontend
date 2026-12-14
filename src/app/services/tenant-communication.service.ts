@@ -1,3 +1,4 @@
+
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -18,19 +19,37 @@ export interface TenantEmailResponse {
 })
 export class TenantCommunicationService {
 
-  private readonly baseUrl =
-    `${environment.apiUrl}/tenant/communications`;
+  private readonly residentsUrl =
+    `${environment.apiUrl}/tenant/residents`;
 
-  constructor(private readonly http: HttpClient) {}
+  constructor(
+    private readonly http: HttpClient
+  ) {}
 
+  /**
+   * Send an email directly to a tenant through CrediCore.
+   *
+   * Backend endpoint:
+   * POST /api/tenant/residents/{tenantId}/email
+   *
+   * The backend retrieves the recipient email from the
+   * authenticated owner's tenant record.
+   */
   sendTenantEmail(
     tenantId: number,
     request: TenantEmailRequest
-  ): Observable<TenantEmailResponse> {
+  ): Observable<void> {
 
-    return this.http.post<TenantEmailResponse>(
-      `${this.baseUrl}/email/${tenantId}`,
-      request
+    if (!tenantId || tenantId <= 0) {
+      throw new Error('A valid tenant ID is required.');
+    }
+
+    return this.http.post<void>(
+      `${this.residentsUrl}/${tenantId}/email`,
+      {
+        subject: request.subject.trim(),
+        message: request.message.trim()
+      }
     );
   }
 }

@@ -4,6 +4,7 @@ import { HttpClient } from '@angular/common/http';
 import { Observable, forkJoin, of } from 'rxjs';
 import { catchError, map } from 'rxjs/operators';
 import { environment } from '../../environments/environment';
+import { TenantEmailRequest } from './tenant-communication.service';
 
 export interface TenantPropertyRecord {
   id: number;
@@ -228,4 +229,15 @@ getPropertyImageUrl(
       }))
     );
   }
+
+  sendTenantEmail(
+  tenantId: number,
+  request: TenantEmailRequest
+): Observable<void> {
+
+  return this.http.post<void>(
+    `${this.residentsUrl}/${tenantId}/email`,
+    request
+  );
+}
 }

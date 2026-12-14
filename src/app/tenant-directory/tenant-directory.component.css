@@ -6810,3 +6810,448 @@ tbody tr:not(.directory-table-detail-row):hover
     min-height: 44px;
   }
 }
+
+
+
+/* =====================================================
+   TENANT EMAIL COMPOSER
+===================================================== */
+
+.tenant-email-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 22px;
+  background: rgba(9, 25,  fifty, 0.58);
+  background: rgba(9, 25, 50, 0.58);
+  backdrop-filter: blur(7px);
+  -webkit-backdrop-filter: blur(7px);
+  animation: tenantEmailFadeIn 0.2s ease;
+}
+
+.tenant-email-modal {
+  width: 100%;
+  max-width: 590px;
+  max-height: calc(100vh - 44px);
+  overflow-y: auto;
+  background: #ffffff;
+  border: 1px solid #e5edf7;
+  border-radius: 20px;
+  box-shadow: 0 24px 80px rgba(0, 24, 64, 0.25);
+  animation: tenantEmailSlideIn 0.25s ease;
+}
+
+/* HEADER */
+
+.tenant-email-header {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 25px 27px 22px;
+  border-bottom: 1px solid #edf1f7;
+  background:
+    radial-gradient(
+      circle at 100% 0,
+      rgba(40, 119, 235, 0.09),
+      transparent 45%
+    ),
+    #ffffff;
+}
+
+.tenant-email-header-icon {
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  display: grid;
+  place-items: center;
+  color: #ffffff;
+  font-size: 19px;
+  border-radius: 15px;
+  background: linear-gradient(135deg, #1265d8, #398cf3);
+  box-shadow: 0 7px 18px rgba(27, 105, 220, 0.23);
+}
+
+.tenant-email-heading {
+  flex: 1;
+  min-width: 0;
+}
+
+.tenant-email-eyebrow {
+  display: block;
+  margin-bottom: 5px;
+  color: #2876d9;
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: 1.2px;
+}
+
+.tenant-email-heading h2 {
+  margin: 0;
+  color: #102b50;
+  font-size: 21px;
+  font-weight: 800;
+  letter-spacing: -0.5px;
+}
+
+.tenant-email-heading p {
+  margin: 6px 0 0;
+  color: #75849a;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tenant-email-close {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  color: #77869a;
+  background: #f2f5f9;
+  border: 0;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.tenant-email-close:hover:not(:disabled) {
+  color: #d43c4b;
+  background: #fff0f1;
+}
+
+.tenant-email-close:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* BODY */
+
+.tenant-email-body {
+  padding: 23px 27px;
+}
+
+/* RECIPIENT */
+
+.tenant-email-recipient {
+  display: flex;
+  align-items: center;
+  gap: 13px;
+  padding: 15px;
+  margin-bottom: 22px;
+  background: #f5f8fd;
+  border: 1px solid #e6edf7;
+  border-radius: 13px;
+}
+
+.tenant-email-avatar {
+  flex: 0 0 43px;
+  width: 43px;
+  height: 43px;
+  display: grid;
+  place-items: center;
+  color: #2877dc;
+  font-size: 17px;
+  background: #e3efff;
+  border-radius: 13px;
+}
+
+.tenant-email-recipient-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.tenant-email-recipient-info .recipient-label {
+  color: #8b9ab0;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.tenant-email-recipient-info strong {
+  overflow: hidden;
+  color: #183657;
+  font-size: 13px;
+  font-weight: 750;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.tenant-email-recipient-info > span:last-child {
+  overflow-wrap: anywhere;
+  color: #71839a;
+  font-size: 11px;
+}
+
+.tenant-email-secure {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: #16865a;
+  font-size: 10px;
+  font-weight: 700;
+}
+
+/* FORM FIELDS */
+
+.tenant-email-field {
+  margin-bottom: 19px;
+}
+
+.tenant-email-field label {
+  display: block;
+  margin-bottom: 8px;
+  color: #263f60;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.tenant-email-field input,
+.tenant-email-field textarea {
+  display: block;
+  width: 100%;
+  padding: 12px 14px;
+  color: #233c5c;
+  font-family: inherit;
+  font-size: 13px;
+  background: #ffffff;
+  border: 1px solid #dce5f0;
+  border-radius: 10px;
+  outline: none;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+  box-sizing: border-box;
+}
+
+.tenant-email-field input {
+  height: 45px;
+}
+
+.tenant-email-field textarea {
+  min-height: 150px;
+  resize: vertical;
+  line-height: 1.7;
+}
+
+.tenant-email-field input::placeholder,
+.tenant-email-field textarea::placeholder {
+  color: #a3afbf;
+}
+
+.tenant-email-field input:focus,
+.tenant-email-field textarea:focus {
+  border-color: #438be5;
+  box-shadow: 0 0 0 3px rgba(53, 126, 221, 0.11);
+}
+
+.tenant-email-message-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.tenant-email-message-heading > span {
+  margin-bottom: 8px;
+  color: #9aa7b8;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+/* FEEDBACK */
+
+.tenant-email-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  line-height: 1.5;
+}
+
+.tenant-email-error {
+  color: #b42332;
+  background: #fff1f2;
+  border: 1px solid #ffd9dd;
+}
+
+.tenant-email-success {
+  color: #13734d;
+  background: #eafaf2;
+  border: 1px solid #c9efdc;
+}
+
+.tenant-email-feedback i {
+  margin-top: 2px;
+}
+
+/* NOTICE */
+
+.tenant-email-notice {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 12px 13px;
+  color: #627995;
+  background: #f2f7fd;
+  border: 1px solid #e4edf8;
+  border-radius: 9px;
+  font-size: 10px;
+  line-height: 1.6;
+}
+
+.tenant-email-notice i {
+  margin-top: 2px;
+  color: #3980d7;
+}
+
+/* FOOTER */
+
+.tenant-email-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 17px 27px 22px;
+  border-top: 1px solid #edf1f7;
+}
+
+.tenant-email-footer button {
+  min-height: 42px;
+  padding: 0 19px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 750;
+  cursor: pointer;
+  transition: 0.2s ease;
+}
+
+.tenant-email-cancel {
+  color: #63748b;
+  background: #ffffff;
+  border: 1px solid #dce5ef;
+}
+
+.tenant-email-cancel:hover:not(:disabled) {
+  color: #183c67;
+  background: #f5f8fc;
+}
+
+.tenant-email-send {
+  color: #ffffff;
+  background: linear-gradient(135deg, #1265d8, #3287ed);
+  border: 1px solid #246fd1;
+  box-shadow: 0 5px 13px rgba(28, 104, 211, 0.2);
+}
+
+.tenant-email-send:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 8px 18px rgba(28, 104, 211, 0.27);
+}
+
+.tenant-email-footer button:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  transform: none;
+}
+
+/* ANIMATIONS */
+
+@keyframes tenantEmailFadeIn {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes tenantEmailSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.98);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+
+  .tenant-email-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .tenant-email-modal {
+    max-width: none;
+    max-height: 94vh;
+    border-radius: 20px 20px 0 0;
+  }
+
+  .tenant-email-header {
+    padding: 20px 18px;
+  }
+
+  .tenant-email-body {
+    padding: 19px 18px;
+  }
+
+  .tenant-email-footer {
+    padding: 15px 18px 22px;
+  }
+
+  .tenant-email-secure {
+    display: none;
+  }
+
+  .tenant-email-heading h2 {
+    font-size: 19px;
+  }
+
+  .tenant-email-field textarea {
+    min-height: 130px;
+  }
+
+  .tenant-email-footer button {
+    flex: 1;
+  }
+}
+
+@media (max-width: 360px) {
+
+  .tenant-email-header-icon {
+    width: 41px;
+    height: 41px;
+    flex-basis: 41px;
+  }
+
+  .tenant-email-recipient {
+    gap: 9px;
+    padding: 11px;
+  }
+
+  .tenant-email-footer {
+    gap: 7px;
+  }
+
+  .tenant-email-footer button {
+    padding: 0 10px;
+  }
+}

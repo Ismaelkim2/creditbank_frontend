@@ -9,11 +9,6 @@ export interface TenantEmailRequest {
   message: string;
 }
 
-export interface TenantEmailResponse {
-  success: boolean;
-  message: string;
-}
-
 @Injectable({
   providedIn: 'root'
 })
@@ -22,34 +17,25 @@ export class TenantCommunicationService {
   private readonly residentsUrl =
     `${environment.apiUrl}/tenant/residents`;
 
-  constructor(
-    private readonly http: HttpClient
-  ) {}
+  constructor(private readonly http: HttpClient) {}
 
-  /**
-   * Send an email directly to a tenant through CrediCore.
-   *
-   * Backend endpoint:
-   * POST /api/tenant/residents/{tenantId}/email
-   *
-   * The backend retrieves the recipient email from the
-   * authenticated owner's tenant record.
-   */
   sendTenantEmail(
     tenantId: number,
     request: TenantEmailRequest
   ): Observable<void> {
 
-    if (!tenantId || tenantId <= 0) {
+    if (!Number.isInteger(tenantId) || tenantId <= 0) {
       throw new Error('A valid tenant ID is required.');
     }
 
+    const payload: TenantEmailRequest = {
+      subject: request.subject.trim(),
+      message: request.message.trim()
+    };
+
     return this.http.post<void>(
       `${this.residentsUrl}/${tenantId}/email`,
-      {
-        subject: request.subject.trim(),
-        message: request.message.trim()
-      }
+      payload
     );
   }
 }

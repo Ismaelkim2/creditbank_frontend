@@ -1,0 +1,1185 @@
+
+<div class="tenant-onboarding-page">
+
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+  <header class="onboarding-page-header">
+
+    <div class="onboarding-header-top">
+
+      <button type="button"
+              class="back-directory-button"
+              (click)="backToTenantDirectory()">
+
+        <i class="fas fa-arrow-left" aria-hidden="true"></i>
+        <span>Tenant Directory</span>
+
+      </button>
+
+      <span class="onboarding-header-context">
+        PROPERTY MANAGEMENT
+      </span>
+
+    </div>
+
+
+    <div class="onboarding-heading">
+
+      <div class="onboarding-heading-main">
+
+        <div class="onboarding-heading-icon">
+          <i class="fas fa-user-plus" aria-hidden="true"></i>
+        </div>
+
+        <div class="onboarding-heading-copy">
+
+          <span class="section-eyebrow">
+            TENANT ACQUISITION
+          </span>
+
+          <h1>Tenant Onboarding Centre</h1>
+
+          <p>
+            Invite prospective tenants, monitor registration progress
+            and manage completed tenant applications.
+          </p>
+
+        </div>
+
+      </div>
+
+
+      <button type="button"
+              class="directory-btn directory-btn-primary"
+              (click)="openInvitationForm()"
+              [disabled]="sendingInvitation">
+
+        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+        Send invitation
+
+      </button>
+
+    </div>
+
+  </header>
+
+
+  <!-- =====================================================
+       FEEDBACK
+  ====================================================== -->
+  <div *ngIf="onboardingSuccess"
+       class="onboarding-feedback onboarding-feedback-success"
+       role="status"
+       aria-live="polite">
+
+    <i class="fas fa-check-circle" aria-hidden="true"></i>
+
+    <span>{{ onboardingSuccess }}</span>
+
+    <button type="button"
+            (click)="onboardingSuccess = ''"
+            aria-label="Dismiss success message">
+
+      <i class="fas fa-times" aria-hidden="true"></i>
+
+    </button>
+
+  </div>
+
+
+  <div *ngIf="onboardingError"
+       class="onboarding-feedback onboarding-feedback-error"
+       role="alert">
+
+    <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+
+    <span>{{ onboardingError }}</span>
+
+    <button type="button"
+            (click)="onboardingError = ''"
+            aria-label="Dismiss error message">
+
+      <i class="fas fa-times" aria-hidden="true"></i>
+
+    </button>
+
+  </div>
+
+
+  <!-- =====================================================
+       OVERVIEW METRICS
+  ====================================================== -->
+  <section class="onboarding-overview-grid"
+           aria-label="Onboarding overview">
+
+    <article class="onboarding-overview-card">
+
+      <div class="overview-card-icon icon-blue">
+        <i class="fas fa-user-clock" aria-hidden="true"></i>
+      </div>
+
+      <div class="overview-card-content">
+        <span>Pending registrations</span>
+        <strong>{{ pendingRegistrationCount | number }}</strong>
+        <small>Awaiting your review</small>
+      </div>
+
+    </article>
+
+
+    <article class="onboarding-overview-card">
+
+      <div class="overview-card-icon icon-purple">
+        <i class="fas fa-envelope-open-text" aria-hidden="true"></i>
+      </div>
+
+      <div class="overview-card-content">
+        <span>Pending invitations</span>
+        <strong>{{ pendingInvitationCount | number }}</strong>
+        <small>Awaiting tenant registration</small>
+      </div>
+
+    </article>
+
+
+    <article class="onboarding-overview-card">
+
+      <div class="overview-card-icon icon-green">
+        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+      </div>
+
+      <div class="overview-card-content">
+        <span>Total invitations</span>
+        <strong>{{ tenantInvitations.length | number }}</strong>
+        <small>Invitation history</small>
+      </div>
+
+    </article>
+
+
+    <article class="onboarding-overview-card">
+
+      <div class="overview-card-icon icon-orange">
+        <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+      </div>
+
+      <div class="overview-card-content">
+        <span>Approval queue</span>
+        <strong>{{ pendingRegistrations.length | number }}</strong>
+        <small>Registration decisions required</small>
+      </div>
+
+    </article>
+
+  </section>
+
+
+  <!-- =====================================================
+       INVITATION LINK RESULT
+  ====================================================== -->
+  <section *ngIf="invitationLinkToShare"
+           class="invitation-link-result"
+           aria-label="Created invitation link">
+
+    <div class="invitation-link-icon">
+      <i class="fas fa-link" aria-hidden="true"></i>
+    </div>
+
+    <div class="invitation-link-content">
+
+      <strong>Invitation link ready to share</strong>
+
+      <p>
+        The registration link is available. Copy it or share
+        it directly with the prospective tenant.
+      </p>
+
+      <div class="invitation-link-field">
+
+        <input type="text"
+               [value]="invitationLinkToShare"
+               readonly
+               aria-label="Tenant invitation link">
+
+        <button type="button"
+                (click)="copyInvitationLink()">
+
+          <i class="fas fa-copy" aria-hidden="true"></i>
+          Copy link
+
+        </button>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       CREATE INVITATION FORM
+  ====================================================== -->
+  <section *ngIf="showInvitationForm"
+           class="invitation-form-card"
+           aria-label="Create tenant invitation">
+
+    <div class="invitation-form-heading">
+
+      <div class="invitation-form-heading-icon">
+        <i class="fas fa-paper-plane" aria-hidden="true"></i>
+      </div>
+
+      <div class="invitation-form-heading-copy">
+
+        <span class="section-eyebrow">NEW INVITATION</span>
+
+        <h2>Create tenant invitation</h2>
+
+        <p>
+          Enter the prospective tenant's contact information
+          and select the preferred delivery channel.
+        </p>
+
+      </div>
+
+      <button type="button"
+              class="record-more-button"
+              (click)="closeInvitationForm()"
+              [disabled]="sendingInvitation"
+              aria-label="Close invitation form">
+
+        <i class="fas fa-times" aria-hidden="true"></i>
+
+      </button>
+
+    </div>
+
+
+    <div class="invitation-form-grid">
+
+      <!-- TENANT NAME -->
+      <div class="invitation-form-field">
+
+        <label for="invitationTenantName">
+          Tenant full name <span>*</span>
+        </label>
+
+        <div class="input-with-icon">
+
+          <i class="fas fa-user" aria-hidden="true"></i>
+
+          <input id="invitationTenantName"
+                 type="text"
+                 name="invitationTenantName"
+                 [(ngModel)]="invitationForm.tenantName"
+                 placeholder="Enter tenant's full name"
+                 autocomplete="name"
+                 maxlength="150"
+                 required
+                 [disabled]="sendingInvitation">
+
+        </div>
+
+      </div>
+
+
+      <!-- PHONE NUMBER -->
+      <div class="invitation-form-field">
+
+        <label for="invitationPhone">
+          Phone number
+        </label>
+
+        <div class="input-with-icon">
+
+          <i class="fas fa-phone" aria-hidden="true"></i>
+
+          <input id="invitationPhone"
+                 type="tel"
+                 name="invitationPhone"
+                 [(ngModel)]="invitationForm.phoneNumber"
+                 placeholder="e.g. 07XXXXXXXX"
+                 autocomplete="tel"
+                 maxlength="20"
+                 [disabled]="sendingInvitation">
+
+        </div>
+
+      </div>
+
+
+      <!-- EMAIL ADDRESS -->
+      <div class="invitation-form-field">
+
+        <label for="invitationEmail">
+          Email address
+        </label>
+
+        <div class="input-with-icon">
+
+          <i class="fas fa-envelope" aria-hidden="true"></i>
+
+          <input id="invitationEmail"
+                 type="email"
+                 name="invitationEmail"
+                 [(ngModel)]="invitationForm.email"
+                 placeholder="tenant@example.com"
+                 autocomplete="email"
+                 maxlength="254"
+                 [disabled]="sendingInvitation">
+
+        </div>
+
+      </div>
+
+
+      <!-- DELIVERY CHANNEL -->
+      <div class="invitation-form-field">
+
+        <label for="invitationChannel">
+          Invitation delivery channel <span>*</span>
+        </label>
+
+        <div class="input-with-icon">
+
+          <i class="fas fa-paper-plane" aria-hidden="true"></i>
+
+          <select id="invitationChannel"
+                  name="invitationChannel"
+                  [(ngModel)]="invitationForm.channel"
+                  (ngModelChange)="onInvitationChannelChanged($event)"
+                  required
+                  [disabled]="sendingInvitation">
+
+            <option value="SMS">SMS invitation</option>
+            <option value="EMAIL">Email invitation</option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- CHANNEL INFORMATION -->
+    <div class="invitation-channel-notice"
+         aria-live="polite">
+
+      <i class="fas fa-info-circle" aria-hidden="true"></i>
+
+      <span *ngIf="invitationForm.channel === 'SMS'">
+        The invitation will be sent to the tenant's phone number.
+        A valid phone number is required.
+      </span>
+
+      <span *ngIf="invitationForm.channel === 'EMAIL'">
+        The invitation will be sent to the tenant's email address.
+        A valid email address is required.
+      </span>
+
+    </div>
+
+
+    <!-- FORM ACTIONS -->
+    <div class="invitation-form-actions">
+
+      <button type="button"
+              class="directory-btn directory-btn-outline"
+              (click)="closeInvitationForm()"
+              [disabled]="sendingInvitation">
+
+        Cancel
+
+      </button>
+
+      <button type="button"
+              class="directory-btn directory-btn-primary"
+              (click)="sendTenantInvitation()"
+              [disabled]="sendingInvitation">
+
+        <i class="fas"
+           [ngClass]="sendingInvitation
+             ? 'fa-spinner fa-spin'
+             : 'fa-paper-plane'"
+           aria-hidden="true">
+        </i>
+
+        {{
+          sendingInvitation
+            ? 'Creating invitation...'
+            : 'Create and send invitation'
+        }}
+
+      </button>
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       MANUAL INVITATION SHARING
+  ====================================================== -->
+  <section *ngIf="showManualShare && invitationLinkToShare"
+           class="tenant-manual-share-card"
+           aria-live="polite"
+           aria-label="Manual invitation sharing">
+
+    <div class="manual-share-header">
+
+      <div class="manual-share-icon">
+        <i class="fas fa-exclamation-triangle"
+           aria-hidden="true">
+        </i>
+      </div>
+
+      <div class="manual-share-heading">
+
+        <h3>Manual invitation sharing</h3>
+
+        <p>
+          Automatic delivery was unsuccessful. The invitation
+          has been created, and you can share its registration
+          link directly with the prospective tenant.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <div class="manual-share-link">
+
+      <label for="tenantInvitationLink">
+        Tenant registration link
+      </label>
+
+      <div class="manual-share-input-group">
+
+        <input id="tenantInvitationLink"
+               type="text"
+               [value]="invitationLinkToShare"
+               readonly
+               aria-label="Tenant invitation link">
+
+        <button type="button"
+                class="btn-copy-invitation"
+                (click)="copyInvitationLink()">
+
+          <i class="fas fa-copy" aria-hidden="true"></i>
+          Copy link
+
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <div class="manual-share-actions">
+
+      <button type="button"
+              class="btn-whatsapp-share"
+              (click)="shareInvitationViaWhatsApp()">
+
+        <i class="fab fa-whatsapp" aria-hidden="true"></i>
+        Share via WhatsApp
+
+      </button>
+
+      <button type="button"
+              class="btn-secondary-share"
+              (click)="showManualShare = false">
+
+        <i class="fas fa-times" aria-hidden="true"></i>
+        Close
+
+      </button>
+
+    </div>
+
+
+    <div class="manual-share-note">
+
+      <i class="fas fa-shield-alt" aria-hidden="true"></i>
+
+      This is a secure, time-limited invitation link.
+
+    </div>
+
+  </section>
+
+
+  <!-- =====================================================
+       ONBOARDING WORKSPACE
+  ====================================================== -->
+  <section class="onboarding-workspace">
+
+
+    <!-- WORKSPACE HEADING -->
+    <div class="onboarding-workspace-heading">
+
+      <div>
+
+        <span class="section-eyebrow">ONBOARDING OPERATIONS</span>
+
+        <h2>Registration management</h2>
+
+        <p>
+          Manage prospective tenants and monitor their invitation
+          and registration progress.
+        </p>
+
+      </div>
+
+    </div>
+
+
+    <!-- =================================================
+         TABS
+    ================================================== -->
+    <nav class="onboarding-tabs"
+         aria-label="Tenant onboarding sections"
+         role="tablist">
+
+      <button type="button"
+              class="onboarding-tab"
+              [class.active]="showPendingApprovals"
+              [attr.aria-selected]="showPendingApprovals"
+              role="tab"
+              (click)="showPendingApprovals = true">
+
+        <i class="fas fa-user-clock" aria-hidden="true"></i>
+
+        <span>Pending registrations</span>
+
+        <span class="onboarding-tab-count">
+          {{ pendingRegistrationCount }}
+        </span>
+
+      </button>
+
+
+      <button type="button"
+              class="onboarding-tab"
+              [class.active]="!showPendingApprovals"
+              [attr.aria-selected]="!showPendingApprovals"
+              role="tab"
+              (click)="showPendingApprovals = false">
+
+        <i class="fas fa-envelope-open-text"
+           aria-hidden="true">
+        </i>
+
+        <span>Invitation history</span>
+
+        <span class="onboarding-tab-count">
+          {{ tenantInvitations.length }}
+        </span>
+
+      </button>
+
+    </nav>
+
+
+    <!-- =================================================
+         PENDING REGISTRATION APPROVALS
+    ================================================== -->
+    <section *ngIf="showPendingApprovals"
+             class="onboarding-tab-content"
+             role="tabpanel"
+             aria-label="Pending tenant registrations">
+
+      <div class="onboarding-content-heading">
+
+        <div>
+
+          <h3>Registration approval queue</h3>
+
+          <p>
+            Review tenant applications that have completed
+            the self-registration process.
+          </p>
+
+        </div>
+
+        <button type="button"
+                class="directory-btn directory-btn-outline"
+                (click)="loadPendingRegistrations()"
+                [disabled]="loadingPendingRegistrations">
+
+          <i class="fas fa-sync-alt"
+             [class.fa-spin]="loadingPendingRegistrations"
+             aria-hidden="true">
+          </i>
+
+          Refresh queue
+
+        </button>
+
+      </div>
+
+
+      <!-- LOADING -->
+      <div *ngIf="loadingPendingRegistrations"
+           class="onboarding-loading"
+           role="status"
+           aria-live="polite">
+
+        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+
+        Loading pending registrations...
+
+      </div>
+
+
+      <!-- EMPTY -->
+      <div *ngIf="!loadingPendingRegistrations &&
+                  pendingRegistrations.length === 0"
+           class="onboarding-empty">
+
+        <div class="onboarding-empty-icon">
+          <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+        </div>
+
+        <h4>No pending registrations</h4>
+
+        <p>
+          New tenant self-registration requests will appear here
+          when prospective tenants complete their applications.
+        </p>
+
+      </div>
+
+
+      <!-- REGISTRATION RECORDS -->
+      <div *ngIf="!loadingPendingRegistrations &&
+                  pendingRegistrations.length > 0"
+           class="approval-card-list">
+
+        <article class="approval-record-card"
+                 *ngFor="let tenant of pendingRegistrations">
+
+          <!-- AVATAR -->
+          <div class="approval-tenant-avatar"
+               aria-hidden="true">
+
+            {{ tenant.fullName?.charAt(0) || 'T' }}
+
+          </div>
+
+
+          <!-- TENANT INFORMATION -->
+          <div class="approval-tenant-info">
+
+            <div class="approval-tenant-heading">
+
+              <h4>{{ tenant.fullName }}</h4>
+
+              <span class="record-status-badge status-warning">
+
+                <span class="status-indicator"></span>
+
+                Awaiting approval
+
+              </span>
+
+            </div>
+
+
+            <!-- CONTACT DETAILS -->
+            <div class="approval-contact-details">
+
+              <span *ngIf="tenant.phoneNumber">
+
+                <i class="fas fa-phone" aria-hidden="true"></i>
+
+                {{ tenant.phoneNumber }}
+
+              </span>
+
+              <span *ngIf="tenant.email">
+
+                <i class="fas fa-envelope" aria-hidden="true"></i>
+
+                {{ tenant.email }}
+
+              </span>
+
+            </div>
+
+
+            <div class="approval-id">
+              Registration reference: #{{ tenant.id }}
+            </div>
+
+
+            <!-- REJECTION REASON -->
+            <div class="rejection-reason-field">
+
+              <label [for]="'rejection-' + tenant.id">
+
+                Rejection reason
+
+                <span class="optional-label">
+                  (required when rejecting)
+                </span>
+
+              </label>
+
+              <input type="text"
+                     [id]="'rejection-' + tenant.id"
+                     [name]="'rejection-' + tenant.id"
+                     [(ngModel)]="pendingRejectionReasons[tenant.id]"
+                     maxlength="500"
+                     placeholder="Enter reason if rejecting this registration..."
+                     [disabled]="processingTenantId !== null">
+
+            </div>
+
+          </div>
+
+
+          <!-- APPROVAL ACTIONS -->
+          <div class="approval-actions">
+
+            <button type="button"
+                    class="approval-approve-button"
+                    (click)="approveTenantRegistration(tenant.id)"
+                    [disabled]="processingTenantId !== null">
+
+              <i class="fas"
+                 [ngClass]="processingTenantId === tenant.id
+                   ? 'fa-spinner fa-spin'
+                   : 'fa-check'"
+                 aria-hidden="true">
+              </i>
+
+              Approve
+
+            </button>
+
+
+            <button type="button"
+                    class="approval-reject-button"
+                    (click)="rejectTenantRegistration(
+                      tenant.id,
+                      pendingRejectionReasons[tenant.id]
+                    )"
+                    [disabled]="processingTenantId !== null">
+
+              <i class="fas fa-times" aria-hidden="true"></i>
+
+              Reject
+
+            </button>
+
+          </div>
+
+        </article>
+
+      </div>
+
+    </section>
+
+
+    <!-- =================================================
+         INVITATION HISTORY
+    ================================================== -->
+    <section *ngIf="!showPendingApprovals"
+             class="onboarding-tab-content"
+             role="tabpanel"
+             aria-label="Tenant invitation history">
+
+      <div class="onboarding-content-heading">
+
+        <div>
+
+          <h3>Invitation history</h3>
+
+          <p>
+            Monitor invitation delivery, registration link validity
+            and prospective tenant onboarding progress.
+          </p>
+
+        </div>
+
+        <button type="button"
+                class="directory-btn directory-btn-outline"
+                (click)="loadTenantInvitations()"
+                [disabled]="loadingInvitations">
+
+          <i class="fas fa-sync-alt"
+             [class.fa-spin]="loadingInvitations"
+             aria-hidden="true">
+          </i>
+
+          Refresh history
+
+        </button>
+
+      </div>
+
+
+      <!-- LOADING -->
+      <div *ngIf="loadingInvitations"
+           class="onboarding-loading"
+           role="status"
+           aria-live="polite">
+
+        <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+
+        Loading invitation history...
+
+      </div>
+
+
+      <!-- EMPTY -->
+      <div *ngIf="!loadingInvitations &&
+                  tenantInvitations.length === 0"
+           class="onboarding-empty">
+
+        <div class="onboarding-empty-icon">
+          <i class="fas fa-envelope-open-text"
+             aria-hidden="true">
+          </i>
+        </div>
+
+        <h4>No invitations created yet</h4>
+
+        <p>
+          Invitations you create will appear here. You can monitor
+          their delivery and manage their registration links.
+        </p>
+
+        <button type="button"
+                class="directory-btn directory-btn-primary"
+                (click)="openInvitationForm()">
+
+          <i class="fas fa-paper-plane" aria-hidden="true"></i>
+          Create first invitation
+
+        </button>
+
+      </div>
+
+
+      <!-- INVITATION RECORDS -->
+      <div *ngIf="!loadingInvitations &&
+                  tenantInvitations.length > 0"
+           class="invitation-history-container">
+
+        <div class="invitation-history-list">
+
+          <article class="invitation-history-card"
+                   *ngFor="let invitation of (tenantInvitations |
+                     slice:0:(showAllInvitationHistory
+                       ? tenantInvitations.length
+                       : 1))">
+
+            <!-- ICON -->
+            <div class="invitation-history-icon">
+
+              <i class="fas fa-envelope-open-text"
+                 aria-hidden="true">
+              </i>
+
+            </div>
+
+
+            <!-- DETAILS -->
+            <div class="invitation-history-details">
+
+              <div class="invitation-history-title">
+
+                <h4>{{ invitation.tenantName }}</h4>
+
+                <span class="record-status-badge"
+                      [ngClass]="getInvitationDisplayStatusClass(invitation)">
+
+                  <span class="status-indicator"></span>
+
+                  {{ getInvitationDisplayStatus(invitation) }}
+
+                </span>
+
+              </div>
+
+
+              <!-- CONTACT -->
+              <div class="invitation-history-contact">
+
+                <span *ngIf="invitation.phoneNumber">
+
+                  <i class="fas fa-phone" aria-hidden="true"></i>
+
+                  {{ invitation.phoneNumber }}
+
+                </span>
+
+                <span *ngIf="invitation.email">
+
+                  <i class="fas fa-envelope" aria-hidden="true"></i>
+
+                  {{ invitation.email }}
+
+                </span>
+
+              </div>
+
+
+              <!-- DELIVERY -->
+              <div class="invitation-delivery-row">
+
+                <span class="invitation-delivery-label"
+                      [ngClass]="getInvitationDeliveryClass(invitation.deliveryStatus)">
+
+                  <i class="fas fa-paper-plane" aria-hidden="true"></i>
+
+                  {{ getInvitationDeliveryLabel(invitation.deliveryStatus) }}
+
+                </span>
+
+                <span class="invitation-reference">
+                  Invitation #{{ invitation.id }}
+                </span>
+
+              </div>
+
+
+              <!-- LINK VALIDITY -->
+              <div class="invitation-link-validity"
+                   [ngClass]="getInvitationExpiryClass(invitation)">
+
+                <div class="invitation-validity-icon">
+
+                  <i class="fas"
+                     [ngClass]="{
+                       'fa-check-circle': getInvitationLinkState(invitation) === 'ACTIVE',
+                       'fa-clock': getInvitationLinkState(invitation) === 'EXPIRING_SOON',
+                       'fa-exclamation-circle': getInvitationLinkState(invitation) === 'EXPIRED',
+                       'fa-user-check': getInvitationLinkState(invitation) === 'COMPLETED',
+                       'fa-ban': getInvitationLinkState(invitation) === 'REVOKED'
+                     }"
+                     aria-hidden="true">
+                  </i>
+
+                </div>
+
+                <div class="invitation-validity-content">
+
+                  <strong>
+                    {{ getInvitationExpiryLabel(invitation) }}
+                  </strong>
+
+                  <span *ngIf="
+                    getInvitationLinkState(invitation) === 'ACTIVE' ||
+                    getInvitationLinkState(invitation) === 'EXPIRING_SOON'
+                  ">
+                    Expires:
+                    {{ invitation.expiresAt | date:'medium' }}
+                  </span>
+
+                  <span *ngIf="
+                    getInvitationLinkState(invitation) === 'EXPIRED'
+                  ">
+                    This registration link can no longer be used.
+                  </span>
+
+                  <span *ngIf="
+                    getInvitationLinkState(invitation) === 'COMPLETED'
+                  ">
+                    The tenant has completed self-registration.
+                  </span>
+
+                  <span *ngIf="
+                    getInvitationLinkState(invitation) === 'REVOKED'
+                  ">
+                    This registration link has been cancelled.
+                  </span>
+
+                </div>
+
+              </div>
+
+
+              <!-- ACTIVE URL -->
+              <div class="invitation-url-panel"
+                   *ngIf="
+                     invitation.invitationUrl &&
+                     (
+                       getInvitationLinkState(invitation) === 'ACTIVE' ||
+                       getInvitationLinkState(invitation) === 'EXPIRING_SOON'
+                     )
+                   ">
+
+                <label>
+
+                  <i class="fas fa-link" aria-hidden="true"></i>
+                  Tenant registration URL
+
+                </label>
+
+                <div class="invitation-url-field">
+
+                  <input type="text"
+                         readonly
+                         [value]="invitation.invitationUrl"
+                         [attr.aria-label]="'Registration link for ' + invitation.tenantName">
+
+                  <button type="button"
+                          class="invitation-copy-button"
+                          (click)="copyInvitationLink(invitation)">
+
+                    <i class="fas fa-copy" aria-hidden="true"></i>
+                    Copy
+
+                  </button>
+
+                </div>
+
+              </div>
+
+
+              <!-- URL UNAVAILABLE -->
+              <div class="invitation-link-unavailable"
+                   *ngIf="
+                     invitation.status === 'PENDING' &&
+                     !invitation.invitationUrl &&
+                     (
+                       getInvitationLinkState(invitation) === 'ACTIVE' ||
+                       getInvitationLinkState(invitation) === 'EXPIRING_SOON'
+                     )
+                   ">
+
+                <i class="fas fa-exclamation-triangle"
+                   aria-hidden="true">
+                </i>
+
+                The registration URL is unavailable. The backend must
+                return the recoverable invitation link before it can
+                be copied or shared.
+
+              </div>
+
+            </div>
+
+
+            <!-- MANAGEMENT ACTIONS -->
+            <div class="invitation-history-actions">
+
+              <button type="button"
+                      class="invitation-share-button"
+                      *ngIf="canResendInvitation(invitation)"
+                      (click)="shareInvitationViaWhatsApp(invitation)">
+
+                <i class="fab fa-whatsapp" aria-hidden="true"></i>
+                Share link
+
+              </button>
+
+
+              <button type="button"
+                      class="invitation-resend-button"
+                      *ngIf="canResendInvitation(invitation)"
+                      (click)="resendTenantInvitation(invitation)"
+                      [disabled]="processingInvitationId !== null">
+
+                <i class="fas"
+                   [ngClass]="processingInvitationId === invitation.id
+                     ? 'fa-spinner fa-spin'
+                     : 'fa-paper-plane'"
+                   aria-hidden="true">
+                </i>
+
+                Resend
+
+              </button>
+
+
+              <button type="button"
+                      class="invitation-regenerate-button"
+                      *ngIf="canRegenerateInvitation(invitation)"
+                      (click)="regenerateTenantInvitation(invitation)"
+                      [disabled]="processingInvitationId !== null">
+
+                <i class="fas"
+                   [ngClass]="processingInvitationId === invitation.id
+                     ? 'fa-spinner fa-spin'
+                     : 'fa-sync-alt'"
+                   aria-hidden="true">
+                </i>
+
+                Regenerate link
+
+              </button>
+
+
+              <button type="button"
+                      class="invitation-revoke-button"
+                      *ngIf="
+                        invitation.status === 'PENDING' &&
+                        getInvitationLinkState(invitation) !== 'EXPIRED' &&
+                        getInvitationLinkState(invitation) !== 'COMPLETED' &&
+                        getInvitationLinkState(invitation) !== 'REVOKED'
+                      "
+                      (click)="revokeTenantInvitation(invitation.id)"
+                      [disabled]="processingInvitationId !== null">
+
+                <i class="fas"
+                   [ngClass]="processingInvitationId === invitation.id
+                     ? 'fa-spinner fa-spin'
+                     : 'fa-ban'"
+                   aria-hidden="true">
+                </i>
+
+                Revoke
+
+              </button>
+
+            </div>
+
+          </article>
+
+        </div>
+
+
+        <!-- SHOW MORE / SHOW LESS -->
+        <div class="invitation-history-toggle"
+             *ngIf="tenantInvitations.length > 1">
+
+          <button type="button"
+                  class="show-history-button"
+                  [attr.aria-expanded]="showAllInvitationHistory"
+                  (click)="showAllInvitationHistory = !showAllInvitationHistory">
+
+            <i class="fas"
+               [ngClass]="showAllInvitationHistory
+                 ? 'fa-chevron-up'
+                 : 'fa-chevron-down'"
+               aria-hidden="true">
+            </i>
+
+            {{ showAllInvitationHistory ? 'Show less' : 'Show more' }}
+
+            <span class="history-remaining-count"
+                  *ngIf="!showAllInvitationHistory">
+
+              {{ tenantInvitations.length - 1 }} more
+
+            </span>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </section>
+
+</div>

@@ -48,6 +48,7 @@ import { TenantCalendarComponent } from './tenant-calendar/tenant-calendar.compo
 import { TenantPortfolioActivityComponent } from './tenant-portfolio-activity/tenant-portfolio-activity.component';
 import { StaffInvitationComponent } from './staff-invitation/staff-invitation.component';
 import { TenantOnboardingComponent } from './tenant-onboarding/tenant-onboarding.component';
+import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tenant-onboarding-centre.component';
 
 @NgModule({
   declarations: [
@@ -92,7 +93,8 @@ import { TenantOnboardingComponent } from './tenant-onboarding/tenant-onboarding
     TenantCalendarComponent,
     TenantPortfolioActivityComponent,
     StaffInvitationComponent,
-    TenantOnboardingComponent
+    TenantOnboardingComponent,
+    TenantOnboardingCentreComponent
   
     
   

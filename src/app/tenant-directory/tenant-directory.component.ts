@@ -2338,7 +2338,9 @@ closePropertyMenu(): void {
   this.activePropertyMenuId = null;
 }
 
-
+openTenantOnboardingCentre(): void {
+  this.router.navigate(['/app/tenant/onboarding-centre']);
+}
 
   // =========================================================
   // CLEANUP

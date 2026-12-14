@@ -48,6 +48,7 @@ import { TenantPortfolioActivityComponent } from './tenant-portfolio-activity/te
 
 import { StaffInvitationComponent } from './staff-invitation/staff-invitation.component';
 import { TenantOnboardingComponent } from './tenant-onboarding/tenant-onboarding.component';
+import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tenant-onboarding-centre.component';
 
 const routes: Routes = [
 
@@ -72,6 +73,15 @@ const routes: Routes = [
   {
   path: 'tenant-onboarding',
   component: TenantOnboardingComponent
+},
+
+{
+  path: 'tenant/onboarding-centre',
+  component: TenantOnboardingCentreComponent,
+  canActivate: [AuthGuard],
+  data: {
+    roles: ['TENANT_AGENT', 'ADMIN']
+  }
 },
   // =====================================================
   // PUBLIC AUTHENTICATION ROUTES

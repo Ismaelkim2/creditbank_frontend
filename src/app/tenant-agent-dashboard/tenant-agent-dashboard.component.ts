@@ -1020,4 +1020,9 @@ formatCompactCurrency(value: number | null | undefined): string {
   return `KSh ${Math.round(amount).toLocaleString('en-KE')}`;
 }
 
+
+openTenantInvitation(): void {
+  this.router.navigate(['/app/tenant/onboarding-centre'])
+}
+
 }

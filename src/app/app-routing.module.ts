@@ -75,14 +75,6 @@ const routes: Routes = [
   component: TenantOnboardingComponent
 },
 
-{
-  path: 'tenant/onboarding-centre',
-  component: TenantOnboardingCentreComponent,
-  canActivate: [AuthGuard],
-  data: {
-    roles: ['TENANT_AGENT', 'ADMIN']
-  }
-},
   // =====================================================
   // PUBLIC AUTHENTICATION ROUTES
   // =====================================================
@@ -210,6 +202,18 @@ const routes: Routes = [
         }
       },
 
+      // =====================================================
+// TENANT ONBOARDING CENTRE
+// =====================================================
+{
+  path: 'tenant/onboarding-centre',
+  component: TenantOnboardingCentreComponent,
+  canActivate: [AuthGuard],
+  data: {
+    roles: ['TENANT_AGENT', 'ADMIN']
+  }
+},
+
       {
         path: 'tenant/register',
         component: TenantRegistrationComponent,
@@ -217,6 +221,8 @@ const routes: Routes = [
         data: {
           roles: ['TENANT_AGENT', 'ADMIN']
         }
+
+        
       },
 
       {

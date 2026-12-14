@@ -13,6 +13,7 @@ import {
 } from '../services/tenant-directory.service';
 import { TenantInvitationChannel, TenantInvitationRequest, TenantInvitationResponse, TenantOnboardingService } from '../services/tenant-onboarding.service';
 import { TenantResidentResponse } from '../services/tenant-resident-request.service';
+import { TenantCommunicationService, TenantEmailRequest } from '../services/tenant-communication.service';
 
 type DirectoryType = 'properties' | 'units' | 'tenants';
 
@@ -109,9 +110,25 @@ showManualShare = false;
 
 invitationClock = Date.now();
 
+// =====================================================
+// TENANT EMAIL COMPOSER
+// =====================================================
+
+showTenantEmailComposer = false;
+sendingTenantEmail = false;
+
+selectedEmailTenant: TenantResidentRecord | null = null;
+
+tenantEmailSubject = '';
+tenantEmailMessage = '';
+
+tenantEmailError = '';
+tenantEmailSuccess = '';
+
  constructor(
   private readonly directoryService: TenantDirectoryService,
   private readonly onboardingService: TenantOnboardingService,
+    private readonly communicationService: TenantCommunicationService,
   private readonly route: ActivatedRoute,
   private readonly router: Router
 ) {}
@@ -2340,6 +2357,146 @@ closePropertyMenu(): void {
 
 openTenantOnboardingCentre(): void {
   this.router.navigate(['/app/tenant/onboarding-centre']);
+}
+
+// =====================================================
+// OPEN TENANT EMAIL COMPOSER
+// =====================================================
+
+openTenantEmailComposer(
+  resident: TenantResidentRecord,
+  event?: MouseEvent
+): void {
+
+  event?.stopPropagation();
+
+  if (!resident || !resident.id) {
+    return;
+  }
+
+  if (!resident.email?.trim()) {
+    alert('This tenant does not have a registered email address.');
+    return;
+  }
+
+  this.selectedEmailTenant = resident;
+
+  this.tenantEmailSubject = 'Message from CrediCore Property Management';
+  this.tenantEmailMessage = '';
+
+  this.tenantEmailError = '';
+  this.tenantEmailSuccess = '';
+
+  this.showTenantEmailComposer = true;
+
+  this.closeTenantMenu();
+}
+
+
+// =====================================================
+// CLOSE TENANT EMAIL COMPOSER
+// =====================================================
+
+closeTenantEmailComposer(): void {
+
+  if (this.sendingTenantEmail) {
+    return;
+  }
+
+  this.showTenantEmailComposer = false;
+
+  this.selectedEmailTenant = null;
+
+  this.tenantEmailSubject = '';
+  this.tenantEmailMessage = '';
+
+  this.tenantEmailError = '';
+  this.tenantEmailSuccess = '';
+}
+
+
+// =====================================================
+// SEND TENANT EMAIL
+// =====================================================
+
+sendTenantEmail(): void {
+
+  const tenant = this.selectedEmailTenant;
+
+  if (!tenant || !tenant.id) {
+    this.tenantEmailError = 'Please select a valid tenant.';
+    return;
+  }
+
+  if (!tenant.email?.trim()) {
+    this.tenantEmailError = 'This tenant does not have a valid email address.';
+    return;
+  }
+
+  const subject = this.tenantEmailSubject.trim();
+  const message = this.tenantEmailMessage.trim();
+
+  if (!subject) {
+    this.tenantEmailError = 'Please enter an email subject.';
+    return;
+  }
+
+  if (!message) {
+    this.tenantEmailError = 'Please enter your message.';
+    return;
+  }
+
+  if (this.sendingTenantEmail) {
+    return;
+  }
+
+  const request: TenantEmailRequest = {
+    subject,
+    message
+  };
+
+  this.sendingTenantEmail = true;
+  this.tenantEmailError = '';
+  this.tenantEmailSuccess = '';
+
+  this.communicationService
+    .sendTenantEmail(tenant.id, request)
+    .pipe(takeUntil(this.destroy$))
+    .subscribe({
+
+      next: (response) => {
+
+        this.sendingTenantEmail = false;
+
+        this.tenantEmailSuccess =
+          response?.message || 'Email submitted successfully.';
+
+        // Close composer after a short success display.
+        // The user can also close it manually.
+        this.tenantEmailMessage = '';
+
+        console.log(
+          'Tenant email response:',
+          response
+        );
+      },
+
+      error: (error: HttpErrorResponse) => {
+
+        this.sendingTenantEmail = false;
+
+        this.tenantEmailError =
+          error?.error?.message ||
+          error?.error?.error ||
+          'The email could not be sent. Please try again.';
+
+        console.error(
+          'Tenant email sending failed:',
+          error
+        );
+      }
+
+    });
 }
 
   // =========================================================

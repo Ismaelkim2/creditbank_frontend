@@ -1814,7 +1814,7 @@
 
     <div>
       <span class="section-eyebrow">RESIDENT MANAGEMENT</span>
-      <h2>Registered tenant directory</h2>
+      <h2>Registered tenants Listing</h2>
     </div>
 
     <div class="tenant-record-header-actions">
@@ -1830,7 +1830,7 @@
               class="directory-btn directory-btn-primary"
               (click)="openTenantOnboardingCentre()">
         <i class="fas fa-paper-plane"></i>
-        Invite tenant -Self Onboarding
+        Tenant Self Onboarding
       </button>
 
     </div>
@@ -2049,9 +2049,9 @@
             <div>
               <h3>{{ resident.fullName }}</h3>
 
-              <span class="tenant-reference">
+              <!-- <span class="tenant-reference">
                 Tenant ID #{{ resident.id }}
-              </span>
+              </span> -->
             </div>
 
 
@@ -2129,11 +2129,7 @@
 
                 </button>
 
-
-                <div class="tenant-menu-divider"></div>
-
-
-                <!-- NO ACTIVE LEASE -->
+            <!-- NO ACTIVE LEASE -->
                 <ng-template #cardNoActiveLease>
 
                   <button type="button"
@@ -2150,25 +2146,8 @@
 
                 </ng-template>
 
-
-                <!-- RENT AND PAYMENTS -->
-                <button type="button"
-                        class="tenant-menu-item"
-                        (click)="runTenantMenuAction('payments', resident)">
-
-                  <span class="tenant-menu-icon menu-icon-green">
-                    <i class="fas fa-money-bill-wave"></i>
-                  </span>
-
-                  <span>Rent and payments</span>
-
-                </button>
-
-
                 <div class="tenant-menu-divider"></div>
 
-
-<!-- EMAIL TENANT -->
 <!-- EMAIL TENANT -->
 <button
   *ngIf="resident.email"
@@ -2180,7 +2159,7 @@
     <i class="fas fa-envelope"></i>
   </span>
 
-  <span>{{ resident.fullName }} </span>
+  <span> Connect with {{ resident.fullName }} </span>
 
 </button>
 
@@ -2201,24 +2180,36 @@
 
 
           <!-- TENANT STATUS -->
-          <div class="tenant-status-row">
 
-            <span class="record-status-badge"
-                  [ngClass]="statusClass(resident.status)">
+<!-- TENANT STATUS -->
+<div class="tenant-status-row">
 
-              <span class="status-indicator"></span>
-              {{ prettyLabel(resident.status) }}
+  <span class="record-status-badge"
+        [ngClass]="statusClass(resident.status)">
 
-            </span>
+    <i class="fa-solid"
+       [ngClass]="{
+         'fa-circle-check': resident.status?.toUpperCase() === 'APPROVED',
+         'fa-circle-xmark': resident.status?.toUpperCase() === 'REJECTED',
+         'fa-clock': resident.status?.toUpperCase() === 'PENDING',
+         'fa-circle-info': !['APPROVED', 'REJECTED', 'PENDING'].includes(resident.status?.toUpperCase())
+       }">
+    </i>
 
-            <span class="tenant-registration-label"
-                  *ngIf="resident.registrationStatus">
+    {{ prettyLabel(resident.status) }}
 
-              {{ prettyLabel(resident.registrationStatus) }}
+  </span>
 
-            </span>
+  <span class="tenant-registration-label"
+        *ngIf="resident.registrationStatus">
 
-          </div>
+    <i class="fa-solid fa-clipboard-check"></i>
+    {{ prettyLabel(resident.registrationStatus) }}
+
+  </span>
+
+</div>
+
 
         </div>
 
@@ -2470,6 +2461,22 @@
             : 'View profile' }}
 
         </button>
+
+
+        <!-- EMAIL TENANT -->
+<button
+  *ngIf="resident.email"
+  type="button"
+  class="record-action-primary"
+  (click)="openTenantEmailComposer(resident); $event.stopPropagation()">
+
+  <span class="tenant-menu-icon menu-icon-blue">
+    <i class="fa-solid fa-comment"></i>
+  </span>
+
+  <span> Connect with {{ resident.fullName }} </span>
+
+</button>
 
 
         <button type="button"
@@ -2782,19 +2789,6 @@
                       </span>
 
                       <span>Browse available units</span>
-
-                    </button>
-
-
-                    <button type="button"
-                            class="tenant-menu-item"
-                            (click)="runTenantMenuAction('payments', resident)">
-
-                      <span class="tenant-menu-icon menu-icon-green">
-                        <i class="fas fa-money-bill-wave"></i>
-                      </span>
-
-                      <span>Rent and payments</span>
 
                     </button>
 

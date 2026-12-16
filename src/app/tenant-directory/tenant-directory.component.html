@@ -2180,19 +2180,21 @@
 
 
 
-
 <!-- TENANT STATUS -->
 <div class="tenant-status-row">
 
   <span class="record-status-badge"
-        [ngClass]="statusClass(resident.status)">
+        [class.tenant-approved]="(resident.status || '').trim().toUpperCase() === 'APPROVED'"
+        [class.tenant-rejected]="(resident.status || '').trim().toUpperCase() === 'REJECTED'"
+        [class.tenant-pending]="(resident.status || '').trim().toUpperCase() === 'PENDING'"
+        [class.tenant-other]="!['APPROVED', 'REJECTED', 'PENDING'].includes((resident.status || '').trim().toUpperCase())">
 
     <i class="fa-solid"
        [ngClass]="{
-         'fa-circle-check': ['APPROVED', 'ACTIVE', 'OCCUPIED', 'CURRENT', 'AVAILABLE'].includes((resident.status || '').trim().toUpperCase()),
-         'fa-circle-xmark': ['REJECTED', 'SUSPENDED', 'CLOSED', 'TERMINATED', 'DELINQUENT'].includes((resident.status || '').trim().toUpperCase()),
-         'fa-clock': ['PENDING'].includes((resident.status || '').trim().toUpperCase()),
-         'fa-circle-info': ['VACANT', 'INACTIVE', 'UNDER_MAINTENANCE'].includes((resident.status || '').trim().toUpperCase())
+         'fa-circle-check': (resident.status || '').trim().toUpperCase() === 'APPROVED',
+         'fa-circle-xmark': (resident.status || '').trim().toUpperCase() === 'REJECTED',
+         'fa-clock': (resident.status || '').trim().toUpperCase() === 'PENDING',
+         'fa-circle-info': !['APPROVED', 'REJECTED', 'PENDING'].includes((resident.status || '').trim().toUpperCase())
        }">
     </i>
 
@@ -2202,14 +2204,11 @@
 
   <span class="tenant-registration-label"
         *ngIf="resident.registrationStatus">
-
     <i class="fa-solid fa-clipboard-check"></i>
     {{ prettyLabel(resident.registrationStatus) }}
-
   </span>
 
 </div>
-
 
 
 
@@ -2447,79 +2446,101 @@
       </div>
 
 
-      <!-- =============================================
-           TENANT CARD QUICK ACTIONS
-      ============================================== -->
-      <div class="tenant-card-actions">
 
-        <button type="button"
-                class="record-action-primary"
-                (click)="toggleDetails(resident.id)">
+<!-- =============================================
+     CREDICORE | PREMIUM TENANT QUICK ACTIONS
+============================================== -->
+<div class="tenant-card-actions">
 
-          <i class="fas fa-eye"></i>
+  <!-- PRIMARY ACTIONS -->
+  <div class="tenant-primary-actions">
 
-          {{ isExpanded(resident.id)
-            ? 'Hide details'
-            : 'View profile' }}
+    <!-- VIEW PROFILE -->
+    <button type="button"
+            class="tenant-action-btn tenant-view-btn"
+            (click)="toggleDetails(resident.id)">
 
-        </button>
+      <i class="fa-solid"
+         [ngClass]="isExpanded(resident.id)
+           ? 'fa-eye-slash'
+           : 'fa-eye'">
+      </i>
 
+      <span>
+        {{ isExpanded(resident.id)
+          ? 'Hide details'
+          : 'View profile' }}
+      </span>
 
-        <!-- EMAIL TENANT -->
-<button
-  *ngIf="resident.email"
-  type="button"
-  class="record-action-primary"
-  (click)="openTenantEmailComposer(resident); $event.stopPropagation()">
+      <i class="fa-solid fa-arrow-up-right-from-square action-arrow"></i>
 
-  <span class="tenant-menu-icon menu-icon-blue">
-    <i class="fa-solid fa-comment"></i>
-  </span>
+    </button>
 
-  <span> Connect </span>
+    <!-- CONNECT -->
+    <button *ngIf="resident.email"
+            type="button"
+            class="tenant-action-btn tenant-connect-btn"
+            (click)="openTenantEmailComposer(resident); $event.stopPropagation()">
 
-</button>
+      <span class="tenant-connect-icon">
+        <i class="fa-solid fa-comment-dots"></i>
+      </span>
 
+      <span>Connect</span>
 
-        <button type="button"
-                class="record-action-secondary"
-                (click)="runRecordAction('edit', resident.id)">
+    </button>
 
-          <i class="fas fa-pen"></i>
-          Edit tenant
+  </div>
 
-        </button>
+  <!-- SECONDARY ACTIONS -->
+  <div class="tenant-secondary-actions">
 
+    <!-- EDIT TENANT -->
+    <button type="button"
+            class="tenant-secondary-btn tenant-edit-btn"
+            (click)="runRecordAction('edit', resident.id)">
 
-        <button type="button"
-                class="record-action-icon"
-                (click)="runTenantMenuAction(
-                  hasActiveTenantLease(resident) ? 'lease' : 'units',
-                  resident
-                )"
-                [attr.aria-label]="hasActiveTenantLease(resident)
-                  ? 'Manage active lease'
-                  : 'Browse available units'">
+      <i class="fa-solid fa-pen-to-square"></i>
+      <span>Edit tenant</span>
 
-          <i class="fas"
-             [ngClass]="hasActiveTenantLease(resident)
-               ? 'fa-file-contract'
-               : 'fa-door-open'">
-          </i>
+    </button>
 
-        </button>
+    <!-- LEASE / AVAILABLE UNITS -->
+    <button type="button"
+            class="tenant-icon-action tenant-lease-btn"
+            (click)="runTenantMenuAction(
+              hasActiveTenantLease(resident) ? 'lease' : 'units',
+              resident
+            )"
+            [attr.aria-label]="hasActiveTenantLease(resident)
+              ? 'Manage active lease'
+              : 'Browse available units'"
+            [title]="hasActiveTenantLease(resident)
+              ? 'Manage active lease'
+              : 'Browse available units'">
 
+      <i class="fa-solid"
+         [ngClass]="hasActiveTenantLease(resident)
+           ? 'fa-file-contract'
+           : 'fa-door-open'">
+      </i>
 
-        <button type="button"
-                class="record-action-icon"
-                (click)="runTenantMenuAction('payments', resident)"
-                aria-label="Open rent and payments">
+    </button>
 
-          <i class="fas fa-wallet"></i>
+    <!-- PAYMENTS -->
+    <button type="button"
+            class="tenant-icon-action tenant-payment-btn"
+            (click)="runTenantMenuAction('payments', resident)"
+            aria-label="Open rent and payments"
+            title="Rent and payments">
 
-        </button>
+      <i class="fa-solid fa-wallet"></i>
 
-      </div>
+    </button>
+
+  </div>
+
+</div>
 
     </article>
 

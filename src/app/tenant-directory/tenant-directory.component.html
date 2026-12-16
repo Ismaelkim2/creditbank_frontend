@@ -2179,7 +2179,7 @@
           </div>
 
 
-          <!-- TENANT STATUS -->
+
 
 <!-- TENANT STATUS -->
 <div class="tenant-status-row">
@@ -2189,10 +2189,11 @@
 
     <i class="fa-solid"
        [ngClass]="{
-         'fa-circle-check': resident.status?.toUpperCase() === 'APPROVED',
-         'fa-circle-xmark': resident.status?.toUpperCase() === 'REJECTED',
-         'fa-clock': resident.status?.toUpperCase() === 'PENDING',
-         'fa-circle-info': !['APPROVED', 'REJECTED', 'PENDING'].includes((resident.status || '').toUpperCase())       }">
+         'fa-circle-check': ['APPROVED', 'ACTIVE', 'OCCUPIED', 'CURRENT', 'AVAILABLE'].includes((resident.status || '').trim().toUpperCase()),
+         'fa-circle-xmark': ['REJECTED', 'SUSPENDED', 'CLOSED', 'TERMINATED', 'DELINQUENT'].includes((resident.status || '').trim().toUpperCase()),
+         'fa-clock': ['PENDING'].includes((resident.status || '').trim().toUpperCase()),
+         'fa-circle-info': ['VACANT', 'INACTIVE', 'UNDER_MAINTENANCE'].includes((resident.status || '').trim().toUpperCase())
+       }">
     </i>
 
     {{ prettyLabel(resident.status) }}
@@ -2208,6 +2209,8 @@
   </span>
 
 </div>
+
+
 
 
         </div>
@@ -2473,7 +2476,7 @@
     <i class="fa-solid fa-comment"></i>
   </span>
 
-  <span> Connect with {{ resident.fullName }} </span>
+  <span> Connect </span>
 
 </button>
 

@@ -889,36 +889,48 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
     });
 }
 
-  // =========================================================
-  // STATUS DISPLAY
-  // =========================================================
 
-  statusClass(status: string | null | undefined): string {
-    const normalized = (status ?? '').toUpperCase();
+// =========================================================
+// STATUS DISPLAY
+// =========================================================
 
-    if (
-      ['ACTIVE', 'OCCUPIED', 'APPROVED', 'CURRENT', 'AVAILABLE']
-        .includes(normalized)
-    ) {
-      return 'status-positive';
-    }
+statusClass(status: string | null | undefined): string {
+  const normalized = (status ?? '').trim().toUpperCase();
 
-    if (
-      ['VACANT', 'PENDING', 'INACTIVE', 'UNDER_MAINTENANCE']
-        .includes(normalized)
-    ) {
-      return 'status-warning';
-    }
-
-    if (
-      ['SUSPENDED', 'CLOSED', 'TERMINATED', 'DELINQUENT']
-        .includes(normalized)
-    ) {
-      return 'status-negative';
-    }
-
-    return 'status-neutral';
+  if (
+    ['ACTIVE', 'OCCUPIED', 'APPROVED', 'CURRENT', 'AVAILABLE']
+      .includes(normalized)
+  ) {
+    return normalized === 'APPROVED'
+      ? 'status-approved'
+      : 'status-positive';
   }
+
+  if (normalized === 'REJECTED') {
+    return 'status-rejected';
+  }
+
+  if (normalized === 'PENDING') {
+    return 'status-pending';
+  }
+
+  if (
+    ['VACANT', 'INACTIVE', 'UNDER_MAINTENANCE']
+      .includes(normalized)
+  ) {
+    return 'status-warning';
+  }
+
+  if (
+    ['SUSPENDED', 'CLOSED', 'TERMINATED', 'DELINQUENT']
+      .includes(normalized)
+  ) {
+    return 'status-negative';
+  }
+
+  return 'status-neutral';
+}
+
 
   prettyLabel(value: string | null | undefined): string {
     return (value || 'Unknown')

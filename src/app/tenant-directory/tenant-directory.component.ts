@@ -894,35 +894,32 @@ this.directoryService.getUnitsAcrossProperties(this.properties)
 // STATUS DISPLAY
 // =========================================================
 
+
+// =========================================================
+// STATUS DISPLAY
+// =========================================================
+
 statusClass(status: string | null | undefined): string {
+
   const normalized = (status ?? '').trim().toUpperCase();
 
   if (
-    ['ACTIVE', 'OCCUPIED', 'APPROVED', 'CURRENT', 'AVAILABLE']
+    ['ACTIVE', 'OCCUPIED', 'CURRENT', 'AVAILABLE', 'APPROVED']
       .includes(normalized)
   ) {
-    return normalized === 'APPROVED'
-      ? 'status-approved'
-      : 'status-positive';
-  }
-
-  if (normalized === 'REJECTED') {
-    return 'status-rejected';
-  }
-
-  if (normalized === 'PENDING') {
-    return 'status-pending';
+    return 'status-positive';
   }
 
   if (
-    ['VACANT', 'INACTIVE', 'UNDER_MAINTENANCE']
+    ['PENDING', 'VACANT', 'UNDER_MAINTENANCE']
       .includes(normalized)
   ) {
     return 'status-warning';
   }
 
   if (
-    ['SUSPENDED', 'CLOSED', 'TERMINATED', 'DELINQUENT']
+    ['INACTIVE', 'REJECTED', 'DECLINED', 'SUSPENDED',
+     'CLOSED', 'TERMINATED', 'DELINQUENT']
       .includes(normalized)
   ) {
     return 'status-negative';
@@ -930,6 +927,7 @@ statusClass(status: string | null | undefined): string {
 
   return 'status-neutral';
 }
+
 
 
   prettyLabel(value: string | null | undefined): string {

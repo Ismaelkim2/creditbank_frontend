@@ -2180,21 +2180,22 @@
 
 
 
-<!-- TENANT STATUS -->
+
+<!-- ==========================================
+     CREDICORE | PREMIUM TENANT STATUS
+=========================================== -->
 <div class="tenant-status-row">
 
+  <!-- TENANT ACTIVITY STATUS -->
   <span class="record-status-badge"
-        [class.tenant-approved]="(resident.status || '').trim().toUpperCase() === 'APPROVED'"
-        [class.tenant-rejected]="(resident.status || '').trim().toUpperCase() === 'REJECTED'"
-        [class.tenant-pending]="(resident.status || '').trim().toUpperCase() === 'PENDING'"
-        [class.tenant-other]="!['APPROVED', 'REJECTED', 'PENDING'].includes((resident.status || '').trim().toUpperCase())">
+        [ngClass]="statusClass(resident.status)">
 
     <i class="fa-solid"
        [ngClass]="{
-         'fa-circle-check': (resident.status || '').trim().toUpperCase() === 'APPROVED',
-         'fa-circle-xmark': (resident.status || '').trim().toUpperCase() === 'REJECTED',
+         'fa-circle-check': ['ACTIVE', 'OCCUPIED', 'CURRENT', 'AVAILABLE'].includes((resident.status || '').trim().toUpperCase()),
+         'fa-circle-xmark': ['INACTIVE', 'SUSPENDED', 'CLOSED', 'TERMINATED'].includes((resident.status || '').trim().toUpperCase()),
          'fa-clock': (resident.status || '').trim().toUpperCase() === 'PENDING',
-         'fa-circle-info': !['APPROVED', 'REJECTED', 'PENDING'].includes((resident.status || '').trim().toUpperCase())
+         'fa-circle-info': !['ACTIVE', 'OCCUPIED', 'CURRENT', 'AVAILABLE', 'INACTIVE', 'SUSPENDED', 'CLOSED', 'TERMINATED', 'PENDING'].includes((resident.status || '').trim().toUpperCase())
        }">
     </i>
 
@@ -2202,10 +2203,27 @@
 
   </span>
 
-  <span class="tenant-registration-label"
-        *ngIf="resident.registrationStatus">
-    <i class="fa-solid fa-clipboard-check"></i>
+  <!-- REGISTRATION / APPROVAL STATUS -->
+  <span *ngIf="resident.registrationStatus"
+        class="record-status-badge"
+        [ngClass]="{
+          'registration-approved': ['APPROVED', 'ACTIVE'].includes((resident.registrationStatus || '').trim().toUpperCase()),
+          'registration-rejected': ['REJECTED', 'DECLINED'].includes((resident.registrationStatus || '').trim().toUpperCase()),
+          'registration-pending': ['PENDING', 'UNDER_REVIEW'].includes((resident.registrationStatus || '').trim().toUpperCase()),
+          'registration-other': !['APPROVED', 'ACTIVE', 'REJECTED', 'DECLINED', 'PENDING', 'UNDER_REVIEW'].includes((resident.registrationStatus || '').trim().toUpperCase())
+        }">
+
+    <i class="fa-solid"
+       [ngClass]="{
+         'fa-circle-check': ['APPROVED', 'ACTIVE'].includes((resident.registrationStatus || '').trim().toUpperCase()),
+         'fa-circle-xmark': ['REJECTED', 'DECLINED'].includes((resident.registrationStatus || '').trim().toUpperCase()),
+         'fa-clock': ['PENDING', 'UNDER_REVIEW'].includes((resident.registrationStatus || '').trim().toUpperCase()),
+         'fa-circle-info': !['APPROVED', 'ACTIVE', 'REJECTED', 'DECLINED', 'PENDING', 'UNDER_REVIEW'].includes((resident.registrationStatus || '').trim().toUpperCase())
+       }">
+    </i>
+
     {{ prettyLabel(resident.registrationStatus) }}
+
   </span>
 
 </div>

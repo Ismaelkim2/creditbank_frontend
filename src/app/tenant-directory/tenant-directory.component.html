@@ -124,147 +124,6 @@
         </div>
 
 
-        <div class="property-portfolio-grid">
-
-          <!-- UNIT INVENTORY -->
-          <article class="portfolio-insight-card">
-
-            <div class="portfolio-card-heading">
-              <span class="portfolio-icon portfolio-icon-blue">
-                <i class="fas fa-building"></i>
-              </span>
-
-              <div>
-                <h3>Portfolio inventory</h3>
-                <p>Units across your properties</p>
-              </div>
-            </div>
-
-            <div class="portfolio-big-number">
-              {{ units.length | number }}
-              <span>Total units</span>
-            </div>
-
-            <div class="portfolio-split">
-              <div>
-                <span class="split-dot split-green"></span>
-                <strong>{{ getOccupiedUnitCount() }}</strong>
-                <small>Occupied</small>
-              </div>
-
-              <div>
-                <span class="split-dot split-amber"></span>
-                <strong>{{ units.length - getOccupiedUnitCount() }}</strong>
-                <small>Not occupied</small>
-              </div>
-            </div>
-
-            <div class="portfolio-progress">
-              <span [style.width.%]="
-                units.length
-                  ? (getOccupiedUnitCount() / units.length) * 100
-                  : 0
-              "></span>
-            </div>
-
-            <div class="portfolio-progress-label">
-              <span>Portfolio occupancy</span>
-              <strong>
-                {{
-                  units.length
-                    ? ((getOccupiedUnitCount() / units.length) * 100 | number:'1.0-0')
-                    : 0
-                }}%
-              </strong>
-            </div>
-
-          </article>
-
-
-          <!-- PROPERTY CATEGORIES -->
-          <article class="portfolio-insight-card">
-
-            <div class="portfolio-card-heading">
-              <span class="portfolio-icon portfolio-icon-purple">
-                <i class="fas fa-city"></i>
-              </span>
-
-              <div>
-                <h3>Property categories</h3>
-                <p>Distribution by property type</p>
-              </div>
-            </div>
-
-            <div *ngIf="propertyTypeAnalytics.length; else noPropertyTypes"
-                 class="analytics-list">
-
-              <div class="analytics-row"
-                   *ngFor="let item of propertyTypeAnalytics">
-
-                <div class="analytics-row-top">
-                  <span>{{ item.label }}</span>
-                  <strong>{{ item.count }}</strong>
-                </div>
-
-                <div class="analytics-track">
-                  <span [style.width.%]="item.percent"></span>
-                </div>
-
-              </div>
-            </div>
-
-            <ng-template #noPropertyTypes>
-              <div class="analytics-empty">
-                <i class="fas fa-chart-bar"></i>
-                <span>No property category data available.</span>
-              </div>
-            </ng-template>
-
-          </article>
-
-
-          <!-- GEOGRAPHICAL DISTRIBUTION -->
-          <article class="portfolio-insight-card">
-
-            <div class="portfolio-card-heading">
-              <span class="portfolio-icon portfolio-icon-teal">
-                <i class="fas fa-map-marked-alt"></i>
-              </span>
-
-              <div>
-                <h3>Geographical distribution</h3>
-                <p>Properties by county</p>
-              </div>
-            </div>
-
-            <div *ngIf="countyAnalytics.length; else noCountyData"
-                 class="analytics-list">
-
-              <div class="analytics-row"
-                   *ngFor="let item of countyAnalytics">
-
-                <div class="analytics-row-top">
-                  <span>{{ item.label }}</span>
-                  <strong>{{ item.count }}</strong>
-                </div>
-
-                <div class="analytics-track analytics-track-teal">
-                  <span [style.width.%]="item.percent"></span>
-                </div>
-
-              </div>
-            </div>
-
-            <ng-template #noCountyData>
-              <div class="analytics-empty">
-                <i class="fas fa-map"></i>
-                <span>No geographical data available.</span>
-              </div>
-            </ng-template>
-
-          </article>
-
-        </div>
       </div>
 
 
@@ -278,12 +137,22 @@
   <div class="record-panel-heading">
     <div class="record-heading-content">
       <span class="section-eyebrow">PROPERTY MANAGEMENT</span>
-      <h2>Registered properties</h2>
+      <h2>Registered properties</h2>         <div class="portfolio-big-number">
+              {{ units.length | number }}
+              <span>Total units</span>
+            </div>
       <p>Manage buildings, locations, unit inventory and occupancy.</p>
     </div>
 
+          <button type="button"
+                  class="directory-btn directory-btn-outline"
+                  (click)="openRoute('/app/tenant/units/directory')">
+            <i class="fas fa-door-open"></i>
+            View units
+          </button>
+
     <button type="button"
-            class="directory-btn directory-btn-primary"
+            class="directory-btn directory-btn-primary ms-1"
             (click)="openRoute('/app/tenant/properties/register')">
       <i class="fas fa-plus"></i>
       <span>Register property</span>

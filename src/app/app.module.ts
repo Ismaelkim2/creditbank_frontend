@@ -53,6 +53,8 @@ import { HomeComponent } from '../../credit-management/public-website/home/home.
 import { ProductsComponent } from '../../credit-management/public-website/products/products.component';
 import { FeaturesComponent } from '../../credit-management/public-website/features/features.component';
 import { PricingComponent } from '../../credit-management/public-website/pricing/pricing.component';
+import { AboutComponent } from '../../credit-management/public-website/about/about.component';
+import { ContactComponent } from '../../credit-management/public-website/contact/contact.component';
 
 @NgModule({
   declarations: [
@@ -102,7 +104,9 @@ import { PricingComponent } from '../../credit-management/public-website/pricing
     HomeComponent,
     ProductsComponent,
     FeaturesComponent,
-    PricingComponent
+    PricingComponent,
+    AboutComponent,
+    ContactComponent
   
     
   

@@ -54,6 +54,8 @@ import { HomeComponent } from '../../credit-management/public-website/home/home.
 import { ProductsComponent } from '../../credit-management/public-website/products/products.component';
 import { FeaturesComponent } from '../../credit-management/public-website/features/features.component';
 import { PricingComponent } from '../../credit-management/public-website/pricing/pricing.component';
+import { AboutComponent } from '../../credit-management/public-website/about/about.component';
+import { ContactComponent } from '../../credit-management/public-website/contact/contact.component';
 
 const routes: Routes = [
 
@@ -89,6 +91,15 @@ const routes: Routes = [
   {
   path: 'pricing',
   component: PricingComponent
+},
+
+{
+  path: 'about',
+  component: AboutComponent
+},
+{
+  path: 'contact',
+  component: ContactComponent
 },
 
   // =====================================================

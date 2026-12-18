@@ -25,7 +25,6 @@ import { StaffComponent } from './staff/staff.component';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 import { ApplicantDashboardComponent } from './applicant-dashboard/applicant-dashboard.component';
 import { AuthLayoutComponent } from './auth-layout/auth-layout.component';
-
 import { AuthGuard } from './services/auth-guard.service';
 import { AdminGuard } from './services/services/AdminGuard.services';
 import { DataManagerGuard } from './services/services/DataManagerGuard.service';
@@ -50,30 +49,38 @@ import { StaffInvitationComponent } from './staff-invitation/staff-invitation.co
 import { TenantOnboardingComponent } from './tenant-onboarding/tenant-onboarding.component';
 import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tenant-onboarding-centre.component';
 
+// PUBLIC WEBSITE
+import { HomeComponent } from '../../credit-management/public-website/home/home.component';
+
 const routes: Routes = [
 
   // =====================================================
-  // ROOT
+  // PUBLIC CREDICORE WEBSITE
+  // ROOT: https://credicore.onrender.com/
   // =====================================================
   {
     path: '',
-    redirectTo: 'login',
+    component: HomeComponent,
     pathMatch: 'full'
   },
 
   // =====================================================
   // PUBLIC STAFF INVITATION
-  // IMPORTANT: Keep outside AuthLayoutComponent and AuthGuard.
+  // Keep outside AuthLayoutComponent and AuthGuard.
   // =====================================================
   {
     path: 'staff-invitation',
     component: StaffInvitationComponent
   },
 
+  // =====================================================
+  // PUBLIC TENANT ONBOARDING
+  // Keep outside AuthGuard.
+  // =====================================================
   {
-  path: 'tenant-onboarding',
-  component: TenantOnboardingComponent
-},
+    path: 'tenant-onboarding',
+    component: TenantOnboardingComponent
+  },
 
   // =====================================================
   // PUBLIC AUTHENTICATION ROUTES
@@ -137,13 +144,11 @@ const routes: Routes = [
         data: {
           roles: ['TENANT_AGENT']
         }
-        
       },
 
       // =====================================================
       // TENANT / PROPERTY DIRECTORY ROUTES
       // =====================================================
-
       {
         path: 'tenant/properties',
         component: TenantDirectoryComponent,
@@ -203,16 +208,16 @@ const routes: Routes = [
       },
 
       // =====================================================
-// TENANT ONBOARDING CENTRE
-// =====================================================
-{
-  path: 'tenant/onboarding-centre',
-  component: TenantOnboardingCentreComponent,
-  canActivate: [AuthGuard],
-  data: {
-    roles: ['TENANT_AGENT', 'ADMIN']
-  }
-},
+      // TENANT ONBOARDING CENTRE
+      // =====================================================
+      {
+        path: 'tenant/onboarding-centre',
+        component: TenantOnboardingCentreComponent,
+        canActivate: [AuthGuard],
+        data: {
+          roles: ['TENANT_AGENT', 'ADMIN']
+        }
+      },
 
       {
         path: 'tenant/register',
@@ -221,8 +226,6 @@ const routes: Routes = [
         data: {
           roles: ['TENANT_AGENT', 'ADMIN']
         }
-
-        
       },
 
       {

@@ -49,6 +49,7 @@ import { TenantPortfolioActivityComponent } from './tenant-portfolio-activity/te
 import { StaffInvitationComponent } from './staff-invitation/staff-invitation.component';
 import { TenantOnboardingComponent } from './tenant-onboarding/tenant-onboarding.component';
 import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tenant-onboarding-centre.component';
+import { HomeComponent } from '../../credit-management/public-website/home/home.component';
 
 @NgModule({
   declarations: [
@@ -94,7 +95,8 @@ import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tena
     TenantPortfolioActivityComponent,
     StaffInvitationComponent,
     TenantOnboardingComponent,
-    TenantOnboardingCentreComponent
+    TenantOnboardingCentreComponent,
+    HomeComponent
   
     
   

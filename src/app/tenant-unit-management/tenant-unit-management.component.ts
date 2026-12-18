@@ -87,56 +87,58 @@ ngOnInit(): void {
 
   this.loadProperties();
 }
-  // ---------------------------------------------------------
-  // FORM INITIALIZATION
-  // ---------------------------------------------------------
+  
 
-  private buildForm(): void {
+private buildForm(): void {
+  this.unitForm = this.fb.group({
 
-    this.unitForm = this.fb.group({
+    propertyId: [
+      this.selectedPropertyId ?? '',
+      Validators.required
+    ],
 
-      unitNumber: [
-        '',
-        [
-          Validators.required,
-          Validators.maxLength(40),
-          Validators.pattern(/.*\S.*/)
-        ]
-      ],
-
-      floor: [
-        '',
-        [Validators.maxLength(100)]
-      ],
-
-      unitType: [
-        '',
-        [Validators.maxLength(100)]
-      ],
-
-      monthlyRent: [
-        null,
-        [
-          Validators.required,
-          Validators.min(0.01)
-        ]
-      ],
-
-      depositAmount: [
-        0,
-        [
-          Validators.required,
-          Validators.min(0)
-        ]
-      ],
-
-      description: [
-        '',
-        [Validators.maxLength(5000)]
+    unitNumber: [
+      '',
+      [
+        Validators.required,
+        Validators.maxLength(40),
+        Validators.pattern(/.*\S.*/)
       ]
+    ],
 
-    });
-  }
+    floor: [
+      '',
+      [Validators.maxLength(100)]
+    ],
+
+    unitType: [
+      '',
+      [Validators.maxLength(100)]
+    ],
+
+    monthlyRent: [
+      null,
+      [
+        Validators.required,
+        Validators.min(0.01)
+      ]
+    ],
+
+    depositAmount: [
+      0,
+      [
+        Validators.required,
+        Validators.min(0)
+      ]
+    ],
+
+    description: [
+      '',
+      [Validators.maxLength(5000)]
+    ]
+
+  });
+}
 
   resetForm(): void {
 
@@ -693,9 +695,7 @@ if (this.pendingEditUnitId !== null) {
     this.unitForm.markAsUntouched();
   }
 
-  // ---------------------------------------------------------
-  // EDIT UNIT
-  // ---------------------------------------------------------
+
 startEdit(unit: TenantUnitResponse): void {
 
   if (!unit) {
@@ -708,25 +708,18 @@ startEdit(unit: TenantUnitResponse): void {
   this.successMessage = '';
   this.unitImageError = '';
 
-  // Clear any previously selected replacement photograph.
   this.removeUnitImage();
 
-  // Preserve the existing photograph.
   this.currentUnitImageUrl = unit.imageUrl ?? null;
 
-  // Populate all editable fields.
   this.unitForm.patchValue({
 
+    propertyId: this.selectedPropertyId ?? '',
     unitNumber: unit.unitNumber ?? '',
-
     floor: unit.floor ?? '',
-
     unitType: unit.unitType ?? '',
-
     monthlyRent: Number(unit.monthlyRent ?? 0),
-
     depositAmount: Number(unit.depositAmount ?? 0),
-
     description: unit.description ?? ''
 
   });
@@ -734,17 +727,13 @@ startEdit(unit: TenantUnitResponse): void {
   this.unitForm.markAsPristine();
   this.unitForm.markAsUntouched();
 
-  setTimeout(() => {
-    document.getElementById('unit-form')?.scrollIntoView({
-      behavior: 'smooth',
-      block: 'start'
-    });
-  }, 100);
+  this.showUnitModal = true;
 }
 
   cancelEdit(): void {
     this.startCreate();
   }
+
 
   // ---------------------------------------------------------
   // SAVE UNIT
@@ -755,14 +744,12 @@ startEdit(unit: TenantUnitResponse): void {
     this.formError = '';
     this.successMessage = '';
 
-    if (!this.selectedPropertyId) {
-
-      this.formError =
-        'Select a property before saving a unit.';
-
+    // Prevent duplicate submissions.
+    if (this.savingUnit) {
       return;
     }
 
+    // Validate the complete form.
     if (this.unitForm.invalid) {
 
       this.unitForm.markAllAsTouched();
@@ -773,15 +760,32 @@ startEdit(unit: TenantUnitResponse): void {
       return;
     }
 
-    if (this.savingUnit) {
+    const raw = this.unitForm.getRawValue();
+
+    // Get the property selected in the modal.
+    const propertyId = Number(raw.propertyId);
+
+    // Confirm that the selected property exists.
+    const propertyExists = this.properties.some(
+      property => Number(property.id) === propertyId
+    );
+
+    if (
+      !Number.isInteger(propertyId) ||
+      propertyId <= 0 ||
+      !propertyExists
+    ) {
+
+      this.formError =
+        'Please select a valid registered property.';
+
       return;
     }
 
-    const raw = this.unitForm.getRawValue();
-
+    // Prepare the request payload.
     const request: TenantUnitRequest = {
 
-      unitNumber: String(raw.unitNumber).trim(),
+      unitNumber: String(raw.unitNumber ?? '').trim(),
 
       floor: this.optionalText(raw.floor),
 
@@ -795,14 +799,13 @@ startEdit(unit: TenantUnitResponse): void {
 
     };
 
+    // Validate financial fields.
     if (
-
       !Number.isFinite(request.monthlyRent) ||
       request.monthlyRent <= 0 ||
 
       !Number.isFinite(request.depositAmount) ||
       request.depositAmount < 0
-
     ) {
 
       this.formError =
@@ -811,16 +814,31 @@ startEdit(unit: TenantUnitResponse): void {
       return;
     }
 
-    this.savingUnit = true;
-
-    const propertyId = this.selectedPropertyId;
+    // Determine whether this is a create or edit operation.
     const wasEditing = this.editingUnitId !== null;
 
+    const unitId = this.editingUnitId;
+
+    // Prevent an update request without a valid unit ID.
+    if (
+      wasEditing &&
+      (!Number.isInteger(unitId) || unitId! <= 0)
+    ) {
+
+      this.formError =
+        'The unit being edited could not be identified.';
+
+      return;
+    }
+
+    this.savingUnit = true;
+
+    // Submit against the property selected in the modal.
     const request$ = wasEditing
 
       ? this.unitService.updateUnit(
           propertyId,
-          this.editingUnitId!,
+          unitId!,
           request,
           this.selectedUnitImage
         )
@@ -834,7 +852,9 @@ startEdit(unit: TenantUnitResponse): void {
     request$
       .pipe(
         takeUntil(this.destroy$),
-        finalize(() => this.savingUnit = false)
+        finalize(() => {
+          this.savingUnit = false;
+        })
       )
       .subscribe({
 
@@ -844,18 +864,27 @@ startEdit(unit: TenantUnitResponse): void {
             ? 'Unit details updated successfully.'
             : 'Unit registered successfully.';
 
-          this.startCreate();
+          // Close the modal.
+          this.showUnitModal = false;
 
-          // Reload units to obtain the saved image URL.
-          this.loadUnits();
+          // Clear the previous form and image selection.
+          this.resetForm();
+
+          // Select the property to which the unit was saved.
+          // This also reloads its registered units.
+          this.selectProperty(propertyId);
+
         },
 
         error: error => {
 
           this.formError = this.errorMessage(
             error,
-            'Unable to save the unit. Please try again.'
+            wasEditing
+              ? 'Unable to update the unit. Please try again.'
+              : 'Unable to register the unit. Please try again.'
           );
+
         }
 
       });
@@ -1053,6 +1082,68 @@ startEdit(unit: TenantUnitResponse): void {
         : fallback;
   }
 
+
+showUnitModal = false;
+
+openCreateModal(): void {
+
+  if (!this.properties.length) {
+    this.formError = 'Register a property before adding units.';
+    return;
+  }
+
+  this.editingUnitId = null;
+
+  this.formError = '';
+  this.successMessage = '';
+  this.unitImageError = '';
+
+  this.removeUnitImage();
+
+  this.currentUnitImageUrl = null;
+
+  this.unitForm.reset({
+
+    propertyId: this.selectedPropertyId ?? '',
+    unitNumber: '',
+    floor: '',
+    unitType: '',
+    monthlyRent: null,
+    depositAmount: 0,
+    description: ''
+
+  });
+
+  this.unitForm.markAsPristine();
+  this.unitForm.markAsUntouched();
+
+  this.showUnitModal = true;
+}
+
+closeUnitModal(): void {
+
+  if (this.savingUnit) {
+    return;
+  }
+
+  this.showUnitModal = false;
+
+  this.resetForm();
+
+  this.unitForm.patchValue({
+    propertyId: this.selectedPropertyId ?? ''
+  });
+}
+
+scrollToUnitDirectory(): void {
+
+  document.getElementById('registered-units')
+    ?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+}
+
   // ---------------------------------------------------------
   // COMPONENT CLEANUP
   // ---------------------------------------------------------
@@ -1067,5 +1158,7 @@ startEdit(unit: TenantUnitResponse): void {
 
     this.clearUnitImagePreview();
   }
+
+  
 
 }

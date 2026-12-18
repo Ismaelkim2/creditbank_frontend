@@ -50,6 +50,9 @@ import { StaffInvitationComponent } from './staff-invitation/staff-invitation.co
 import { TenantOnboardingComponent } from './tenant-onboarding/tenant-onboarding.component';
 import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tenant-onboarding-centre.component';
 import { HomeComponent } from '../../credit-management/public-website/home/home.component';
+import { ProductsComponent } from '../../credit-management/public-website/products/products.component';
+import { FeaturesComponent } from '../../credit-management/public-website/features/features.component';
+import { PricingComponent } from '../../credit-management/public-website/pricing/pricing.component';
 
 @NgModule({
   declarations: [
@@ -96,7 +99,10 @@ import { HomeComponent } from '../../credit-management/public-website/home/home.
     StaffInvitationComponent,
     TenantOnboardingComponent,
     TenantOnboardingCentreComponent,
-    HomeComponent
+    HomeComponent,
+    ProductsComponent,
+    FeaturesComponent,
+    PricingComponent
   
     
   

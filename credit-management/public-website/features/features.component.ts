@@ -1,12 +1,30 @@
+
 import { Component } from '@angular/core';
 
 @Component({
   selector: 'app-features',
-  standalone: true,
-  imports: [],
   templateUrl: './features.component.html',
-  styleUrl: './features.component.css'
+  styleUrls: ['./features.component.css']
 })
 export class FeaturesComponent {
+  currentYear = new Date().getFullYear();
 
+  mobileMenuOpen = false;
+
+  toggleMobileMenu(): void {
+    this.mobileMenuOpen = !this.mobileMenuOpen;
+  }
+
+  closeMobileMenu(): void {
+    this.mobileMenuOpen = false;
+  }
+
+  scrollToSection(sectionId: string): void {
+    document.getElementById(sectionId)?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start'
+    });
+
+    this.closeMobileMenu();
+  }
 }

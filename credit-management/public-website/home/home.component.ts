@@ -1,4 +1,3 @@
-
 import { Component } from '@angular/core';
 
 @Component({
@@ -26,6 +25,15 @@ export class HomeComponent {
     document.getElementById(sectionId)?.scrollIntoView({
       behavior: 'smooth',
       block: 'start'
+    });
+  }
+
+  goToTop(): void {
+    this.closeMobileMenu();
+
+    window.scrollTo({
+      top: 0,
+      behavior: 'smooth'
     });
   }
 }

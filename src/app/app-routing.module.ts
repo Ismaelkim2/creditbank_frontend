@@ -51,6 +51,9 @@ import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tena
 
 // PUBLIC WEBSITE
 import { HomeComponent } from '../../credit-management/public-website/home/home.component';
+import { ProductsComponent } from '../../credit-management/public-website/products/products.component';
+import { FeaturesComponent } from '../../credit-management/public-website/features/features.component';
+import { PricingComponent } from '../../credit-management/public-website/pricing/pricing.component';
 
 const routes: Routes = [
 
@@ -64,6 +67,16 @@ const routes: Routes = [
     pathMatch: 'full'
   },
 
+  {
+  path: 'products',
+  component: ProductsComponent
+},
+
+{
+  path: 'features',
+  component: FeaturesComponent
+},
+
   // =====================================================
   // PUBLIC STAFF INVITATION
   // Keep outside AuthLayoutComponent and AuthGuard.
@@ -72,6 +85,11 @@ const routes: Routes = [
     path: 'staff-invitation',
     component: StaffInvitationComponent
   },
+
+  {
+  path: 'pricing',
+  component: PricingComponent
+},
 
   // =====================================================
   // PUBLIC TENANT ONBOARDING

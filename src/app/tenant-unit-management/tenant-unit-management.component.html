@@ -1,293 +1,833 @@
 
 <div class="unit-management container-fluid py-4">
 
-  <!-- PAGE HEADER -->
-  <div class="page-heading d-flex flex-column flex-lg-row justify-content-between align-items-lg-center gap-3 mb-4">
-    <div>
-      <div class="section-eyebrow">
+  <!-- =====================================================
+       PAGE HEADER
+  ====================================================== -->
+  <section class="unit-page-hero mb-4">
+    <div class="unit-hero-content">
+      <div class="unit-eyebrow">
         <i class="fa-solid fa-building me-2"></i>
         PROPERTY OPERATIONS
       </div>
-      <h2 class="page-title mb-1">Unit Management</h2>
-      <p class="page-subtitle mb-0">
-        Create rental units, manage availability and prepare properties for tenant assignment.
+
+      <h2 class="unit-page-title">Unit Management</h2>
+
+      <p class="unit-page-subtitle">
+        Organise your rental units, monitor occupancy and manage
+        availability across your registered properties.
       </p>
+
+      <div class="unit-hero-highlights">
+        <span><i class="fa-solid fa-check-circle"></i> Property-based records</span>
+        <span><i class="fa-solid fa-check-circle"></i> Occupancy tracking</span>
+        <span><i class="fa-solid fa-check-circle"></i> Rental management</span>
+      </div>
     </div>
-<button
-  type="button"
-  class="btn btn-primary create-unit-btn"
-  routerLink="/app/tenant/units/directory">
-  <i class="fa-solid fa-building me-2"></i>
-  View Units
-</button>
+
+    <div class="unit-hero-action">
+      <a
+        href="#unit-form"
+        class="btn unit-primary-action"
+        (click)="startCreate()">
+        <i class="fa-solid fa-plus me-2"></i>
+        Register New Unit
+      </a>
+
+      <span class="unit-action-hint">
+        Add a rental unit to your selected property
+      </span>
+    </div>
+  </section>
+
+  <!-- =====================================================
+       ALERT MESSAGES
+  ====================================================== -->
+  <div
+    *ngIf="pageError"
+    class="alert alert-danger unit-alert"
+    role="alert">
+
+    <i class="fa-solid fa-circle-exclamation"></i>
+
+    <span class="flex-grow-1">{{ pageError }}</span>
+
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Dismiss"
+      (click)="pageError = ''">
+    </button>
   </div>
 
-  <!-- PAGE ERROR -->
-  <div *ngIf="pageError" class="alert alert-danger d-flex align-items-start gap-2" role="alert">
-    <i class="fa-solid fa-circle-exclamation mt-1"></i>
-    <div class="flex-grow-1">{{ pageError }}</div>
-    <button type="button" class="btn-close" aria-label="Dismiss" (click)="pageError = ''"></button>
+  <div
+    *ngIf="successMessage"
+    class="alert alert-success unit-alert"
+    role="status">
+
+    <i class="fa-solid fa-circle-check"></i>
+
+    <span class="flex-grow-1">{{ successMessage }}</span>
+
+    <button
+      type="button"
+      class="btn-close"
+      aria-label="Dismiss"
+      (click)="successMessage = ''">
+    </button>
   </div>
 
-  <!-- SUCCESS MESSAGE -->
-  <div *ngIf="successMessage" class="alert alert-success d-flex align-items-start gap-2" role="status">
-    <i class="fa-solid fa-circle-check mt-1"></i>
-    <div class="flex-grow-1">{{ successMessage }}</div>
-    <button type="button" class="btn-close" aria-label="Dismiss" (click)="successMessage = ''"></button>
-  </div>
+  <!-- =====================================================
+       PROPERTY SELECTOR
+  ====================================================== -->
+  <section class="unit-property-selector mb-4">
 
-  <!-- PROPERTY SELECTOR -->
-  <section class="property-selector-card mb-4">
-    <div class="row align-items-center g-3">
-      <div class="col-12 col-lg-5">
-        <div class="d-flex align-items-center gap-3">
-          <div class="property-icon">
-            <i class="fa-solid fa-city"></i>
-          </div>
-          <div>
-            <h5 class="mb-1">Select Property</h5>
-            <p class="text-muted small mb-0">
-              Units are managed separately for each property.
-            </p>
-          </div>
-        </div>
+    <div class="property-selector-intro">
+      <div class="property-selector-icon">
+        <i class="fa-solid fa-city"></i>
       </div>
 
-      <div class="col-12 col-lg-7">
-        <label for="propertySelect" class="form-label fw-semibold">
-          Registered property
-        </label>
+      <div>
+        <span class="unit-section-kicker">PROPERTY SELECTION</span>
+        <h5>Select a Property</h5>
+        <p>
+          Choose a property to view and manage its registered units.
+        </p>
+      </div>
+    </div>
 
-        <select
-          id="propertySelect"
-          class="form-select form-select-lg"
-          [value]="selectedPropertyId ?? ''"
-          [disabled]="loadingProperties || properties.length === 0"
-          (change)="selectProperty($any($event.target).value)">
+    <div class="property-selector-control">
+      <label for="propertySelect" class="form-label">
+        Registered Property
+      </label>
 
-          <option value="" disabled>Select a property</option>
+      <select
+        id="propertySelect"
+        class="form-select"
+        [value]="selectedPropertyId ?? ''"
+        [disabled]="loadingProperties || properties.length === 0"
+        (change)="selectProperty($any($event.target).value)">
 
-          <option *ngFor="let property of properties" [value]="property.id">
-            {{ property.name }}
-            <ng-container *ngIf="property.propertyCode">
-              — {{ property.propertyCode }}
-            </ng-container>
-          </option>
-        </select>
+        <option value="" disabled>Select a property</option>
 
-        <div *ngIf="selectedProperty" class="selected-property-meta mt-2">
-          <span *ngIf="selectedProperty.town">
-            <i class="fa-solid fa-location-dot me-1"></i>
-            {{ selectedProperty.town }}
-          </span>
-          <span *ngIf="selectedProperty.county">
-            {{ selectedProperty.county }}
-          </span>
-        </div>
+        <option
+          *ngFor="let property of properties"
+          [value]="property.id">
+
+          {{ property.name }}
+
+          <ng-container *ngIf="property.propertyCode">
+            — {{ property.propertyCode }}
+          </ng-container>
+        </option>
+      </select>
+
+      <div
+        *ngIf="selectedProperty"
+        class="property-selector-location">
+
+        <span *ngIf="selectedProperty.town">
+          <i class="fa-solid fa-location-dot"></i>
+          {{ selectedProperty.town }}
+        </span>
+
+        <span *ngIf="selectedProperty.county">
+          {{ selectedProperty.county }}
+        </span>
       </div>
     </div>
   </section>
 
-  
-<!-- SELECTED PROPERTY OVERVIEW -->
-<section
-  *ngIf="selectedProperty && !loadingProperties"
-  class="selected-property-overview mb-4">
-
-  <div class="selected-property-image">
-    <img
-      *ngIf="selectedProperty.imageUrl && !selectedPropertyImageError"
-      [src]="getSelectedPropertyImageUrl(selectedProperty.imageUrl)"
-      [alt]="selectedProperty.name || 'Selected property'"
-      class="selected-property-photo"
-      (error)="onSelectedPropertyImageError()">
-
-    <div
-      *ngIf="!selectedProperty.imageUrl || selectedPropertyImageError"
-      class="selected-property-image-placeholder">
-      <i class="fa-solid fa-building"></i>
-      <span>Property photograph unavailable</span>
-      <small>Upload an image in Property Registration to display it here.</small>
-    </div>
-
-    <span class="selected-property-image-label">
-      <i class="fa-solid fa-image me-1"></i>
-      SELECTED PROPERTY
-    </span>
+  <!-- =====================================================
+       PROPERTY LOADING
+  ====================================================== -->
+  <div *ngIf="loadingProperties" class="unit-state-card mb-4">
+    <span class="spinner-border spinner-border-sm text-primary"></span>
+    <span>Loading your registered properties...</span>
   </div>
 
-  <div class="selected-property-information">
-    <div class="selected-property-heading">
-      <div>
-        <span class="selected-property-eyebrow">
-          CURRENT PROPERTY
-        </span>
+  <!-- =====================================================
+       NO PROPERTY
+  ====================================================== -->
+  <section
+    *ngIf="!loadingProperties && properties.length === 0 && !pageError"
+    class="unit-empty-property mb-4">
 
-        <h4>{{ selectedProperty.name || 'Unnamed property' }}</h4>
-
-        <p class="selected-property-location">
-          <i class="fa-solid fa-location-dot me-1"></i>
-          {{ selectedProperty.address || selectedProperty.town || 'Location not provided' }}
-          <ng-container *ngIf="selectedProperty.county">
-            , {{ selectedProperty.county }}
-          </ng-container>
-        </p>
-      </div>
-
-      <span class="selected-property-code"
-            *ngIf="selectedProperty.propertyCode">
-        <i class="fa-solid fa-hashtag me-1"></i>
-        {{ selectedProperty.propertyCode }}
-      </span>
-    </div>
-
-    <div class="selected-property-divider"></div>
-
-    <div class="selected-property-facts">
-      <div class="property-fact">
-        <span>Property type</span>
-        <strong>{{ selectedProperty.propertyType || 'Not specified' }}</strong>
-      </div>
-
-      <div class="property-fact">
-        <span>Town</span>
-        <strong>{{ selectedProperty.town || 'Not specified' }}</strong>
-      </div>
-
-      <div class="property-fact">
-        <span>County</span>
-        <strong>{{ selectedProperty.county || 'Not specified' }}</strong>
-      </div>
-    </div>
-
-    <div class="selected-property-management-note">
-      <i class="fa-solid fa-circle-info"></i>
-      <span>
-        You are currently managing rental units belonging to
-        <strong>{{ selectedProperty.name }}</strong>.
-      </span>
-    </div>
-  </div>
-</section>
-
-
-  <!-- PROPERTY LOADING -->
-  <div *ngIf="loadingProperties" class="state-card mb-4">
-    <div class="spinner-border spinner-border-sm text-primary me-2" role="status"></div>
-    Loading registered properties...
-  </div>
-
-  <!-- NO PROPERTY -->
-  <div *ngIf="!loadingProperties && properties.length === 0 && !pageError" class="empty-state mb-4">
-    <div class="empty-state-icon">
+    <div class="unit-empty-icon">
       <i class="fa-solid fa-building-circle-exclamation"></i>
     </div>
-    <h5>No registered properties found</h5>
-    <p class="text-muted mb-3">
-      Register a property before adding units to it.
+
+    <h4>No Properties Registered</h4>
+
+    <p>
+      Register your first property before adding rental units.
     </p>
-    <a routerLink="/app/tenant/properties/register" class="btn btn-primary">
+
+    <a
+      routerLink="/app/tenant/properties/register"
+      class="btn unit-primary-action">
+
       <i class="fa-solid fa-plus me-2"></i>
       Register Property
     </a>
-  </div>
+  </section>
 
-  <ng-container *ngIf="selectedPropertyId">
+  <ng-container *ngIf="selectedPropertyId && selectedProperty">
 
-    <!-- KPI CARDS -->
-    <div class="row g-3 mb-4">
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-icon metric-blue">
-            <i class="fa-solid fa-door-closed"></i>
-          </div>
-          <div>
-            <div class="metric-label">Total Units</div>
-            <div class="metric-value">{{ units.length }}</div>
-            <div class="metric-note">Registered units</div>
-          </div>
+    <!-- =====================================================
+         SELECTED PROPERTY BANNER
+    ====================================================== -->
+    <section class="unit-selected-property mb-4">
+
+      <div class="selected-property-photo">
+
+        <img
+          *ngIf="selectedProperty.imageUrl && !selectedPropertyImageError"
+          [src]="getSelectedPropertyImageUrl(selectedProperty.imageUrl)"
+          [alt]="selectedProperty.name || 'Selected property'"
+          (error)="onSelectedPropertyImageError()">
+
+        <div
+          *ngIf="!selectedProperty.imageUrl || selectedPropertyImageError"
+          class="selected-property-photo-fallback">
+
+          <i class="fa-solid fa-building"></i>
         </div>
+
+        <span class="selected-photo-label">
+          <i class="fa-solid fa-image me-1"></i>
+          SELECTED PROPERTY
+        </span>
       </div>
 
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-icon metric-green">
-            <i class="fa-solid fa-door-open"></i>
-          </div>
+      <div class="selected-property-content">
+
+        <div class="selected-property-topline">
           <div>
-            <div class="metric-label">Vacant Units</div>
-            <div class="metric-value">{{ vacantCount }}</div>
-            <div class="metric-note">Available for leasing</div>
+            <span class="unit-section-kicker">CURRENTLY MANAGING</span>
+
+            <h4>
+              {{ selectedProperty.name || 'Unnamed Property' }}
+            </h4>
+
+            <p class="selected-property-address">
+              <i class="fa-solid fa-location-dot me-1"></i>
+
+              {{ selectedProperty.address || selectedProperty.town || 'Location not provided' }}
+
+              <ng-container *ngIf="selectedProperty.county">
+                , {{ selectedProperty.county }}
+              </ng-container>
+            </p>
+          </div>
+
+          <span
+            *ngIf="selectedProperty.propertyCode"
+            class="property-reference">
+            <i class="fa-solid fa-hashtag me-1"></i>
+            {{ selectedProperty.propertyCode }}
+          </span>
+        </div>
+
+        <div class="selected-property-details">
+          <div>
+            <span>Property Type</span>
+            <strong>{{ selectedProperty.propertyType || 'Not specified' }}</strong>
+          </div>
+
+          <div>
+            <span>Town</span>
+            <strong>{{ selectedProperty.town || 'Not specified' }}</strong>
+          </div>
+
+          <div>
+            <span>County</span>
+            <strong>{{ selectedProperty.county || 'Not specified' }}</strong>
           </div>
         </div>
-      </div>
 
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-icon metric-purple">
-            <i class="fa-solid fa-users"></i>
-          </div>
-          <div>
-            <div class="metric-label">Occupied Units</div>
-            <div class="metric-value">{{ occupiedCount }}</div>
-            <div class="metric-note">Currently occupied</div>
-          </div>
+        <div class="selected-property-notice">
+          <i class="fa-solid fa-circle-info"></i>
+          <span>
+            The unit records and statistics below belong to
+            <strong>{{ selectedProperty.name }}</strong>.
+          </span>
         </div>
       </div>
+    </section>
 
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-icon metric-amber">
-            <i class="fa-solid fa-screwdriver-wrench"></i>
-          </div>
-          <div>
-            <div class="metric-label">Maintenance</div>
-            <div class="metric-value">{{ maintenanceCount }}</div>
-            <div class="metric-note">Under maintenance</div>
-          </div>
-        </div>
-      </div>
-    </div>
+    <!-- =====================================================
+         UNIT STATISTICS
+    ====================================================== -->
+    <section class="unit-statistics mb-4">
 
-    <!-- UNIT FORM -->
-    <section class="content-card mb-4" id="unit-form">
-      <div class="content-card-header">
+      <div class="unit-section-heading">
         <div>
-          <h5 class="mb-1">
-            <i class="fa-solid me-2 text-primary"
-               [ngClass]="editingUnitId ? 'fa-pen-to-square' : 'fa-circle-plus'"></i>
-            {{ editingUnitId ? 'Edit Unit Details' : 'Register a Unit' }}
-          </h5>
-          <p class="text-muted small mb-0">
-            Property: {{ selectedProperty?.name }}
+          <span class="unit-section-kicker">PROPERTY OVERVIEW</span>
+          <h5>Unit Performance</h5>
+          <p>Current unit distribution for this property.</p>
+        </div>
+
+        <span class="unit-stat-property">
+          <i class="fa-solid fa-building me-1"></i>
+          {{ selectedProperty.name }}
+        </span>
+      </div>
+
+      <div class="row g-3">
+
+        <div class="col-6 col-xl-3">
+          <div class="unit-metric-card metric-total">
+            <div class="unit-metric-icon">
+              <i class="fa-solid fa-door-closed"></i>
+            </div>
+
+            <div class="unit-metric-info">
+              <span>Total Units</span>
+              <strong>{{ units.length }}</strong>
+              <small>Registered units</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+          <div class="unit-metric-card metric-vacant">
+            <div class="unit-metric-icon">
+              <i class="fa-solid fa-door-open"></i>
+            </div>
+
+            <div class="unit-metric-info">
+              <span>Vacant</span>
+              <strong>{{ vacantCount }}</strong>
+              <small>Available for leasing</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+          <div class="unit-metric-card metric-occupied">
+            <div class="unit-metric-icon">
+              <i class="fa-solid fa-users"></i>
+            </div>
+
+            <div class="unit-metric-info">
+              <span>Occupied</span>
+              <strong>{{ occupiedCount }}</strong>
+              <small>Currently occupied</small>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6 col-xl-3">
+          <div class="unit-metric-card metric-maintenance">
+            <div class="unit-metric-icon">
+              <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+
+            <div class="unit-metric-info">
+              <span>Maintenance</span>
+              <strong>{{ maintenanceCount }}</strong>
+              <small>Under maintenance</small>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- =====================================================
+         REGISTERED UNIT DIRECTORY
+    ====================================================== -->
+    <section class="unit-directory-card mb-4">
+
+      <div class="unit-directory-header">
+
+        <div class="unit-directory-title">
+          <div class="unit-directory-heading-icon">
+            <i class="fa-solid fa-building"></i>
+          </div>
+
+          <div>
+            <span class="unit-section-kicker">PROPERTY INVENTORY</span>
+            <h5>Registered Units</h5>
+            <p>
+              Browse and manage units registered under
+              <strong>{{ selectedProperty.name }}</strong>.
+            </p>
+          </div>
+        </div>
+
+        <div class="unit-directory-header-actions">
+
+          <span class="unit-record-count">
+            <strong>{{ units.length }}</strong>
+            {{ units.length === 1 ? 'Unit' : 'Units' }} Registered
+          </span>
+
+          <a
+            href="#unit-form"
+            class="btn unit-register-secondary"
+            (click)="startCreate()">
+
+            <i class="fa-solid fa-plus me-2"></i>
+            Register Unit
+          </a>
+        </div>
+      </div>
+
+      <!-- SEARCH AND FILTERS -->
+      <div class="unit-filter-panel">
+        <div class="row g-3 align-items-end">
+
+          <div class="col-12 col-lg-7">
+            <label for="unitSearch" class="form-label">
+              Search Units
+            </label>
+
+            <div class="input-group unit-search-control">
+              <span class="input-group-text">
+                <i class="fa-solid fa-magnifying-glass"></i>
+              </span>
+
+              <input
+                id="unitSearch"
+                type="search"
+                class="form-control"
+                [(ngModel)]="searchTerm"
+                [ngModelOptions]="{ standalone: true }"
+                placeholder="Search unit number, floor, type or status">
+            </div>
+          </div>
+
+          <div class="col-8 col-lg-3">
+            <label for="statusFilter" class="form-label">
+              Filter by Status
+            </label>
+
+            <select
+              id="statusFilter"
+              class="form-select"
+              [(ngModel)]="statusFilter"
+              [ngModelOptions]="{ standalone: true }">
+
+              <option value="ALL">All Statuses</option>
+              <option value="VACANT">Vacant</option>
+              <option value="OCCUPIED">Occupied</option>
+              <option value="MAINTENANCE">Maintenance</option>
+              <option value="INACTIVE">Inactive</option>
+            </select>
+          </div>
+
+          <div class="col-4 col-lg-2">
+            <button
+              type="button"
+              class="btn unit-reset-button w-100"
+              (click)="resetFilters()">
+
+              <i class="fa-solid fa-rotate-left me-lg-1"></i>
+              <span class="d-none d-sm-inline">Reset</span>
+            </button>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- LOADING -->
+      <div *ngIf="loadingUnits" class="unit-directory-state">
+        <span class="spinner-border text-primary"></span>
+        <strong>Loading registered units...</strong>
+        <span>Retrieving unit records for {{ selectedProperty.name }}.</span>
+      </div>
+
+      <!-- NO REGISTERED UNITS -->
+      <div
+        *ngIf="!loadingUnits && units.length === 0"
+        class="unit-directory-empty">
+
+        <div class="unit-empty-icon">
+          <i class="fa-solid fa-door-open"></i>
+        </div>
+
+        <h5>No Units Registered Yet</h5>
+
+        <p>
+          There are currently no units registered under
+          <strong>{{ selectedProperty.name }}</strong>.
+          Add your first unit to start managing occupancy and rent.
+        </p>
+
+        <a
+          href="#unit-form"
+          class="btn unit-primary-action"
+          (click)="startCreate()">
+
+          <i class="fa-solid fa-plus me-2"></i>
+          Register First Unit
+        </a>
+      </div>
+
+      <!-- NO FILTER MATCHES -->
+      <div
+        *ngIf="!loadingUnits && units.length > 0 && filteredUnits.length === 0"
+        class="unit-directory-empty">
+
+        <div class="unit-empty-icon filter-empty-icon">
+          <i class="fa-solid fa-filter-circle-xmark"></i>
+        </div>
+
+        <h5>No Matching Units</h5>
+
+        <p>
+          No registered units match your current search or status filter.
+        </p>
+
+        <button
+          type="button"
+          class="btn unit-reset-button"
+          (click)="resetFilters()">
+          <i class="fa-solid fa-rotate-left me-2"></i>
+          Clear Filters
+        </button>
+      </div>
+
+      <!-- DESKTOP TABLE -->
+      <div
+        class="table-responsive unit-table-responsive d-none d-lg-block"
+        *ngIf="!loadingUnits && filteredUnits.length > 0">
+
+        <table class="table unit-directory-table align-middle mb-0">
+
+          <thead>
+            <tr>
+              <th>Unit</th>
+              <th>Unit Type / Floor</th>
+              <th>Monthly Rent</th>
+              <th>Security Deposit</th>
+              <th>Availability</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            <tr *ngFor="let unit of filteredUnits; trackBy: trackByUnit">
+
+              <!-- UNIT -->
+              <td>
+                <div class="unit-table-primary">
+
+                  <div class="unit-table-image">
+
+                    <img
+                      *ngIf="unit.imageUrl && !hasUnitImageError(unit.id)"
+                      [src]="getUnitImageUrl(unit.imageUrl)"
+                      [alt]="'Unit ' + unit.unitNumber"
+                      loading="lazy"
+                      (error)="onUnitTableImageError($event, unit.id)">
+
+                    <div
+                      *ngIf="!unit.imageUrl || hasUnitImageError(unit.id)"
+                      class="unit-table-image-fallback">
+                      <i class="fa-solid fa-door-open"></i>
+                    </div>
+                  </div>
+
+                  <div class="unit-table-primary-info">
+                    <strong>{{ unit.unitNumber }}</strong>
+                    <span>
+                      {{ unit.description || 'No description provided' }}
+                    </span>
+                  </div>
+                </div>
+              </td>
+
+              <!-- TYPE / FLOOR -->
+              <td>
+                <div class="unit-table-type">
+                  {{ unit.unitType || 'Not specified' }}
+                </div>
+
+                <small class="unit-table-floor">
+                  {{ unit.floor || 'Floor not specified' }}
+                </small>
+              </td>
+
+              <!-- RENT -->
+              <td>
+                <strong class="unit-table-money">
+                  {{ unit.monthlyRent | currency:'KES':'symbol':'1.2-2' }}
+                </strong>
+                <small class="unit-table-caption">Per month</small>
+              </td>
+
+              <!-- DEPOSIT -->
+              <td>
+                <strong class="unit-table-deposit">
+                  {{ unit.depositAmount | currency:'KES':'symbol':'1.2-2' }}
+                </strong>
+              </td>
+
+              <!-- STATUS -->
+              <td>
+                <span
+                  class="unit-status-badge"
+                  [ngClass]="statusClass(unit.status)">
+                  <span class="status-indicator"></span>
+                  {{ formatStatus(unit.status) }}
+                </span>
+              </td>
+
+              <!-- ACTIONS -->
+              <td>
+                <div class="unit-table-actions">
+
+                  <button
+                    type="button"
+                    class="btn unit-edit-button"
+                    (click)="startEdit(unit)"
+                    [disabled]="savingUnit || changingStatusId !== null"
+                    title="Edit unit"
+                    aria-label="Edit unit">
+
+                    <i class="fa-solid fa-pen-to-square"></i>
+                  </button>
+
+                  <select
+                    class="form-select unit-status-select"
+                    [attr.aria-label]="'Change status for unit ' + unit.unitNumber"
+                    [value]="unit.status"
+                    [disabled]="changingStatusId === unit.id || savingUnit"
+                    (change)="changeStatus(unit, $any($event.target).value)">
+
+                    <option
+                      *ngFor="let status of statuses"
+                      [value]="status">
+                      {{ formatStatus(status) }}
+                    </option>
+                  </select>
+
+                  <span
+                    *ngIf="changingStatusId === unit.id"
+                    class="spinner-border spinner-border-sm text-primary"
+                    role="status">
+                  </span>
+
+                </div>
+              </td>
+
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <!-- MOBILE UNIT CARDS -->
+      <div
+        class="unit-mobile-list d-lg-none"
+        *ngIf="!loadingUnits && filteredUnits.length > 0">
+
+        <article
+          class="unit-mobile-card"
+          *ngFor="let unit of filteredUnits; trackBy: trackByUnit">
+
+          <div class="unit-mobile-card-top">
+
+            <div class="unit-mobile-identity">
+
+              <div class="unit-mobile-image">
+
+                <img
+                  *ngIf="unit.imageUrl && !hasUnitImageError(unit.id)"
+                  [src]="getUnitImageUrl(unit.imageUrl)"
+                  [alt]="'Unit ' + unit.unitNumber"
+                  loading="lazy"
+                  (error)="onMobileUnitImageError($event, unit.id)">
+
+                <div
+                  *ngIf="!unit.imageUrl || hasUnitImageError(unit.id)"
+                  class="unit-mobile-image-fallback">
+                  <i class="fa-solid fa-door-open"></i>
+                </div>
+              </div>
+
+              <div>
+                <span class="unit-mobile-label">UNIT NUMBER</span>
+                <h6>{{ unit.unitNumber }}</h6>
+
+                <small>
+                  {{ unit.unitType || 'Type not specified' }}
+                  <ng-container *ngIf="unit.floor">
+                    · {{ unit.floor }}
+                  </ng-container>
+                </small>
+              </div>
+            </div>
+
+            <span
+              class="unit-status-badge"
+              [ngClass]="statusClass(unit.status)">
+              <span class="status-indicator"></span>
+              {{ formatStatus(unit.status) }}
+            </span>
+
+          </div>
+
+          <div class="unit-mobile-financials">
+
+            <div>
+              <span>Monthly Rent</span>
+              <strong>
+                {{ unit.monthlyRent | currency:'KES':'symbol':'1.2-2' }}
+              </strong>
+            </div>
+
+            <div>
+              <span>Security Deposit</span>
+              <strong>
+                {{ unit.depositAmount | currency:'KES':'symbol':'1.2-2' }}
+              </strong>
+            </div>
+
+          </div>
+
+          <p class="unit-mobile-description">
+            {{ unit.description || 'No additional description provided.' }}
           </p>
+
+          <div class="unit-mobile-actions">
+
+            <button
+              type="button"
+              class="btn unit-edit-button"
+              (click)="startEdit(unit)"
+              [disabled]="savingUnit || changingStatusId !== null">
+
+              <i class="fa-solid fa-pen-to-square me-1"></i>
+              Edit Unit
+            </button>
+
+            <select
+              class="form-select unit-status-select"
+              [attr.aria-label]="'Change status for unit ' + unit.unitNumber"
+              [value]="unit.status"
+              [disabled]="changingStatusId === unit.id || savingUnit"
+              (change)="changeStatus(unit, $any($event.target).value)">
+
+              <option *ngFor="let status of statuses" [value]="status">
+                {{ formatStatus(status) }}
+              </option>
+            </select>
+
+          </div>
+        </article>
+      </div>
+
+      <!-- DIRECTORY FOOTER -->
+      <div
+        class="unit-directory-footer"
+        *ngIf="!loadingUnits && units.length > 0">
+
+        <span>
+          Showing <strong>{{ filteredUnits.length }}</strong>
+          of <strong>{{ units.length }}</strong> registered units
+        </span>
+
+        <span class="unit-footer-property">
+          <i class="fa-solid fa-building me-1"></i>
+          {{ selectedProperty.name }}
+        </span>
+      </div>
+
+    </section>
+
+    <!-- =====================================================
+         UNIT REGISTRATION / EDIT FORM
+    ====================================================== -->
+    <section class="unit-form-card" id="unit-form">
+
+      <div class="unit-form-header">
+
+        <div class="unit-form-heading">
+
+          <div class="unit-form-heading-icon">
+            <i
+              class="fa-solid"
+              [ngClass]="editingUnitId ? 'fa-pen-to-square' : 'fa-circle-plus'">
+            </i>
+          </div>
+
+          <div>
+            <span class="unit-section-kicker">
+              {{ editingUnitId ? 'UPDATE UNIT RECORD' : 'PROPERTY INVENTORY' }}
+            </span>
+
+            <h5>
+              {{ editingUnitId ? 'Edit Unit Details' : 'Register a New Unit' }}
+            </h5>
+
+            <p>
+              {{ editingUnitId
+                ? 'Update the selected unit information below.'
+                : 'Add a rental unit to your selected property.' }}
+            </p>
+          </div>
+
         </div>
 
         <button
           *ngIf="editingUnitId"
           type="button"
-          class="btn btn-outline-secondary btn-sm"
+          class="btn unit-cancel-edit"
           (click)="cancelEdit()">
+
           <i class="fa-solid fa-xmark me-1"></i>
           Cancel Edit
         </button>
+
       </div>
 
-      <div class="content-card-body">
-        <div *ngIf="formError" class="alert alert-danger" role="alert">
+      <div class="unit-form-body">
+
+        <div *ngIf="formError" class="alert alert-danger">
           <i class="fa-solid fa-circle-exclamation me-2"></i>
           {{ formError }}
         </div>
 
-        <form [formGroup]="unitForm" (ngSubmit)="submitUnit()" novalidate>
+        <div class="unit-form-property-context">
+          <i class="fa-solid fa-building"></i>
 
-          <div class="form-section-title">Unit Information</div>
+          <span>
+            Registering under:
+            <strong>{{ selectedProperty.name }}</strong>
+          </span>
+
+          <span
+            *ngIf="selectedProperty.propertyCode"
+            class="unit-form-property-code">
+            {{ selectedProperty.propertyCode }}
+          </span>
+        </div>
+
+        <form
+          [formGroup]="unitForm"
+          (ngSubmit)="submitUnit()"
+          novalidate>
+
+          <!-- UNIT INFORMATION -->
+          <div class="unit-form-section-heading">
+            <span class="unit-form-section-number">01</span>
+
+            <div>
+              <h6>Unit Information</h6>
+              <p>Enter the unit's identification and rental details.</p>
+            </div>
+          </div>
 
           <div class="row g-3">
+
             <div class="col-12 col-md-4">
               <label for="unitNumber" class="form-label">
                 Unit Number <span class="text-danger">*</span>
               </label>
+
               <input
                 id="unitNumber"
                 type="text"
@@ -297,14 +837,21 @@
                 placeholder="e.g. A-01, Flat 12"
                 [class.is-invalid]="isInvalid('unitNumber')">
 
-              <div class="invalid-feedback" *ngIf="isInvalid('unitNumber')">
-                Enter a unit number (maximum 40 characters).
+              <div
+                class="invalid-feedback"
+                *ngIf="isInvalid('unitNumber')">
+                Enter a valid unit number (maximum 40 characters).
               </div>
             </div>
 
             <div class="col-12 col-md-4">
               <label for="unitType" class="form-label">Unit Type</label>
-              <select id="unitType" class="form-select" formControlName="unitType">
+
+              <select
+                id="unitType"
+                class="form-select"
+                formControlName="unitType">
+
                 <option value="">Select unit type</option>
                 <option value="BEDSITTER">Bedsitter</option>
                 <option value="STUDIO">Studio</option>
@@ -317,13 +864,11 @@
                 <option value="WAREHOUSE">Warehouse</option>
                 <option value="OTHER">Other</option>
               </select>
-              <div class="form-text">
-                You can use a different unit type if your backend accepts free text.
-              </div>
             </div>
 
             <div class="col-12 col-md-4">
               <label for="floor" class="form-label">Floor / Level</label>
+
               <input
                 id="floor"
                 type="text"
@@ -337,8 +882,10 @@
               <label for="monthlyRent" class="form-label">
                 Monthly Rent (KES) <span class="text-danger">*</span>
               </label>
+
               <div class="input-group">
                 <span class="input-group-text">KES</span>
+
                 <input
                   id="monthlyRent"
                   type="number"
@@ -349,8 +896,8 @@
                   placeholder="0.00"
                   [class.is-invalid]="isInvalid('monthlyRent')">
               </div>
-              <div class="field-error"
-                   *ngIf="isInvalid('monthlyRent')">
+
+              <div class="unit-field-error" *ngIf="isInvalid('monthlyRent')">
                 Enter a monthly rent greater than zero.
               </div>
             </div>
@@ -359,8 +906,10 @@
               <label for="depositAmount" class="form-label">
                 Security Deposit (KES) <span class="text-danger">*</span>
               </label>
+
               <div class="input-group">
                 <span class="input-group-text">KES</span>
+
                 <input
                   id="depositAmount"
                   type="number"
@@ -371,430 +920,148 @@
                   placeholder="0.00"
                   [class.is-invalid]="isInvalid('depositAmount')">
               </div>
-              <div class="field-error"
-                   *ngIf="isInvalid('depositAmount')">
+
+              <div class="unit-field-error" *ngIf="isInvalid('depositAmount')">
                 Deposit must be zero or greater.
               </div>
             </div>
 
-            
-<!-- OPTIONAL UNIT PHOTOGRAPH -->
-<div class="col-12">
-  <div class="unit-photo-section">
+          </div>
 
-    <div class="unit-photo-heading">
-      <div>
-        <label for="unitImage" class="form-label fw-semibold mb-1">
-          <i class="fa-solid fa-camera text-primary me-2"></i>
-          Unit Photograph
-          <span class="text-muted fw-normal">(Optional)</span>
-        </label>
+          <!-- UNIT PHOTOGRAPH -->
+          <div class="unit-form-section-heading unit-photo-section-heading">
+            <span class="unit-form-section-number">02</span>
 
-        <p class="text-muted small mb-0">
-          Upload a photograph of the actual rental unit, such as its interior,
-          living room, bedroom or shop space.
-        </p>
-      </div>
+            <div>
+              <h6>Unit Photograph</h6>
+              <p>Add an image to make the unit easier to identify.</p>
+            </div>
 
-      <span class="optional-photo-label">OPTIONAL</span>
-    </div>
+            <span class="unit-optional-label">OPTIONAL</span>
+          </div>
 
-    <div class="unit-photo-upload-area">
+          <div class="unit-photo-upload-area">
 
-      <!-- IMAGE PREVIEW -->
-      <div
-        *ngIf="unitImagePreviewUrl || currentUnitImageUrl"
-        class="unit-photo-preview">
+            <div
+              *ngIf="unitImagePreviewUrl || currentUnitImageUrl"
+              class="unit-photo-preview">
 
-    <img
-  [src]="unitImagePreviewUrl || (currentUnitImageUrl ? getUnitImageUrl(currentUnitImageUrl) : '')"
-  alt="Unit photograph preview"
-  class="unit-photo-preview-image"
-  (error)="unitImageError = 'Unable to load the current unit photograph.'">
+              <img
+                [src]="unitImagePreviewUrl || (currentUnitImageUrl ? getUnitImageUrl(currentUnitImageUrl) : '')"
+                alt="Unit photograph preview"
+                (error)="unitImageError = 'Unable to load the current unit photograph.'">
 
-        <div class="unit-photo-preview-overlay">
-          <span>
-            <i class="fa-solid fa-image me-1"></i>
-            {{ selectedUnitImage ? 'New photograph selected' : 'Current photograph' }}
-          </span>
-        </div>
+              <div class="unit-photo-preview-overlay">
+                <i class="fa-solid fa-image me-1"></i>
+                {{ selectedUnitImage ? 'New photograph selected' : 'Current photograph' }}
+              </div>
 
-        <button
-          type="button"
-          class="remove-unit-photo"
-          (click)="removeUnitImage()"
-          [disabled]="savingUnit"
-          aria-label="Remove unit photograph"
-          title="Remove photograph">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      </div>
+              <button
+                type="button"
+                class="unit-remove-photo"
+                (click)="removeUnitImage()"
+                [disabled]="savingUnit"
+                aria-label="Remove unit photograph">
+                <i class="fa-solid fa-xmark"></i>
+              </button>
+            </div>
 
-      <!-- UPLOAD CONTROL -->
-      <label
-        *ngIf="!unitImagePreviewUrl"
-        for="unitImage"
-        class="unit-photo-dropzone">
+            <label
+              *ngIf="!unitImagePreviewUrl"
+              for="unitImage"
+              class="unit-photo-dropzone">
 
-        <div class="unit-photo-upload-icon">
-          <i class="fa-solid fa-cloud-arrow-up"></i>
-        </div>
+              <span class="unit-photo-upload-icon">
+                <i class="fa-solid fa-cloud-arrow-up"></i>
+              </span>
 
-        <strong>Upload unit photograph</strong>
+              <strong>Upload Unit Photograph</strong>
+              <span>Choose an image from your device</span>
+              <small>JPG, PNG or WEBP · Maximum 5 MB</small>
+            </label>
 
-        <span>Click to browse your device</span>
+            <input
+              id="unitImage"
+              type="file"
+              class="d-none"
+              accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+              (change)="onUnitImageSelected($event)"
+              [disabled]="savingUnit">
 
-        <small>JPG, JPEG, PNG or WEBP · Maximum 5 MB</small>
-      </label>
-
-      <input
-        id="unitImage"
-        type="file"
-        class="d-none"
-        accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-        (change)="onUnitImageSelected($event)"
-        [disabled]="savingUnit">
-
-      <div *ngIf="unitImageError" class="text-danger small mt-2">
-        <i class="fa-solid fa-circle-exclamation me-1"></i>
-        {{ unitImageError }}
-      </div>
-
-      <div class="form-text mt-2">
-        You can register a unit without a photograph. Adding one helps
-        identify individual units when managing multiple rental properties.
-      </div>
-    </div>
-
-  </div>
-</div>
-
-
-            <div class="col-12">
-              <label for="description" class="form-label">Description / Notes</label>
-              <textarea
-                id="description"
-                class="form-control"
-                formControlName="description"
-                rows="3"
-                maxlength="5000"
-                placeholder="Optional details about the unit, amenities or condition."></textarea>
-              <div class="form-text">Maximum 5,000 characters.</div>
+            <div *ngIf="unitImageError" class="unit-field-error mt-2">
+              <i class="fa-solid fa-circle-exclamation me-1"></i>
+              {{ unitImageError }}
             </div>
           </div>
 
-          <div class="form-actions d-flex flex-column flex-sm-row justify-content-end gap-2 mt-4">
+          <!-- DESCRIPTION -->
+          <div class="unit-form-section-heading unit-description-heading">
+            <span class="unit-form-section-number">03</span>
+
+            <div>
+              <h6>Additional Information</h6>
+              <p>Include optional details about the unit.</p>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label">
+              Description / Notes
+            </label>
+
+            <textarea
+              id="description"
+              class="form-control"
+              formControlName="description"
+              rows="3"
+              maxlength="5000"
+              placeholder="Add details about amenities, condition or other relevant information.">
+            </textarea>
+
+            <div class="form-text">
+              Maximum 5,000 characters.
+            </div>
+          </div>
+
+          <!-- FORM ACTIONS -->
+          <div class="unit-form-actions">
+
             <button
               type="button"
-              class="btn btn-light border"
+              class="btn unit-clear-button"
               [disabled]="savingUnit"
               (click)="startCreate()">
+
+              <i class="fa-solid fa-rotate-left me-2"></i>
               Clear Form
             </button>
 
             <button
               type="submit"
-              class="btn btn-primary px-4"
+              class="btn unit-save-button"
               [disabled]="savingUnit || !selectedPropertyId">
+
               <span
                 *ngIf="savingUnit"
-                class="spinner-border spinner-border-sm me-2"
-                role="status"></span>
-              <i *ngIf="!savingUnit"
-                 class="fa-solid fa-floppy-disk me-2"></i>
-              {{ savingUnit ? 'Saving...' : (editingUnitId ? 'Save Changes' : 'Register Unit') }}
+                class="spinner-border spinner-border-sm me-2">
+              </span>
+
+              <i
+                *ngIf="!savingUnit"
+                class="fa-solid me-2"
+                [ngClass]="editingUnitId ? 'fa-floppy-disk' : 'fa-plus'">
+              </i>
+
+              {{ savingUnit
+                ? 'Saving Unit...'
+                : (editingUnitId ? 'Save Unit Changes' : 'Register Unit') }}
             </button>
+
           </div>
+
         </form>
       </div>
     </section>
 
-    <!-- UNIT REGISTER -->
-    <section class="content-card">
-      <div class="content-card-header units-list-header">
-        <div>
-          <h5 class="mb-1">Registered Units</h5>
-          <p class="text-muted small mb-0">
-            View availability, rental amounts and unit details.
-          </p>
-        </div>
-        <span class="record-count">{{ filteredUnits.length }} shown</span>
-      </div>
-
-     
-<div class="filter-toolbar">
-  <div class="row g-3 align-items-end">
-
-    <!-- SEARCH UNITS -->
-    <div class="col-12 col-lg-7">
-      <label for="unitSearch" class="form-label small fw-semibold">
-        Search units
-      </label>
-
-      <div class="input-group unit-search-group">
-        <span class="input-group-text search-addon">
-          <i class="fa-solid fa-magnifying-glass"
-             aria-hidden="true"></i>
-        </span>
-
-        <input
-          id="unitSearch"
-          type="search"
-          class="form-control"
-          [(ngModel)]="searchTerm"
-          [ngModelOptions]="{ standalone: true }"
-          placeholder="Search by unit number, floor, type or status"
-          aria-label="Search units">
-      </div>
-    </div>
-
-    <!-- STATUS FILTER -->
-    <div class="col-8 col-lg-3">
-      <label for="statusFilter" class="form-label small fw-semibold">
-        Status
-      </label>
-
-      <select
-        id="statusFilter"
-        class="form-select"
-        [(ngModel)]="statusFilter"
-        [ngModelOptions]="{ standalone: true }">
-
-        <option value="ALL">All statuses</option>
-        <option value="VACANT">Vacant</option>
-        <option value="OCCUPIED">Occupied</option>
-        <option value="MAINTENANCE">Maintenance</option>
-        <option value="INACTIVE">Inactive</option>
-      </select>
-    </div>
-
-    <!-- RESET FILTERS -->
-    <div class="col-4 col-lg-2 d-flex align-items-end">
-      <button
-        type="button"
-        class="btn btn-outline-secondary w-100"
-        (click)="resetFilters()"
-        title="Reset filters">
-
-        <i class="fa-solid fa-rotate-left me-lg-1"></i>
-        <span class="d-none d-lg-inline">Reset</span>
-      </button>
-    </div>
-
-  </div>
-</div>
-
-  
-
-      <div *ngIf="loadingUnits" class="state-card">
-        <span class="spinner-border spinner-border-sm text-primary me-2" role="status"></span>
-        Loading units...
-      </div>
-
-      <div *ngIf="!loadingUnits && units.length === 0" class="empty-state">
-        <div class="empty-state-icon">
-          <i class="fa-solid fa-door-closed"></i>
-        </div>
-        <h5>No units registered yet</h5>
-        <p class="text-muted mb-3">
-          Add the first unit to {{ selectedProperty?.name }}.
-        </p>
-        <button type="button" class="btn btn-primary" (click)="startCreate()">
-          <i class="fa-solid fa-plus me-2"></i>
-          Add First Unit
-        </button>
-      </div>
-
-      <div
-        *ngIf="!loadingUnits && units.length > 0 && filteredUnits.length === 0"
-        class="empty-state">
-        <div class="empty-state-icon">
-          <i class="fa-solid fa-filter-circle-xmark"></i>
-        </div>
-        <h5>No matching units</h5>
-        <p class="text-muted mb-3">Try changing your search or status filter.</p>
-        <button type="button" class="btn btn-outline-primary" (click)="resetFilters()">
-          Clear Filters
-        </button>
-      </div>
-
-   
-<!-- DESKTOP TABLE -->
-<div
-  class="table-responsive d-none d-lg-block"
-  *ngIf="!loadingUnits && filteredUnits.length > 0">
-
-  <table class="table unit-table align-middle mb-0">
-
-    <thead>
-      <tr>
-        <th class="unit-photo-column">Photograph</th>
-        <th>Unit</th>
-        <th>Type / Floor</th>
-        <th>Monthly Rent</th>
-        <th>Deposit</th>
-        <th>Status</th>
-        <th class="text-end">Actions</th>
-      </tr>
-    </thead>
-
-    <tbody>
-      <tr *ngFor="let unit of filteredUnits; trackBy: trackByUnit">
-
-   <!-- UNIT PHOTOGRAPH -->
-<td>
-  <div class="unit-table-photo">
-
-    <img
-      *ngIf="unit.imageUrl && !hasUnitImageError(unit.id)"
-      [src]="getUnitImageUrl(unit.imageUrl)"
-      [alt]="'Photograph of unit ' + unit.unitNumber"
-      loading="lazy"
-      (error)="onUnitTableImageError($event, unit.id)">
-
-    <div
-      *ngIf="!unit.imageUrl || hasUnitImageError(unit.id)"
-      class="unit-table-photo-placeholder">
-      <i class="fa-solid fa-door-open"></i>
-      <span *ngIf="hasUnitImageError(unit.id)">Image unavailable</span>
-    </div>
-
-  </div>
-</td>
-
-        <!-- UNIT DETAILS -->
-        <td>
-          <div class="unit-number">{{ unit.unitNumber }}</div>
-          <div class="unit-description">
-            {{ unit.description || 'No description provided' }}
-          </div>
-        </td>
-
-        <!-- TYPE / FLOOR -->
-        <td>
-          <div class="fw-semibold">
-            {{ unit.unitType || 'Not specified' }}
-          </div>
-          <div class="text-muted small">
-            {{ unit.floor || 'Floor not specified' }}
-          </div>
-        </td>
-
-        <!-- MONTHLY RENT -->
-        <td class="money-value">
-          {{ unit.monthlyRent | currency:'KES':'symbol':'1.2-2' }}
-        </td>
-
-        <!-- DEPOSIT -->
-        <td class="money-value">
-          {{ unit.depositAmount | currency:'KES':'symbol':'1.2-2' }}
-        </td>
-
-        <!-- STATUS -->
-        <td>
-          <span
-            class="status-pill"
-            [ngClass]="statusClass(unit.status)">
-            {{ formatStatus(unit.status) }}
-          </span>
-        </td>
-
-        <!-- ACTIONS -->
-        <td>
-          <div class="d-flex justify-content-end gap-2">
-
-            <button
-              type="button"
-              class="btn btn-sm btn-outline-primary"
-              (click)="startEdit(unit)"
-              [disabled]="savingUnit || changingStatusId !== null"
-              title="Edit unit">
-              <i class="fa-solid fa-pen"></i>
-            </button>
-
-            <select
-              class="form-select form-select-sm status-select"
-              aria-label="Change unit status"
-              [value]="unit.status"
-              [disabled]="changingStatusId === unit.id || savingUnit"
-              (change)="changeStatus(unit, $any($event.target).value)">
-
-              <option
-                *ngFor="let status of statuses"
-                [value]="status">
-                {{ formatStatus(status) }}
-              </option>
-
-            </select>
-          </div>
-        </td>
-
-      </tr>
-    </tbody>
-  </table>
-</div>
-
-
-      <!-- MOBILE UNIT CARDS -->
-      <div class="mobile-unit-list d-lg-none"
-           *ngIf="!loadingUnits && filteredUnits.length > 0">
-        <article class="mobile-unit-card"
-                 *ngFor="let unit of filteredUnits; trackBy: trackByUnit">
-          <div class="d-flex justify-content-between align-items-start gap-3">
-            <div>
-              <div class="unit-number">{{ unit.unitNumber }}</div>
-              <div class="text-muted small">
-                {{ unit.unitType || 'Type not specified' }}
-                <span *ngIf="unit.floor"> · {{ unit.floor }}</span>
-              </div>
-            </div>
-            <span class="status-pill" [ngClass]="statusClass(unit.status)">
-              {{ formatStatus(unit.status) }}
-            </span>
-          </div>
-
-          <div class="mobile-unit-finances mt-3">
-            <div>
-              <span>Monthly Rent</span>
-              <strong>{{ unit.monthlyRent | currency:'KES':'symbol':'1.2-2' }}</strong>
-            </div>
-            <div>
-              <span>Deposit</span>
-              <strong>{{ unit.depositAmount | currency:'KES':'symbol':'1.2-2' }}</strong>
-            </div>
-          </div>
-
-          <p class="mobile-description mt-3 mb-3">
-            {{ unit.description || 'No additional description.' }}
-          </p>
-
-          <div class="mobile-unit-actions">
-            <button
-              type="button"
-              class="btn btn-outline-primary btn-sm"
-              (click)="startEdit(unit)"
-              [disabled]="savingUnit || changingStatusId !== null">
-              <i class="fa-solid fa-pen me-1"></i>
-              Edit
-            </button>
-
-            <select
-              class="form-select form-select-sm"
-              aria-label="Change unit status"
-              [value]="unit.status"
-              [disabled]="changingStatusId === unit.id || savingUnit"
-              (change)="changeStatus(unit, $any($event.target).value)">
-              <option *ngFor="let status of statuses" [value]="status">
-                {{ formatStatus(status) }}
-              </option>
-            </select>
-          </div>
-        </article>
-      </div>
-
-      <div class="list-footer" *ngIf="!loadingUnits && units.length > 0">
-        Showing {{ filteredUnits.length }} of {{ units.length }} units
-      </div>
-    </section>
   </ng-container>
 </div>

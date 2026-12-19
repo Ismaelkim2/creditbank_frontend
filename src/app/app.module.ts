@@ -55,6 +55,7 @@ import { FeaturesComponent } from '../../credit-management/public-website/featur
 import { PricingComponent } from '../../credit-management/public-website/pricing/pricing.component';
 import { AboutComponent } from '../../credit-management/public-website/about/about.component';
 import { ContactComponent } from '../../credit-management/public-website/contact/contact.component';
+import { TenantMaintenanceComponent } from './tenant-maintenance/tenant-maintenance.component';
 
 @NgModule({
   declarations: [
@@ -106,7 +107,8 @@ import { ContactComponent } from '../../credit-management/public-website/contact
     FeaturesComponent,
     PricingComponent,
     AboutComponent,
-    ContactComponent
+    ContactComponent,
+    TenantMaintenanceComponent
   
     
   

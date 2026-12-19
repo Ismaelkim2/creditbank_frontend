@@ -1,0 +1,756 @@
+
+<div class="maintenance-page">
+
+  <!-- PAGE HEADER -->
+  <div class="maintenance-header">
+
+    <div class="page-heading">
+      <div class="heading-icon">
+        <i class="fas fa-tools"></i>
+      </div>
+
+      <div>
+        <span class="page-eyebrow">PROPERTY OPERATIONS</span>
+        <h1>Maintenance Management</h1>
+        <p>
+          Manage repairs, service requests and preventive
+          maintenance across your property portfolio.
+        </p>
+      </div>
+    </div>
+
+    <button class="primary-action"
+            type="button"
+            (click)="openNewRequest()">
+      <i class="fas fa-plus"></i>
+      New Maintenance Request
+    </button>
+
+  </div>
+
+
+  <!-- SUMMARY CARDS -->
+  <section class="maintenance-summary">
+
+    <article class="summary-card">
+      <div class="summary-card-top">
+        <span class="summary-icon blue">
+          <i class="fas fa-clipboard-list"></i>
+        </span>
+        <span class="summary-label">TOTAL REQUESTS</span>
+      </div>
+      <strong>{{ totalRequests }}</strong>
+      <small>Recorded maintenance requests</small>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-card-top">
+        <span class="summary-icon orange">
+          <i class="fas fa-clock"></i>
+        </span>
+        <span class="summary-label">OPEN REQUESTS</span>
+      </div>
+      <strong>{{ openRequests }}</strong>
+      <small>Awaiting resolution</small>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-card-top">
+        <span class="summary-icon purple">
+          <i class="fas fa-hammer"></i>
+        </span>
+        <span class="summary-label">IN PROGRESS</span>
+      </div>
+      <strong>{{ inProgressRequests }}</strong>
+      <small>Currently being handled</small>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-card-top">
+        <span class="summary-icon red">
+          <i class="fas fa-exclamation-triangle"></i>
+        </span>
+        <span class="summary-label">OVERDUE</span>
+      </div>
+      <strong>{{ overdueRequests }}</strong>
+      <small>Past their target date</small>
+    </article>
+
+    <article class="summary-card">
+      <div class="summary-card-top">
+        <span class="summary-icon green">
+          <i class="fas fa-check-circle"></i>
+        </span>
+        <span class="summary-label">COMPLETED</span>
+      </div>
+      <strong>{{ completedRequests }}</strong>
+      <small>Successfully resolved</small>
+    </article>
+
+  </section>
+
+
+  <!-- FINANCIAL OVERVIEW -->
+  <section class="maintenance-financial">
+
+    <div class="financial-heading">
+      <div>
+        <span class="section-eyebrow">FINANCIAL OVERVIEW</span>
+        <h2>Maintenance expenditure</h2>
+      </div>
+
+      <span class="currency-label">KES</span>
+    </div>
+
+    <div class="financial-grid">
+
+      <div class="financial-item">
+        <span>Estimated maintenance cost</span>
+        <strong>
+          {{ estimatedMaintenanceCost | currency:'KES ':'symbol':'1.0-0' }}
+        </strong>
+      </div>
+
+      <div class="financial-item">
+        <span>Actual maintenance expenditure</span>
+        <strong>
+          {{ totalMaintenanceCost | currency:'KES ':'symbol':'1.0-0' }}
+        </strong>
+      </div>
+
+      <div class="financial-item">
+        <span>Completed work orders</span>
+        <strong>{{ completedRequests }}</strong>
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- WORKSPACE TABS -->
+  <div class="maintenance-tabs">
+
+    <button type="button"
+            [class.active]="activeTab === 'requests'"
+            (click)="setTab('requests')">
+      <i class="fas fa-clipboard-list"></i>
+      Maintenance Requests
+      <span>{{ totalRequests }}</span>
+    </button>
+
+    <button type="button"
+            [class.active]="activeTab === 'preventive'"
+            (click)="setTab('preventive')">
+      <i class="fas fa-calendar-check"></i>
+      Preventive Maintenance
+      <span>{{ preventiveTasks.length }}</span>
+    </button>
+
+  </div>
+
+
+  <!-- MAINTENANCE REQUESTS -->
+  <section class="maintenance-workspace"
+           *ngIf="activeTab === 'requests'">
+
+    <div class="workspace-heading">
+
+      <div>
+        <h2>Maintenance work orders</h2>
+        <p>Monitor and coordinate property repair activities.</p>
+      </div>
+
+      <button type="button"
+              class="secondary-action"
+              (click)="clearFilters()">
+        <i class="fas fa-filter-circle-xmark"></i>
+        Clear filters
+      </button>
+
+    </div>
+
+
+    <!-- FILTERS -->
+    <div class="maintenance-filters">
+
+      <div class="search-field">
+        <i class="fas fa-search"></i>
+        <input type="text"
+               [(ngModel)]="searchTerm"
+               placeholder="Search request, property, tenant or technician...">
+      </div>
+
+      <select [(ngModel)]="statusFilter">
+        <option value="ALL">All statuses</option>
+        <option *ngFor="let status of statuses"
+                [value]="status">
+          {{ getStatusLabel(status) }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="priorityFilter">
+        <option value="ALL">All priorities</option>
+        <option *ngFor="let priority of priorities"
+                [value]="priority">
+          {{ getPriorityLabel(priority) }}
+        </option>
+      </select>
+
+      <select [(ngModel)]="categoryFilter">
+        <option value="ALL">All categories</option>
+        <option *ngFor="let category of categories"
+                [value]="category">
+          {{ category }}
+        </option>
+      </select>
+
+    </div>
+
+
+    <!-- REQUEST TABLE -->
+    <div class="maintenance-table-wrapper">
+
+      <table class="maintenance-table">
+
+        <thead>
+          <tr>
+            <th>REQUEST</th>
+            <th>PROPERTY / UNIT</th>
+            <th>CATEGORY</th>
+            <th>PRIORITY</th>
+            <th>ASSIGNED TO</th>
+            <th>DUE DATE</th>
+            <th>STATUS</th>
+            <th></th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          <tr *ngFor="let request of filteredRequests;
+                     trackBy: trackByRequest">
+
+            <td>
+              <div class="request-cell">
+                <strong>{{ request.title }}</strong>
+                <small>{{ request.reference }}</small>
+              </div>
+            </td>
+
+            <td>
+              <div class="property-cell">
+                <strong>{{ request.property }}</strong>
+                <small>{{ request.unit || 'Property-wide' }}</small>
+              </div>
+            </td>
+
+            <td>
+              <span class="category-label">
+                {{ request.category }}
+              </span>
+            </td>
+
+            <td>
+              <span class="priority-badge"
+                    [ngClass]="'priority-' + request.priority.toLowerCase()">
+                {{ request.priority }}
+              </span>
+            </td>
+
+            <td>
+              <span class="assigned-person">
+                <i class="fas fa-user-gear"></i>
+                {{ request.assignedTo || 'Unassigned' }}
+              </span>
+            </td>
+
+            <td>
+              <span [class.overdue-date]="isOverdue(request)">
+                {{ request.dueDate
+                   ? (request.dueDate | date:'dd MMM yyyy')
+                   : 'Not scheduled' }}
+              </span>
+
+              <small *ngIf="isOverdue(request)" class="overdue-caption">
+                Overdue
+              </small>
+            </td>
+
+            <td>
+              <span class="status-badge"
+                    [ngClass]="'status-' + request.status.toLowerCase()">
+                {{ getStatusLabel(request.status) }}
+              </span>
+            </td>
+
+            <td>
+              <button class="icon-action"
+                      type="button"
+                      title="View details"
+                      (click)="viewDetails(request)">
+                <i class="fas fa-eye"></i>
+              </button>
+            </td>
+
+          </tr>
+
+          <tr *ngIf="filteredRequests.length === 0">
+            <td colspan="8">
+
+              <div class="empty-state">
+                <div class="empty-icon">
+                  <i class="fas fa-tools"></i>
+                </div>
+
+                <h3>No maintenance requests found</h3>
+
+                <p>
+                  There are no records matching your filters.
+                  Create a maintenance request to get started.
+                </p>
+
+                <button type="button"
+                        class="primary-action"
+                        (click)="openNewRequest()">
+                  <i class="fas fa-plus"></i>
+                  Create Request
+                </button>
+              </div>
+
+            </td>
+          </tr>
+
+        </tbody>
+
+      </table>
+
+    </div>
+
+  </section>
+
+
+  <!-- PREVENTIVE MAINTENANCE -->
+  <section class="maintenance-workspace"
+           *ngIf="activeTab === 'preventive'">
+
+    <div class="workspace-heading">
+
+      <div>
+        <h2>Preventive maintenance schedule</h2>
+        <p>
+          Plan recurring inspections and servicing before
+          maintenance problems arise.
+        </p>
+      </div>
+
+      <div class="schedule-indicator">
+        <i class="fas fa-calendar-check"></i>
+        {{ upcomingPreventiveTasks.length }} upcoming
+      </div>
+
+    </div>
+
+    <div class="preventive-summary">
+
+      <div>
+        <span>Scheduled tasks</span>
+        <strong>{{ preventiveTasks.length }}</strong>
+      </div>
+
+      <div>
+        <span>Upcoming tasks</span>
+        <strong>{{ upcomingPreventiveTasks.length }}</strong>
+      </div>
+
+      <div>
+        <span>Overdue servicing</span>
+        <strong>{{ overduePreventiveTasks }}</strong>
+      </div>
+
+    </div>
+
+    <div class="preventive-list">
+
+      <article class="preventive-card"
+               *ngFor="let task of preventiveTasks;
+                      trackBy: trackByTask">
+
+        <div class="preventive-icon">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+
+        <div class="preventive-info">
+          <strong>{{ task.title }}</strong>
+          <span>{{ task.property }} · {{ task.unit || 'Property-wide' }}</span>
+
+          <div class="preventive-meta">
+            <span>{{ task.category }}</span>
+            <span>Every {{ task.frequency }}</span>
+            <span>{{ task.assignedTo || 'Unassigned' }}</span>
+          </div>
+        </div>
+
+        <div class="preventive-date">
+          <small>NEXT SERVICE</small>
+          <strong>{{ task.nextDue | date:'dd MMM yyyy' }}</strong>
+
+          <span class="status-badge"
+                [ngClass]="'status-' + task.status.toLowerCase()">
+            {{ task.status }}
+          </span>
+        </div>
+
+      </article>
+
+      <div class="empty-state"
+           *ngIf="preventiveTasks.length === 0">
+
+        <div class="empty-icon">
+          <i class="fas fa-calendar-check"></i>
+        </div>
+
+        <h3>No preventive schedules yet</h3>
+
+        <p>
+          Preventive maintenance schedules will appear here
+          once they have been configured.
+        </p>
+
+      </div>
+
+    </div>
+
+  </section>
+
+
+  <!-- REQUEST DETAILS MODAL -->
+  <div class="maintenance-modal-backdrop"
+       *ngIf="showDetails && selectedRequest"
+       (click)="closeDetails()">
+
+    <div class="maintenance-modal details-modal"
+         (click)="$event.stopPropagation()">
+
+      <div class="modal-heading">
+
+        <div>
+          <span class="section-eyebrow">
+            {{ selectedRequest.reference }}
+          </span>
+
+          <h2>Maintenance details</h2>
+        </div>
+
+        <button type="button"
+                class="modal-close"
+                (click)="closeDetails()">
+          <i class="fas fa-times"></i>
+        </button>
+
+      </div>
+
+      <div class="details-content">
+
+        <div class="detail-title-row">
+          <div>
+            <h3>{{ selectedRequest.title }}</h3>
+            <p>{{ selectedRequest.description }}</p>
+          </div>
+
+          <span class="priority-badge"
+                [ngClass]="'priority-' + selectedRequest.priority.toLowerCase()">
+            {{ selectedRequest.priority }}
+          </span>
+        </div>
+
+        <div class="detail-grid">
+
+          <div>
+            <small>PROPERTY</small>
+            <strong>{{ selectedRequest.property }}</strong>
+          </div>
+
+          <div>
+            <small>UNIT</small>
+            <strong>{{ selectedRequest.unit || 'Property-wide' }}</strong>
+          </div>
+
+          <div>
+            <small>TENANT</small>
+            <strong>{{ selectedRequest.tenant || 'Not specified' }}</strong>
+          </div>
+
+          <div>
+            <small>CATEGORY</small>
+            <strong>{{ selectedRequest.category }}</strong>
+          </div>
+
+          <div>
+            <small>ASSIGNED TO</small>
+            <strong>{{ selectedRequest.assignedTo || 'Unassigned' }}</strong>
+          </div>
+
+          <div>
+            <small>REPORTED DATE</small>
+            <strong>{{ selectedRequest.reportedDate | date:'dd MMM yyyy' }}</strong>
+          </div>
+
+          <div>
+            <small>TARGET DATE</small>
+            <strong>
+              {{ selectedRequest.dueDate
+                 ? (selectedRequest.dueDate | date:'dd MMM yyyy')
+                 : 'Not scheduled' }}
+            </strong>
+          </div>
+
+          <div>
+            <small>ESTIMATED COST</small>
+            <strong>
+              {{ selectedRequest.estimatedCost | currency:'KES ':'symbol':'1.0-0' }}
+            </strong>
+          </div>
+
+          <div>
+            <small>ACTUAL COST</small>
+            <strong>
+              {{ selectedRequest.actualCost | currency:'KES ':'symbol':'1.0-0' }}
+            </strong>
+          </div>
+
+        </div>
+
+        <div class="detail-notes">
+          <small>MAINTENANCE NOTES</small>
+          <p>{{ selectedRequest.notes || 'No additional notes recorded.' }}</p>
+        </div>
+
+        <div class="status-update">
+
+          <label>Update work order status</label>
+
+          <select
+            [ngModel]="selectedRequest.status"
+            (ngModelChange)="updateStatus(selectedRequest!, $event)">
+
+            <option *ngFor="let status of statuses"
+                    [value]="status">
+              {{ getStatusLabel(status) }}
+            </option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+      <div class="modal-footer">
+        <button type="button"
+                class="secondary-action"
+                (click)="closeDetails()">
+          Close
+        </button>
+
+        <button type="button"
+                class="primary-action"
+                (click)="editRequest(selectedRequest!)">
+          <i class="fas fa-edit"></i>
+          Edit Request
+        </button>
+      </div>
+
+    </div>
+
+  </div>
+
+
+  <!-- CREATE / EDIT REQUEST MODAL -->
+  <div class="maintenance-modal-backdrop"
+       *ngIf="showRequestForm"
+       (click)="closeRequestForm()">
+
+    <div class="maintenance-modal request-modal"
+         (click)="$event.stopPropagation()">
+
+      <div class="modal-heading">
+
+        <div>
+          <span class="section-eyebrow">PROPERTY MAINTENANCE</span>
+
+          <h2>
+            {{ isEditing ? 'Update maintenance request' : 'New maintenance request' }}
+          </h2>
+
+          <p>Capture the maintenance information below.</p>
+        </div>
+
+        <button type="button"
+                class="modal-close"
+                (click)="closeRequestForm()">
+          <i class="fas fa-times"></i>
+        </button>
+
+      </div>
+
+      <form (ngSubmit)="saveRequest()">
+
+        <div class="form-section-heading">
+          <i class="fas fa-clipboard-list"></i>
+          Request information
+        </div>
+
+        <div class="form-grid">
+
+          <div class="form-group full-width">
+            <label>Maintenance title *</label>
+            <input type="text"
+                   name="title"
+                   [(ngModel)]="requestForm.title"
+                   placeholder="e.g. Repair leaking bathroom pipe"
+                   required>
+          </div>
+
+          <div class="form-group">
+            <label>Property *</label>
+            <input type="text"
+                   name="property"
+                   [(ngModel)]="requestForm.property"
+                   placeholder="Property name"
+                   required>
+          </div>
+
+          <div class="form-group">
+            <label>Unit / Location</label>
+            <input type="text"
+                   name="unit"
+                   [(ngModel)]="requestForm.unit"
+                   placeholder="e.g. Unit A12">
+          </div>
+
+          <div class="form-group">
+            <label>Tenant</label>
+            <input type="text"
+                   name="tenant"
+                   [(ngModel)]="requestForm.tenant"
+                   placeholder="Tenant name">
+          </div>
+
+          <div class="form-group">
+            <label>Maintenance category *</label>
+            <select name="category"
+                    [(ngModel)]="requestForm.category">
+              <option *ngFor="let category of categories"
+                      [value]="category">
+                {{ category }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Priority *</label>
+            <select name="priority"
+                    [(ngModel)]="requestForm.priority">
+              <option *ngFor="let priority of priorities"
+                      [value]="priority">
+                {{ priority }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Target completion date</label>
+            <input type="date"
+                   name="dueDate"
+                   [(ngModel)]="requestForm.dueDate">
+          </div>
+
+          <div class="form-group full-width">
+            <label>Description *</label>
+            <textarea name="description"
+                      rows="3"
+                      [(ngModel)]="requestForm.description"
+                      placeholder="Describe the fault, repair or maintenance required..."
+                      required></textarea>
+          </div>
+
+        </div>
+
+        <div class="form-section-heading">
+          <i class="fas fa-user-gear"></i>
+          Assignment and financial information
+        </div>
+
+        <div class="form-grid">
+
+          <div class="form-group">
+            <label>Assigned technician / vendor</label>
+            <input type="text"
+                   name="assignedTo"
+                   [(ngModel)]="requestForm.assignedTo"
+                   placeholder="Technician or contractor">
+          </div>
+
+          <div class="form-group">
+            <label>Work order status</label>
+            <select name="status"
+                    [(ngModel)]="requestForm.status">
+              <option *ngFor="let status of statuses"
+                      [value]="status">
+                {{ getStatusLabel(status) }}
+              </option>
+            </select>
+          </div>
+
+          <div class="form-group">
+            <label>Estimated cost (KES)</label>
+            <input type="number"
+                   name="estimatedCost"
+                   min="0"
+                   [(ngModel)]="requestForm.estimatedCost">
+          </div>
+
+          <div class="form-group">
+            <label>Actual cost (KES)</label>
+            <input type="number"
+                   name="actualCost"
+                   min="0"
+                   [(ngModel)]="requestForm.actualCost">
+          </div>
+
+          <div class="form-group full-width">
+            <label>Additional maintenance notes</label>
+            <textarea name="notes"
+                      rows="3"
+                      [(ngModel)]="requestForm.notes"
+                      placeholder="Additional instructions, findings or completion notes..."></textarea>
+          </div>
+
+        </div>
+
+        <div class="modal-footer">
+
+          <button type="button"
+                  class="secondary-action"
+                  (click)="closeRequestForm()">
+            Cancel
+          </button>
+
+          <button type="submit"
+                  class="primary-action"
+                  [disabled]="!requestForm.title.trim() ||
+                              !requestForm.property.trim() ||
+                              !requestForm.description.trim()">
+            <i class="fas fa-save"></i>
+            {{ isEditing ? 'Save Changes' : 'Create Request' }}
+          </button>
+
+        </div>
+
+      </form>
+
+    </div>
+
+  </div>
+
+</div>

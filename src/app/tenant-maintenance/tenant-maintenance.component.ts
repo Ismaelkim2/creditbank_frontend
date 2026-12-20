@@ -1912,7 +1912,7 @@ viewPreventiveDetails(task: PreventiveTask): void {
 
   const sequence = ++this.preventiveDetailsSequence;
 
-  // Display available information immediately.
+  // Immediately open the modal using the information already loaded.
   this.selectedPreventiveTask = { ...task };
   this.showPreventiveDetails = true;
 
@@ -1929,12 +1929,18 @@ viewPreventiveDetails(task: PreventiveTask): void {
         return;
       }
 
-      const latestTask = this.mapPreventiveTask(response);
+      // Preserve existing values if the API omits optional properties.
+      const latestTask: PreventiveTask = {
+        ...this.selectedPreventiveTask,
+        ...this.mapPreventiveTask(response)
+      };
 
       this.selectedPreventiveTask = latestTask;
 
       this.preventiveTasks = this.preventiveTasks.map(item =>
-        item.id === latestTask.id ? latestTask : item
+        item.id === latestTask.id
+          ? latestTask
+          : item
       );
 
       this.loadingPreventiveDetails = false;
@@ -1964,7 +1970,6 @@ closePreventiveDetails(): void {
   this.loadingPreventiveDetails = false;
   this.preventiveDetailsError = '';
 }
-
 
   /* ============================================================
      PREVENTIVE REMINDER: OPEN

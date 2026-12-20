@@ -476,57 +476,114 @@ export class TenantMaintenanceComponent implements OnInit {
     });
   }
 
-  private mapRequest(
-    request: ApiMaintenanceRequest
-  ): MaintenanceRequest {
-    return {
-      id: request.id,
-      reference: request.reference || '',
-      title: request.title || '',
-      description: request.description || '',
-      property: request.property || '',
-      propertyId: request.propertyId ?? null,
-      unit: request.unit || '',
-      unitId: request.unitId ?? null,
-      tenant: request.tenant || '',
-      tenantId: request.tenantId ?? null,
-      category: request.category,
-      priority: request.priority,
-      status: request.status,
-      reportedDate: request.reportedDate || '',
-      dueDate: request.dueDate || '',
-      assignedTo: request.assignedTo || '',
-      estimatedCost: Number(request.estimatedCost || 0),
-      actualCost: Number(request.actualCost || 0),
-      notes: request.notes || ''
-    };
-  }
+private mapRequest(
+  request: ApiMaintenanceRequest,
+  fallback?: MaintenanceRequest
+): MaintenanceRequest {
+  return {
+    id: request.id ?? fallback?.id ?? 0,
+
+    reference:
+      request.reference || fallback?.reference || '',
+
+    title:
+      request.title || fallback?.title || '',
+
+    description:
+      request.description || fallback?.description || '',
+
+    property:
+      request.property || fallback?.property || '',
+
+    propertyId:
+      request.propertyId ?? fallback?.propertyId ?? null,
+
+    unit:
+      request.unit || fallback?.unit || '',
+
+    unitId:
+      request.unitId ?? fallback?.unitId ?? null,
+
+    tenant:
+      request.tenant || fallback?.tenant || '',
+
+    tenantId:
+      request.tenantId ?? fallback?.tenantId ?? null,
+
+    category:
+      request.category || fallback?.category || 'OTHER',
+
+    priority:
+      request.priority || fallback?.priority || 'MEDIUM',
+
+    status:
+      request.status || fallback?.status || 'REPORTED',
+
+    reportedDate:
+      request.reportedDate || fallback?.reportedDate || '',
+
+    dueDate:
+      request.dueDate || fallback?.dueDate || '',
+
+    assignedTo:
+      request.assignedTo || fallback?.assignedTo || '',
+
+    estimatedCost:
+      Number(request.estimatedCost ?? fallback?.estimatedCost ?? 0),
+
+    actualCost:
+      Number(request.actualCost ?? fallback?.actualCost ?? 0),
+
+    notes:
+      request.notes || fallback?.notes || ''
+  };
+}
+
+/* ============================================================
+   REQUEST DETAILS
+   ============================================================ */
+loadingRequestDetails = false;
+requestDetailsError = '';
+
+private detailsLoadSequence = 0;
+
 
 /* ============================================================
    REQUEST DETAILS
    ============================================================ */
 
-loadingRequestDetails = false;
-
 viewDetails(request: MaintenanceRequest): void {
-  if (!request) {
+  if (!request || !request.id) {
+    this.requestDetailsError = 'The selected maintenance request is invalid.';
     return;
   }
 
-  // Display the selected request immediately.
+  const sequence = ++this.detailsLoadSequence;
+
+  // Immediately show the information already available in the table.
   this.selectedRequest = { ...request };
   this.showDetails = true;
 
-  this.statusUpdateError = '';
   this.loadingRequestDetails = true;
+  this.requestDetailsError = '';
+  this.statusUpdateError = '';
 
   this.maintenanceService.getRequest(request.id).subscribe({
     next: response => {
-      if (this.selectedRequest?.id !== request.id) {
+      // Ignore responses belonging to an older selection.
+      if (
+        sequence !== this.detailsLoadSequence ||
+        !this.showDetails ||
+        this.selectedRequest?.id !== request.id
+      ) {
         return;
       }
 
-      const latestRequest = this.mapRequest(response);
+      // Retain existing information if the API omits optional fields.
+      const latestRequest = this.mapRequest(
+        response,
+        this.selectedRequest
+      );
 
       this.selectedRequest = latestRequest;
 
@@ -540,22 +597,32 @@ viewDetails(request: MaintenanceRequest): void {
     },
 
     error: error => {
+      if (sequence !== this.detailsLoadSequence) {
+        return;
+      }
+
       this.loadingRequestDetails = false;
 
-      this.statusUpdateError = this.getErrorMessage(
+      // Keep the initially selected request visible.
+      this.requestDetailsError = this.getErrorMessage(
         error,
-        'Unable to retrieve the latest maintenance request details.'
+        'Unable to retrieve the latest maintenance request details. Showing the available information.'
       );
     }
   });
 }
 
 closeDetails(): void {
+  this.detailsLoadSequence++;
+
   this.showDetails = false;
   this.selectedRequest = null;
-  this.statusUpdateError = '';
+
   this.loadingRequestDetails = false;
+  this.requestDetailsError = '';
+  this.statusUpdateError = '';
 }
+
 
   /* ============================================================
      STATISTICS

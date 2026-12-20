@@ -47,60 +47,6 @@
   </header>
 
   <!-- =========================================================
-       FINANCIAL OVERVIEW
-       ========================================================= -->
-  <section class="maintenance-financial">
-
-    <div class="financial-heading">
-      <div>
-        <span class="section-eyebrow">FINANCIAL OVERVIEW</span>
-        <h2>Maintenance expenditure</h2>
-        <p>
-          Monitor estimated maintenance budgets and actual expenditure
-          across your property portfolio.
-        </p>
-      </div>
-
-      <span class="currency-label">
-        <i class="fas fa-coins"></i>
-        KES
-      </span>
-    </div>
-
-    <div class="financial-grid">
-
-      <div class="financial-item">
-        <span>
-          <i class="fas fa-calculator"></i>
-          Estimated maintenance cost
-        </span>
-        <strong>
-          {{ estimatedMaintenanceCost | currency:'KES ':'symbol':'1.0-0' }}
-        </strong>
-      </div>
-
-      <div class="financial-item">
-        <span>
-          <i class="fas fa-money-bill-wave"></i>
-          Actual expenditure
-        </span>
-        <strong>
-          {{ totalMaintenanceCost | currency:'KES ':'symbol':'1.0-0' }}
-        </strong>
-      </div>
-
-      <div class="financial-item">
-        <span>
-          <i class="fas fa-check-double"></i>
-          Completed work orders
-        </span>
-        <strong>{{ completedRequests }}</strong>
-      </div>
-
-    </div>
-  </section>
-
-  <!-- =========================================================
        WORKSPACE NAVIGATION
        ========================================================= -->
   <nav
@@ -246,8 +192,8 @@
             <th scope="col">PRIORITY</th>
             <th scope="col">ASSIGNED TO</th>
             <th scope="col">TARGET DATE</th>
-            <th scope="col">Est. MAINTENANCE COST</th>
-            <th scope="col">ACTUALExpenditure</th>
+            <th scope="col">ESTIMATED COST</th>
+            <th scope="col">ACTUAL EXPENDITURE</th>
             <th scope="col">STATUS</th>
             <th scope="col">ACTIONS</th>
           </tr>
@@ -328,21 +274,41 @@
               </div>
             </td>
 
-  <td>
-              <span
-                class="status-badge"
-            >
-            {{ estimatedMaintenanceCost | currency:'KES ':'symbol':'1.0-0' }}
-              </span>
-            </td>
+ <!-- ESTIMATED MAINTENANCE COST -->
+<td>
+  <div class="maintenance-cost-cell estimated-cost">
+    <span class="cost-label">Estimated</span>
 
-              <td>
-              <span
-                class="status-badge"
-                [ngClass]="'status-' + request.status.toLowerCase()">
-                 {{ totalMaintenanceCost | currency:'KES ':'symbol':'1.0-0' }}
-              </span>
-            </td>
+    <strong>
+      {{ (request.estimatedCost || 0) | currency:'KES ':'symbol':'1.0-0' }}
+    </strong>
+  </div>
+</td>
+
+<!-- ACTUAL MAINTENANCE EXPENDITURE -->
+<td>
+  <div class="maintenance-cost-cell actual-cost">
+    <span class="cost-label">Actual</span>
+
+    <strong>
+      {{ (request.actualCost || 0) | currency:'KES ':'symbol':'1.0-0' }}
+    </strong>
+
+    <small
+      *ngIf="request.actualCost > request.estimatedCost"
+      class="cost-overrun">
+      <i class="fas fa-arrow-up"></i>
+      Over budget
+    </small>
+
+    <small
+      *ngIf="request.actualCost > 0 && request.actualCost <= request.estimatedCost"
+      class="cost-within-budget">
+      <i class="fas fa-check-circle"></i>
+      Within budget
+    </small>
+  </div>
+</td>
 
 
             <!-- STATUS -->

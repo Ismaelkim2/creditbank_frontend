@@ -442,291 +442,82 @@
          CREATE / EDIT PREVENTIVE SCHEDULE FORM
          Kept outside the task loop.
          ======================================================= -->
-    <section
-      class="preventive-form-panel"
-      *ngIf="showPreventiveTaskForm">
+ <!-- =======================================================
+     PREMIUM PREVENTIVE SCHEDULE MODAL
+     ======================================================= -->
+<div
+  class="preventive-modal-backdrop"
+  *ngIf="showPreventiveTaskForm">
 
-      <div class="preventive-form-header">
+  <section
+    class="preventive-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="preventiveModalTitle">
+
+    <!-- MODAL HEADER -->
+    <header class="preventive-modal-header">
+      <div class="preventive-modal-heading">
+        <div class="preventive-modal-icon">
+          <i class="fas fa-calendar-plus"></i>
+        </div>
+
         <div>
-          <span class="section-eyebrow">SCHEDULE MANAGEMENT</span>
-          <h3>
+          <span class="section-eyebrow">ASSET CARE AND PLANNING</span>
+
+          <h3 id="preventiveModalTitle">
             {{
               editingPreventiveTaskId
                 ? 'Edit maintenance schedule'
                 : 'Create maintenance schedule'
             }}
           </h3>
+
           <p>
-            Configure recurring maintenance for a registered property or unit.
+            Configure recurring inspections and servicing for your property.
           </p>
         </div>
-
-        <button
-          type="button"
-          class="btn btn-light"
-          aria-label="Close schedule form"
-          (click)="closePreventiveTaskForm()"
-          [disabled]="savingPreventiveTask">
-          <i class="fas fa-times"></i>
-        </button>
       </div>
 
+      <button
+        type="button"
+        class="preventive-modal-close"
+        aria-label="Close schedule form"
+        (click)="closePreventiveTaskForm()"
+        [disabled]="savingPreventiveTask">
+        <i class="fas fa-times"></i>
+      </button>
+    </header>
+
+    <!-- MODAL BODY -->
+    <div class="preventive-modal-body">
+
       <div
-        class="alert alert-danger"
+        class="alert alert-danger preventive-modal-error"
         *ngIf="preventiveSaveError"
         role="alert">
+        <i class="fas fa-circle-exclamation"></i>
         {{ preventiveSaveError }}
       </div>
 
+      <!-- KEEP YOUR EXISTING .row.g-3 AND ALL FORM FIELDS HERE -->
       <div class="row g-3">
 
-        <!-- TITLE -->
-        <div class="col-md-6">
-          <label for="preventiveTitle" class="form-label">
-            Schedule title *
-          </label>
-          <input
-            id="preventiveTitle"
-            type="text"
-            class="form-control"
-            name="preventiveTitle"
-            [(ngModel)]="preventiveTaskForm.title"
-            maxlength="150"
-            placeholder="e.g. Monthly plumbing inspection"
-            [disabled]="savingPreventiveTask"
-            required>
-        </div>
+        <!-- PASTE YOUR EXISTING TITLE, CATEGORY, PROPERTY, UNIT,
+             FREQUENCY, STATUS, DATE, TECHNICIAN, DESCRIPTION
+             AND NOTES FIELDS HERE WITHOUT CHANGING THEIR BINDINGS. -->
 
-        <!-- CATEGORY -->
-        <div class="col-md-6">
-          <label for="preventiveCategory" class="form-label">
-            Maintenance category *
-          </label>
-          <select
-            id="preventiveCategory"
-            class="form-select"
-            name="preventiveCategory"
-            [(ngModel)]="preventiveTaskForm.category"
-            [disabled]="savingPreventiveTask">
-            <option value="PLUMBING">Plumbing</option>
-            <option value="ELECTRICAL">Electrical</option>
-            <option value="STRUCTURAL">Structural</option>
-            <option value="SECURITY">Security</option>
-            <option value="CLEANING">Cleaning</option>
-            <option value="APPLIANCE">Appliance</option>
-            <option value="HVAC">HVAC</option>
-            <option value="OTHER">Other</option>
-          </select>
-        </div>
+      </div>
+    </div>
 
-        <!-- PROPERTY -->
-        <div class="col-md-6">
-          <label for="preventiveProperty" class="form-label">
-            Property *
-          </label>
-
-          <select
-            id="preventiveProperty"
-            class="form-select"
-            name="preventiveProperty"
-            [(ngModel)]="preventiveTaskForm.propertyId"
-            (ngModelChange)="onPreventivePropertyChange()"
-            [disabled]="savingPreventiveTask || loadingProperties">
-
-            <option value="">Select registered property</option>
-
-            <option
-              *ngFor="let property of properties; trackBy: trackByProperty"
-              [value]="property.id">
-              {{ property.name }}
-              <ng-container *ngIf="property.propertyCode">
-                · {{ property.propertyCode }}
-              </ng-container>
-            </option>
-          </select>
-
-          <small class="field-hint" *ngIf="loadingProperties">
-            <i class="fas fa-spinner fa-spin"></i>
-            Loading properties...
-          </small>
-
-          <small
-            class="field-hint"
-            *ngIf="!loadingProperties && properties.length === 0">
-            No registered properties available.
-          </small>
-        </div>
-
-        <!-- UNIT -->
-        <div class="col-md-6">
-          <label for="preventiveUnit" class="form-label">
-            Unit / Location
-          </label>
-
-          <select
-            id="preventiveUnit"
-            class="form-select"
-            name="preventiveUnit"
-            [(ngModel)]="preventiveTaskForm.unitId"
-            [disabled]="
-              savingPreventiveTask ||
-              !preventiveTaskForm.propertyId ||
-              loadingPreventiveUnits
-            ">
-
-            <option value="">Property-wide maintenance</option>
-
-            <option
-              *ngFor="let unit of preventiveUnits; trackBy: trackByUnit"
-              [value]="unit.id">
-              {{ unit.unitNumber }}
-              <ng-container *ngIf="unit.unitType">
-                · {{ unit.unitType }}
-              </ng-container>
-            </option>
-          </select>
-
-          <small
-            class="field-hint"
-            *ngIf="loadingPreventiveUnits">
-            <i class="fas fa-spinner fa-spin"></i>
-            Loading units for selected property...
-          </small>
-
-          <small
-            class="field-hint"
-            *ngIf="
-              preventiveTaskForm.propertyId &&
-              !loadingPreventiveUnits &&
-              preventiveUnits.length === 0
-            ">
-            No units are registered under this property. You can schedule
-            property-wide maintenance.
-          </small>
-        </div>
-
-        <!-- FREQUENCY -->
-        <div class="col-md-6">
-          <label for="preventiveFrequency" class="form-label">
-            Maintenance frequency *
-          </label>
-          <select
-            id="preventiveFrequency"
-            class="form-select"
-            name="preventiveFrequency"
-            [(ngModel)]="preventiveTaskForm.frequency"
-            [disabled]="savingPreventiveTask">
-            <option value="WEEKLY">Weekly</option>
-            <option value="BIWEEKLY">Every two weeks</option>
-            <option value="MONTHLY">Monthly</option>
-            <option value="QUARTERLY">Quarterly</option>
-            <option value="SEMI_ANNUALLY">Every six months</option>
-            <option value="ANNUALLY">Annually</option>
-            <option value="CUSTOM">Custom</option>
-          </select>
-        </div>
-
-        <!-- STATUS -->
-        <div class="col-md-6">
-          <label for="preventiveStatus" class="form-label">
-            Schedule status
-          </label>
-          <select
-            id="preventiveStatus"
-            class="form-select"
-            name="preventiveStatus"
-            [(ngModel)]="preventiveTaskForm.status"
-            [disabled]="savingPreventiveTask">
-            <option value="SCHEDULED">Scheduled</option>
-            <option value="DUE">Due</option>
-            <option value="OVERDUE">Overdue</option>
-            <option value="INACTIVE">Inactive</option>
-            <option value="COMPLETED">Completed</option>
-          </select>
-        </div>
-
-        <!-- NEXT DUE -->
-        <div class="col-md-6">
-          <label for="preventiveNextDue" class="form-label">
-            Next service date *
-          </label>
-          <input
-            id="preventiveNextDue"
-            type="date"
-            class="form-control"
-            name="preventiveNextDue"
-            [(ngModel)]="preventiveTaskForm.nextDue"
-            [disabled]="savingPreventiveTask"
-            required>
-        </div>
-
-        <!-- LAST COMPLETED -->
-        <div class="col-md-6">
-          <label for="preventiveLastCompleted" class="form-label">
-            Last completed
-          </label>
-          <input
-            id="preventiveLastCompleted"
-            type="date"
-            class="form-control"
-            name="preventiveLastCompleted"
-            [(ngModel)]="preventiveTaskForm.lastCompleted"
-            [max]="today()"
-            [disabled]="savingPreventiveTask">
-        </div>
-
-        <!-- TECHNICIAN -->
-        <div class="col-md-6">
-          <label for="preventiveAssignedTo" class="form-label">
-            Assigned technician
-          </label>
-          <input
-            id="preventiveAssignedTo"
-            type="text"
-            class="form-control"
-            name="preventiveAssignedTo"
-            [(ngModel)]="preventiveTaskForm.assignedTo"
-            maxlength="150"
-            placeholder="Technician or service provider"
-            [disabled]="savingPreventiveTask">
-        </div>
-
-        <!-- DESCRIPTION -->
-        <div class="col-12">
-          <label for="preventiveDescription" class="form-label">
-            Description
-          </label>
-          <textarea
-            id="preventiveDescription"
-            class="form-control"
-            name="preventiveDescription"
-            rows="3"
-            maxlength="2000"
-            [(ngModel)]="preventiveTaskForm.description"
-            placeholder="Describe the maintenance work required..."
-            [disabled]="savingPreventiveTask">
-          </textarea>
-        </div>
-
-        <!-- NOTES -->
-        <div class="col-12">
-          <label for="preventiveNotes" class="form-label">
-            Additional notes
-          </label>
-          <textarea
-            id="preventiveNotes"
-            class="form-control"
-            name="preventiveNotes"
-            rows="2"
-            maxlength="3000"
-            [(ngModel)]="preventiveTaskForm.notes"
-            placeholder="Additional instructions or observations..."
-            [disabled]="savingPreventiveTask">
-          </textarea>
-        </div>
+    <!-- FIXED MODAL FOOTER -->
+    <footer class="preventive-modal-footer">
+      <div class="preventive-modal-footer-note">
+        <i class="fas fa-shield-alt"></i>
+        Schedule details are saved to your maintenance records.
       </div>
 
-      <div class="preventive-form-footer">
+      <div class="preventive-modal-footer-actions">
         <button
           type="button"
           class="btn btn-light"
@@ -748,14 +539,18 @@
             class="fas"
             [ngClass]="savingPreventiveTask ? 'fa-spinner fa-spin' : 'fa-save'">
           </i>
+
           {{
             savingPreventiveTask
-              ? 'Saving...'
+              ? 'Saving schedule...'
               : (editingPreventiveTaskId ? 'Update schedule' : 'Save schedule')
           }}
         </button>
       </div>
-    </section>
+    </footer>
+
+  </section>
+</div>
 
     <!-- =======================================================
          PREVENTIVE TASK LIST

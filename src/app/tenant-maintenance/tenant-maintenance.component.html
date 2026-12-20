@@ -354,6 +354,263 @@
   </section>
 
 
+  <!-- =========================================================
+     MAINTENANCE REQUEST DETAILS MODAL
+     ========================================================= -->
+
+<div
+  class="maintenance-modal-backdrop"
+  *ngIf="showDetails && selectedRequest as request"
+  (click)="closeDetails()">
+
+  <section
+    class="maintenance-details-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="maintenanceDetailsTitle"
+    (click)="$event.stopPropagation()">
+
+    <!-- HEADER -->
+    <header class="maintenance-details-header">
+
+      <div class="maintenance-details-heading">
+        <div class="maintenance-details-icon">
+          <i class="fas fa-tools"></i>
+        </div>
+
+        <div>
+          <span class="maintenance-eyebrow">
+            MAINTENANCE WORKSPACE
+          </span>
+
+          <h2 id="maintenanceDetailsTitle">
+            Maintenance request details
+          </h2>
+
+          <p>
+            {{ request.reference || ('Request #' + request.id) }}
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="maintenance-modal-close"
+        aria-label="Close details"
+        (click)="closeDetails()">
+        <i class="fas fa-times"></i>
+      </button>
+
+    </header>
+
+    <!-- BODY -->
+    <div class="maintenance-details-body">
+
+      <!-- LOADING -->
+      <div
+        class="maintenance-details-loading"
+        *ngIf="loadingRequestDetails">
+
+        <span class="spinner-border spinner-border-sm"></span>
+
+        <span>Refreshing maintenance details...</span>
+      </div>
+
+      <!-- ERROR -->
+      <div
+        class="alert alert-danger"
+        *ngIf="statusUpdateError">
+
+        <i class="fas fa-exclamation-circle me-2"></i>
+        {{ statusUpdateError }}
+      </div>
+
+      <!-- REQUEST SUMMARY -->
+      <section class="maintenance-detail-summary">
+
+        <div>
+          <span class="detail-label">REQUEST TITLE</span>
+          <h3>{{ request.title || 'Untitled request' }}</h3>
+        </div>
+
+        <span
+          class="maintenance-status-badge"
+          [ngClass]="'status-' + request.status.toLowerCase()">
+
+          {{ getStatusLabel(request.status) }}
+        </span>
+
+      </section>
+
+      <!-- DESCRIPTION -->
+      <section class="maintenance-detail-section">
+
+        <h4>
+          <i class="fas fa-align-left"></i>
+          Description
+        </h4>
+
+        <p>
+          {{ request.description || 'No description provided.' }}
+        </p>
+
+      </section>
+
+      <!-- PROPERTY INFORMATION -->
+      <section class="maintenance-detail-section">
+
+        <h4>
+          <i class="fas fa-building"></i>
+          Property information
+        </h4>
+
+        <div class="maintenance-detail-grid">
+
+          <div class="detail-item">
+            <span class="detail-label">Property</span>
+            <strong>{{ request.property || 'Not specified' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Unit</span>
+            <strong>{{ request.unit || 'Not specified' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Tenant</span>
+            <strong>{{ request.tenant || 'Not specified' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Reported date</span>
+            <strong>
+              {{ request.reportedDate ? (request.reportedDate | date:'mediumDate') : 'Not available' }}
+            </strong>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- CLASSIFICATION -->
+      <section class="maintenance-detail-section">
+
+        <h4>
+          <i class="fas fa-clipboard-list"></i>
+          Classification and assignment
+        </h4>
+
+        <div class="maintenance-detail-grid">
+
+          <div class="detail-item">
+            <span class="detail-label">Category</span>
+            <strong>{{ getStatusLabel(request.category) }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Priority</span>
+            <strong>{{ getPriorityLabel(request.priority) }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Assigned technician</span>
+            <strong>{{ request.assignedTo || 'Unassigned' }}</strong>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Due date</span>
+            <strong>
+              {{ request.dueDate ? (request.dueDate | date:'mediumDate') : 'Not scheduled' }}
+            </strong>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- FINANCIAL INFORMATION -->
+      <section class="maintenance-detail-section">
+
+        <h4>
+          <i class="fas fa-coins"></i>
+          Cost information
+        </h4>
+
+        <div class="maintenance-detail-grid">
+
+          <div class="detail-item">
+            <span class="detail-label">Estimated cost</span>
+            <strong>
+              KSh {{ request.estimatedCost | number:'1.2-2' }}
+            </strong>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Actual cost</span>
+            <strong>
+              KSh {{ request.actualCost | number:'1.2-2' }}
+            </strong>
+          </div>
+
+          <div class="detail-item">
+            <span class="detail-label">Cost variance</span>
+            <strong
+              [class.text-danger]="request.actualCost > request.estimatedCost"
+              [class.text-success]="request.actualCost <= request.estimatedCost">
+
+              KSh {{
+                request.actualCost - request.estimatedCost
+                  | number:'1.2-2'
+              }}
+            </strong>
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- NOTES -->
+      <section class="maintenance-detail-section">
+
+        <h4>
+          <i class="fas fa-sticky-note"></i>
+          Additional notes
+        </h4>
+
+        <p>
+          {{ request.notes || 'No additional notes recorded.' }}
+        </p>
+
+      </section>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="maintenance-details-footer">
+
+      <button
+        type="button"
+        class="btn btn-light"
+        (click)="closeDetails()">
+
+        Close
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        (click)="editRequest(request)">
+
+        <i class="fas fa-edit me-2"></i>
+        Edit request
+      </button>
+
+    </footer>
+
+  </section>
+</div>
+
+
 <!-- =========================================================
      PREVENTIVE MAINTENANCE WORKSPACE
      ========================================================= -->

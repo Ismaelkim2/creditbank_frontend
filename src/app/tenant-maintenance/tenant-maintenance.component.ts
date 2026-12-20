@@ -502,42 +502,60 @@ export class TenantMaintenanceComponent implements OnInit {
     };
   }
 
-  /* ============================================================
-     REQUEST DETAILS
-     ============================================================ */
+/* ============================================================
+   REQUEST DETAILS
+   ============================================================ */
 
-  viewDetails(request: MaintenanceRequest): void {
-    this.selectedRequest = request;
-    this.showDetails = true;
-    this.statusUpdateError = '';
+loadingRequestDetails = false;
 
-    this.maintenanceService.getRequest(request.id).subscribe({
-      next: response => {
-        if (this.selectedRequest?.id !== request.id) {
-          return;
-        }
+viewDetails(request: MaintenanceRequest): void {
+  if (!request) {
+    return;
+  }
 
-        const latestRequest = this.mapRequest(response);
-        this.selectedRequest = latestRequest;
+  // Display the selected request immediately.
+  this.selectedRequest = { ...request };
+  this.showDetails = true;
 
-        this.maintenanceRequests = this.maintenanceRequests.map(item =>
-          item.id === latestRequest.id ? latestRequest : item
-        );
-      },
-      error: error => {
-        this.statusUpdateError = this.getErrorMessage(
-          error,
-          'Unable to retrieve the latest request details.'
-        );
+  this.statusUpdateError = '';
+  this.loadingRequestDetails = true;
+
+  this.maintenanceService.getRequest(request.id).subscribe({
+    next: response => {
+      if (this.selectedRequest?.id !== request.id) {
+        return;
       }
-    });
-  }
 
-  closeDetails(): void {
-    this.showDetails = false;
-    this.selectedRequest = null;
-    this.statusUpdateError = '';
-  }
+      const latestRequest = this.mapRequest(response);
+
+      this.selectedRequest = latestRequest;
+
+      this.maintenanceRequests = this.maintenanceRequests.map(item =>
+        item.id === latestRequest.id
+          ? latestRequest
+          : item
+      );
+
+      this.loadingRequestDetails = false;
+    },
+
+    error: error => {
+      this.loadingRequestDetails = false;
+
+      this.statusUpdateError = this.getErrorMessage(
+        error,
+        'Unable to retrieve the latest maintenance request details.'
+      );
+    }
+  });
+}
+
+closeDetails(): void {
+  this.showDetails = false;
+  this.selectedRequest = null;
+  this.statusUpdateError = '';
+  this.loadingRequestDetails = false;
+}
 
   /* ============================================================
      STATISTICS

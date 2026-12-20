@@ -1,4 +1,3 @@
-
 <div class="maintenance-page">
 
   <!-- =========================================================
@@ -13,11 +12,17 @@
       <div class="heading-copy">
         <span class="page-eyebrow">CREDICORE PROPERTYHUB</span>
         <h1>Maintenance Management</h1>
-        <p>Manage property repairs, coordinate service requests and prevent operational disruptions.</p>
+        <p>
+          Manage property repairs, coordinate service requests and
+          prevent operational disruptions.
+        </p>
       </div>
     </div>
 
-    <button type="button" class="primary-action" (click)="openNewRequest()">
+    <button
+      type="button"
+      class="primary-action"
+      (click)="openNewRequest()">
       <i class="fas fa-plus"></i>
       <span>New Maintenance Request</span>
     </button>
@@ -26,7 +31,7 @@
   <!-- =========================================================
        DASHBOARD SUMMARY
        ========================================================= -->
-  <section class="maintenance-summary">
+  <section class="maintenance-summary" aria-label="Maintenance summary">
 
     <article class="summary-card">
       <div class="summary-card-top">
@@ -35,6 +40,7 @@
         </span>
         <span class="summary-label">TOTAL REQUESTS</span>
       </div>
+
       <strong>{{ totalRequests }}</strong>
       <small>All recorded work orders</small>
     </article>
@@ -46,6 +52,7 @@
         </span>
         <span class="summary-label">OPEN REQUESTS</span>
       </div>
+
       <strong>{{ openRequests }}</strong>
       <small>Awaiting resolution</small>
     </article>
@@ -57,6 +64,7 @@
         </span>
         <span class="summary-label">IN PROGRESS</span>
       </div>
+
       <strong>{{ inProgressRequests }}</strong>
       <small>Currently being handled</small>
     </article>
@@ -68,6 +76,7 @@
         </span>
         <span class="summary-label">OVERDUE</span>
       </div>
+
       <strong>{{ overdueRequests }}</strong>
       <small>Past their target date</small>
     </article>
@@ -79,6 +88,7 @@
         </span>
         <span class="summary-label">COMPLETED</span>
       </div>
+
       <strong>{{ completedRequests }}</strong>
       <small>Successfully resolved</small>
     </article>
@@ -89,11 +99,15 @@
        FINANCIAL OVERVIEW
        ========================================================= -->
   <section class="maintenance-financial">
+
     <div class="financial-heading">
       <div>
         <span class="section-eyebrow">FINANCIAL OVERVIEW</span>
         <h2>Maintenance expenditure</h2>
-        <p>Track the estimated and actual cost of property maintenance.</p>
+        <p>
+          Monitor estimated maintenance budgets and actual expenditure
+          across your property portfolio.
+        </p>
       </div>
 
       <span class="currency-label">
@@ -105,17 +119,30 @@
     <div class="financial-grid">
 
       <div class="financial-item">
-        <span><i class="fas fa-calculator"></i> Estimated maintenance cost</span>
-        <strong>{{ estimatedMaintenanceCost | currency:'KES ':'symbol':'1.0-0' }}</strong>
+        <span>
+          <i class="fas fa-calculator"></i>
+          Estimated maintenance cost
+        </span>
+        <strong>
+          {{ estimatedMaintenanceCost | currency:'KES ':'symbol':'1.0-0' }}
+        </strong>
       </div>
 
       <div class="financial-item">
-        <span><i class="fas fa-money-bill-wave"></i> Actual expenditure</span>
-        <strong>{{ totalMaintenanceCost | currency:'KES ':'symbol':'1.0-0' }}</strong>
+        <span>
+          <i class="fas fa-money-bill-wave"></i>
+          Actual expenditure
+        </span>
+        <strong>
+          {{ totalMaintenanceCost | currency:'KES ':'symbol':'1.0-0' }}
+        </strong>
       </div>
 
       <div class="financial-item">
-        <span><i class="fas fa-check-double"></i> Completed work orders</span>
+        <span>
+          <i class="fas fa-check-double"></i>
+          Completed work orders
+        </span>
         <strong>{{ completedRequests }}</strong>
       </div>
 
@@ -125,28 +152,37 @@
   <!-- =========================================================
        WORKSPACE NAVIGATION
        ========================================================= -->
-  <nav class="maintenance-tabs" aria-label="Maintenance sections">
+  <nav
+    class="maintenance-tabs"
+    role="tablist"
+    aria-label="Maintenance sections">
 
     <button
       type="button"
-      [class.active]="activeTab === 'requests'"
-      [attr.aria-selected]="activeTab === 'requests'"
       role="tab"
+      id="maintenanceRequestsTab"
+      aria-controls="maintenanceRequestsPanel"
+      [attr.aria-selected]="activeTab === 'requests'"
+      [class.active]="activeTab === 'requests'"
       (click)="setTab('requests')">
+
       <i class="fas fa-clipboard-list"></i>
-      Maintenance Requests
-      <span>{{ totalRequests }}</span>
+      <span>Maintenance Requests</span>
+      <span class="tab-count">{{ totalRequests }}</span>
     </button>
 
     <button
       type="button"
-      [class.active]="activeTab === 'preventive'"
-      [attr.aria-selected]="activeTab === 'preventive'"
       role="tab"
+      id="preventiveMaintenanceTab"
+      aria-controls="preventiveMaintenancePanel"
+      [attr.aria-selected]="activeTab === 'preventive'"
+      [class.active]="activeTab === 'preventive'"
       (click)="setTab('preventive')">
+
       <i class="fas fa-calendar-check"></i>
-      Preventive Maintenance
-      <span>{{ preventiveTasks.length }}</span>
+      <span>Preventive Maintenance</span>
+      <span class="tab-count">{{ preventiveTasks.length }}</span>
     </button>
 
   </nav>
@@ -154,19 +190,38 @@
   <!-- =========================================================
        MAINTENANCE REQUEST WORKSPACE
        ========================================================= -->
-  <section class="maintenance-workspace" *ngIf="activeTab === 'requests'">
+  <section
+    id="maintenanceRequestsPanel"
+    class="maintenance-workspace"
+    role="tabpanel"
+    aria-labelledby="maintenanceRequestsTab"
+    *ngIf="activeTab === 'requests'">
 
     <div class="workspace-heading">
       <div>
         <span class="section-eyebrow">SERVICE MANAGEMENT</span>
         <h2>Maintenance work orders</h2>
-        <p>Review, track and coordinate repair activities across your portfolio.</p>
+        <p>
+          Review, track and coordinate repair activities across your portfolio.
+        </p>
       </div>
 
-      <button type="button" class="secondary-action" (click)="clearFilters()">
+      <button
+        type="button"
+        class="secondary-action"
+        (click)="clearFilters()">
         <i class="fas fa-filter-circle-xmark"></i>
         Clear filters
       </button>
+    </div>
+
+    <!-- REQUEST LOADING STATE -->
+    <div
+      class="maintenance-loading"
+      *ngIf="loadingRequests"
+      aria-live="polite">
+      <i class="fas fa-spinner fa-spin"></i>
+      <span>Loading maintenance work orders...</span>
     </div>
 
     <!-- FILTER TOOLBAR -->
@@ -174,32 +229,54 @@
 
       <div class="search-field">
         <i class="fas fa-search"></i>
+
         <input
-          type="text"
+          type="search"
           name="maintenanceSearch"
           [(ngModel)]="searchTerm"
           placeholder="Search request, property, tenant or technician..."
           aria-label="Search maintenance requests">
       </div>
 
-      <select name="statusFilter" [(ngModel)]="statusFilter" aria-label="Filter by status">
+      <select
+        name="statusFilter"
+        [(ngModel)]="statusFilter"
+        aria-label="Filter maintenance requests by status">
+
         <option value="ALL">All statuses</option>
-        <option *ngFor="let status of statuses" [value]="status">
+
+        <option
+          *ngFor="let status of statuses"
+          [value]="status">
           {{ getStatusLabel(status) }}
         </option>
       </select>
 
-      <select name="priorityFilter" [(ngModel)]="priorityFilter" aria-label="Filter by priority">
+      <select
+        name="priorityFilter"
+        [(ngModel)]="priorityFilter"
+        aria-label="Filter maintenance requests by priority">
+
         <option value="ALL">All priorities</option>
-        <option *ngFor="let priority of priorities" [value]="priority">
+
+        <option
+          *ngFor="let priority of priorities"
+          [value]="priority">
           {{ getPriorityLabel(priority) }}
         </option>
       </select>
 
-      <select name="categoryFilter" [(ngModel)]="categoryFilter" aria-label="Filter by category">
+      <select
+        name="categoryFilter"
+        [(ngModel)]="categoryFilter"
+        aria-label="Filter maintenance requests by category">
+
         <option value="ALL">All categories</option>
-        <option *ngFor="let category of categories" [value]="category">
-          {{ category }}
+
+        <option
+          *ngFor="let category of categories"
+          [value]="category">
+          {{ getStatusLabel(category) }}
         </option>
       </select>
 
@@ -207,28 +284,32 @@
 
     <!-- WORK ORDER TABLE -->
     <div class="maintenance-table-wrapper">
+
       <table class="maintenance-table">
 
         <thead>
           <tr>
-            <th>REQUEST DETAILS</th>
-            <th>PROPERTY / UNIT</th>
-            <th>CATEGORY</th>
-            <th>PRIORITY</th>
-            <th>ASSIGNED TO</th>
-            <th>TARGET DATE</th>
-            <th>STATUS</th>
-            <th>ACTIONS</th>
+            <th scope="col">REQUEST DETAILS</th>
+            <th scope="col">PROPERTY / UNIT</th>
+            <th scope="col">CATEGORY</th>
+            <th scope="col">PRIORITY</th>
+            <th scope="col">ASSIGNED TO</th>
+            <th scope="col">TARGET DATE</th>
+            <th scope="col">STATUS</th>
+            <th scope="col">ACTIONS</th>
           </tr>
         </thead>
 
         <tbody>
 
-          <tr *ngFor="let request of filteredRequests; trackBy: trackByRequest">
+          <tr
+            *ngFor="let request of filteredRequests; trackBy: trackByRequest">
 
+            <!-- REQUEST DETAILS -->
             <td>
               <div class="request-cell">
                 <strong>{{ request.title }}</strong>
+
                 <small>
                   <i class="fas fa-hashtag"></i>
                   {{ request.reference }}
@@ -236,9 +317,11 @@
               </div>
             </td>
 
+            <!-- PROPERTY / UNIT -->
             <td>
               <div class="property-cell">
-                <strong>{{ request.property }}</strong>
+                <strong>{{ request.property || 'Property not specified' }}</strong>
+
                 <small>
                   <i class="fas fa-door-open"></i>
                   {{ request.unit || 'Property-wide' }}
@@ -246,10 +329,14 @@
               </div>
             </td>
 
+            <!-- CATEGORY -->
             <td>
-              <span class="category-label">{{ getStatusLabel(request.category) }}</span>
+              <span class="category-label">
+                {{ getStatusLabel(request.category) }}
+              </span>
             </td>
 
+            <!-- PRIORITY -->
             <td>
               <span
                 class="priority-badge"
@@ -258,6 +345,7 @@
               </span>
             </td>
 
+            <!-- ASSIGNED TECHNICIAN -->
             <td>
               <span class="assigned-person">
                 <i class="fas fa-user-gear"></i>
@@ -265,19 +353,29 @@
               </span>
             </td>
 
+            <!-- TARGET DATE -->
             <td>
               <div class="due-date-cell">
+
                 <span [class.overdue-date]="isOverdue(request)">
-                  {{ request.dueDate ? (request.dueDate | date:'dd MMM yyyy') : 'Not scheduled' }}
+                  {{
+                    request.dueDate
+                      ? (request.dueDate | date:'dd MMM yyyy')
+                      : 'Not scheduled'
+                  }}
                 </span>
 
-                <small *ngIf="isOverdue(request)" class="overdue-caption">
+                <small
+                  *ngIf="isOverdue(request)"
+                  class="overdue-caption">
                   <i class="fas fa-exclamation-circle"></i>
                   Overdue
                 </small>
+
               </div>
             </td>
 
+            <!-- STATUS -->
             <td>
               <span
                 class="status-badge"
@@ -286,12 +384,14 @@
               </span>
             </td>
 
+            <!-- ACTIONS -->
             <td>
               <div class="table-actions">
+
                 <button
                   type="button"
                   class="icon-action"
-                  title="View details"
+                  title="View maintenance details"
                   aria-label="View maintenance details"
                   (click)="viewDetails(request)">
                   <i class="fas fa-eye"></i>
@@ -300,60 +400,85 @@
                 <button
                   type="button"
                   class="icon-action"
-                  title="Edit request"
+                  title="Edit maintenance request"
                   aria-label="Edit maintenance request"
                   (click)="editRequest(request)">
                   <i class="fas fa-pen"></i>
                 </button>
+
               </div>
             </td>
 
           </tr>
 
           <!-- EMPTY STATE -->
-          <tr *ngIf="filteredRequests.length === 0">
+          <tr *ngIf="!loadingRequests && filteredRequests.length === 0">
             <td colspan="8">
+
               <div class="empty-state">
+
                 <div class="empty-icon">
                   <i class="fas fa-screwdriver-wrench"></i>
                 </div>
 
                 <h3>No maintenance requests found</h3>
+
                 <p>
                   No work orders match the current search or filters.
                   Create a new request to start tracking maintenance.
                 </p>
 
-                <button type="button" class="primary-action" (click)="openNewRequest()">
+                <button
+                  type="button"
+                  class="primary-action"
+                  (click)="openNewRequest()">
                   <i class="fas fa-plus"></i>
                   Create maintenance request
                 </button>
+
               </div>
+
             </td>
           </tr>
 
         </tbody>
       </table>
-    </div>
 
+    </div>
   </section>
 
   <!-- =========================================================
        PREVENTIVE MAINTENANCE WORKSPACE
        ========================================================= -->
-  <section class="maintenance-workspace" *ngIf="activeTab === 'preventive'">
+  <section
+    id="preventiveMaintenancePanel"
+    class="maintenance-workspace"
+    role="tabpanel"
+    aria-labelledby="preventiveMaintenanceTab"
+    *ngIf="activeTab === 'preventive'">
 
     <div class="workspace-heading">
       <div>
         <span class="section-eyebrow">ASSET CARE AND PLANNING</span>
         <h2>Preventive maintenance schedule</h2>
-        <p>Plan inspections and recurring servicing before issues arise.</p>
+        <p>
+          Plan inspections and recurring servicing before issues arise.
+        </p>
       </div>
 
       <div class="schedule-indicator">
         <i class="fas fa-calendar-check"></i>
         {{ upcomingPreventiveTasks.length }} upcoming
       </div>
+    </div>
+
+    <!-- PREVENTIVE LOADING STATE -->
+    <div
+      class="maintenance-loading"
+      *ngIf="loadingPreventiveTasks"
+      aria-live="polite">
+      <i class="fas fa-spinner fa-spin"></i>
+      <span>Loading preventive maintenance schedules...</span>
     </div>
 
     <!-- PREVENTIVE SUMMARY -->
@@ -388,6 +513,7 @@
         </div>
 
         <div class="preventive-info">
+
           <strong>{{ task.title }}</strong>
 
           <span>
@@ -396,33 +522,54 @@
           </span>
 
           <div class="preventive-meta">
-            <span><i class="fas fa-tools"></i> {{ getStatusLabel(task.category) }}</span>
-            <span><i class="fas fa-repeat"></i> Every {{ task.frequency }}</span>
-            <span><i class="fas fa-user-gear"></i> {{ task.assignedTo || 'Unassigned' }}</span>
+
+            <span>
+              <i class="fas fa-tools"></i>
+              {{ getStatusLabel(task.category) }}
+            </span>
+
+            <span>
+              <i class="fas fa-repeat"></i>
+              Every {{ task.frequency }}
+            </span>
+
+            <span>
+              <i class="fas fa-user-gear"></i>
+              {{ task.assignedTo || 'Unassigned' }}
+            </span>
+
           </div>
         </div>
 
         <div class="preventive-date">
+
           <small>NEXT SERVICE</small>
-          <strong>{{ task.nextDue | date:'dd MMM yyyy' }}</strong>
+
+          <strong>
+            {{ task.nextDue | date:'dd MMM yyyy' }}
+          </strong>
 
           <span
             class="status-badge"
             [ngClass]="'status-' + task.status.toLowerCase()">
             {{ getStatusLabel(task.status) }}
           </span>
+
         </div>
 
       </article>
 
       <!-- PREVENTIVE EMPTY STATE -->
-      <div class="empty-state" *ngIf="preventiveTasks.length === 0">
+      <div
+        class="empty-state"
+        *ngIf="!loadingPreventiveTasks && preventiveTasks.length === 0">
 
         <div class="empty-icon">
           <i class="fas fa-calendar-check"></i>
         </div>
 
         <h3>No preventive schedules yet</h3>
+
         <p>
           Preventive maintenance schedules will appear here once configured.
         </p>
@@ -430,7 +577,6 @@
       </div>
 
     </div>
-
   </section>
 
   <!-- =========================================================
@@ -448,28 +594,43 @@
       aria-labelledby="maintenanceDetailsTitle"
       (click)="$event.stopPropagation()">
 
+      <!-- DETAILS HEADER -->
       <div class="modal-heading">
+
         <div>
-          <span class="section-eyebrow">{{ selectedRequest.reference }}</span>
-          <h2 id="maintenanceDetailsTitle">Maintenance details</h2>
-          <p>Review the recorded work order and update its progress.</p>
+          <span class="section-eyebrow">
+            {{ selectedRequest.reference }}
+          </span>
+
+          <h2 id="maintenanceDetailsTitle">
+            Maintenance details
+          </h2>
+
+          <p>
+            Review the recorded work order and update its progress.
+          </p>
         </div>
 
         <button
           type="button"
           class="modal-close"
-          aria-label="Close details"
+          aria-label="Close maintenance details"
           (click)="closeDetails()">
           <i class="fas fa-times"></i>
         </button>
+
       </div>
 
+      <!-- DETAILS CONTENT -->
       <div class="details-content">
 
         <div class="detail-title-row">
+
           <div>
             <h3>{{ selectedRequest.title }}</h3>
-            <p>{{ selectedRequest.description }}</p>
+            <p>
+              {{ selectedRequest.description || 'No description provided.' }}
+            </p>
           </div>
 
           <span
@@ -477,8 +638,10 @@
             [ngClass]="'priority-' + selectedRequest.priority.toLowerCase()">
             {{ getPriorityLabel(selectedRequest.priority) }}
           </span>
+
         </div>
 
+        <!-- DETAIL GRID -->
         <div class="detail-grid">
 
           <div>
@@ -488,70 +651,122 @@
 
           <div>
             <small>UNIT / LOCATION</small>
-            <strong>{{ selectedRequest.unit || 'Property-wide' }}</strong>
+            <strong>
+              {{ selectedRequest.unit || 'Property-wide' }}
+            </strong>
           </div>
 
           <div>
             <small>AFFECTED TENANT</small>
-            <strong>{{ selectedRequest.tenant || 'Not specified' }}</strong>
+            <strong>
+              {{ selectedRequest.tenant || 'Not specified' }}
+            </strong>
           </div>
 
           <div>
             <small>CATEGORY</small>
-            <strong>{{ getStatusLabel(selectedRequest.category) }}</strong>
+            <strong>
+              {{ getStatusLabel(selectedRequest.category) }}
+            </strong>
           </div>
 
           <div>
             <small>ASSIGNED TO</small>
-            <strong>{{ selectedRequest.assignedTo || 'Unassigned' }}</strong>
+            <strong>
+              {{ selectedRequest.assignedTo || 'Unassigned' }}
+            </strong>
           </div>
 
           <div>
             <small>REPORTED DATE</small>
-            <strong>{{ selectedRequest.reportedDate | date:'dd MMM yyyy' }}</strong>
+            <strong>
+              {{ selectedRequest.reportedDate | date:'dd MMM yyyy' }}
+            </strong>
           </div>
 
           <div>
             <small>TARGET DATE</small>
             <strong>
-              {{ selectedRequest.dueDate ? (selectedRequest.dueDate | date:'dd MMM yyyy') : 'Not scheduled' }}
+              {{
+                selectedRequest.dueDate
+                  ? (selectedRequest.dueDate | date:'dd MMM yyyy')
+                  : 'Not scheduled'
+              }}
             </strong>
           </div>
 
           <div>
             <small>ESTIMATED COST</small>
-            <strong>{{ selectedRequest.estimatedCost | currency:'KES ':'symbol':'1.0-0' }}</strong>
+            <strong>
+              {{ selectedRequest.estimatedCost | currency:'KES ':'symbol':'1.0-0' }}
+            </strong>
           </div>
 
           <div>
             <small>ACTUAL COST</small>
-            <strong>{{ selectedRequest.actualCost | currency:'KES ':'symbol':'1.0-0' }}</strong>
+            <strong>
+              {{ selectedRequest.actualCost | currency:'KES ':'symbol':'1.0-0' }}
+            </strong>
           </div>
 
         </div>
 
+        <!-- NOTES -->
         <div class="detail-notes">
           <small>MAINTENANCE NOTES</small>
-          <p>{{ selectedRequest.notes || 'No additional notes recorded.' }}</p>
+          <p>
+            {{ selectedRequest.notes || 'No additional notes recorded.' }}
+          </p>
         </div>
 
+        <!-- STATUS UPDATE -->
         <div class="status-update">
-          <label for="detailRequestStatus">Update work order status</label>
+
+          <label for="detailRequestStatus">
+            Update work order status
+          </label>
 
           <select
             id="detailRequestStatus"
+            name="detailRequestStatus"
             [ngModel]="selectedRequest.status"
-            (ngModelChange)="updateStatus(selectedRequest!, $event)">
-            <option *ngFor="let status of statuses" [value]="status">
+            (ngModelChange)="updateStatus(selectedRequest!, $event)"
+            [disabled]="updatingStatus">
+
+            <option
+              *ngFor="let status of statuses"
+              [value]="status">
               {{ getStatusLabel(status) }}
             </option>
+
           </select>
+
+          <small
+            class="field-hint"
+            *ngIf="updatingStatus">
+            <i class="fas fa-spinner fa-spin"></i>
+            Updating work order status...
+          </small>
+
+          <div
+            class="form-validation-notice error"
+            *ngIf="statusUpdateError"
+            role="alert">
+            <i class="fas fa-circle-exclamation"></i>
+            <span>{{ statusUpdateError }}</span>
+          </div>
+
         </div>
 
       </div>
 
+      <!-- DETAILS FOOTER -->
       <div class="modal-footer">
-        <button type="button" class="secondary-action" (click)="closeDetails()">
+
+        <button
+          type="button"
+          class="secondary-action"
+          (click)="closeDetails()">
           Close
         </button>
 
@@ -562,6 +777,7 @@
           <i class="fas fa-pen"></i>
           Edit Request
         </button>
+
       </div>
 
     </section>
@@ -584,8 +800,11 @@
 
       <!-- MODAL HEADER -->
       <div class="modal-heading">
+
         <div>
-          <span class="section-eyebrow">PROPERTY OPERATIONS</span>
+          <span class="section-eyebrow">
+            PROPERTY OPERATIONS
+          </span>
 
           <h2 id="maintenanceFormTitle">
             {{ isEditing ? 'Update maintenance request' : 'New maintenance request' }}
@@ -603,10 +822,14 @@
           (click)="closeRequestForm()">
           <i class="fas fa-times"></i>
         </button>
+
       </div>
 
       <!-- FORM -->
-      <form #maintenanceForm="ngForm" (ngSubmit)="saveRequest()" novalidate>
+      <form
+        #maintenanceForm="ngForm"
+        (ngSubmit)="saveRequest()"
+        novalidate>
 
         <!-- ===================================================
              SECTION 1: REQUEST INFORMATION
@@ -614,27 +837,34 @@
         <div class="form-section">
 
           <div class="form-section-heading">
+
             <span class="form-section-icon">
               <i class="fas fa-clipboard-list"></i>
             </span>
 
             <div>
               <h3>Request information</h3>
-              <p>Provide a clear description of the maintenance issue.</p>
+              <p>
+                Provide a clear description of the maintenance issue.
+              </p>
             </div>
+
           </div>
 
           <div class="form-grid">
 
             <!-- MAINTENANCE TITLE -->
             <div class="form-group full-width">
+
               <label for="maintenanceTitle">
-                Maintenance title <span class="required-mark">*</span>
+                Maintenance title
+                <span class="required-mark">*</span>
               </label>
 
               <div class="live-selector maintenance-title-selector">
 
                 <div class="selector-input-wrap">
+
                   <i class="fas fa-tools selector-leading-icon"></i>
 
                   <input
@@ -654,15 +884,19 @@
                     class="fas fa-chevron-down selector-arrow"
                     [class.rotated]="showMaintenanceTitleOptions">
                   </i>
+
                 </div>
 
+                <!-- SUGGESTED TITLES -->
                 <div
                   class="selector-options maintenance-title-options"
                   *ngIf="showMaintenanceTitleOptions">
 
                   <div class="selector-options-heading">
                     <span>MAINTENANCE CATEGORIES</span>
-                    <small>{{ filteredMaintenanceTitles.length }} options</small>
+                    <small>
+                      {{ filteredMaintenanceTitles.length }} options
+                    </small>
                   </div>
 
                   <button
@@ -681,22 +915,35 @@
                     </span>
 
                     <i class="fas fa-arrow-right option-arrow"></i>
+
                   </button>
 
-                  <div class="selector-empty" *ngIf="filteredMaintenanceTitles.length === 0">
+                  <div
+                    class="selector-empty"
+                    *ngIf="filteredMaintenanceTitles.length === 0">
+
                     <i class="fas fa-search"></i>
-                    <span>No matching titles. You can enter a custom title.</span>
+                    <span>
+                      No matching titles. You can enter a custom title.
+                    </span>
+
                   </div>
 
                 </div>
               </div>
-              <small class="field-hint">Choose a suggested title or enter a custom description.</small>
+
+              <small class="field-hint">
+                Choose a suggested title or enter a custom maintenance title.
+              </small>
+
             </div>
 
             <!-- DESCRIPTION -->
             <div class="form-group full-width">
+
               <label for="maintenanceDescription">
-                Description <span class="required-mark">*</span>
+                Description
+                <span class="required-mark">*</span>
               </label>
 
               <textarea
@@ -708,6 +955,7 @@
                 maxlength="2000"
                 required>
               </textarea>
+
             </div>
 
           </div>
@@ -719,14 +967,18 @@
         <div class="form-section">
 
           <div class="form-section-heading">
+
             <span class="form-section-icon">
               <i class="fas fa-building"></i>
             </span>
 
             <div>
               <h3>Property and affected occupant</h3>
-              <p>Select the registered property, unit and associated tenant.</p>
+              <p>
+                Select the registered property, unit and associated tenant.
+              </p>
             </div>
+
           </div>
 
           <div class="form-grid">
@@ -735,12 +987,14 @@
             <div class="form-group full-width">
 
               <label for="propertySearch">
-                Property <span class="required-mark">*</span>
+                Property
+                <span class="required-mark">*</span>
               </label>
 
               <div class="live-selector">
 
                 <div class="selector-input-wrap">
+
                   <i class="fas fa-building selector-leading-icon"></i>
 
                   <input
@@ -754,7 +1008,9 @@
                     [disabled]="loadingProperties"
                     aria-label="Search registered properties">
 
-                  <span class="selector-spinner" *ngIf="loadingProperties">
+                  <span
+                    class="selector-spinner"
+                    *ngIf="loadingProperties">
                     <i class="fas fa-spinner fa-spin"></i>
                   </span>
 
@@ -766,27 +1022,50 @@
                     (click)="clearPropertySelection()">
                     <i class="fas fa-times"></i>
                   </button>
+
                 </div>
 
-                <div class="selector-feedback loading" *ngIf="loadingProperties">
+                <!-- PROPERTY LOADING -->
+                <div
+                  class="selector-feedback loading"
+                  *ngIf="loadingProperties">
                   <i class="fas fa-spinner fa-spin"></i>
                   Loading registered properties...
                 </div>
 
-                <div class="selector-feedback error" *ngIf="!loadingProperties && propertyLoadError">
+                <!-- PROPERTY ERROR -->
+                <div
+                  class="selector-feedback error"
+                  *ngIf="!loadingProperties && propertyLoadError">
+
                   <i class="fas fa-circle-exclamation"></i>
                   <span>{{ propertyLoadError }}</span>
-                  <button type="button" (click)="loadProperties()">Retry</button>
+
+                  <button
+                    type="button"
+                    (click)="loadProperties()">
+                    Retry
+                  </button>
+
                 </div>
 
+                <!-- PROPERTY RESULTS -->
                 <div
                   class="selector-options"
-                  *ngIf="!loadingProperties && !propertyLoadError && selectedPropertyId === null && propertySearch.trim().length > 0">
+                  *ngIf="
+                    !loadingProperties &&
+                    !propertyLoadError &&
+                    selectedPropertyId === null &&
+                    propertySearch.trim().length > 0
+                  ">
 
                   <button
                     type="button"
                     class="selector-option"
-                    *ngFor="let property of filteredProperties; trackBy: trackByProperty"
+                    *ngFor="
+                      let property of filteredProperties;
+                      trackBy: trackByProperty
+                    "
                     (click)="selectProperty(property)">
 
                     <span class="option-icon property-option-icon">
@@ -794,52 +1073,91 @@
                     </span>
 
                     <span class="option-content">
+
                       <strong>{{ property.name }}</strong>
+
                       <small>
                         {{ property.propertyCode || 'No property code' }}
-                        <span *ngIf="property.town"> · {{ property.town }}</span>
-                        <span *ngIf="property.county"> · {{ property.county }}</span>
+
+                        <span *ngIf="property.town">
+                          · {{ property.town }}
+                        </span>
+
+                        <span *ngIf="property.county">
+                          · {{ property.county }}
+                        </span>
                       </small>
+
                     </span>
 
                     <i class="fas fa-chevron-right option-arrow"></i>
+
                   </button>
 
-                  <div class="selector-empty" *ngIf="filteredProperties.length === 0">
+                  <div
+                    class="selector-empty"
+                    *ngIf="filteredProperties.length === 0">
+
                     <i class="fas fa-magnifying-glass"></i>
                     No matching properties found.
+
                   </div>
+
                 </div>
 
+                <!-- NO REGISTERED PROPERTIES -->
                 <div
                   class="selector-feedback"
-                  *ngIf="!loadingProperties && !propertyLoadError && properties.length === 0">
+                  *ngIf="
+                    !loadingProperties &&
+                    !propertyLoadError &&
+                    properties.length === 0
+                  ">
+
                   <i class="fas fa-building"></i>
                   No registered properties are available.
+
                 </div>
 
-                <div class="selected-record" *ngIf="selectedPropertyId !== null">
-                  <span class="selected-record-icon"><i class="fas fa-check"></i></span>
+                <!-- SELECTED PROPERTY -->
+                <div
+                  class="selected-record"
+                  *ngIf="selectedPropertyId !== null">
+
+                  <span class="selected-record-icon">
+                    <i class="fas fa-check"></i>
+                  </span>
+
                   <div>
                     <small>SELECTED PROPERTY</small>
                     <strong>{{ requestForm.property }}</strong>
                   </div>
-                  <span class="selected-indicator">Selected</span>
+
+                  <span class="selected-indicator">
+                    Selected
+                  </span>
+
                 </div>
 
               </div>
 
-              <small class="field-hint">Search by property name, code, town or county.</small>
+              <small class="field-hint">
+                Search by property name, code, town or county.
+              </small>
+
             </div>
 
             <!-- UNIT SELECTOR -->
             <div class="form-group">
 
-              <label for="unitSearch">Unit / Location</label>
+              <label for="unitSearch">
+                Unit / Location
+              </label>
 
               <div class="live-selector">
 
                 <div class="selector-input-wrap">
+
                   <i class="fas fa-door-open selector-leading-icon"></i>
 
                   <input
@@ -851,9 +1169,11 @@
                     placeholder="Search property units..."
                     autocomplete="off"
                     [disabled]="selectedPropertyId === null || loadingUnits"
-                    aria-label="Search units">
+                    aria-label="Search property units">
 
-                  <span class="selector-spinner" *ngIf="loadingUnits">
+                  <span
+                    class="selector-spinner"
+                    *ngIf="loadingUnits">
                     <i class="fas fa-spinner fa-spin"></i>
                   </span>
 
@@ -865,29 +1185,56 @@
                     (click)="clearUnitSelection()">
                     <i class="fas fa-times"></i>
                   </button>
+
                 </div>
 
-                <div class="selector-feedback" *ngIf="selectedPropertyId === null">
+                <!-- PROPERTY REQUIRED -->
+                <div
+                  class="selector-feedback"
+                  *ngIf="selectedPropertyId === null">
+
                   <i class="fas fa-info-circle"></i>
                   Select a property first.
+
                 </div>
 
-                <div class="selector-feedback loading" *ngIf="selectedPropertyId !== null && loadingUnits">
+                <!-- UNIT LOADING -->
+                <div
+                  class="selector-feedback loading"
+                  *ngIf="selectedPropertyId !== null && loadingUnits">
+
                   <i class="fas fa-spinner fa-spin"></i>
                   Loading units...
+
                 </div>
 
-                <div class="selector-feedback error" *ngIf="!loadingUnits && unitLoadError">
+                <!-- UNIT ERROR -->
+                <div
+                  class="selector-feedback error"
+                  *ngIf="!loadingUnits && unitLoadError">
+
                   <i class="fas fa-circle-exclamation"></i>
                   <span>{{ unitLoadError }}</span>
-                  <button type="button" *ngIf="selectedPropertyId !== null" (click)="loadUnits(selectedPropertyId)">
+
+                  <button
+                    type="button"
+                    *ngIf="selectedPropertyId !== null"
+                    (click)="loadUnits(selectedPropertyId!)">
                     Retry
                   </button>
+
                 </div>
 
+                <!-- UNIT RESULTS -->
                 <div
                   class="selector-options"
-                  *ngIf="selectedPropertyId !== null && !loadingUnits && !unitLoadError && selectedUnitId === null && unitSearch.trim().length > 0">
+                  *ngIf="
+                    selectedPropertyId !== null &&
+                    !loadingUnits &&
+                    !unitLoadError &&
+                    selectedUnitId === null &&
+                    unitSearch.trim().length > 0
+                  ">
 
                   <button
                     type="button"
@@ -900,52 +1247,92 @@
                     </span>
 
                     <span class="option-content">
+
                       <strong>{{ unit.unitNumber }}</strong>
+
                       <small>
                         {{ unit.unitType || 'Unit' }}
-                        <span *ngIf="unit.floor"> · {{ unit.floor }}</span>
-                        <span *ngIf="unit.status"> · {{ unit.status }}</span>
+
+                        <span *ngIf="unit.floor">
+                          · {{ unit.floor }}
+                        </span>
+
+                        <span *ngIf="unit.status">
+                          · {{ unit.status }}
+                        </span>
                       </small>
+
                     </span>
 
                     <i class="fas fa-chevron-right option-arrow"></i>
+
                   </button>
 
-                  <div class="selector-empty" *ngIf="filteredUnits.length === 0">
+                  <div
+                    class="selector-empty"
+                    *ngIf="filteredUnits.length === 0">
+
                     <i class="fas fa-magnifying-glass"></i>
                     No matching units found.
+
                   </div>
+
                 </div>
 
+                <!-- NO UNITS -->
                 <div
                   class="selector-feedback"
-                  *ngIf="selectedPropertyId !== null && !loadingUnits && !unitLoadError && units.length === 0">
+                  *ngIf="
+                    selectedPropertyId !== null &&
+                    !loadingUnits &&
+                    !unitLoadError &&
+                    units.length === 0
+                  ">
+
                   <i class="fas fa-door-open"></i>
                   No units registered under this property.
+
                 </div>
 
-                <div class="selected-record" *ngIf="selectedUnitId !== null">
-                  <span class="selected-record-icon"><i class="fas fa-check"></i></span>
+                <!-- SELECTED UNIT -->
+                <div
+                  class="selected-record"
+                  *ngIf="selectedUnitId !== null">
+
+                  <span class="selected-record-icon">
+                    <i class="fas fa-check"></i>
+                  </span>
+
                   <div>
                     <small>SELECTED UNIT</small>
                     <strong>{{ requestForm.unit }}</strong>
                   </div>
-                  <span class="selected-indicator">Selected</span>
+
+                  <span class="selected-indicator">
+                    Selected
+                  </span>
+
                 </div>
 
               </div>
 
-              <small class="field-hint">Leave blank for property-wide maintenance.</small>
+              <small class="field-hint">
+                Leave blank for property-wide maintenance.
+              </small>
+
             </div>
 
             <!-- TENANT SELECTOR -->
             <div class="form-group">
 
-              <label for="tenantSearch">Affected tenant</label>
+              <label for="tenantSearch">
+                Affected tenant
+              </label>
 
               <div class="live-selector">
 
                 <div class="selector-input-wrap">
+
                   <i class="fas fa-user selector-leading-icon"></i>
 
                   <input
@@ -959,7 +1346,9 @@
                     [disabled]="selectedPropertyId === null || loadingTenants"
                     aria-label="Search tenants">
 
-                  <span class="selector-spinner" *ngIf="loadingTenants">
+                  <span
+                    class="selector-spinner"
+                    *ngIf="loadingTenants">
                     <i class="fas fa-spinner fa-spin"></i>
                   </span>
 
@@ -971,27 +1360,55 @@
                     (click)="clearTenantSelection()">
                     <i class="fas fa-times"></i>
                   </button>
+
                 </div>
 
-                <div class="selector-feedback" *ngIf="selectedPropertyId === null">
+                <!-- PROPERTY REQUIRED -->
+                <div
+                  class="selector-feedback"
+                  *ngIf="selectedPropertyId === null">
+
                   <i class="fas fa-info-circle"></i>
                   Select a property first.
+
                 </div>
 
-                <div class="selector-feedback loading" *ngIf="loadingTenants">
+                <!-- TENANT LOADING -->
+                <div
+                  class="selector-feedback loading"
+                  *ngIf="selectedPropertyId !== null && loadingTenants">
+
                   <i class="fas fa-spinner fa-spin"></i>
                   Loading registered tenants...
+
                 </div>
 
-                <div class="selector-feedback error" *ngIf="!loadingTenants && tenantLoadError">
+                <!-- TENANT ERROR -->
+                <div
+                  class="selector-feedback error"
+                  *ngIf="!loadingTenants && tenantLoadError">
+
                   <i class="fas fa-circle-exclamation"></i>
                   <span>{{ tenantLoadError }}</span>
-                  <button type="button" (click)="loadTenants()">Retry</button>
+
+                  <button
+                    type="button"
+                    (click)="loadTenants()">
+                    Retry
+                  </button>
+
                 </div>
 
+                <!-- TENANT RESULTS -->
                 <div
                   class="selector-options"
-                  *ngIf="selectedPropertyId !== null && !loadingTenants && !tenantLoadError && selectedTenantId === null && tenantSearch.trim().length > 0">
+                  *ngIf="
+                    selectedPropertyId !== null &&
+                    !loadingTenants &&
+                    !tenantLoadError &&
+                    selectedTenantId === null &&
+                    tenantSearch.trim().length > 0
+                  ">
 
                   <button
                     type="button"
@@ -1004,38 +1421,71 @@
                     </span>
 
                     <span class="option-content">
+
                       <strong>{{ tenant.fullName }}</strong>
-                      <small>{{ tenant.phoneNumber || tenant.email || 'Registered tenant' }}</small>
+
+                      <small>
+                        {{ tenant.phoneNumber || tenant.email || 'Registered tenant' }}
+                      </small>
+
                     </span>
 
                     <i class="fas fa-chevron-right option-arrow"></i>
+
                   </button>
 
-                  <div class="selector-empty" *ngIf="filteredTenants.length === 0">
+                  <div
+                    class="selector-empty"
+                    *ngIf="filteredTenants.length === 0">
+
                     <i class="fas fa-user-slash"></i>
                     No matching tenants found for this property or unit.
+
                   </div>
+
                 </div>
 
+                <!-- NO TENANTS -->
                 <div
                   class="selector-feedback"
-                  *ngIf="selectedPropertyId !== null && !loadingTenants && !tenantLoadError && tenants.length === 0">
+                  *ngIf="
+                    selectedPropertyId !== null &&
+                    !loadingTenants &&
+                    !tenantLoadError &&
+                    tenants.length === 0
+                  ">
+
                   <i class="fas fa-users"></i>
                   No registered tenants are available.
+
                 </div>
 
-                <div class="selected-record" *ngIf="selectedTenantId !== null">
-                  <span class="selected-record-icon"><i class="fas fa-check"></i></span>
+                <!-- SELECTED TENANT -->
+                <div
+                  class="selected-record"
+                  *ngIf="selectedTenantId !== null">
+
+                  <span class="selected-record-icon">
+                    <i class="fas fa-check"></i>
+                  </span>
+
                   <div>
                     <small>SELECTED TENANT</small>
                     <strong>{{ requestForm.tenant }}</strong>
                   </div>
-                  <span class="selected-indicator">Selected</span>
+
+                  <span class="selected-indicator">
+                    Selected
+                  </span>
+
                 </div>
 
               </div>
 
-              <small class="field-hint">Tenant options are filtered using property and unit assignments.</small>
+              <small class="field-hint">
+                Tenant options are filtered using property and unit assignments.
+              </small>
+
             </div>
 
           </div>
@@ -1047,44 +1497,76 @@
         <div class="form-section">
 
           <div class="form-section-heading">
+
             <span class="form-section-icon">
               <i class="fas fa-sliders"></i>
             </span>
 
             <div>
               <h3>Classification and scheduling</h3>
-              <p>Define the maintenance category, urgency and target date.</p>
+              <p>
+                Define the maintenance category, urgency and target date.
+              </p>
             </div>
+
           </div>
 
           <div class="form-grid">
 
+            <!-- CATEGORY -->
             <div class="form-group">
+
               <label for="maintenanceCategory">
-                Maintenance category <span class="required-mark">*</span>
+                Maintenance category
+                <span class="required-mark">*</span>
               </label>
 
-              <select id="maintenanceCategory" name="category" [(ngModel)]="requestForm.category" required>
-                <option *ngFor="let category of categories" [value]="category">
+              <select
+                id="maintenanceCategory"
+                name="category"
+                [(ngModel)]="requestForm.category"
+                required>
+
+                <option
+                  *ngFor="let category of categories"
+                  [value]="category">
                   {{ getStatusLabel(category) }}
                 </option>
+
               </select>
+
             </div>
 
+            <!-- PRIORITY -->
             <div class="form-group">
+
               <label for="maintenancePriority">
-                Priority <span class="required-mark">*</span>
+                Priority
+                <span class="required-mark">*</span>
               </label>
 
-              <select id="maintenancePriority" name="priority" [(ngModel)]="requestForm.priority" required>
-                <option *ngFor="let priority of priorities" [value]="priority">
+              <select
+                id="maintenancePriority"
+                name="priority"
+                [(ngModel)]="requestForm.priority"
+                required>
+
+                <option
+                  *ngFor="let priority of priorities"
+                  [value]="priority">
                   {{ getPriorityLabel(priority) }}
                 </option>
+
               </select>
+
             </div>
 
+            <!-- DUE DATE -->
             <div class="form-group">
-              <label for="maintenanceDueDate">Target completion date</label>
+
+              <label for="maintenanceDueDate">
+                Target completion date
+              </label>
 
               <input
                 id="maintenanceDueDate"
@@ -1092,6 +1574,11 @@
                 name="dueDate"
                 [(ngModel)]="requestForm.dueDate"
                 [min]="today()">
+
+              <small class="field-hint">
+                Set the expected completion date for this work order.
+              </small>
+
             </div>
 
           </div>
@@ -1103,20 +1590,28 @@
         <div class="form-section">
 
           <div class="form-section-heading">
+
             <span class="form-section-icon">
               <i class="fas fa-user-gear"></i>
             </span>
 
             <div>
               <h3>Assignment and financial information</h3>
-              <p>Record the responsible technician and maintenance costs.</p>
+              <p>
+                Record the responsible technician and maintenance costs.
+              </p>
             </div>
+
           </div>
 
           <div class="form-grid">
 
+            <!-- ASSIGNED TECHNICIAN -->
             <div class="form-group">
-              <label for="maintenanceAssignedTo">Assigned technician / vendor</label>
+
+              <label for="maintenanceAssignedTo">
+                Assigned technician / vendor
+              </label>
 
               <input
                 id="maintenanceAssignedTo"
@@ -1125,23 +1620,41 @@
                 [(ngModel)]="requestForm.assignedTo"
                 placeholder="Technician or contractor name"
                 maxlength="150">
+
             </div>
 
+            <!-- WORK ORDER STATUS -->
             <div class="form-group">
-              <label for="maintenanceStatus">Work order status</label>
 
-              <select id="maintenanceStatus" name="status" [(ngModel)]="requestForm.status">
-                <option *ngFor="let status of statuses" [value]="status">
+              <label for="maintenanceStatus">
+                Work order status
+              </label>
+
+              <select
+                id="maintenanceStatus"
+                name="status"
+                [(ngModel)]="requestForm.status">
+
+                <option
+                  *ngFor="let status of statuses"
+                  [value]="status">
                   {{ getStatusLabel(status) }}
                 </option>
+
               </select>
+
             </div>
 
+            <!-- ESTIMATED COST -->
             <div class="form-group">
-              <label for="estimatedCost">Estimated cost (KES)</label>
+
+              <label for="estimatedCost">
+                Estimated cost (KES)
+              </label>
 
               <div class="currency-input">
                 <span>KES</span>
+
                 <input
                   id="estimatedCost"
                   type="number"
@@ -1151,13 +1664,19 @@
                   [(ngModel)]="requestForm.estimatedCost"
                   placeholder="0.00">
               </div>
+
             </div>
 
+            <!-- ACTUAL COST -->
             <div class="form-group">
-              <label for="actualCost">Actual cost (KES)</label>
+
+              <label for="actualCost">
+                Actual cost (KES)
+              </label>
 
               <div class="currency-input">
                 <span>KES</span>
+
                 <input
                   id="actualCost"
                   type="number"
@@ -1167,10 +1686,15 @@
                   [(ngModel)]="requestForm.actualCost"
                   placeholder="0.00">
               </div>
+
             </div>
 
+            <!-- ADDITIONAL NOTES -->
             <div class="form-group full-width">
-              <label for="maintenanceNotes">Additional maintenance notes</label>
+
+              <label for="maintenanceNotes">
+                Additional maintenance notes
+              </label>
 
               <textarea
                 id="maintenanceNotes"
@@ -1180,6 +1704,7 @@
                 placeholder="Additional instructions, inspection findings or completion notes..."
                 maxlength="3000">
               </textarea>
+
             </div>
 
           </div>
@@ -1188,9 +1713,33 @@
         <!-- ===================================================
              VALIDATION NOTICE
              =================================================== -->
-        <div class="form-validation-notice" *ngIf="selectedPropertyId === null">
+        <div
+          class="form-validation-notice"
+          *ngIf="selectedPropertyId === null"
+          role="status">
+
           <i class="fas fa-circle-info"></i>
-          <span>Select a registered property before submitting this request.</span>
+
+          <span>
+            Select a registered property before submitting this request.
+          </span>
+
+        </div>
+
+        <div
+          class="form-validation-notice"
+          *ngIf="
+            maintenanceForm.submitted &&
+            maintenanceForm.invalid
+          "
+          role="alert">
+
+          <i class="fas fa-circle-exclamation"></i>
+
+          <span>
+            Please complete all required fields before saving this request.
+          </span>
+
         </div>
 
         <!-- ===================================================
@@ -1198,18 +1747,42 @@
              =================================================== -->
         <div class="modal-footer">
 
-          <button type="button" class="secondary-action" (click)="closeRequestForm()">
+          <button
+            type="button"
+            class="secondary-action"
+            [disabled]="savingRequest"
+            (click)="closeRequestForm()">
             Cancel
           </button>
 
           <button
             type="submit"
             class="primary-action"
-            [disabled]="maintenanceForm.invalid || selectedPropertyId === null || loadingProperties || loadingUnits || loadingTenants">
+            [disabled]="
+              maintenanceForm.invalid ||
+              selectedPropertyId === null ||
+              loadingProperties ||
+              loadingUnits ||
+              loadingTenants ||
+              savingRequest
+            ">
 
-            <i class="fas" [ngClass]="isEditing ? 'fa-save' : 'fa-plus'"></i>
+            <i
+              class="fas"
+              [ngClass]="
+                savingRequest
+                  ? 'fa-spinner fa-spin'
+                  : (isEditing ? 'fa-save' : 'fa-plus')
+              ">
+            </i>
 
-            {{ isEditing ? 'Save Changes' : 'Create Request' }}
+            <span>
+              {{
+                savingRequest
+                  ? 'Saving request...'
+                  : (isEditing ? 'Save Changes' : 'Create Request')
+              }}
+            </span>
 
           </button>
 

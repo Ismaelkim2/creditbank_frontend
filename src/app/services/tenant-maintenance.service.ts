@@ -1,5 +1,6 @@
+
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 import { environment } from '../../environments/environment';
@@ -45,13 +46,9 @@ export type PreventiveMaintenanceStatus =
    ============================================================ */
 
 export interface TenantMaintenanceRequest {
-
   id: number;
-
   reference: string;
-
   title: string;
-
   description: string;
 
   propertyId: number;
@@ -64,19 +61,15 @@ export interface TenantMaintenanceRequest {
   tenant: string | null;
 
   category: MaintenanceCategory;
-
   priority: MaintenancePriority;
-
   status: MaintenanceStatus;
 
   reportedDate: string;
-
   dueDate: string | null;
 
   assignedTo: string | null;
 
   estimatedCost: number;
-
   actualCost: number;
 
   notes: string;
@@ -90,34 +83,35 @@ export interface TenantMaintenanceRequest {
    ============================================================ */
 
 export interface TenantMaintenanceRequestPayload {
-
   title: string;
-
   description: string;
 
   propertyId: number;
-
   unitId: number | null;
-
   tenantId: number | null;
 
   category: MaintenanceCategory;
-
   priority: MaintenancePriority;
 
   status?: MaintenanceStatus;
 
   reportedDate: string;
-
   dueDate: string | null;
 
   assignedTo: string | null;
 
   estimatedCost: number;
-
   actualCost: number;
 
   notes: string;
+}
+
+/* ============================================================
+   STATUS UPDATE
+   ============================================================ */
+
+export interface TenantMaintenanceStatusUpdate {
+  status: MaintenanceStatus;
 }
 
 /* ============================================================
@@ -125,23 +119,14 @@ export interface TenantMaintenanceRequestPayload {
    ============================================================ */
 
 export interface TenantMaintenanceStatistics {
-
   totalRequests: number;
-
   pendingRequests: number;
-
   assignedRequests: number;
-
   inProgressRequests: number;
-
   overdueRequests: number;
-
   completedRequests: number;
-
   cancelledRequests: number;
-
   estimatedCost: number;
-
   actualCost: number;
 }
 
@@ -150,27 +135,20 @@ export interface TenantMaintenanceStatistics {
    ============================================================ */
 
 export interface TenantPreventiveMaintenanceTask {
-
   id: number;
-
   title: string;
-
   description: string;
 
   propertyId: number;
-
   property: string;
 
   unitId: number | null;
-
   unit: string | null;
 
   category: MaintenanceCategory;
 
   frequency: string;
-
   nextDue: string;
-
   lastCompleted: string | null;
 
   assignedTo: string | null;
@@ -197,6 +175,20 @@ export type TenantPreventiveMaintenancePayload = Omit<
 >;
 
 /* ============================================================
+   OPTIONAL FILTERS
+   ============================================================ */
+
+export interface TenantMaintenanceFilters {
+  status?: MaintenanceStatus;
+  priority?: MaintenancePriority;
+  category?: MaintenanceCategory;
+  propertyId?: number;
+  unitId?: number;
+  tenantId?: number;
+  search?: string;
+}
+
+/* ============================================================
    SERVICE
    ============================================================ */
 
@@ -215,21 +207,40 @@ export class TenantMaintenanceService {
     `${this.apiUrl}/preventive`;
 
   constructor(
-    private http: HttpClient
+    private readonly http: HttpClient
   ) {}
 
   /* ==========================================================
      MAINTENANCE REQUESTS
      ========================================================== */
 
-  getRequests(): Observable<TenantMaintenanceRequest[]> {
+  getRequests(
+    filters?: TenantMaintenanceFilters
+  ): Observable<TenantMaintenanceRequest[]> {
+
+    let params = new HttpParams();
+
+    if (filters) {
+      Object.entries(filters).forEach(([key, value]) => {
+        if (
+          value !== undefined &&
+          value !== null &&
+          String(value).trim() !== ''
+        ) {
+          params = params.set(key, String(value));
+        }
+      });
+    }
 
     return this.http.get<TenantMaintenanceRequest[]>(
-      this.requestsUrl
+      this.requestsUrl,
+      { params }
     );
   }
 
-  getRequest(id: number): Observable<TenantMaintenanceRequest> {
+  getRequest(
+    id: number
+  ): Observable<TenantMaintenanceRequest> {
 
     return this.http.get<TenantMaintenanceRequest>(
       `${this.requestsUrl}/${id}`
@@ -262,9 +273,13 @@ export class TenantMaintenanceService {
     status: MaintenanceStatus
   ): Observable<TenantMaintenanceRequest> {
 
+    const payload: TenantMaintenanceStatusUpdate = {
+      status
+    };
+
     return this.http.patch<TenantMaintenanceRequest>(
       `${this.requestsUrl}/${id}/status`,
-      { status }
+      payload
     );
   }
 
@@ -294,6 +309,15 @@ export class TenantMaintenanceService {
 
     return this.http.get<TenantPreventiveMaintenanceTask[]>(
       this.preventiveUrl
+    );
+  }
+
+  getPreventiveTask(
+    id: number
+  ): Observable<TenantPreventiveMaintenanceTask> {
+
+    return this.http.get<TenantPreventiveMaintenanceTask>(
+      `${this.preventiveUrl}/${id}`
     );
   }
 

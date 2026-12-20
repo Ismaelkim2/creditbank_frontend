@@ -11,7 +11,9 @@ import {
   TenantUnitService
 } from '../services/tenant-unit.service';
 
-import { TenantDirectoryService } from '../services/tenant-directory.service';
+import {
+  TenantDirectoryService
+} from '../services/tenant-directory.service';
 
 import {
   TenantMaintenanceService,
@@ -25,8 +27,6 @@ import {
   MaintenanceCategory,
   PreventiveMaintenanceStatus
 } from '../services/tenant-maintenance.service';
-
-import { forkJoin } from 'rxjs';
 
 /* ============================================================
    UI MODELS
@@ -86,7 +86,7 @@ interface PreventiveTask {
 }
 
 /* ============================================================
-   TENANT ASSIGNMENT TYPES
+   TENANT ASSIGNMENT MODELS
    ============================================================ */
 
 interface MaintenanceTenantAssignment {
@@ -105,6 +105,7 @@ interface MaintenanceTenantOption {
   phoneNumber?: string;
   email?: string;
   status?: string;
+
   assignments?: MaintenanceTenantAssignment[];
 }
 
@@ -176,6 +177,10 @@ export class TenantMaintenanceComponent implements OnInit {
   preventiveSaveSuccess = '';
 
   statusUpdateError = '';
+
+  private statisticsLoaded = false;
+  private requestLoadSequence = 0;
+  private preventiveLoadSequence = 0;
 
   /* ============================================================
      BACKEND STATISTICS
@@ -294,11 +299,11 @@ export class TenantMaintenanceComponent implements OnInit {
     this.requestForm.title = title.name;
 
     const categoryMap: Record<string, MaintenanceCategory> = {
-      Plumbing: 'PLUMBING',
-      Electrical: 'ELECTRICAL',
-      Structural: 'STRUCTURAL',
-      Security: 'SECURITY',
-      General: 'OTHER'
+    Plumbing: 'PLUMBING',
+  Electrical: 'ELECTRICAL',
+  Structural: 'STRUCTURAL',
+  Security: 'SECURITY',
+  General: 'OTHER'
     };
 
     this.requestForm.category = categoryMap[title.category] || 'OTHER';
@@ -396,15 +401,21 @@ export class TenantMaintenanceComponent implements OnInit {
   }
 
   /* ============================================================
-     LOAD MAINTENANCE REQUESTS FROM BACKEND
+     LOAD MAINTENANCE REQUESTS
      ============================================================ */
 
   loadRequests(): void {
+    const sequence = ++this.requestLoadSequence;
+
     this.loadingRequests = true;
     this.requestLoadError = '';
 
     this.maintenanceService.getRequests().subscribe({
       next: requests => {
+        if (sequence !== this.requestLoadSequence) {
+          return;
+        }
+
         this.maintenanceRequests = (requests || []).map(
           request => this.mapRequest(request)
         );
@@ -412,7 +423,12 @@ export class TenantMaintenanceComponent implements OnInit {
         this.loadingRequests = false;
       },
       error: error => {
+        if (sequence !== this.requestLoadSequence) {
+          return;
+        }
+
         this.loadingRequests = false;
+
         this.requestLoadError = this.getErrorMessage(
           error,
           'Unable to load maintenance requests.'
@@ -421,7 +437,9 @@ export class TenantMaintenanceComponent implements OnInit {
     });
   }
 
-  private mapRequest(request: ApiMaintenanceRequest): MaintenanceRequest {
+  private mapRequest(
+    request: ApiMaintenanceRequest
+  ): MaintenanceRequest {
     return {
       id: request.id,
       reference: request.reference || '',
@@ -454,6 +472,44 @@ export class TenantMaintenanceComponent implements OnInit {
   }
 
   /* ============================================================
+     LOAD REQUEST DETAILS
+     ============================================================ */
+
+  viewDetails(request: MaintenanceRequest): void {
+    this.selectedRequest = request;
+    this.showDetails = true;
+    this.statusUpdateError = '';
+
+    this.maintenanceService.getRequest(request.id).subscribe({
+      next: response => {
+        if (this.selectedRequest?.id !== request.id) {
+          return;
+        }
+
+        const latestRequest = this.mapRequest(response);
+
+        this.selectedRequest = latestRequest;
+
+        this.maintenanceRequests = this.maintenanceRequests.map(item =>
+          item.id === latestRequest.id ? latestRequest : item
+        );
+      },
+      error: error => {
+        this.statusUpdateError = this.getErrorMessage(
+          error,
+          'Unable to retrieve the latest request details.'
+        );
+      }
+    });
+  }
+
+  closeDetails(): void {
+    this.showDetails = false;
+    this.selectedRequest = null;
+    this.statusUpdateError = '';
+  }
+
+  /* ============================================================
      LOAD BACKEND STATISTICS
      ============================================================ */
 
@@ -475,10 +531,12 @@ export class TenantMaintenanceComponent implements OnInit {
           actualCost: Number(statistics.actualCost || 0)
         };
 
+        this.statisticsLoaded = true;
         this.loadingStatistics = false;
       },
       error: error => {
         this.loadingStatistics = false;
+
         this.statisticsLoadError = this.getErrorMessage(
           error,
           'Unable to load maintenance statistics.'
@@ -488,15 +546,21 @@ export class TenantMaintenanceComponent implements OnInit {
   }
 
   /* ============================================================
-     LOAD PREVENTIVE TASKS FROM BACKEND
+     LOAD PREVENTIVE MAINTENANCE TASKS
      ============================================================ */
 
   loadPreventiveTasks(): void {
+    const sequence = ++this.preventiveLoadSequence;
+
     this.loadingPreventiveTasks = true;
     this.preventiveLoadError = '';
 
     this.maintenanceService.getPreventiveTasks().subscribe({
       next: tasks => {
+        if (sequence !== this.preventiveLoadSequence) {
+          return;
+        }
+
         this.preventiveTasks = (tasks || []).map(
           task => this.mapPreventiveTask(task)
         );
@@ -504,7 +568,12 @@ export class TenantMaintenanceComponent implements OnInit {
         this.loadingPreventiveTasks = false;
       },
       error: error => {
+        if (sequence !== this.preventiveLoadSequence) {
+          return;
+        }
+
         this.loadingPreventiveTasks = false;
+
         this.preventiveLoadError = this.getErrorMessage(
           error,
           'Unable to load preventive maintenance tasks.'
@@ -513,7 +582,9 @@ export class TenantMaintenanceComponent implements OnInit {
     });
   }
 
-  private mapPreventiveTask(task: ApiPreventiveTask): PreventiveTask {
+  private mapPreventiveTask(
+    task: ApiPreventiveTask
+  ): PreventiveTask {
     return {
       id: task.id,
       title: task.title || '',
@@ -565,6 +636,7 @@ export class TenantMaintenanceComponent implements OnInit {
       },
       error: error => {
         this.loadingProperties = false;
+
         this.propertyLoadError = this.getErrorMessage(
           error,
           'Unable to load registered properties.'
@@ -678,6 +750,11 @@ export class TenantMaintenanceComponent implements OnInit {
 
           if (selectedUnit) {
             this.unitSearch = selectedUnit.unitNumber;
+          } else {
+            this.selectedUnitId = null;
+            this.requestForm.unitId = null;
+            this.requestForm.unit = '';
+            this.unitSearch = '';
           }
         }
       },
@@ -687,6 +764,7 @@ export class TenantMaintenanceComponent implements OnInit {
         }
 
         this.loadingUnits = false;
+
         this.unitLoadError = this.getErrorMessage(
           error,
           'Unable to load units for this property.'
@@ -705,9 +783,9 @@ export class TenantMaintenanceComponent implements OnInit {
     this.filteredUnits = this.units.filter(unit =>
       !term ||
       unit.unitNumber?.toLowerCase().includes(term) ||
-      unit.unitType?.toLowerCase().includes(term) ||
-      unit.floor?.toLowerCase().includes(term) ||
-      unit.status?.toLowerCase().includes(term)
+      String(unit.unitType || '').toLowerCase().includes(term) ||
+      String(unit.floor || '').toLowerCase().includes(term) ||
+      String(unit.status || '').toLowerCase().includes(term)
     );
   }
 
@@ -761,6 +839,7 @@ export class TenantMaintenanceComponent implements OnInit {
       },
       error: error => {
         this.loadingTenants = false;
+
         this.tenantLoadError = this.getErrorMessage(
           error,
           'Unable to load registered tenants.'
@@ -779,7 +858,6 @@ export class TenantMaintenanceComponent implements OnInit {
     if (this.selectedPropertyId !== null) {
       matchingTenants = matchingTenants.filter(tenant =>
         (tenant.assignments || []).some(assignment => {
-
           const matchesProperty =
             Number(assignment.propertyId) === this.selectedPropertyId;
 
@@ -787,10 +865,12 @@ export class TenantMaintenanceComponent implements OnInit {
             this.selectedUnitId === null ||
             Number(assignment.unitId) === this.selectedUnitId;
 
-          const leaseStatus = assignment.leaseStatus?.toUpperCase();
+          const leaseStatus =
+            (assignment.leaseStatus || '').toUpperCase();
 
           const matchesLease =
-            !leaseStatus || leaseStatus === 'ACTIVE';
+            !leaseStatus ||
+            ['ACTIVE', 'APPROVED'].includes(leaseStatus);
 
           return matchesProperty && matchesUnit && matchesLease;
         })
@@ -843,7 +923,6 @@ export class TenantMaintenanceComponent implements OnInit {
 
     return this.maintenanceRequests
       .filter(request => {
-
         const matchesSearch =
           !term ||
           request.reference?.toLowerCase().includes(term) ||
@@ -882,7 +961,9 @@ export class TenantMaintenanceComponent implements OnInit {
      ============================================================ */
 
   get totalRequests(): number {
-    return this.statistics.totalRequests || this.maintenanceRequests.length;
+    return this.statisticsLoaded
+      ? this.statistics.totalRequests
+      : this.maintenanceRequests.length;
   }
 
   get openRequests(): number {
@@ -916,14 +997,20 @@ export class TenantMaintenanceComponent implements OnInit {
      ============================================================ */
 
   get upcomingPreventiveTasks(): PreventiveTask[] {
-    return this.preventiveTasks.filter(task =>
-      task.status === 'SCHEDULED' || task.status === 'DUE'
-    );
+    return this.preventiveTasks
+      .filter(task =>
+        task.status === 'SCHEDULED' ||
+        task.status === 'DUE'
+      )
+      .sort((a, b) =>
+        (a.nextDue || '').localeCompare(b.nextDue || '')
+      );
   }
 
   get overduePreventiveTasks(): number {
-    return this.preventiveTasks.filter(
-      task => task.status === 'OVERDUE'
+    return this.preventiveTasks.filter(task =>
+      task.status === 'OVERDUE' ||
+      this.isPreventiveOverdue(task)
     ).length;
   }
 
@@ -963,6 +1050,7 @@ export class TenantMaintenanceComponent implements OnInit {
     this.filteredUnits = [];
 
     this.unitLoadError = '';
+
     this.unitLoadSequence++;
     this.loadingUnits = false;
 
@@ -1058,7 +1146,8 @@ export class TenantMaintenanceComponent implements OnInit {
 
       dueDate: this.requestForm.dueDate || null,
 
-      assignedTo: this.requestForm.assignedTo.trim() || null,
+      assignedTo:
+        this.requestForm.assignedTo.trim() || null,
 
       estimatedCost: Number(this.requestForm.estimatedCost || 0),
       actualCost: Number(this.requestForm.actualCost || 0),
@@ -1088,7 +1177,8 @@ export class TenantMaintenanceComponent implements OnInit {
     }
 
     if (this.loadingUnits) {
-      this.requestSaveError = 'Please wait for the selected property units to load.';
+      this.requestSaveError =
+        'Please wait for the selected property units to load.';
       return false;
     }
 
@@ -1112,20 +1202,24 @@ export class TenantMaintenanceComponent implements OnInit {
     const actual = Number(this.requestForm.actualCost || 0);
 
     if (!Number.isFinite(estimated) || estimated < 0) {
-      this.requestSaveError = 'Estimated cost must be a valid non-negative amount.';
+      this.requestSaveError =
+        'Estimated cost must be a valid non-negative amount.';
       return false;
     }
 
     if (!Number.isFinite(actual) || actual < 0) {
-      this.requestSaveError = 'Actual cost must be a valid non-negative amount.';
+      this.requestSaveError =
+        'Actual cost must be a valid non-negative amount.';
       return false;
     }
 
     if (
       this.requestForm.dueDate &&
-      this.requestForm.dueDate < this.today()
+      this.requestForm.dueDate < this.today() &&
+      this.requestForm.dueDate !== this.selectedRequest?.dueDate
     ) {
-      this.requestSaveError = 'The due date cannot be earlier than today.';
+      this.requestSaveError =
+        'The due date cannot be earlier than today.';
       return false;
     }
 
@@ -1179,9 +1273,11 @@ export class TenantMaintenanceComponent implements OnInit {
         this.closeRequestForm();
 
         this.loadStatistics();
+        this.loadRequests();
       },
       error: error => {
         this.savingRequest = false;
+
         this.requestSaveError = this.getErrorMessage(
           error,
           'Unable to save the maintenance request.'
@@ -1218,26 +1314,16 @@ export class TenantMaintenanceComponent implements OnInit {
     this.filteredUnits = [];
 
     this.unitLoadError = '';
+
     this.unitLoadSequence++;
     this.loadingUnits = false;
 
     this.showMaintenanceTitleOptions = false;
 
+    this.requestSaveError = '';
+    this.requestSaveSuccess = '';
+
     this.refreshTenantOptions();
-  }
-
-  /* ============================================================
-     VIEW REQUEST DETAILS
-     ============================================================ */
-
-  viewDetails(request: MaintenanceRequest): void {
-    this.selectedRequest = request;
-    this.showDetails = true;
-  }
-
-  closeDetails(): void {
-    this.showDetails = false;
-    this.selectedRequest = null;
   }
 
   /* ============================================================
@@ -1248,7 +1334,6 @@ export class TenantMaintenanceComponent implements OnInit {
     request: MaintenanceRequest,
     status: MaintenanceStatus
   ): void {
-
     if (
       this.updatingStatus ||
       request.status === status
@@ -1277,6 +1362,7 @@ export class TenantMaintenanceComponent implements OnInit {
         this.updatingStatus = false;
 
         this.loadStatistics();
+        this.loadRequests();
       },
       error: error => {
         this.updatingStatus = false;
@@ -1314,6 +1400,7 @@ export class TenantMaintenanceComponent implements OnInit {
         this.deletingRequest = false;
 
         this.loadStatistics();
+        this.loadRequests();
       },
       error: error => {
         this.deletingRequest = false;
@@ -1334,10 +1421,12 @@ export class TenantMaintenanceComponent implements OnInit {
     payload: TenantPreventiveMaintenancePayload,
     taskId?: number
   ): void {
-
     if (this.savingPreventiveTask) {
       return;
     }
+
+    this.preventiveSaveError = '';
+    this.preventiveSaveSuccess = '';
 
     if (
       !payload.title?.trim() ||
@@ -1351,8 +1440,24 @@ export class TenantMaintenanceComponent implements OnInit {
       return;
     }
 
-    this.preventiveSaveError = '';
-    this.preventiveSaveSuccess = '';
+    if (
+      payload.unitId !== null &&
+      payload.unitId !== undefined &&
+      payload.unitId <= 0
+    ) {
+      this.preventiveSaveError = 'Please select a valid unit.';
+      return;
+    }
+
+    if (
+      payload.nextDue < this.today() &&
+      payload.status !== 'OVERDUE'
+    ) {
+      this.preventiveSaveError =
+        'The next due date cannot be in the past.';
+      return;
+    }
+
     this.savingPreventiveTask = true;
 
     const operation = taskId
@@ -1375,12 +1480,15 @@ export class TenantMaintenanceComponent implements OnInit {
         }
 
         this.savingPreventiveTask = false;
-        this.preventiveSaveSuccess = 'Preventive maintenance task saved successfully.';
+
+        this.preventiveSaveSuccess =
+          'Preventive maintenance task saved successfully.';
 
         this.loadPreventiveTasks();
       },
       error: error => {
         this.savingPreventiveTask = false;
+
         this.preventiveSaveError = this.getErrorMessage(
           error,
           'Unable to save preventive maintenance task.'
@@ -1408,15 +1516,55 @@ export class TenantMaintenanceComponent implements OnInit {
         );
 
         this.deletingPreventiveTask = false;
+
+        this.preventiveSaveSuccess =
+          'Preventive maintenance task deleted successfully.';
+
+        this.loadPreventiveTasks();
       },
       error: error => {
         this.deletingPreventiveTask = false;
+
         this.preventiveLoadError = this.getErrorMessage(
           error,
           'Unable to delete preventive maintenance task.'
         );
       }
     });
+  }
+
+  /* ============================================================
+     PREVENTIVE TASK DETAILS
+     ============================================================ */
+
+  viewPreventiveDetails(task: PreventiveTask): void {
+    this.selectedPreventiveTask = task;
+
+    this.maintenanceService.getPreventiveTask(task.id).subscribe({
+      next: response => {
+        if (this.selectedPreventiveTask?.id !== task.id) {
+          return;
+        }
+
+        const latestTask = this.mapPreventiveTask(response);
+
+        this.selectedPreventiveTask = latestTask;
+
+        this.preventiveTasks = this.preventiveTasks.map(item =>
+          item.id === latestTask.id ? latestTask : item
+        );
+      },
+      error: error => {
+        this.preventiveLoadError = this.getErrorMessage(
+          error,
+          'Unable to retrieve preventive maintenance details.'
+        );
+      }
+    });
+  }
+
+  closePreventiveDetails(): void {
+    this.selectedPreventiveTask = null;
   }
 
   /* ============================================================
@@ -1428,6 +1576,10 @@ export class TenantMaintenanceComponent implements OnInit {
 
     if (tab === 'preventive' && this.preventiveTasks.length === 0) {
       this.loadPreventiveTasks();
+    }
+
+    if (tab === 'requests' && this.maintenanceRequests.length === 0) {
+      this.loadRequests();
     }
   }
 
@@ -1476,15 +1628,22 @@ export class TenantMaintenanceComponent implements OnInit {
       return '';
     }
 
-    return priority.charAt(0) + priority.slice(1).toLowerCase();
+    return priority.charAt(0) +
+      priority.slice(1).toLowerCase();
   }
 
   /* ============================================================
      ERROR MESSAGE HANDLING
      ============================================================ */
 
-  private getErrorMessage(error: any, fallback: string): string {
-    if (typeof error?.error === 'string' && error.error.trim()) {
+  private getErrorMessage(
+    error: any,
+    fallback: string
+  ): string {
+    if (
+      typeof error?.error === 'string' &&
+      error.error.trim()
+    ) {
       return error.error;
     }
 

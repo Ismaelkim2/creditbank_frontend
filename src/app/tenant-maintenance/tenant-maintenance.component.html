@@ -492,6 +492,36 @@
 
         </div>
 
+        <div class="preventive-actions">
+
+  <button
+    type="button"
+    class="btn btn-outline-primary btn-sm"
+    (click)="openPreventiveReminder(task)"
+    [disabled]="
+      task.status === 'COMPLETED' ||
+      task.status === 'INACTIVE' ||
+      savingPreventiveReminder
+    "
+    title="Schedule a reminder for this maintenance task">
+
+    <i class="fas fa-bell"></i>
+    Schedule reminder
+
+  </button>
+
+  <button
+    type="button"
+    class="btn btn-outline-secondary btn-sm"
+    (click)="viewPreventiveDetails(task)">
+
+    <i class="fas fa-eye"></i>
+    Details
+
+  </button>
+
+</div>
+
       </article>
 
       <!-- PREVENTIVE EMPTY STATE -->
@@ -512,6 +542,210 @@
       </div>
 
     </div>
+
+    <div
+  class="alert alert-danger"
+  *ngIf="preventiveLoadError"
+  role="alert">
+  {{ preventiveLoadError }}
+</div>
+
+<div
+  class="alert alert-success"
+  *ngIf="preventiveSaveSuccess || preventiveReminderSuccess"
+  role="status">
+  {{ preventiveReminderSuccess || preventiveSaveSuccess }}
+</div>
+
+<!-- =========================================================
+     PREVENTIVE MAINTENANCE REMINDER MODAL
+     ========================================================= -->
+
+<div
+  class="modal-backdrop-custom"
+  *ngIf="showPreventiveReminderForm"
+  role="presentation">
+
+  <div
+    class="maintenance-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="preventiveReminderTitle">
+
+    <div class="modal-header">
+
+      <div>
+        <span class="section-eyebrow">PREVENTIVE MAINTENANCE</span>
+        <h3 id="preventiveReminderTitle">Schedule reminder</h3>
+        <p>Link a reminder to the selected maintenance task.</p>
+      </div>
+
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        [disabled]="savingPreventiveReminder"
+        (click)="closePreventiveReminder()">
+      </button>
+
+    </div>
+
+    <div class="modal-body">
+
+      <div class="alert alert-danger"
+           *ngIf="preventiveReminderError"
+           role="alert">
+        {{ preventiveReminderError }}
+      </div>
+
+      <div class="selected-maintenance-task"
+           *ngIf="reminderTask">
+
+        <strong>{{ reminderTask.title }}</strong>
+
+        <span>
+          {{ reminderTask.property }}
+          <ng-container *ngIf="reminderTask.unit">
+            · {{ reminderTask.unit }}
+          </ng-container>
+        </span>
+
+        <small>
+          Next service:
+          {{ reminderTask.nextDue | date:'dd MMM yyyy' }}
+        </small>
+
+      </div>
+
+      <div class="form-group mb-3">
+
+        <label for="preventiveReminderTitleInput">
+          Reminder title
+        </label>
+
+        <input
+          id="preventiveReminderTitleInput"
+          type="text"
+          class="form-control"
+          maxlength="160"
+          [(ngModel)]="preventiveReminderForm.title"
+          [disabled]="savingPreventiveReminder">
+
+      </div>
+
+      <div class="form-group mb-3">
+
+        <label for="preventiveReminderMessage">
+          Reminder message
+        </label>
+
+        <textarea
+          id="preventiveReminderMessage"
+          class="form-control"
+          rows="4"
+          maxlength="2000"
+          [(ngModel)]="preventiveReminderForm.message"
+          [disabled]="savingPreventiveReminder">
+        </textarea>
+
+      </div>
+
+      <div class="row">
+
+        <div class="col-md-6 mb-3">
+
+          <label for="preventiveReminderDueDate">
+            Reminder due date
+          </label>
+
+          <input
+            id="preventiveReminderDueDate"
+            type="date"
+            class="form-control"
+            [(ngModel)]="preventiveReminderForm.dueDate"
+            [min]="today()"
+            [disabled]="savingPreventiveReminder">
+
+        </div>
+
+        <div class="col-md-6 mb-3">
+
+          <label for="preventiveReminderChannel">
+            Delivery channel
+          </label>
+
+          <select
+            id="preventiveReminderChannel"
+            class="form-select"
+            [(ngModel)]="preventiveReminderForm.channel"
+            [disabled]="savingPreventiveReminder">
+
+            <option value="IN_APP">In-app notification</option>
+            <option value="SMS">SMS</option>
+            <option value="EMAIL">Email</option>
+
+          </select>
+
+        </div>
+
+      </div>
+
+      <div class="form-group mb-3">
+
+        <label for="preventiveReminderSchedule">
+          Schedule delivery time (optional)
+        </label>
+
+        <input
+          id="preventiveReminderSchedule"
+          type="datetime-local"
+          class="form-control"
+          [(ngModel)]="preventiveReminderForm.scheduledAt"
+          [disabled]="savingPreventiveReminder">
+
+        <small class="text-muted">
+          Leave blank if the reminder should be processed without a
+          scheduled delivery time.
+        </small>
+
+      </div>
+
+    </div>
+
+    <div class="modal-footer">
+
+      <button
+        type="button"
+        class="btn btn-light"
+        [disabled]="savingPreventiveReminder"
+        (click)="closePreventiveReminder()">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="savingPreventiveReminder"
+        (click)="savePreventiveReminder()">
+
+        <i
+          class="fas"
+          [ngClass]="savingPreventiveReminder
+            ? 'fa-spinner fa-spin'
+            : 'fa-bell'">
+        </i>
+
+        {{ savingPreventiveReminder
+          ? 'Scheduling...'
+          : 'Schedule reminder' }}
+
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
   </section>
 
   <!-- =========================================================

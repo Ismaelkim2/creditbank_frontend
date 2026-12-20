@@ -8,6 +8,7 @@ import {
 
 import { Observable, throwError } from 'rxjs';
 import { catchError } from 'rxjs/operators';
+
 import { environment } from '../../environments/environment.prod';
 
 // =========================================================
@@ -87,6 +88,8 @@ export interface TenantRecipient {
 export interface TenantReminder {
   id: number;
 
+  maintenanceTaskId?: number | null;
+
   title: string;
   message: string;
 
@@ -95,21 +98,20 @@ export interface TenantReminder {
   channel: ReminderChannel;
 
   tenantId?: number | null;
-  tenantName?: string | null;
-  tenantPhone?: string | null;
+  tenantName?: string;
+  tenantPhone?: string;
 
   propertyId?: number | null;
-  propertyName?: string | null;
+  propertyName?: string;
 
   unitId?: number | null;
-  unitNumber?: string | null;
+  unitNumber?: string;
 
   amount?: number | null;
-
   dueDate: string;
   scheduledAt?: string | null;
 
-  createdAt: string;
+  createdAt?: string;
   updatedAt?: string;
 
   lastAttemptAt?: string | null;
@@ -117,7 +119,7 @@ export interface TenantReminder {
   attempts?: number;
 
   assignedTo?: string | null;
-  createdBy?: string | null;
+  createdBy?: string;
 
   nextAttemptAt?: string | null;
   lastError?: string | null;
@@ -129,9 +131,10 @@ export interface TenantReminder {
 
 export interface CreateTenantReminderPayload {
   tenantId?: number | null;
-
   propertyId?: number | null;
   unitId?: number | null;
+
+  maintenanceTaskId?: number | null;
 
   title: string;
   message: string;
@@ -140,12 +143,36 @@ export interface CreateTenantReminderPayload {
   channel?: ReminderChannel;
 
   dueDate: string;
-
   scheduledAt?: string | null;
-  amount?: number | null;
 
+  amount?: number | null;
   idempotencyKey?: string;
 }
+
+export interface CreateMaintenanceReminderPayload {
+  maintenanceTaskId: number;
+  propertyId: number;
+  unitId?: number | null;
+  tenantId?: number | null;
+
+  title: string;
+  message: string;
+
+  type: 'MAINTENANCE';
+  channel: ReminderChannel;
+
+  dueDate: string;
+  scheduledAt?: string | null;
+}
+
+// =========================================================
+// PREVENTIVE MAINTENANCE REMINDER PAYLOAD
+// =========================================================
+
+export type MaintenanceTaskReminderPayload = Omit<
+  CreateTenantReminderPayload,
+  'maintenanceTaskId' | 'type'
+>;
 
 // =========================================================
 // CALENDAR EVENT PAYLOAD
@@ -206,8 +233,11 @@ export interface SpringPage<T> {
 })
 export class TenantRemindersService {
 
-private readonly apiUrl = `${environment.apiUrl}/tenant/reminders`;
-private readonly residentsApiUrl = `${environment.apiUrl}/tenant/residents`;
+  private readonly apiUrl =
+    `${environment.apiUrl}/tenant/reminders`;
+
+  private readonly residentsApiUrl =
+    `${environment.apiUrl}/tenant/residents`;
 
   constructor(
     private readonly http: HttpClient
@@ -243,7 +273,7 @@ private readonly residentsApiUrl = `${environment.apiUrl}/tenant/residents`;
   }
 
   // =======================================================
-  // CREATE REMINDER
+  // CREATE GENERAL REMINDER
   // =======================================================
 
   create(
@@ -253,6 +283,61 @@ private readonly residentsApiUrl = `${environment.apiUrl}/tenant/residents`;
     return this.http
       .post<TenantReminder>(this.apiUrl, payload)
       .pipe(catchError(error => this.handleError(error)));
+  }
+
+
+  // =======================================================
+// CREATE REMINDER LINKED TO PREVENTIVE MAINTENANCE
+// =======================================================
+
+createMaintenanceReminder(
+  payload: CreateMaintenanceReminderPayload
+): Observable<TenantReminder> {
+
+  const request: CreateTenantReminderPayload = {
+    maintenanceTaskId: payload.maintenanceTaskId,
+    propertyId: payload.propertyId,
+    unitId: payload.unitId ?? null,
+    tenantId: payload.tenantId ?? null,
+
+    title: payload.title.trim(),
+    message: payload.message.trim(),
+
+    type: 'MAINTENANCE',
+    channel: payload.channel,
+
+    dueDate: payload.dueDate,
+    scheduledAt: payload.scheduledAt || null
+  };
+
+  return this.create(request);
+}
+
+  // =======================================================
+  // SCHEDULE PREVENTIVE MAINTENANCE REMINDER
+  // =======================================================
+
+  scheduleMaintenanceTaskReminder(
+    maintenanceTaskId: number,
+    payload: MaintenanceTaskReminderPayload
+  ): Observable<TenantReminder> {
+
+    if (
+      !Number.isInteger(maintenanceTaskId) ||
+      maintenanceTaskId <= 0
+    ) {
+      return throwError(
+        () => new Error('A valid preventive maintenance task ID is required.')
+      );
+    }
+
+    const reminderPayload: CreateTenantReminderPayload = {
+      ...payload,
+      maintenanceTaskId,
+      type: 'MAINTENANCE'
+    };
+
+    return this.create(reminderPayload);
   }
 
   // =======================================================
@@ -363,7 +448,6 @@ private readonly residentsApiUrl = `${environment.apiUrl}/tenant/residents`;
 
   // =======================================================
   // LOAD CALENDAR EVENTS
-  // GET /api/tenant/reminders/calendar?from=...&to=...
   // =======================================================
 
   getCalendarEvents(
@@ -385,7 +469,6 @@ private readonly residentsApiUrl = `${environment.apiUrl}/tenant/residents`;
 
   // =======================================================
   // CREATE CALENDAR EVENT
-  // POST /api/tenant/reminders
   // =======================================================
 
   createCalendarEvent(
@@ -408,7 +491,6 @@ private readonly residentsApiUrl = `${environment.apiUrl}/tenant/residents`;
 
   // =======================================================
   // UPDATE CALENDAR EVENT
-  // PUT /api/tenant/reminders/{id}
   // =======================================================
 
   updateCalendarEvent(
@@ -500,88 +582,108 @@ private readonly residentsApiUrl = `${environment.apiUrl}/tenant/residents`;
   // CENTRAL ERROR HANDLER
   // =======================================================
 
-private handleError(
-  error: HttpErrorResponse
-): Observable<never> {
+  private handleError(
+    error: HttpErrorResponse
+  ): Observable<never> {
 
-  let message = 'The reminder request failed. Please try again.';
-  const body = error?.error;
+    let message =
+      'The reminder request failed. Please try again.';
 
-  if (error.status === 0) {
-    message =
-      'Cannot reach the server. Check that the backend is running and the API URL is correct.';
+    const body = error?.error;
 
-  } else if (error.status === 401) {
-    message = 'Your session has expired. Please sign in again.';
+    if (error.status === 0) {
 
-  } else if (error.status === 403) {
-    message = 'You do not have permission to perform this action.';
+      message =
+        'Cannot reach the server. Check that the backend is running and the API URL is correct.';
 
-  } else if (error.status === 404) {
-    message =
-      body?.message ||
-      body?.detail ||
-      (typeof body === 'string' ? body : '') ||
-      'The requested API endpoint or record was not found.';
+    } else if (error.status === 401) {
 
-  } else if (error.status === 400) {
+      message =
+        'Your session has expired. Please sign in again.';
 
-    if (typeof body === 'string') {
-      message = body;
+    } else if (error.status === 403) {
 
-    } else if (body?.errors && Array.isArray(body.errors)) {
-      message = body.errors
-        .map((item: any) => {
-          if (typeof item === 'string') {
-            return item;
-          }
+      message =
+        'You do not have permission to perform this action.';
 
-          const field = item.field || item.property || '';
-          const detail =
-            item.defaultMessage ||
-            item.message ||
-            item.error ||
-            '';
+    } else if (error.status === 404) {
 
-          return field ? `${field}: ${detail}` : detail;
-        })
-        .filter(Boolean)
-        .join('; ');
-
-    } else {
       message =
         body?.message ||
         body?.detail ||
-        body?.title ||
-        body?.error ||
-        'The backend rejected the submitted data.';
+        (typeof body === 'string' ? body : '') ||
+        'The requested API endpoint or record was not found.';
 
-      if (body?.fieldErrors && typeof body.fieldErrors === 'object') {
-        const details = Object.entries(body.fieldErrors)
-          .map(([field, detail]) => `${field}: ${detail}`)
+    } else if (error.status === 400) {
+
+      if (typeof body === 'string') {
+
+        message = body;
+
+      } else if (body?.errors && Array.isArray(body.errors)) {
+
+        message = body.errors
+          .map((item: any) => {
+
+            if (typeof item === 'string') {
+              return item;
+            }
+
+            const field = item.field || item.property || '';
+
+            const detail =
+              item.defaultMessage ||
+              item.message ||
+              item.error ||
+              '';
+
+            return field ? `${field}: ${detail}` : detail;
+          })
+          .filter(Boolean)
           .join('; ');
 
-        if (details) {
-          message += ` (${details})`;
+      } else {
+
+        message =
+          body?.message ||
+          body?.detail ||
+          body?.title ||
+          body?.error ||
+          'The backend rejected the submitted data.';
+
+        if (
+          body?.fieldErrors &&
+          typeof body.fieldErrors === 'object'
+        ) {
+
+          const details = Object.entries(body.fieldErrors)
+            .map(([field, detail]) => `${field}: ${detail}`)
+            .join('; ');
+
+          if (details) {
+            message += ` (${details})`;
+          }
         }
       }
+
+    } else if (error.status === 409) {
+
+      message =
+        body?.message ||
+        'This action conflicts with an existing record.';
+
+    } else if (error.status >= 500) {
+
+      message =
+        body?.message ||
+        body?.detail ||
+        'The server encountered an error while processing the request.';
+
+    } else if (body?.message) {
+
+      message = body.message;
     }
 
-  } else if (error.status === 409) {
-    message =
-      body?.message ||
-      'This action conflicts with an existing record.';
-
-  } else if (error.status >= 500) {
-    message =
-      body?.message ||
-      body?.detail ||
-      'The server encountered an error while processing the request.';
-
-  } else if (body?.message) {
-    message = body.message;
+    return throwError(() => new Error(message));
   }
-
-  return throwError(() => new Error(message));
-}
 }

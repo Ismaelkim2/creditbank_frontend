@@ -27,6 +27,7 @@ import {
   MaintenanceCategory,
   PreventiveMaintenanceStatus
 } from '../services/tenant-maintenance.service';
+import { CreateMaintenanceReminderPayload, ReminderChannel, TenantRemindersService } from '../services/tenant-reminders.service';
 
 /* ============================================================
    UI MODELS
@@ -124,7 +125,8 @@ export class TenantMaintenanceComponent implements OnInit {
     private readonly propertyService: TenantPropertyService,
     private readonly unitService: TenantUnitService,
     private readonly directoryService: TenantDirectoryService,
-    private readonly maintenanceService: TenantMaintenanceService
+    private readonly maintenanceService: TenantMaintenanceService,
+    private readonly remindersService: TenantRemindersService
   ) {}
 
   /* ============================================================
@@ -150,6 +152,27 @@ export class TenantMaintenanceComponent implements OnInit {
 
   maintenanceRequests: MaintenanceRequest[] = [];
   preventiveTasks: PreventiveTask[] = [];
+
+
+  /* ============================================================
+   PREVENTIVE MAINTENANCE REMINDER INTEGRATION
+   ============================================================ */
+
+showPreventiveReminderForm = false;
+savingPreventiveReminder = false;
+
+preventiveReminderError = '';
+preventiveReminderSuccess = '';
+
+reminderTask: PreventiveTask | null = null;
+
+preventiveReminderForm = {
+  title: '',
+  message: '',
+  dueDate: '',
+  scheduledAt: '',
+  channel: 'IN_APP' as ReminderChannel
+};
 
   /* ============================================================
      LOADING AND ERROR STATES
@@ -1693,4 +1716,191 @@ export class TenantMaintenanceComponent implements OnInit {
   ): number {
     return tenant.id;
   }
+
+
+  /* ============================================================
+   OPEN PREVENTIVE MAINTENANCE REMINDER FORM
+   ============================================================ */
+
+openPreventiveReminder(task: PreventiveTask): void {
+
+  if (
+    task.status === 'COMPLETED' ||
+    task.status === 'INACTIVE'
+  ) {
+    this.preventiveReminderError =
+      'Completed or inactive tasks cannot receive new reminders.';
+    return;
+  }
+
+  if (!task.propertyId) {
+    this.preventiveReminderError =
+      'This task has no valid property association.';
+    return;
+  }
+
+  this.reminderTask = task;
+
+  this.preventiveReminderForm = {
+    title: `Maintenance reminder: ${task.title}`,
+    message:
+      `Reminder: ${task.title} at ${task.property}` +
+      (task.unit ? `, unit ${task.unit}.` : '.') +
+      ` Please ensure the scheduled maintenance is completed.`,
+    dueDate: task.nextDue || this.today(),
+    scheduledAt: '',
+    channel: 'IN_APP'
+  };
+
+  this.preventiveReminderError = '';
+  this.preventiveReminderSuccess = '';
+
+  this.showPreventiveReminderForm = true;
+}
+
+/* ============================================================
+   CLOSE PREVENTIVE REMINDER FORM
+   ============================================================ */
+
+closePreventiveReminder(): void {
+
+  if (this.savingPreventiveReminder) {
+    return;
+  }
+
+  this.showPreventiveReminderForm = false;
+  this.reminderTask = null;
+
+  this.preventiveReminderForm = {
+    title: '',
+    message: '',
+    dueDate: '',
+    scheduledAt: '',
+    channel: 'IN_APP'
+  };
+
+  this.preventiveReminderError = '';
+}
+
+/* ============================================================
+   SAVE PREVENTIVE MAINTENANCE REMINDER
+   ============================================================ */
+
+savePreventiveReminder(): void {
+
+  if (this.savingPreventiveReminder) {
+    return;
+  }
+
+  this.preventiveReminderError = '';
+  this.preventiveReminderSuccess = '';
+
+  const task = this.reminderTask;
+  const form = this.preventiveReminderForm;
+
+  if (!task) {
+    this.preventiveReminderError =
+      'Select a preventive maintenance task first.';
+    return;
+  }
+
+  if (
+    task.status === 'COMPLETED' ||
+    task.status === 'INACTIVE'
+  ) {
+    this.preventiveReminderError =
+      'Completed or inactive tasks cannot receive new reminders.';
+    return;
+  }
+
+  if (!task.propertyId) {
+    this.preventiveReminderError =
+      'The selected task is missing its property association.';
+    return;
+  }
+
+  if (!form.title.trim()) {
+    this.preventiveReminderError =
+      'Enter a reminder title.';
+    return;
+  }
+
+  if (!form.message.trim()) {
+    this.preventiveReminderError =
+      'Enter a reminder message.';
+    return;
+  }
+
+  if (!form.dueDate) {
+    this.preventiveReminderError =
+      'Select a reminder due date.';
+    return;
+  }
+
+  if (form.dueDate < this.today()) {
+    this.preventiveReminderError =
+      'The reminder due date cannot be in the past.';
+    return;
+  }
+
+  if (
+    form.scheduledAt &&
+    new Date(form.scheduledAt).getTime() < Date.now()
+  ) {
+    this.preventiveReminderError =
+      'The scheduled reminder time cannot be in the past.';
+    return;
+  }
+
+  const payload: CreateMaintenanceReminderPayload = {
+    maintenanceTaskId: task.id,
+    propertyId: task.propertyId,
+    unitId: task.unitId,
+
+    title: form.title.trim(),
+    message: form.message.trim(),
+
+    type: 'MAINTENANCE',
+    channel: form.channel,
+
+    dueDate: form.dueDate,
+    scheduledAt: form.scheduledAt || null
+  };
+
+  this.savingPreventiveReminder = true;
+
+  this.remindersService
+    .createMaintenanceReminder(payload)
+    .subscribe({
+      next: () => {
+
+        this.savingPreventiveReminder = false;
+
+        this.preventiveReminderSuccess =
+          'Maintenance reminder scheduled successfully.';
+
+        this.showPreventiveReminderForm = false;
+        this.reminderTask = null;
+
+        this.preventiveReminderForm = {
+          title: '',
+          message: '',
+          dueDate: '',
+          scheduledAt: '',
+          channel: 'IN_APP'
+        };
+      },
+
+      error: error => {
+
+        this.savingPreventiveReminder = false;
+
+        this.preventiveReminderError = this.getErrorMessage(
+          error,
+          'Unable to schedule the preventive maintenance reminder.'
+        );
+      }
+    });
+}
+
 }

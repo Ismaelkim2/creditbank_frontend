@@ -27,7 +27,12 @@ import {
   MaintenanceCategory,
   PreventiveMaintenanceStatus
 } from '../services/tenant-maintenance.service';
-import { CreateMaintenanceReminderPayload, ReminderChannel, TenantRemindersService } from '../services/tenant-reminders.service';
+
+import {
+  CreateMaintenanceReminderPayload,
+  ReminderChannel,
+  TenantRemindersService
+} from '../services/tenant-reminders.service';
 
 /* ============================================================
    UI MODELS
@@ -38,28 +43,20 @@ interface MaintenanceRequest {
   reference: string;
   title: string;
   description: string;
-
   property: string;
   propertyId: number | null;
-
   unit: string;
   unitId: number | null;
-
   tenant: string;
   tenantId: number | null;
-
   category: MaintenanceCategory;
   priority: MaintenancePriority;
   status: MaintenanceStatus;
-
   reportedDate: string;
   dueDate: string;
-
   assignedTo: string;
-
   estimatedCost: number;
   actualCost: number;
-
   notes: string;
 }
 
@@ -67,22 +64,16 @@ interface PreventiveTask {
   id: number;
   title: string;
   description: string;
-
   property: string;
   propertyId: number | null;
-
   unit: string;
   unitId: number | null;
-
   category: MaintenanceCategory;
   frequency: string;
-
   nextDue: string;
   lastCompleted: string;
-
   assignedTo: string;
   status: PreventiveMaintenanceStatus;
-
   notes: string;
 }
 
@@ -93,10 +84,8 @@ interface PreventiveTask {
 interface MaintenanceTenantAssignment {
   propertyId: number;
   propertyName?: string;
-
   unitId: number;
   unitNumber?: string;
-
   leaseStatus?: string;
 }
 
@@ -106,7 +95,6 @@ interface MaintenanceTenantOption {
   phoneNumber?: string;
   email?: string;
   status?: string;
-
   assignments?: MaintenanceTenantAssignment[];
 }
 
@@ -136,7 +124,6 @@ export class TenantMaintenanceComponent implements OnInit {
   activeTab: 'requests' | 'preventive' = 'requests';
 
   searchTerm = '';
-
   statusFilter = 'ALL';
   priorityFilter = 'ALL';
   categoryFilter = 'ALL';
@@ -153,27 +140,6 @@ export class TenantMaintenanceComponent implements OnInit {
   maintenanceRequests: MaintenanceRequest[] = [];
   preventiveTasks: PreventiveTask[] = [];
 
-
-  /* ============================================================
-   PREVENTIVE MAINTENANCE REMINDER INTEGRATION
-   ============================================================ */
-
-showPreventiveReminderForm = false;
-savingPreventiveReminder = false;
-
-preventiveReminderError = '';
-preventiveReminderSuccess = '';
-
-reminderTask: PreventiveTask | null = null;
-
-preventiveReminderForm = {
-  title: '',
-  message: '',
-  dueDate: '',
-  scheduledAt: '',
-  channel: 'IN_APP' as ReminderChannel
-};
-
   /* ============================================================
      LOADING AND ERROR STATES
      ============================================================ */
@@ -185,9 +151,8 @@ preventiveReminderForm = {
   savingRequest = false;
   updatingStatus = false;
   deletingRequest = false;
-
-  savingPreventiveTask = false;
   deletingPreventiveTask = false;
+  savingPreventiveTask = false;
 
   requestLoadError = '';
   statisticsLoadError = '';
@@ -262,7 +227,6 @@ preventiveReminderForm = {
   showMaintenanceTitleOptions = false;
 
   maintenanceTitles = [
-    // PLUMBING
     { name: 'Repair leaking bathroom pipe', category: 'Plumbing', icon: 'fas fa-faucet' },
     { name: 'Repair leaking kitchen sink', category: 'Plumbing', icon: 'fas fa-faucet' },
     { name: 'Blocked drainage system', category: 'Plumbing', icon: 'fas fa-water' },
@@ -271,14 +235,12 @@ preventiveReminderForm = {
     { name: 'Water pump repair', category: 'Plumbing', icon: 'fas fa-tint' },
     { name: 'Water supply interruption', category: 'Plumbing', icon: 'fas fa-tint-slash' },
 
-    // ELECTRICAL
     { name: 'Electrical wiring repair', category: 'Electrical', icon: 'fas fa-bolt' },
     { name: 'Faulty socket or switch', category: 'Electrical', icon: 'fas fa-plug' },
     { name: 'Lighting installation or repair', category: 'Electrical', icon: 'fas fa-lightbulb' },
     { name: 'Circuit breaker repair', category: 'Electrical', icon: 'fas fa-charging-station' },
     { name: 'Power outage investigation', category: 'Electrical', icon: 'fas fa-power-off' },
 
-    // STRUCTURAL
     { name: 'Roof leakage repair', category: 'Structural', icon: 'fas fa-house-damage' },
     { name: 'Wall crack repair', category: 'Structural', icon: 'fas fa-home' },
     { name: 'Ceiling repair', category: 'Structural', icon: 'fas fa-border-all' },
@@ -286,13 +248,11 @@ preventiveReminderForm = {
     { name: 'Door or window repair', category: 'Structural', icon: 'fas fa-door-open' },
     { name: 'Painting and wall finishing', category: 'Structural', icon: 'fas fa-paint-roller' },
 
-    // SECURITY
     { name: 'Gate repair', category: 'Security', icon: 'fas fa-door-closed' },
     { name: 'Lock replacement', category: 'Security', icon: 'fas fa-lock' },
     { name: 'Security lighting repair', category: 'Security', icon: 'fas fa-lightbulb' },
     { name: 'CCTV system repair', category: 'Security', icon: 'fas fa-video' },
 
-    // GENERAL
     { name: 'Pest control treatment', category: 'General', icon: 'fas fa-bug' },
     { name: 'Water tank cleaning', category: 'General', icon: 'fas fa-water' },
     { name: 'Compound cleaning', category: 'General', icon: 'fas fa-broom' },
@@ -322,15 +282,14 @@ preventiveReminderForm = {
     this.requestForm.title = title.name;
 
     const categoryMap: Record<string, MaintenanceCategory> = {
-    Plumbing: 'PLUMBING',
-  Electrical: 'ELECTRICAL',
-  Structural: 'STRUCTURAL',
-  Security: 'SECURITY',
-  General: 'OTHER'
+      Plumbing: 'PLUMBING',
+      Electrical: 'ELECTRICAL',
+      Structural: 'STRUCTURAL',
+      Security: 'SECURITY',
+      General: 'OTHER'
     };
 
     this.requestForm.category = categoryMap[title.category] || 'OTHER';
-
     this.showMaintenanceTitleOptions = false;
     this.filteredMaintenanceTitles = [...this.maintenanceTitles];
   }
@@ -347,29 +306,87 @@ preventiveReminderForm = {
     return {
       title: '',
       description: '',
-
       property: '',
       propertyId: null as number | null,
-
       unit: '',
       unitId: null as number | null,
-
       tenant: '',
       tenantId: null as number | null,
-
       category: 'PLUMBING' as MaintenanceCategory,
       priority: 'MEDIUM' as MaintenancePriority,
       status: 'REPORTED' as MaintenanceStatus,
-
       dueDate: '',
       assignedTo: '',
-
       estimatedCost: 0,
       actualCost: 0,
-
       notes: ''
     };
   }
+
+  /* ============================================================
+     PREVENTIVE MAINTENANCE FORM
+     ============================================================ */
+
+  showPreventiveTaskForm = false;
+  editingPreventiveTaskId: number | null = null;
+
+  preventiveTaskForm = {
+    title: '',
+    description: '',
+    propertyId: '',
+    unitId: '',
+    category: 'OTHER' as MaintenanceCategory,
+    frequency: 'MONTHLY',
+    nextDue: '',
+    lastCompleted: '',
+    assignedTo: '',
+    status: 'SCHEDULED' as PreventiveMaintenanceStatus,
+    notes: ''
+  };
+
+  preventiveFrequencies = [
+    { value: 'WEEKLY', label: 'Weekly' },
+    { value: 'BIWEEKLY', label: 'Every two weeks' },
+    { value: 'MONTHLY', label: 'Monthly' },
+    { value: 'QUARTERLY', label: 'Quarterly' },
+    { value: 'SEMI_ANNUALLY', label: 'Every six months' },
+    { value: 'ANNUALLY', label: 'Annually' },
+    { value: 'CUSTOM', label: 'Custom' }
+  ];
+
+  preventiveStatuses: PreventiveMaintenanceStatus[] = [
+    'SCHEDULED',
+    'DUE',
+    'OVERDUE',
+    'COMPLETED',
+    'INACTIVE'
+  ];
+
+  preventiveUnits: TenantUnitResponse[] = [];
+  loadingPreventiveUnits = false;
+  preventiveUnitLoadError = '';
+
+  private preventiveUnitLoadSequence = 0;
+
+  /* ============================================================
+     PREVENTIVE REMINDER STATE
+     ============================================================ */
+
+  showPreventiveReminderForm = false;
+  savingPreventiveReminder = false;
+
+  preventiveReminderError = '';
+  preventiveReminderSuccess = '';
+
+  reminderTask: PreventiveTask | null = null;
+
+  preventiveReminderForm = {
+    title: '',
+    message: '',
+    dueDate: '',
+    scheduledAt: '',
+    channel: 'IN_APP' as ReminderChannel
+  };
 
   /* ============================================================
      LIVE PROPERTY / UNIT / TENANT DATA
@@ -451,7 +468,6 @@ preventiveReminderForm = {
         }
 
         this.loadingRequests = false;
-
         this.requestLoadError = this.getErrorMessage(
           error,
           'Unable to load maintenance requests.'
@@ -468,34 +484,26 @@ preventiveReminderForm = {
       reference: request.reference || '',
       title: request.title || '',
       description: request.description || '',
-
       property: request.property || '',
       propertyId: request.propertyId ?? null,
-
       unit: request.unit || '',
       unitId: request.unitId ?? null,
-
       tenant: request.tenant || '',
       tenantId: request.tenantId ?? null,
-
       category: request.category,
       priority: request.priority,
       status: request.status,
-
       reportedDate: request.reportedDate || '',
       dueDate: request.dueDate || '',
-
       assignedTo: request.assignedTo || '',
-
       estimatedCost: Number(request.estimatedCost || 0),
       actualCost: Number(request.actualCost || 0),
-
       notes: request.notes || ''
     };
   }
 
   /* ============================================================
-     LOAD REQUEST DETAILS
+     REQUEST DETAILS
      ============================================================ */
 
   viewDetails(request: MaintenanceRequest): void {
@@ -510,7 +518,6 @@ preventiveReminderForm = {
         }
 
         const latestRequest = this.mapRequest(response);
-
         this.selectedRequest = latestRequest;
 
         this.maintenanceRequests = this.maintenanceRequests.map(item =>
@@ -533,7 +540,7 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
-     LOAD BACKEND STATISTICS
+     STATISTICS
      ============================================================ */
 
   loadStatistics(): void {
@@ -559,7 +566,6 @@ preventiveReminderForm = {
       },
       error: error => {
         this.loadingStatistics = false;
-
         this.statisticsLoadError = this.getErrorMessage(
           error,
           'Unable to load maintenance statistics.'
@@ -569,7 +575,7 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
-     LOAD PREVENTIVE MAINTENANCE TASKS
+     LOAD PREVENTIVE TASKS
      ============================================================ */
 
   loadPreventiveTasks(): void {
@@ -596,7 +602,6 @@ preventiveReminderForm = {
         }
 
         this.loadingPreventiveTasks = false;
-
         this.preventiveLoadError = this.getErrorMessage(
           error,
           'Unable to load preventive maintenance tasks.'
@@ -612,28 +617,22 @@ preventiveReminderForm = {
       id: task.id,
       title: task.title || '',
       description: task.description || '',
-
       property: task.property || '',
       propertyId: task.propertyId ?? null,
-
       unit: task.unit || '',
       unitId: task.unitId ?? null,
-
       category: task.category,
       frequency: task.frequency || '',
-
       nextDue: task.nextDue || '',
       lastCompleted: task.lastCompleted || '',
-
       assignedTo: task.assignedTo || '',
       status: task.status,
-
       notes: task.notes || ''
     };
   }
 
   /* ============================================================
-     LOAD PROPERTIES
+     PROPERTIES
      ============================================================ */
 
   loadProperties(): void {
@@ -644,22 +643,20 @@ preventiveReminderForm = {
       next: properties => {
         this.properties = properties || [];
         this.searchProperties();
-
         this.loadingProperties = false;
 
         if (this.selectedPropertyId !== null) {
-          const selectedProperty = this.properties.find(
+          const selected = this.properties.find(
             property => property.id === this.selectedPropertyId
           );
 
-          if (selectedProperty) {
-            this.propertySearch = selectedProperty.name;
+          if (selected) {
+            this.propertySearch = selected.name;
           }
         }
       },
       error: error => {
         this.loadingProperties = false;
-
         this.propertyLoadError = this.getErrorMessage(
           error,
           'Unable to load registered properties.'
@@ -667,10 +664,6 @@ preventiveReminderForm = {
       }
     });
   }
-
-  /* ============================================================
-     PROPERTY SEARCH AND SELECTION
-     ============================================================ */
 
   searchProperties(): void {
     const term = this.propertySearch.trim().toLowerCase();
@@ -699,13 +692,11 @@ preventiveReminderForm = {
     this.requestForm.tenantId = null;
 
     this.propertySearch = property.name;
-
     this.unitSearch = '';
     this.tenantSearch = '';
 
     this.units = [];
     this.filteredUnits = [];
-
     this.unitLoadError = '';
 
     this.loadUnits(property.id);
@@ -719,10 +710,8 @@ preventiveReminderForm = {
 
     this.requestForm.property = '';
     this.requestForm.propertyId = null;
-
     this.requestForm.unit = '';
     this.requestForm.unitId = null;
-
     this.requestForm.tenant = '';
     this.requestForm.tenantId = null;
 
@@ -740,22 +729,21 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
-     LOAD UNITS FOR SELECTED PROPERTY
+     REQUEST UNITS
      ============================================================ */
 
   loadUnits(propertyId: number): void {
-    const requestSequence = ++this.unitLoadSequence;
+    const sequence = ++this.unitLoadSequence;
 
     this.loadingUnits = true;
     this.unitLoadError = '';
-
     this.units = [];
     this.filteredUnits = [];
 
     this.unitService.getUnits(propertyId).subscribe({
       next: units => {
         if (
-          requestSequence !== this.unitLoadSequence ||
+          sequence !== this.unitLoadSequence ||
           this.selectedPropertyId !== propertyId
         ) {
           return;
@@ -763,16 +751,15 @@ preventiveReminderForm = {
 
         this.units = units || [];
         this.searchUnits();
-
         this.loadingUnits = false;
 
         if (this.selectedUnitId !== null) {
-          const selectedUnit = this.units.find(
+          const selected = this.units.find(
             unit => unit.id === this.selectedUnitId
           );
 
-          if (selectedUnit) {
-            this.unitSearch = selectedUnit.unitNumber;
+          if (selected) {
+            this.unitSearch = selected.unitNumber;
           } else {
             this.selectedUnitId = null;
             this.requestForm.unitId = null;
@@ -782,12 +769,11 @@ preventiveReminderForm = {
         }
       },
       error: error => {
-        if (requestSequence !== this.unitLoadSequence) {
+        if (sequence !== this.unitLoadSequence) {
           return;
         }
 
         this.loadingUnits = false;
-
         this.unitLoadError = this.getErrorMessage(
           error,
           'Unable to load units for this property.'
@@ -795,10 +781,6 @@ preventiveReminderForm = {
       }
     });
   }
-
-  /* ============================================================
-     UNIT SEARCH AND SELECTION
-     ============================================================ */
 
   searchUnits(): void {
     const term = this.unitSearch.trim().toLowerCase();
@@ -818,7 +800,6 @@ preventiveReminderForm = {
 
     this.requestForm.unit = unit.unitNumber;
     this.requestForm.unitId = unit.id;
-
     this.requestForm.tenant = '';
     this.requestForm.tenantId = null;
 
@@ -834,7 +815,6 @@ preventiveReminderForm = {
 
     this.requestForm.unit = '';
     this.requestForm.unitId = null;
-
     this.requestForm.tenant = '';
     this.requestForm.tenantId = null;
 
@@ -845,7 +825,7 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
-     LOAD TENANTS
+     TENANTS
      ============================================================ */
 
   loadTenants(): void {
@@ -855,14 +835,11 @@ preventiveReminderForm = {
     this.directoryService.getResidents().subscribe({
       next: residents => {
         this.tenants = (residents || []) as MaintenanceTenantOption[];
-
         this.refreshTenantOptions();
-
         this.loadingTenants = false;
       },
       error: error => {
         this.loadingTenants = false;
-
         this.tenantLoadError = this.getErrorMessage(
           error,
           'Unable to load registered tenants.'
@@ -871,15 +848,11 @@ preventiveReminderForm = {
     });
   }
 
-  /* ============================================================
-     FILTER TENANTS BY PROPERTY / UNIT / SEARCH
-     ============================================================ */
-
   refreshTenantOptions(): void {
-    let matchingTenants = [...this.tenants];
+    let matching = [...this.tenants];
 
     if (this.selectedPropertyId !== null) {
-      matchingTenants = matchingTenants.filter(tenant =>
+      matching = matching.filter(tenant =>
         (tenant.assignments || []).some(assignment => {
           const matchesProperty =
             Number(assignment.propertyId) === this.selectedPropertyId;
@@ -903,14 +876,14 @@ preventiveReminderForm = {
     const term = this.tenantSearch.trim().toLowerCase();
 
     if (term) {
-      matchingTenants = matchingTenants.filter(tenant =>
+      matching = matching.filter(tenant =>
         tenant.fullName?.toLowerCase().includes(term) ||
         tenant.phoneNumber?.toLowerCase().includes(term) ||
         tenant.email?.toLowerCase().includes(term)
       );
     }
 
-    this.filteredTenants = matchingTenants;
+    this.filteredTenants = matching;
   }
 
   searchTenants(): void {
@@ -919,26 +892,21 @@ preventiveReminderForm = {
 
   selectTenant(tenant: MaintenanceTenantOption): void {
     this.selectedTenantId = tenant.id;
-
     this.requestForm.tenant = tenant.fullName;
     this.requestForm.tenantId = tenant.id;
-
     this.tenantSearch = tenant.fullName;
   }
 
   clearTenantSelection(): void {
     this.selectedTenantId = null;
-
     this.requestForm.tenant = '';
     this.requestForm.tenantId = null;
-
     this.tenantSearch = '';
-
     this.refreshTenantOptions();
   }
 
   /* ============================================================
-     FILTERED MAINTENANCE REQUESTS
+     FILTERED REQUESTS
      ============================================================ */
 
   get filteredRequests(): MaintenanceRequest[] {
@@ -967,12 +935,10 @@ preventiveReminderForm = {
           this.categoryFilter === 'ALL' ||
           request.category === this.categoryFilter;
 
-        return (
-          matchesSearch &&
+        return matchesSearch &&
           matchesStatus &&
           matchesPriority &&
-          matchesCategory
-        );
+          matchesCategory;
       })
       .sort((a, b) =>
         (b.reportedDate || '').localeCompare(a.reportedDate || '')
@@ -1016,7 +982,7 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
-     PREVENTIVE MAINTENANCE SUMMARY
+     PREVENTIVE SUMMARY
      ============================================================ */
 
   get upcomingPreventiveTasks(): PreventiveTask[] {
@@ -1037,6 +1003,12 @@ preventiveReminderForm = {
     ).length;
   }
 
+  get completedPreventiveTasks(): number {
+    return this.preventiveTasks.filter(
+      task => task.status === 'COMPLETED'
+    ).length;
+  }
+
   /* ============================================================
      DATE UTILITIES
      ============================================================ */
@@ -1052,13 +1024,12 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
-     CREATE NEW MAINTENANCE REQUEST
+     REQUEST CREATE / EDIT
      ============================================================ */
 
   openNewRequest(): void {
     this.isEditing = false;
     this.selectedRequest = null;
-
     this.requestForm = this.emptyForm();
 
     this.selectedPropertyId = null;
@@ -1071,7 +1042,6 @@ preventiveReminderForm = {
 
     this.units = [];
     this.filteredUnits = [];
-
     this.unitLoadError = '';
 
     this.unitLoadSequence++;
@@ -1086,10 +1056,6 @@ preventiveReminderForm = {
     this.showRequestForm = true;
   }
 
-  /* ============================================================
-     EDIT MAINTENANCE REQUEST
-     ============================================================ */
-
   editRequest(request: MaintenanceRequest): void {
     this.isEditing = true;
     this.selectedRequest = request;
@@ -1097,26 +1063,19 @@ preventiveReminderForm = {
     this.requestForm = {
       title: request.title || '',
       description: request.description || '',
-
       property: request.property || '',
       propertyId: request.propertyId,
-
       unit: request.unit || '',
       unitId: request.unitId,
-
       tenant: request.tenant || '',
       tenantId: request.tenantId,
-
       category: request.category,
       priority: request.priority,
       status: request.status,
-
       dueDate: request.dueDate || '',
       assignedTo: request.assignedTo || '',
-
       estimatedCost: Number(request.estimatedCost || 0),
       actualCost: Number(request.actualCost || 0),
-
       notes: request.notes || ''
     };
 
@@ -1144,44 +1103,27 @@ preventiveReminderForm = {
     this.refreshTenantOptions();
   }
 
-  /* ============================================================
-     BUILD BACKEND REQUEST PAYLOAD
-     ============================================================ */
-
   private buildRequestPayload(): TenantMaintenanceRequestPayload {
     return {
       title: this.requestForm.title.trim(),
       description: this.requestForm.description.trim(),
-
       propertyId: this.selectedPropertyId!,
-
       unitId: this.selectedUnitId,
       tenantId: this.selectedTenantId,
-
       category: this.requestForm.category,
       priority: this.requestForm.priority,
       status: this.requestForm.status,
-
       reportedDate:
         this.isEditing && this.selectedRequest?.reportedDate
           ? this.selectedRequest.reportedDate
           : this.today(),
-
       dueDate: this.requestForm.dueDate || null,
-
-      assignedTo:
-        this.requestForm.assignedTo.trim() || null,
-
+      assignedTo: this.requestForm.assignedTo.trim() || null,
       estimatedCost: Number(this.requestForm.estimatedCost || 0),
       actualCost: Number(this.requestForm.actualCost || 0),
-
       notes: this.requestForm.notes.trim()
     };
   }
-
-  /* ============================================================
-     VALIDATE REQUEST FORM
-     ============================================================ */
 
   private validateRequestForm(): boolean {
     if (!this.requestForm.title.trim()) {
@@ -1241,17 +1183,12 @@ preventiveReminderForm = {
       this.requestForm.dueDate < this.today() &&
       this.requestForm.dueDate !== this.selectedRequest?.dueDate
     ) {
-      this.requestSaveError =
-        'The due date cannot be earlier than today.';
+      this.requestSaveError = 'The due date cannot be earlier than today.';
       return false;
     }
 
     return true;
   }
-
-  /* ============================================================
-     SAVE MAINTENANCE REQUEST
-     ============================================================ */
 
   saveRequest(): void {
     if (this.savingRequest) {
@@ -1266,7 +1203,6 @@ preventiveReminderForm = {
     }
 
     const payload = this.buildRequestPayload();
-
     this.savingRequest = true;
 
     const operation = this.isEditing && this.selectedRequest
@@ -1292,15 +1228,12 @@ preventiveReminderForm = {
         }
 
         this.savingRequest = false;
-
         this.closeRequestForm();
-
         this.loadStatistics();
         this.loadRequests();
       },
       error: error => {
         this.savingRequest = false;
-
         this.requestSaveError = this.getErrorMessage(
           error,
           'Unable to save the maintenance request.'
@@ -1309,17 +1242,12 @@ preventiveReminderForm = {
     });
   }
 
-  /* ============================================================
-     CLOSE REQUEST FORM
-     ============================================================ */
-
   closeRequestForm(): void {
     if (this.savingRequest) {
       return;
     }
 
     this.showRequestForm = false;
-
     this.requestForm = this.emptyForm();
 
     this.selectedRequest = null;
@@ -1335,7 +1263,6 @@ preventiveReminderForm = {
 
     this.units = [];
     this.filteredUnits = [];
-
     this.unitLoadError = '';
 
     this.unitLoadSequence++;
@@ -1350,17 +1277,14 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
-     UPDATE REQUEST STATUS THROUGH BACKEND
+     REQUEST STATUS
      ============================================================ */
 
   updateStatus(
     request: MaintenanceRequest,
     status: MaintenanceStatus
   ): void {
-    if (
-      this.updatingStatus ||
-      request.status === status
-    ) {
+    if (this.updatingStatus || request.status === status) {
       return;
     }
 
@@ -1383,13 +1307,11 @@ preventiveReminderForm = {
         }
 
         this.updatingStatus = false;
-
         this.loadStatistics();
         this.loadRequests();
       },
       error: error => {
         this.updatingStatus = false;
-
         this.statusUpdateError = this.getErrorMessage(
           error,
           'Unable to update maintenance status.'
@@ -1399,7 +1321,7 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
-     DELETE MAINTENANCE REQUEST
+     DELETE REQUEST
      ============================================================ */
 
   deleteRequest(request: MaintenanceRequest): void {
@@ -1421,13 +1343,11 @@ preventiveReminderForm = {
         }
 
         this.deletingRequest = false;
-
         this.loadStatistics();
         this.loadRequests();
       },
       error: error => {
         this.deletingRequest = false;
-
         this.requestLoadError = this.getErrorMessage(
           error,
           'Unable to delete this maintenance request.'
@@ -1437,8 +1357,279 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
-     PREVENTIVE TASK SAVE
+     PREVENTIVE FORM: OPEN CREATE
      ============================================================ */
+
+  openPreventiveTaskForm(): void {
+    this.editingPreventiveTaskId = null;
+
+    this.preventiveTaskForm = {
+      title: '',
+      description: '',
+      propertyId: '',
+      unitId: '',
+      category: 'OTHER',
+      frequency: 'MONTHLY',
+      nextDue: '',
+      lastCompleted: '',
+      assignedTo: '',
+      status: 'SCHEDULED',
+      notes: ''
+    };
+
+    this.preventiveUnits = [];
+    this.loadingPreventiveUnits = false;
+    this.preventiveUnitLoadError = '';
+
+    this.preventiveUnitLoadSequence++;
+
+    this.preventiveSaveError = '';
+    this.preventiveSaveSuccess = '';
+
+    this.showPreventiveTaskForm = true;
+  }
+
+  /* ============================================================
+     PREVENTIVE FORM: PROPERTY SELECTION
+     ============================================================ */
+
+  onPreventivePropertyChange(): void {
+    const propertyId = Number(this.preventiveTaskForm.propertyId);
+
+    this.preventiveTaskForm.unitId = '';
+    this.preventiveUnits = [];
+    this.preventiveUnitLoadError = '';
+
+    this.preventiveUnitLoadSequence++;
+
+    if (!Number.isInteger(propertyId) || propertyId <= 0) {
+      this.loadingPreventiveUnits = false;
+      return;
+    }
+
+    const propertyExists = this.properties.some(
+      property => property.id === propertyId
+    );
+
+    if (!propertyExists) {
+      this.preventiveTaskForm.propertyId = '';
+      this.preventiveSaveError = 'Select a valid registered property.';
+      return;
+    }
+
+    this.loadPreventiveUnits(propertyId);
+  }
+
+  private loadPreventiveUnits(propertyId: number): void {
+    const sequence = ++this.preventiveUnitLoadSequence;
+
+    this.loadingPreventiveUnits = true;
+    this.preventiveUnitLoadError = '';
+    this.preventiveUnits = [];
+
+    this.unitService.getUnits(propertyId).subscribe({
+      next: units => {
+        if (
+          sequence !== this.preventiveUnitLoadSequence ||
+          Number(this.preventiveTaskForm.propertyId) !== propertyId
+        ) {
+          return;
+        }
+
+        this.preventiveUnits = units || [];
+        this.loadingPreventiveUnits = false;
+
+        const selectedUnitId = Number(this.preventiveTaskForm.unitId);
+
+        if (
+          this.preventiveTaskForm.unitId &&
+          !this.preventiveUnits.some(unit => unit.id === selectedUnitId)
+        ) {
+          this.preventiveTaskForm.unitId = '';
+        }
+      },
+      error: error => {
+        if (sequence !== this.preventiveUnitLoadSequence) {
+          return;
+        }
+
+        this.loadingPreventiveUnits = false;
+        this.preventiveUnitLoadError = this.getErrorMessage(
+          error,
+          'Unable to load units for the selected property.'
+        );
+      }
+    });
+  }
+
+  /* ============================================================
+     PREVENTIVE FORM: EDIT
+     ============================================================ */
+
+  editPreventiveTask(task: PreventiveTask): void {
+    if (!task.propertyId) {
+      this.preventiveSaveError =
+        'This schedule has no valid property association.';
+      return;
+    }
+
+    this.editingPreventiveTaskId = task.id;
+
+    this.preventiveTaskForm = {
+      title: task.title || '',
+      description: task.description || '',
+      propertyId: String(task.propertyId),
+      unitId: task.unitId ? String(task.unitId) : '',
+      category: task.category || 'OTHER',
+      frequency: task.frequency || 'MONTHLY',
+      nextDue: task.nextDue || '',
+      lastCompleted: task.lastCompleted || '',
+      assignedTo: task.assignedTo || '',
+      status: task.status || 'SCHEDULED',
+      notes: task.notes || ''
+    };
+
+    this.preventiveSaveError = '';
+    this.preventiveSaveSuccess = '';
+
+    this.showPreventiveTaskForm = true;
+
+    this.loadPreventiveUnits(task.propertyId);
+  }
+
+  /* ============================================================
+     PREVENTIVE FORM: CLOSE
+     ============================================================ */
+
+  closePreventiveTaskForm(): void {
+    if (this.savingPreventiveTask) {
+      return;
+    }
+
+    this.showPreventiveTaskForm = false;
+    this.editingPreventiveTaskId = null;
+
+    this.preventiveUnits = [];
+    this.loadingPreventiveUnits = false;
+    this.preventiveUnitLoadSequence++;
+
+    this.preventiveSaveError = '';
+  }
+
+  /* ============================================================
+     PREVENTIVE PAYLOAD
+     ============================================================ */
+
+  private buildPreventivePayload():
+    TenantPreventiveMaintenancePayload | null {
+
+    const form = this.preventiveTaskForm;
+
+    const propertyId = Number(form.propertyId);
+    const unitId = form.unitId ? Number(form.unitId) : null;
+
+    const property = this.properties.find(
+      item => item.id === propertyId
+    );
+
+    if (!property) {
+      this.preventiveSaveError =
+        'Select a valid registered property.';
+      return null;
+    }
+
+    if (
+      unitId !== null &&
+      !this.preventiveUnits.some(unit => unit.id === unitId)
+    ) {
+      this.preventiveSaveError =
+        'Select a valid unit belonging to the selected property.';
+      return null;
+    }
+
+    if (!form.title.trim()) {
+      this.preventiveSaveError = 'Enter a maintenance schedule title.';
+      return null;
+    }
+
+    if (!form.frequency.trim()) {
+      this.preventiveSaveError = 'Select a maintenance frequency.';
+      return null;
+    }
+
+    if (!form.nextDue) {
+      this.preventiveSaveError = 'Select the next service date.';
+      return null;
+    }
+
+    if (
+      form.nextDue < this.today() &&
+      form.status !== 'OVERDUE'
+    ) {
+      this.preventiveSaveError =
+        'The next service date cannot be in the past unless the schedule is overdue.';
+      return null;
+    }
+
+    if (
+      form.lastCompleted &&
+      form.lastCompleted > this.today()
+    ) {
+      this.preventiveSaveError =
+        'The last completed date cannot be in the future.';
+      return null;
+    }
+
+    return {
+      title: form.title.trim(),
+      description: form.description.trim(),
+      propertyId,
+      unitId,
+      category: form.category,
+      frequency: form.frequency.trim(),
+      nextDue: form.nextDue,
+      lastCompleted: form.lastCompleted || null,
+      assignedTo: form.assignedTo.trim() || null,
+      status: form.status,
+      notes: form.notes.trim()
+    };
+  }
+
+  /* ============================================================
+     SAVE PREVENTIVE TASK
+     ============================================================ */
+
+  submitPreventiveTask(): void {
+    if (this.savingPreventiveTask) {
+      return;
+    }
+
+    this.preventiveSaveError = '';
+    this.preventiveSaveSuccess = '';
+
+    if (this.loadingProperties) {
+      this.preventiveSaveError =
+        'Wait for registered properties to finish loading.';
+      return;
+    }
+
+    if (this.loadingPreventiveUnits) {
+      this.preventiveSaveError =
+        'Wait for the selected property units to finish loading.';
+      return;
+    }
+
+    const payload = this.buildPreventivePayload();
+
+    if (!payload) {
+      return;
+    }
+
+    this.savePreventiveTask(
+      payload,
+      this.editingPreventiveTaskId ?? undefined
+    );
+  }
 
   savePreventiveTask(
     payload: TenantPreventiveMaintenancePayload,
@@ -1450,36 +1641,6 @@ preventiveReminderForm = {
 
     this.preventiveSaveError = '';
     this.preventiveSaveSuccess = '';
-
-    if (
-      !payload.title?.trim() ||
-      !payload.propertyId ||
-      !payload.category ||
-      !payload.frequency?.trim() ||
-      !payload.nextDue
-    ) {
-      this.preventiveSaveError =
-        'Please complete the title, property, category, frequency and due date.';
-      return;
-    }
-
-    if (
-      payload.unitId !== null &&
-      payload.unitId !== undefined &&
-      payload.unitId <= 0
-    ) {
-      this.preventiveSaveError = 'Please select a valid unit.';
-      return;
-    }
-
-    if (
-      payload.nextDue < this.today() &&
-      payload.status !== 'OVERDUE'
-    ) {
-      this.preventiveSaveError =
-        'The next due date cannot be in the past.';
-      return;
-    }
 
     this.savingPreventiveTask = true;
 
@@ -1503,18 +1664,98 @@ preventiveReminderForm = {
         }
 
         this.savingPreventiveTask = false;
+        this.showPreventiveTaskForm = false;
+        this.editingPreventiveTaskId = null;
+
+        this.preventiveUnits = [];
 
         this.preventiveSaveSuccess =
-          'Preventive maintenance task saved successfully.';
+          'Preventive maintenance schedule saved successfully.';
 
         this.loadPreventiveTasks();
       },
       error: error => {
         this.savingPreventiveTask = false;
-
         this.preventiveSaveError = this.getErrorMessage(
           error,
-          'Unable to save preventive maintenance task.'
+          'Unable to save the preventive maintenance schedule.'
+        );
+      }
+    });
+  }
+
+  /* ============================================================
+     COMPLETE PREVENTIVE TASK
+     ============================================================ */
+
+  completePreventiveTask(task: PreventiveTask): void {
+    if (this.savingPreventiveTask) {
+      return;
+    }
+
+    if (!task.propertyId) {
+      this.preventiveSaveError =
+        'This task has no valid property association.';
+      return;
+    }
+
+    if (task.status === 'COMPLETED') {
+      return;
+    }
+
+    if (task.status === 'INACTIVE') {
+      this.preventiveSaveError =
+        'An inactive schedule cannot be completed.';
+      return;
+    }
+
+    const confirmed = window.confirm(
+      `Mark "${task.title}" as completed?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
+    const payload: TenantPreventiveMaintenancePayload = {
+      title: task.title,
+      description: task.description || '',
+      propertyId: task.propertyId,
+      unitId: task.unitId || null,
+      category: task.category,
+      frequency: task.frequency,
+      nextDue: task.nextDue,
+      lastCompleted: this.today(),
+      assignedTo: task.assignedTo || null,
+      status: 'COMPLETED',
+      notes: task.notes || ''
+    };
+
+    this.savingPreventiveTask = true;
+    this.preventiveSaveError = '';
+
+    this.maintenanceService.updatePreventiveTask(
+      task.id,
+      payload
+    ).subscribe({
+      next: response => {
+        const updatedTask = this.mapPreventiveTask(response);
+
+        this.preventiveTasks = this.preventiveTasks.map(item =>
+          item.id === updatedTask.id ? updatedTask : item
+        );
+
+        this.savingPreventiveTask = false;
+        this.preventiveSaveSuccess =
+          'Maintenance task marked as completed.';
+
+        this.loadPreventiveTasks();
+      },
+      error: error => {
+        this.savingPreventiveTask = false;
+        this.preventiveSaveError = this.getErrorMessage(
+          error,
+          'Unable to complete this maintenance task.'
         );
       }
     });
@@ -1529,6 +1770,14 @@ preventiveReminderForm = {
       return;
     }
 
+    const confirmed = window.confirm(
+      `Delete the preventive maintenance schedule "${task.title}"?`
+    );
+
+    if (!confirmed) {
+      return;
+    }
+
     this.deletingPreventiveTask = true;
     this.preventiveLoadError = '';
 
@@ -1538,30 +1787,33 @@ preventiveReminderForm = {
           item => item.id !== task.id
         );
 
-        this.deletingPreventiveTask = false;
+        if (this.selectedPreventiveTask?.id === task.id) {
+          this.selectedPreventiveTask = null;
+        }
 
+        this.deletingPreventiveTask = false;
         this.preventiveSaveSuccess =
-          'Preventive maintenance task deleted successfully.';
+          'Preventive maintenance schedule deleted successfully.';
 
         this.loadPreventiveTasks();
       },
       error: error => {
         this.deletingPreventiveTask = false;
-
         this.preventiveLoadError = this.getErrorMessage(
           error,
-          'Unable to delete preventive maintenance task.'
+          'Unable to delete the preventive maintenance schedule.'
         );
       }
     });
   }
 
   /* ============================================================
-     PREVENTIVE TASK DETAILS
+     PREVENTIVE DETAILS
      ============================================================ */
 
   viewPreventiveDetails(task: PreventiveTask): void {
     this.selectedPreventiveTask = task;
+    this.preventiveLoadError = '';
 
     this.maintenanceService.getPreventiveTask(task.id).subscribe({
       next: response => {
@@ -1591,17 +1843,193 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
+     PREVENTIVE REMINDER: OPEN
+     ============================================================ */
+
+  openPreventiveReminder(task: PreventiveTask): void {
+    if (
+      task.status === 'COMPLETED' ||
+      task.status === 'INACTIVE'
+    ) {
+      this.preventiveReminderError =
+        'Completed or inactive tasks cannot receive new reminders.';
+      return;
+    }
+
+    if (!task.propertyId) {
+      this.preventiveReminderError =
+        'This task has no valid property association.';
+      return;
+    }
+
+    this.reminderTask = task;
+
+    this.preventiveReminderForm = {
+      title: `Maintenance reminder: ${task.title}`,
+      message:
+        `Reminder: ${task.title} at ${task.property}` +
+        (task.unit ? `, unit ${task.unit}.` : '.') +
+        ' Please ensure the scheduled maintenance is completed.',
+      dueDate: task.nextDue || this.today(),
+      scheduledAt: '',
+      channel: 'IN_APP'
+    };
+
+    this.preventiveReminderError = '';
+    this.preventiveReminderSuccess = '';
+    this.showPreventiveReminderForm = true;
+  }
+
+  /* ============================================================
+     PREVENTIVE REMINDER: CLOSE
+     ============================================================ */
+
+  closePreventiveReminder(): void {
+    if (this.savingPreventiveReminder) {
+      return;
+    }
+
+    this.showPreventiveReminderForm = false;
+    this.reminderTask = null;
+
+    this.preventiveReminderForm = {
+      title: '',
+      message: '',
+      dueDate: '',
+      scheduledAt: '',
+      channel: 'IN_APP'
+    };
+
+    this.preventiveReminderError = '';
+  }
+
+  /* ============================================================
+     PREVENTIVE REMINDER: SAVE
+     ============================================================ */
+
+  savePreventiveReminder(): void {
+    if (this.savingPreventiveReminder) {
+      return;
+    }
+
+    this.preventiveReminderError = '';
+    this.preventiveReminderSuccess = '';
+
+    const task = this.reminderTask;
+    const form = this.preventiveReminderForm;
+
+    if (!task) {
+      this.preventiveReminderError =
+        'Select a preventive maintenance task first.';
+      return;
+    }
+
+    if (
+      task.status === 'COMPLETED' ||
+      task.status === 'INACTIVE'
+    ) {
+      this.preventiveReminderError =
+        'Completed or inactive tasks cannot receive new reminders.';
+      return;
+    }
+
+    if (!task.propertyId) {
+      this.preventiveReminderError =
+        'The selected task is missing its property association.';
+      return;
+    }
+
+    if (!form.title.trim()) {
+      this.preventiveReminderError = 'Enter a reminder title.';
+      return;
+    }
+
+    if (!form.message.trim()) {
+      this.preventiveReminderError = 'Enter a reminder message.';
+      return;
+    }
+
+    if (!form.dueDate) {
+      this.preventiveReminderError = 'Select a reminder due date.';
+      return;
+    }
+
+    if (form.dueDate < this.today()) {
+      this.preventiveReminderError =
+        'The reminder due date cannot be in the past.';
+      return;
+    }
+
+    if (
+      form.scheduledAt &&
+      new Date(form.scheduledAt).getTime() < Date.now()
+    ) {
+      this.preventiveReminderError =
+        'The scheduled reminder time cannot be in the past.';
+      return;
+    }
+
+    const payload: CreateMaintenanceReminderPayload = {
+      maintenanceTaskId: task.id,
+      propertyId: task.propertyId,
+      unitId: task.unitId,
+      title: form.title.trim(),
+      message: form.message.trim(),
+      type: 'MAINTENANCE',
+      channel: form.channel,
+      dueDate: form.dueDate,
+      scheduledAt: form.scheduledAt || null
+    };
+
+    this.savingPreventiveReminder = true;
+
+    this.remindersService.createMaintenanceReminder(payload).subscribe({
+      next: () => {
+        this.savingPreventiveReminder = false;
+        this.preventiveReminderSuccess =
+          'Maintenance reminder scheduled successfully.';
+
+        this.showPreventiveReminderForm = false;
+        this.reminderTask = null;
+
+        this.preventiveReminderForm = {
+          title: '',
+          message: '',
+          dueDate: '',
+          scheduledAt: '',
+          channel: 'IN_APP'
+        };
+      },
+      error: error => {
+        this.savingPreventiveReminder = false;
+        this.preventiveReminderError = this.getErrorMessage(
+          error,
+          'Unable to schedule the preventive maintenance reminder.'
+        );
+      }
+    });
+  }
+
+  /* ============================================================
      TAB MANAGEMENT
      ============================================================ */
 
   setTab(tab: 'requests' | 'preventive'): void {
     this.activeTab = tab;
 
-    if (tab === 'preventive' && this.preventiveTasks.length === 0) {
+    if (
+      tab === 'preventive' &&
+      this.preventiveTasks.length === 0 &&
+      !this.loadingPreventiveTasks
+    ) {
       this.loadPreventiveTasks();
     }
 
-    if (tab === 'requests' && this.maintenanceRequests.length === 0) {
+    if (
+      tab === 'requests' &&
+      this.maintenanceRequests.length === 0 &&
+      !this.loadingRequests
+    ) {
       this.loadRequests();
     }
   }
@@ -1656,7 +2084,7 @@ preventiveReminderForm = {
   }
 
   /* ============================================================
-     ERROR MESSAGE HANDLING
+     ERROR HANDLING
      ============================================================ */
 
   private getErrorMessage(
@@ -1716,191 +2144,4 @@ preventiveReminderForm = {
   ): number {
     return tenant.id;
   }
-
-
-  /* ============================================================
-   OPEN PREVENTIVE MAINTENANCE REMINDER FORM
-   ============================================================ */
-
-openPreventiveReminder(task: PreventiveTask): void {
-
-  if (
-    task.status === 'COMPLETED' ||
-    task.status === 'INACTIVE'
-  ) {
-    this.preventiveReminderError =
-      'Completed or inactive tasks cannot receive new reminders.';
-    return;
-  }
-
-  if (!task.propertyId) {
-    this.preventiveReminderError =
-      'This task has no valid property association.';
-    return;
-  }
-
-  this.reminderTask = task;
-
-  this.preventiveReminderForm = {
-    title: `Maintenance reminder: ${task.title}`,
-    message:
-      `Reminder: ${task.title} at ${task.property}` +
-      (task.unit ? `, unit ${task.unit}.` : '.') +
-      ` Please ensure the scheduled maintenance is completed.`,
-    dueDate: task.nextDue || this.today(),
-    scheduledAt: '',
-    channel: 'IN_APP'
-  };
-
-  this.preventiveReminderError = '';
-  this.preventiveReminderSuccess = '';
-
-  this.showPreventiveReminderForm = true;
-}
-
-/* ============================================================
-   CLOSE PREVENTIVE REMINDER FORM
-   ============================================================ */
-
-closePreventiveReminder(): void {
-
-  if (this.savingPreventiveReminder) {
-    return;
-  }
-
-  this.showPreventiveReminderForm = false;
-  this.reminderTask = null;
-
-  this.preventiveReminderForm = {
-    title: '',
-    message: '',
-    dueDate: '',
-    scheduledAt: '',
-    channel: 'IN_APP'
-  };
-
-  this.preventiveReminderError = '';
-}
-
-/* ============================================================
-   SAVE PREVENTIVE MAINTENANCE REMINDER
-   ============================================================ */
-
-savePreventiveReminder(): void {
-
-  if (this.savingPreventiveReminder) {
-    return;
-  }
-
-  this.preventiveReminderError = '';
-  this.preventiveReminderSuccess = '';
-
-  const task = this.reminderTask;
-  const form = this.preventiveReminderForm;
-
-  if (!task) {
-    this.preventiveReminderError =
-      'Select a preventive maintenance task first.';
-    return;
-  }
-
-  if (
-    task.status === 'COMPLETED' ||
-    task.status === 'INACTIVE'
-  ) {
-    this.preventiveReminderError =
-      'Completed or inactive tasks cannot receive new reminders.';
-    return;
-  }
-
-  if (!task.propertyId) {
-    this.preventiveReminderError =
-      'The selected task is missing its property association.';
-    return;
-  }
-
-  if (!form.title.trim()) {
-    this.preventiveReminderError =
-      'Enter a reminder title.';
-    return;
-  }
-
-  if (!form.message.trim()) {
-    this.preventiveReminderError =
-      'Enter a reminder message.';
-    return;
-  }
-
-  if (!form.dueDate) {
-    this.preventiveReminderError =
-      'Select a reminder due date.';
-    return;
-  }
-
-  if (form.dueDate < this.today()) {
-    this.preventiveReminderError =
-      'The reminder due date cannot be in the past.';
-    return;
-  }
-
-  if (
-    form.scheduledAt &&
-    new Date(form.scheduledAt).getTime() < Date.now()
-  ) {
-    this.preventiveReminderError =
-      'The scheduled reminder time cannot be in the past.';
-    return;
-  }
-
-  const payload: CreateMaintenanceReminderPayload = {
-    maintenanceTaskId: task.id,
-    propertyId: task.propertyId,
-    unitId: task.unitId,
-
-    title: form.title.trim(),
-    message: form.message.trim(),
-
-    type: 'MAINTENANCE',
-    channel: form.channel,
-
-    dueDate: form.dueDate,
-    scheduledAt: form.scheduledAt || null
-  };
-
-  this.savingPreventiveReminder = true;
-
-  this.remindersService
-    .createMaintenanceReminder(payload)
-    .subscribe({
-      next: () => {
-
-        this.savingPreventiveReminder = false;
-
-        this.preventiveReminderSuccess =
-          'Maintenance reminder scheduled successfully.';
-
-        this.showPreventiveReminderForm = false;
-        this.reminderTask = null;
-
-        this.preventiveReminderForm = {
-          title: '',
-          message: '',
-          dueDate: '',
-          scheduledAt: '',
-          channel: 'IN_APP'
-        };
-      },
-
-      error: error => {
-
-        this.savingPreventiveReminder = false;
-
-        this.preventiveReminderError = this.getErrorMessage(
-          error,
-          'Unable to schedule the preventive maintenance reminder.'
-        );
-      }
-    });
-}
-
 }

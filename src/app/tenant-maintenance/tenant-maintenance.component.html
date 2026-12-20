@@ -1137,14 +1137,16 @@
 
         <div class="preventive-actions">
 
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-sm"
-            (click)="viewPreventiveDetails(task)"
-            title="View schedule details">
-            <i class="fas fa-eye" aria-hidden="true"></i>
-            Details
-          </button>
+<button
+  type="button"
+  class="btn btn-outline-primary btn-sm"
+  (click)="viewPreventiveDetails(task)"
+  title="View schedule details"
+  aria-label="View preventive maintenance schedule details">
+
+  <i class="fas fa-eye me-1" aria-hidden="true"></i>
+  Details
+</button>
 
           <button
             type="button"
@@ -2229,5 +2231,241 @@
       </form>
     </section>
   </div>
+
+
+  <!-- =========================================================
+     PREVENTIVE MAINTENANCE DETAILS MODAL
+     ========================================================= -->
+
+<div
+  class="maintenance-modal-backdrop preventive-details-backdrop"
+  *ngIf="showPreventiveDetails && selectedPreventiveTask as task"
+  role="presentation"
+  (click)="closePreventiveDetails()">
+
+  <section
+    class="maintenance-modal preventive-details-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="preventiveDetailsTitle"
+    (click)="$event.stopPropagation()">
+
+    <!-- HEADER -->
+    <div class="preventive-details-header">
+
+      <div class="preventive-details-heading">
+        <div class="preventive-details-icon">
+          <i class="fas fa-calendar-check" aria-hidden="true"></i>
+        </div>
+
+        <div>
+          <span class="preventive-details-eyebrow">
+            ASSET CARE AND PLANNING
+          </span>
+
+          <h3 id="preventiveDetailsTitle">
+            Schedule details
+          </h3>
+
+          <p>
+            Review preventive maintenance information and service history.
+          </p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="preventive-details-close"
+        aria-label="Close schedule details"
+        title="Close"
+        (click)="closePreventiveDetails()">
+
+        <i class="fas fa-times" aria-hidden="true"></i>
+      </button>
+
+    </div>
+
+    <!-- BODY -->
+    <div class="preventive-details-body">
+
+      <!-- LOADING -->
+      <div
+        class="preventive-details-loading"
+        *ngIf="loadingPreventiveDetails">
+
+        <span class="spinner-border spinner-border-sm text-primary"></span>
+
+        <span>Refreshing schedule information...</span>
+      </div>
+
+      <!-- ERROR -->
+      <div
+        class="preventive-details-error"
+        *ngIf="preventiveDetailsError">
+
+        <i class="fas fa-exclamation-circle"></i>
+
+        <span>{{ preventiveDetailsError }}</span>
+      </div>
+
+      <!-- SCHEDULE INFORMATION -->
+      <ng-container *ngIf="task">
+
+        <div class="preventive-details-summary">
+
+          <div>
+            <span class="detail-label">Schedule title</span>
+            <h4>{{ task.title || 'Untitled maintenance schedule' }}</h4>
+          </div>
+
+          <span
+            class="preventive-status-badge"
+            [ngClass]="'status-' + (task.status || 'SCHEDULED').toLowerCase()">
+
+            {{ getStatusLabel(task.status || 'SCHEDULED') }}
+          </span>
+
+        </div>
+
+        <!-- DESCRIPTION -->
+        <div class="preventive-detail-section">
+
+          <h5>
+            <i class="fas fa-align-left"></i>
+            Schedule description
+          </h5>
+
+          <p class="preventive-description">
+            {{ task.description || 'No description provided.' }}
+          </p>
+
+        </div>
+
+        <!-- PROPERTY INFORMATION -->
+        <div class="preventive-detail-section">
+
+          <h5>
+            <i class="fas fa-building"></i>
+            Property information
+          </h5>
+
+          <div class="preventive-details-grid">
+
+            <div class="preventive-detail-item">
+              <span class="detail-label">Property</span>
+              <strong>{{ task.property || 'Not specified' }}</strong>
+            </div>
+
+            <div class="preventive-detail-item">
+              <span class="detail-label">Property ID</span>
+              <strong>{{ task.propertyId || 'Not available' }}</strong>
+            </div>
+
+            <div class="preventive-detail-item">
+              <span class="detail-label">Unit</span>
+              <strong>{{ task.unit || 'Entire property' }}</strong>
+            </div>
+
+            <div class="preventive-detail-item">
+              <span class="detail-label">Unit ID</span>
+              <strong>{{ task.unitId || 'Not assigned' }}</strong>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- SCHEDULE INFORMATION -->
+        <div class="preventive-detail-section">
+
+          <h5>
+            <i class="fas fa-clock"></i>
+            Service schedule
+          </h5>
+
+          <div class="preventive-details-grid">
+
+            <div class="preventive-detail-item">
+              <span class="detail-label">Maintenance category</span>
+              <strong>{{ getStatusLabel(task.category) || 'Other' }}</strong>
+            </div>
+
+            <div class="preventive-detail-item">
+              <span class="detail-label">Frequency</span>
+              <strong>{{ getStatusLabel(task.frequency) || 'Not specified' }}</strong>
+            </div>
+
+            <div class="preventive-detail-item">
+              <span class="detail-label">Next service date</span>
+              <strong>{{ task.nextDue ? (task.nextDue | date:'dd MMM yyyy') : 'Not scheduled' }}</strong>
+            </div>
+
+            <div class="preventive-detail-item">
+              <span class="detail-label">Last completed</span>
+              <strong>{{ task.lastCompleted ? (task.lastCompleted | date:'dd MMM yyyy') : 'No completion recorded' }}</strong>
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- ASSIGNMENT -->
+        <div class="preventive-detail-section">
+
+          <h5>
+            <i class="fas fa-user-cog"></i>
+            Maintenance assignment
+          </h5>
+
+          <div class="preventive-detail-item">
+            <span class="detail-label">Assigned technician</span>
+            <strong>{{ task.assignedTo || 'Not yet assigned' }}</strong>
+          </div>
+
+        </div>
+
+        <!-- NOTES -->
+        <div class="preventive-detail-section">
+
+          <h5>
+            <i class="fas fa-sticky-note"></i>
+            Additional notes
+          </h5>
+
+          <p class="preventive-description">
+            {{ task.notes || 'No additional notes recorded.' }}
+          </p>
+
+        </div>
+
+      </ng-container>
+
+    </div>
+
+    <!-- FOOTER -->
+    <div class="preventive-details-footer">
+
+      <button
+        type="button"
+        class="btn btn-light preventive-modal-secondary"
+        (click)="closePreventiveDetails()">
+
+        Close
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary preventive-modal-primary"
+        (click)="closePreventiveDetails(); editPreventiveTask(task)">
+
+        <i class="fas fa-edit me-2"></i>
+        Edit schedule
+      </button>
+
+    </div>
+
+  </section>
+
+</div>
 
 </div>

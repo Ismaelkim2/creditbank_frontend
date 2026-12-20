@@ -170,6 +170,13 @@ export class TenantMaintenanceComponent implements OnInit {
   private requestLoadSequence = 0;
   private preventiveLoadSequence = 0;
 
+
+  showPreventiveDetails = false;
+loadingPreventiveDetails = false;
+preventiveDetailsError = '';
+
+private preventiveDetailsSequence = 0;
+
   /* ============================================================
      BACKEND STATISTICS
      ============================================================ */
@@ -1892,40 +1899,72 @@ closeDetails(): void {
     });
   }
 
-  /* ============================================================
-     PREVENTIVE DETAILS
-     ============================================================ */
+/* ============================================================
+   PREVENTIVE DETAILS
+   ============================================================ */
 
-  viewPreventiveDetails(task: PreventiveTask): void {
-    this.selectedPreventiveTask = task;
-    this.preventiveLoadError = '';
+viewPreventiveDetails(task: PreventiveTask): void {
+  if (!task || !task.id) {
+    this.preventiveDetailsError =
+      'The selected maintenance schedule is invalid.';
+    return;
+  }
 
-    this.maintenanceService.getPreventiveTask(task.id).subscribe({
-      next: response => {
-        if (this.selectedPreventiveTask?.id !== task.id) {
-          return;
-        }
+  const sequence = ++this.preventiveDetailsSequence;
 
-        const latestTask = this.mapPreventiveTask(response);
+  // Display available information immediately.
+  this.selectedPreventiveTask = { ...task };
+  this.showPreventiveDetails = true;
 
-        this.selectedPreventiveTask = latestTask;
+  this.loadingPreventiveDetails = true;
+  this.preventiveDetailsError = '';
 
-        this.preventiveTasks = this.preventiveTasks.map(item =>
-          item.id === latestTask.id ? latestTask : item
-        );
-      },
-      error: error => {
-        this.preventiveLoadError = this.getErrorMessage(
-          error,
-          'Unable to retrieve preventive maintenance details.'
-        );
+  this.maintenanceService.getPreventiveTask(task.id).subscribe({
+    next: response => {
+      if (
+        sequence !== this.preventiveDetailsSequence ||
+        !this.showPreventiveDetails ||
+        this.selectedPreventiveTask?.id !== task.id
+      ) {
+        return;
       }
-    });
-  }
 
-  closePreventiveDetails(): void {
-    this.selectedPreventiveTask = null;
-  }
+      const latestTask = this.mapPreventiveTask(response);
+
+      this.selectedPreventiveTask = latestTask;
+
+      this.preventiveTasks = this.preventiveTasks.map(item =>
+        item.id === latestTask.id ? latestTask : item
+      );
+
+      this.loadingPreventiveDetails = false;
+    },
+
+    error: error => {
+      if (sequence !== this.preventiveDetailsSequence) {
+        return;
+      }
+
+      this.loadingPreventiveDetails = false;
+
+      this.preventiveDetailsError = this.getErrorMessage(
+        error,
+        'Unable to retrieve the latest schedule details. Showing the available information.'
+      );
+    }
+  });
+}
+
+closePreventiveDetails(): void {
+  this.preventiveDetailsSequence++;
+
+  this.showPreventiveDetails = false;
+  this.selectedPreventiveTask = null;
+
+  this.loadingPreventiveDetails = false;
+  this.preventiveDetailsError = '';
+}
+
 
   /* ============================================================
      PREVENTIVE REMINDER: OPEN

@@ -6617,7 +6617,7 @@
 
 
 /* =========================================================
-   TENANT ACCOUNT KPI — FULL-WIDTH RESPONSIVE GRID
+   TENANT ACCOUNT KPI — CREDICORE PREMIUM FINANCIAL DASHBOARD
 ========================================================= */
 
 .tenant-account-kpi-row {
@@ -6625,101 +6625,266 @@
   grid-template-columns: repeat(2, minmax(0, 1fr));
   width: 100%;
   margin: 0 0 0.5rem;
-  --bs-gutter-x: 1rem;
-  --bs-gutter-y: 1rem;
+  gap: 14px;
 }
 
 .tenant-account-kpi-row > .col {
   display: flex;
   min-width: 0;
+  padding: 0;
 }
 
+/* =========================================================
+   KPI CARD
+========================================================= */
+
 .tenant-account-kpi-row .account-kpi {
-  width: 100%;
-  min-width: 0;
-  height: 100%;
-  min-height: 145px;
+  position: relative;
+  isolation: isolate;
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
-  padding: 20px;
-  border-radius: 15px;
-  box-sizing: border-box;
+  justify-content: flex-start;
+  width: 100%;
+  min-width: 0;
+  min-height: 126px;
+  padding: 16px 18px;
+  overflow: hidden;
+
+  background: #ffffff;
+  border: 1px solid #e8edf5;
+  border-radius: 13px;
+
+  box-shadow:
+    0 2px 5px rgba(15, 35, 70, 0.025),
+    0 5px 16px rgba(15, 35, 70, 0.035);
+
+  transition:
+    transform 0.22s ease,
+    box-shadow 0.22s ease,
+    border-color 0.22s ease;
 }
+
+.tenant-account-kpi-row .account-kpi::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 4px;
+  height: 100%;
+  border-radius: 13px 0 0 13px;
+  background: var(--kpi-accent, #2563eb);
+  z-index: -1;
+}
+
+.tenant-account-kpi-row .account-kpi:hover {
+  transform: translateY(-3px);
+  border-color: #d4e1f3;
+  box-shadow:
+    0 5px 12px rgba(15, 35, 70, 0.045),
+    0 12px 25px rgba(15, 35, 70, 0.065);
+}
+
+/* =========================================================
+   CARD HEADER
+========================================================= */
 
 .tenant-account-kpi-row .account-kpi-top {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 8px;
   width: 100%;
+  min-width: 0;
 }
 
 .tenant-account-kpi-row .account-kpi-heading {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
+}
+
+.tenant-account-kpi-row .account-kpi-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  font-size: 14px;
+  background: var(--kpi-icon-bg, #eff6ff);
+  color: var(--kpi-accent, #2563eb);
 }
 
 .tenant-account-kpi-row .account-kpi-label {
+  display: block;
   min-width: 0;
-  font-size: 13px;
+  color: #475569;
+  font-size: 12px;
   font-weight: 700;
-  line-height: 1.4;
+  line-height: 1.35;
+  letter-spacing: 0.05px;
   overflow-wrap: anywhere;
 }
 
+.tenant-account-kpi-row .account-kpi-indicator {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 27px;
+  width: 27px;
+  height: 27px;
+  border-radius: 8px;
+  background: var(--kpi-icon-bg, #eff6ff);
+  color: var(--kpi-accent, #2563eb);
+  font-size: 11px;
+}
+
+/* =========================================================
+   KPI VALUE — COMPACT AND REFINED
+========================================================= */
+
 .tenant-account-kpi-row .account-kpi-content {
-  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   min-width: 0;
+  margin-top: 10px;
 }
 
 .tenant-account-kpi-row .account-kpi-value {
   display: block;
-  font-size: clamp(21px, 1.8vw, 29px);
+  margin: 0;
+  color: #172b4d;
+  font-size: clamp(18px, 1.35vw, 23px);
   font-weight: 800;
   line-height: 1.2;
-  overflow-wrap: anywhere;
+  letter-spacing: -0.65px;
   font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
 }
 
 .tenant-account-kpi-row .account-kpi-description {
   display: block;
-  margin-top: 7px;
-  font-size: 12px;
-  line-height: 1.5;
-  color: #64748b;
+  margin-top: 3px;
+  color: #8491a5;
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.4;
 }
 
-/* Large desktops: four equal-width cards across the full row */
+/* =========================================================
+   INDIVIDUAL KPI ACCENTS
+========================================================= */
+
+/* Rent charged — blue */
+.tenant-account-kpi-row .account-kpi-charged {
+  --kpi-accent: #2563eb;
+  --kpi-icon-bg: #eff6ff;
+}
+
+/* Rent collected — green */
+.tenant-account-kpi-row .account-kpi-payments {
+  --kpi-accent: #059669;
+  --kpi-icon-bg: #ecfdf5;
+}
+
+.tenant-account-kpi-row .account-kpi-payments .account-kpi-value {
+  color: #047857;
+}
+
+/* Outstanding rent — amber */
+.tenant-account-kpi-row .account-kpi-outstanding {
+  --kpi-accent: #d97706;
+  --kpi-icon-bg: #fffbeb;
+}
+
+.tenant-account-kpi-row .account-kpi-outstanding .account-kpi-value {
+  color: #b45309;
+}
+
+/* Advance credit — violet */
+.tenant-account-kpi-row .account-kpi-credit {
+  --kpi-accent: #7c3aed;
+  --kpi-icon-bg: #f5f3ff;
+}
+
+.tenant-account-kpi-row .account-kpi-credit .account-kpi-value {
+  color: #6d28d9;
+}
+
+/* =========================================================
+   LARGE SCREENS — FOUR EQUAL CARDS
+========================================================= */
+
 @media (min-width: 1200px) {
   .tenant-account-kpi-row {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-/* Tablets */
-@media (min-width: 768px) and (max-width: 1199.98px) {
-  .tenant-account-kpi-row {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
-
-/* Mobile */
-@media (max-width: 575.98px) {
-  .tenant-account-kpi-row {
-    grid-template-columns: 1fr;
-    --bs-gutter-x: 0.75rem;
-    --bs-gutter-y: 0.75rem;
+    gap: 16px;
   }
 
   .tenant-account-kpi-row .account-kpi {
-    min-height: 125px;
-    padding: 16px;
+    min-height: 126px;
+    padding: 16px 17px;
+  }
+}
+
+/* =========================================================
+   TABLETS
+========================================================= */
+
+@media (min-width: 576px) and (max-width: 1199.98px) {
+  .tenant-account-kpi-row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 13px;
+  }
+}
+
+/* =========================================================
+   MOBILE
+========================================================= */
+
+@media (max-width: 575.98px) {
+  .tenant-account-kpi-row {
+    grid-template-columns: 1fr;
+    gap: 11px;
+  }
+
+  .tenant-account-kpi-row .account-kpi {
+    min-height: 112px;
+    padding: 14px 15px;
+  }
+
+  .tenant-account-kpi-row .account-kpi-icon {
+    flex-basis: 32px;
+    width: 32px;
+    height: 32px;
+  }
+
+  .tenant-account-kpi-row .account-kpi-content {
+    margin-top: 8px;
   }
 
   .tenant-account-kpi-row .account-kpi-value {
-    font-size: 23px;
+    font-size: 20px;
+  }
+
+  .tenant-account-kpi-row .account-kpi-description {
+    font-size: 11px;
+  }
+}
+
+/* =========================================================
+   ACCESSIBILITY
+========================================================= */
+
+@media (prefers-reduced-motion: reduce) {
+  .tenant-account-kpi-row .account-kpi {
+    transition: none;
+  }
+
+  .tenant-account-kpi-row .account-kpi:hover {
+    transform: none;
   }
 }

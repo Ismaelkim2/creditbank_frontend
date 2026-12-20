@@ -179,6 +179,89 @@ export class TenantMaintenanceComponent implements OnInit {
     'CANCELLED'
   ];
 
+  showMaintenanceTitleOptions = false;
+
+maintenanceTitles = [
+  // PLUMBING
+  { name: 'Repair leaking bathroom pipe', category: 'Plumbing', icon: 'fas fa-faucet' },
+  { name: 'Repair leaking kitchen sink', category: 'Plumbing', icon: 'fas fa-faucet' },
+  { name: 'Blocked drainage system', category: 'Plumbing', icon: 'fas fa-water' },
+  { name: 'Toilet repair or replacement', category: 'Plumbing', icon: 'fas fa-toilet' },
+  { name: 'Water heater repair', category: 'Plumbing', icon: 'fas fa-temperature-high' },
+  { name: 'Water pump repair', category: 'Plumbing', icon: 'fas fa-tint' },
+  { name: 'Water supply interruption', category: 'Plumbing', icon: 'fas fa-tint-slash' },
+
+  // ELECTRICAL
+  { name: 'Electrical wiring repair', category: 'Electrical', icon: 'fas fa-bolt' },
+  { name: 'Faulty socket or switch', category: 'Electrical', icon: 'fas fa-plug' },
+  { name: 'Lighting installation or repair', category: 'Electrical', icon: 'fas fa-lightbulb' },
+  { name: 'Circuit breaker repair', category: 'Electrical', icon: 'fas fa-charging-station' },
+  { name: 'Power outage investigation', category: 'Electrical', icon: 'fas fa-power-off' },
+
+  // STRUCTURAL
+  { name: 'Roof leakage repair', category: 'Structural', icon: 'fas fa-house-damage' },
+  { name: 'Wall crack repair', category: 'Structural', icon: 'fas fa-home' },
+  { name: 'Ceiling repair', category: 'Structural', icon: 'fas fa-border-all' },
+  { name: 'Floor or tile repair', category: 'Structural', icon: 'fas fa-th-large' },
+  { name: 'Door or window repair', category: 'Structural', icon: 'fas fa-door-open' },
+  { name: 'Painting and wall finishing', category: 'Structural', icon: 'fas fa-paint-roller' },
+
+  // SECURITY
+  { name: 'Gate repair', category: 'Security', icon: 'fas fa-door-closed' },
+  { name: 'Lock replacement', category: 'Security', icon: 'fas fa-lock' },
+  { name: 'Security lighting repair', category: 'Security', icon: 'fas fa-lightbulb' },
+  { name: 'CCTV system repair', category: 'Security', icon: 'fas fa-video' },
+
+  // GENERAL
+  { name: 'Pest control treatment', category: 'General', icon: 'fas fa-bug' },
+  { name: 'Water tank cleaning', category: 'General', icon: 'fas fa-water' },
+  { name: 'Compound cleaning', category: 'General', icon: 'fas fa-broom' },
+  { name: 'Waste disposal issue', category: 'General', icon: 'fas fa-trash' },
+  { name: 'General property inspection', category: 'General', icon: 'fas fa-clipboard-check' },
+  { name: 'Other maintenance issue', category: 'General', icon: 'fas fa-tools' }
+];
+
+filteredMaintenanceTitles = [...this.maintenanceTitles];
+
+filterMaintenanceTitles(): void {
+  const search = (this.requestForm.title || '').trim().toLowerCase();
+
+  this.filteredMaintenanceTitles = this.maintenanceTitles.filter(item =>
+    item.name.toLowerCase().includes(search) ||
+    item.category.toLowerCase().includes(search)
+  );
+
+  this.showMaintenanceTitleOptions = true;
+}
+
+selectMaintenanceTitle(title: {
+  name: string;
+  category: string;
+  icon: string;
+}): void {
+  this.requestForm.title = title.name;
+
+  // Automatically align the maintenance category.
+  const categoryMap: Record<string, MaintenanceCategory> = {
+    Plumbing: 'PLUMBING',
+    Electrical: 'ELECTRICAL',
+    Structural: 'STRUCTURAL',
+    Security: 'SECURITY',
+    General: 'OTHER'
+  };
+
+  this.requestForm.category = categoryMap[title.category] || 'GENERAL';
+
+  this.showMaintenanceTitleOptions = false;
+  this.filteredMaintenanceTitles = [...this.maintenanceTitles];
+}
+
+closeMaintenanceTitleOptions(): void {
+  setTimeout(() => {
+    this.showMaintenanceTitleOptions = false;
+  }, 150);
+}
+
   emptyForm() {
     return {
       title: '',

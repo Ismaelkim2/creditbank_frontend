@@ -1,3 +1,4 @@
+
 import { Component, OnInit } from '@angular/core';
 
 import {
@@ -12,34 +13,24 @@ import {
 
 import { TenantDirectoryService } from '../services/tenant-directory.service';
 
+import {
+  TenantMaintenanceService,
+  TenantMaintenanceRequest as ApiMaintenanceRequest,
+  TenantMaintenanceRequestPayload,
+  TenantMaintenanceStatistics,
+  TenantPreventiveMaintenanceTask as ApiPreventiveTask,
+  TenantPreventiveMaintenancePayload,
+  MaintenanceStatus,
+  MaintenancePriority,
+  MaintenanceCategory,
+  PreventiveMaintenanceStatus
+} from '../services/tenant-maintenance.service';
+
+import { forkJoin } from 'rxjs';
+
 /* ============================================================
-   MAINTENANCE TYPES
+   UI MODELS
    ============================================================ */
-
-type MaintenanceStatus =
-  | 'REPORTED'
-  | 'PENDING'
-  | 'ASSIGNED'
-  | 'IN_PROGRESS'
-  | 'ON_HOLD'
-  | 'COMPLETED'
-  | 'CANCELLED';
-
-type MaintenancePriority =
-  | 'LOW'
-  | 'MEDIUM'
-  | 'HIGH'
-  | 'EMERGENCY';
-
-type MaintenanceCategory =
-  | 'PLUMBING'
-  | 'ELECTRICAL'
-  | 'STRUCTURAL'
-  | 'SECURITY'
-  | 'CLEANING'
-  | 'APPLIANCE'
-  | 'HVAC'
-  | 'OTHER';
 
 interface MaintenanceRequest {
   id: number;
@@ -48,13 +39,13 @@ interface MaintenanceRequest {
   description: string;
 
   property: string;
-  propertyId?: number | null;
+  propertyId: number | null;
 
   unit: string;
-  unitId?: number | null;
+  unitId: number | null;
 
   tenant: string;
-  tenantId?: number | null;
+  tenantId: number | null;
 
   category: MaintenanceCategory;
   priority: MaintenancePriority;
@@ -74,13 +65,24 @@ interface MaintenanceRequest {
 interface PreventiveTask {
   id: number;
   title: string;
+  description: string;
+
   property: string;
+  propertyId: number | null;
+
   unit: string;
+  unitId: number | null;
+
   category: MaintenanceCategory;
   frequency: string;
+
   nextDue: string;
+  lastCompleted: string;
+
   assignedTo: string;
-  status: 'SCHEDULED' | 'DUE' | 'OVERDUE';
+  status: PreventiveMaintenanceStatus;
+
+  notes: string;
 }
 
 /* ============================================================
@@ -90,8 +92,10 @@ interface PreventiveTask {
 interface MaintenanceTenantAssignment {
   propertyId: number;
   propertyName?: string;
+
   unitId: number;
   unitNumber?: string;
+
   leaseStatus?: string;
 }
 
@@ -118,7 +122,8 @@ export class TenantMaintenanceComponent implements OnInit {
   constructor(
     private readonly propertyService: TenantPropertyService,
     private readonly unitService: TenantUnitService,
-    private readonly directoryService: TenantDirectoryService
+    private readonly directoryService: TenantDirectoryService,
+    private readonly maintenanceService: TenantMaintenanceService
   ) {}
 
   /* ============================================================
@@ -138,12 +143,55 @@ export class TenantMaintenanceComponent implements OnInit {
   isEditing = false;
 
   selectedRequest: MaintenanceRequest | null = null;
+  selectedPreventiveTask: PreventiveTask | null = null;
 
   currentYear = new Date().getFullYear();
 
   maintenanceRequests: MaintenanceRequest[] = [];
-
   preventiveTasks: PreventiveTask[] = [];
+
+  /* ============================================================
+     LOADING AND ERROR STATES
+     ============================================================ */
+
+  loadingRequests = false;
+  loadingStatistics = false;
+  loadingPreventiveTasks = false;
+
+  savingRequest = false;
+  updatingStatus = false;
+  deletingRequest = false;
+
+  savingPreventiveTask = false;
+  deletingPreventiveTask = false;
+
+  requestLoadError = '';
+  statisticsLoadError = '';
+  preventiveLoadError = '';
+
+  requestSaveError = '';
+  requestSaveSuccess = '';
+
+  preventiveSaveError = '';
+  preventiveSaveSuccess = '';
+
+  statusUpdateError = '';
+
+  /* ============================================================
+     BACKEND STATISTICS
+     ============================================================ */
+
+  statistics: TenantMaintenanceStatistics = {
+    totalRequests: 0,
+    pendingRequests: 0,
+    assignedRequests: 0,
+    inProgressRequests: 0,
+    overdueRequests: 0,
+    completedRequests: 0,
+    cancelledRequests: 0,
+    estimatedCost: 0,
+    actualCost: 0
+  };
 
   /* ============================================================
      REQUEST FORM
@@ -179,88 +227,93 @@ export class TenantMaintenanceComponent implements OnInit {
     'CANCELLED'
   ];
 
+  /* ============================================================
+     MAINTENANCE TITLE SUGGESTIONS
+     ============================================================ */
+
   showMaintenanceTitleOptions = false;
 
-maintenanceTitles = [
-  // PLUMBING
-  { name: 'Repair leaking bathroom pipe', category: 'Plumbing', icon: 'fas fa-faucet' },
-  { name: 'Repair leaking kitchen sink', category: 'Plumbing', icon: 'fas fa-faucet' },
-  { name: 'Blocked drainage system', category: 'Plumbing', icon: 'fas fa-water' },
-  { name: 'Toilet repair or replacement', category: 'Plumbing', icon: 'fas fa-toilet' },
-  { name: 'Water heater repair', category: 'Plumbing', icon: 'fas fa-temperature-high' },
-  { name: 'Water pump repair', category: 'Plumbing', icon: 'fas fa-tint' },
-  { name: 'Water supply interruption', category: 'Plumbing', icon: 'fas fa-tint-slash' },
+  maintenanceTitles = [
+    // PLUMBING
+    { name: 'Repair leaking bathroom pipe', category: 'Plumbing', icon: 'fas fa-faucet' },
+    { name: 'Repair leaking kitchen sink', category: 'Plumbing', icon: 'fas fa-faucet' },
+    { name: 'Blocked drainage system', category: 'Plumbing', icon: 'fas fa-water' },
+    { name: 'Toilet repair or replacement', category: 'Plumbing', icon: 'fas fa-toilet' },
+    { name: 'Water heater repair', category: 'Plumbing', icon: 'fas fa-temperature-high' },
+    { name: 'Water pump repair', category: 'Plumbing', icon: 'fas fa-tint' },
+    { name: 'Water supply interruption', category: 'Plumbing', icon: 'fas fa-tint-slash' },
 
-  // ELECTRICAL
-  { name: 'Electrical wiring repair', category: 'Electrical', icon: 'fas fa-bolt' },
-  { name: 'Faulty socket or switch', category: 'Electrical', icon: 'fas fa-plug' },
-  { name: 'Lighting installation or repair', category: 'Electrical', icon: 'fas fa-lightbulb' },
-  { name: 'Circuit breaker repair', category: 'Electrical', icon: 'fas fa-charging-station' },
-  { name: 'Power outage investigation', category: 'Electrical', icon: 'fas fa-power-off' },
+    // ELECTRICAL
+    { name: 'Electrical wiring repair', category: 'Electrical', icon: 'fas fa-bolt' },
+    { name: 'Faulty socket or switch', category: 'Electrical', icon: 'fas fa-plug' },
+    { name: 'Lighting installation or repair', category: 'Electrical', icon: 'fas fa-lightbulb' },
+    { name: 'Circuit breaker repair', category: 'Electrical', icon: 'fas fa-charging-station' },
+    { name: 'Power outage investigation', category: 'Electrical', icon: 'fas fa-power-off' },
 
-  // STRUCTURAL
-  { name: 'Roof leakage repair', category: 'Structural', icon: 'fas fa-house-damage' },
-  { name: 'Wall crack repair', category: 'Structural', icon: 'fas fa-home' },
-  { name: 'Ceiling repair', category: 'Structural', icon: 'fas fa-border-all' },
-  { name: 'Floor or tile repair', category: 'Structural', icon: 'fas fa-th-large' },
-  { name: 'Door or window repair', category: 'Structural', icon: 'fas fa-door-open' },
-  { name: 'Painting and wall finishing', category: 'Structural', icon: 'fas fa-paint-roller' },
+    // STRUCTURAL
+    { name: 'Roof leakage repair', category: 'Structural', icon: 'fas fa-house-damage' },
+    { name: 'Wall crack repair', category: 'Structural', icon: 'fas fa-home' },
+    { name: 'Ceiling repair', category: 'Structural', icon: 'fas fa-border-all' },
+    { name: 'Floor or tile repair', category: 'Structural', icon: 'fas fa-th-large' },
+    { name: 'Door or window repair', category: 'Structural', icon: 'fas fa-door-open' },
+    { name: 'Painting and wall finishing', category: 'Structural', icon: 'fas fa-paint-roller' },
 
-  // SECURITY
-  { name: 'Gate repair', category: 'Security', icon: 'fas fa-door-closed' },
-  { name: 'Lock replacement', category: 'Security', icon: 'fas fa-lock' },
-  { name: 'Security lighting repair', category: 'Security', icon: 'fas fa-lightbulb' },
-  { name: 'CCTV system repair', category: 'Security', icon: 'fas fa-video' },
+    // SECURITY
+    { name: 'Gate repair', category: 'Security', icon: 'fas fa-door-closed' },
+    { name: 'Lock replacement', category: 'Security', icon: 'fas fa-lock' },
+    { name: 'Security lighting repair', category: 'Security', icon: 'fas fa-lightbulb' },
+    { name: 'CCTV system repair', category: 'Security', icon: 'fas fa-video' },
 
-  // GENERAL
-  { name: 'Pest control treatment', category: 'General', icon: 'fas fa-bug' },
-  { name: 'Water tank cleaning', category: 'General', icon: 'fas fa-water' },
-  { name: 'Compound cleaning', category: 'General', icon: 'fas fa-broom' },
-  { name: 'Waste disposal issue', category: 'General', icon: 'fas fa-trash' },
-  { name: 'General property inspection', category: 'General', icon: 'fas fa-clipboard-check' },
-  { name: 'Other maintenance issue', category: 'General', icon: 'fas fa-tools' }
-];
+    // GENERAL
+    { name: 'Pest control treatment', category: 'General', icon: 'fas fa-bug' },
+    { name: 'Water tank cleaning', category: 'General', icon: 'fas fa-water' },
+    { name: 'Compound cleaning', category: 'General', icon: 'fas fa-broom' },
+    { name: 'Waste disposal issue', category: 'General', icon: 'fas fa-trash' },
+    { name: 'General property inspection', category: 'General', icon: 'fas fa-clipboard-check' },
+    { name: 'Other maintenance issue', category: 'General', icon: 'fas fa-tools' }
+  ];
 
-filteredMaintenanceTitles = [...this.maintenanceTitles];
+  filteredMaintenanceTitles = [...this.maintenanceTitles];
 
-filterMaintenanceTitles(): void {
-  const search = (this.requestForm.title || '').trim().toLowerCase();
+  filterMaintenanceTitles(): void {
+    const search = (this.requestForm.title || '').trim().toLowerCase();
 
-  this.filteredMaintenanceTitles = this.maintenanceTitles.filter(item =>
-    item.name.toLowerCase().includes(search) ||
-    item.category.toLowerCase().includes(search)
-  );
+    this.filteredMaintenanceTitles = this.maintenanceTitles.filter(item =>
+      item.name.toLowerCase().includes(search) ||
+      item.category.toLowerCase().includes(search)
+    );
 
-  this.showMaintenanceTitleOptions = true;
-}
+    this.showMaintenanceTitleOptions = true;
+  }
 
-selectMaintenanceTitle(title: {
-  name: string;
-  category: string;
-  icon: string;
-}): void {
-  this.requestForm.title = title.name;
+  selectMaintenanceTitle(title: {
+    name: string;
+    category: string;
+    icon: string;
+  }): void {
+    this.requestForm.title = title.name;
 
-  // Automatically align the maintenance category.
-  const categoryMap: Record<string, MaintenanceCategory> = {
-    Plumbing: 'PLUMBING',
-    Electrical: 'ELECTRICAL',
-    Structural: 'STRUCTURAL',
-    Security: 'SECURITY',
-    General: 'OTHER'
-  };
+    const categoryMap: Record<string, MaintenanceCategory> = {
+      Plumbing: 'PLUMBING',
+      Electrical: 'ELECTRICAL',
+      Structural: 'STRUCTURAL',
+      Security: 'SECURITY',
+      General: 'OTHER'
+    };
 
-  this.requestForm.category = categoryMap[title.category] || 'GENERAL';
+    this.requestForm.category = categoryMap[title.category] || 'OTHER';
 
-  this.showMaintenanceTitleOptions = false;
-  this.filteredMaintenanceTitles = [...this.maintenanceTitles];
-}
-
-closeMaintenanceTitleOptions(): void {
-  setTimeout(() => {
     this.showMaintenanceTitleOptions = false;
-  }, 150);
-}
+    this.filteredMaintenanceTitles = [...this.maintenanceTitles];
+  }
+
+  closeMaintenanceTitleOptions(): void {
+    this.showMaintenanceTitleOptions = false;
+  }
+
+  /* ============================================================
+     EMPTY REQUEST FORM
+     ============================================================ */
 
   emptyForm() {
     return {
@@ -318,10 +371,6 @@ closeMaintenanceTitleOptions(): void {
   selectedUnitId: number | null = null;
   selectedTenantId: number | null = null;
 
-  /*
-   * Prevents a slow response for a previously selected property
-   * from replacing the units belonging to the currently selected one.
-   */
   private unitLoadSequence = 0;
 
   /* ============================================================
@@ -329,8 +378,164 @@ closeMaintenanceTitleOptions(): void {
      ============================================================ */
 
   ngOnInit(): void {
+    this.loadInitialData();
+  }
+
+  loadInitialData(): void {
     this.loadProperties();
     this.loadTenants();
+    this.loadRequests();
+    this.loadStatistics();
+    this.loadPreventiveTasks();
+  }
+
+  refreshDashboard(): void {
+    this.loadRequests();
+    this.loadStatistics();
+    this.loadPreventiveTasks();
+  }
+
+  /* ============================================================
+     LOAD MAINTENANCE REQUESTS FROM BACKEND
+     ============================================================ */
+
+  loadRequests(): void {
+    this.loadingRequests = true;
+    this.requestLoadError = '';
+
+    this.maintenanceService.getRequests().subscribe({
+      next: requests => {
+        this.maintenanceRequests = (requests || []).map(
+          request => this.mapRequest(request)
+        );
+
+        this.loadingRequests = false;
+      },
+      error: error => {
+        this.loadingRequests = false;
+        this.requestLoadError = this.getErrorMessage(
+          error,
+          'Unable to load maintenance requests.'
+        );
+      }
+    });
+  }
+
+  private mapRequest(request: ApiMaintenanceRequest): MaintenanceRequest {
+    return {
+      id: request.id,
+      reference: request.reference || '',
+      title: request.title || '',
+      description: request.description || '',
+
+      property: request.property || '',
+      propertyId: request.propertyId ?? null,
+
+      unit: request.unit || '',
+      unitId: request.unitId ?? null,
+
+      tenant: request.tenant || '',
+      tenantId: request.tenantId ?? null,
+
+      category: request.category,
+      priority: request.priority,
+      status: request.status,
+
+      reportedDate: request.reportedDate || '',
+      dueDate: request.dueDate || '',
+
+      assignedTo: request.assignedTo || '',
+
+      estimatedCost: Number(request.estimatedCost || 0),
+      actualCost: Number(request.actualCost || 0),
+
+      notes: request.notes || ''
+    };
+  }
+
+  /* ============================================================
+     LOAD BACKEND STATISTICS
+     ============================================================ */
+
+  loadStatistics(): void {
+    this.loadingStatistics = true;
+    this.statisticsLoadError = '';
+
+    this.maintenanceService.getStatistics().subscribe({
+      next: statistics => {
+        this.statistics = {
+          totalRequests: Number(statistics.totalRequests || 0),
+          pendingRequests: Number(statistics.pendingRequests || 0),
+          assignedRequests: Number(statistics.assignedRequests || 0),
+          inProgressRequests: Number(statistics.inProgressRequests || 0),
+          overdueRequests: Number(statistics.overdueRequests || 0),
+          completedRequests: Number(statistics.completedRequests || 0),
+          cancelledRequests: Number(statistics.cancelledRequests || 0),
+          estimatedCost: Number(statistics.estimatedCost || 0),
+          actualCost: Number(statistics.actualCost || 0)
+        };
+
+        this.loadingStatistics = false;
+      },
+      error: error => {
+        this.loadingStatistics = false;
+        this.statisticsLoadError = this.getErrorMessage(
+          error,
+          'Unable to load maintenance statistics.'
+        );
+      }
+    });
+  }
+
+  /* ============================================================
+     LOAD PREVENTIVE TASKS FROM BACKEND
+     ============================================================ */
+
+  loadPreventiveTasks(): void {
+    this.loadingPreventiveTasks = true;
+    this.preventiveLoadError = '';
+
+    this.maintenanceService.getPreventiveTasks().subscribe({
+      next: tasks => {
+        this.preventiveTasks = (tasks || []).map(
+          task => this.mapPreventiveTask(task)
+        );
+
+        this.loadingPreventiveTasks = false;
+      },
+      error: error => {
+        this.loadingPreventiveTasks = false;
+        this.preventiveLoadError = this.getErrorMessage(
+          error,
+          'Unable to load preventive maintenance tasks.'
+        );
+      }
+    });
+  }
+
+  private mapPreventiveTask(task: ApiPreventiveTask): PreventiveTask {
+    return {
+      id: task.id,
+      title: task.title || '',
+      description: task.description || '',
+
+      property: task.property || '',
+      propertyId: task.propertyId ?? null,
+
+      unit: task.unit || '',
+      unitId: task.unitId ?? null,
+
+      category: task.category,
+      frequency: task.frequency || '',
+
+      nextDue: task.nextDue || '',
+      lastCompleted: task.lastCompleted || '',
+
+      assignedTo: task.assignedTo || '',
+      status: task.status,
+
+      notes: task.notes || ''
+    };
   }
 
   /* ============================================================
@@ -344,15 +549,10 @@ closeMaintenanceTitleOptions(): void {
     this.propertyService.getProperties().subscribe({
       next: properties => {
         this.properties = properties || [];
-
         this.searchProperties();
 
         this.loadingProperties = false;
 
-        /*
-         * When editing a request, restore the property selection
-         * after the property list has finished loading.
-         */
         if (this.selectedPropertyId !== null) {
           const selectedProperty = this.properties.find(
             property => property.id === this.selectedPropertyId
@@ -363,13 +563,12 @@ closeMaintenanceTitleOptions(): void {
           }
         }
       },
-
       error: error => {
         this.loadingProperties = false;
-        this.propertyLoadError =
-          error?.error?.message ||
-          error?.message ||
-          'Unable to load registered properties.';
+        this.propertyLoadError = this.getErrorMessage(
+          error,
+          'Unable to load registered properties.'
+        );
       }
     });
   }
@@ -381,15 +580,13 @@ closeMaintenanceTitleOptions(): void {
   searchProperties(): void {
     const term = this.propertySearch.trim().toLowerCase();
 
-    this.filteredProperties = this.properties.filter(property => {
-      return (
-        !term ||
-        property.name?.toLowerCase().includes(term) ||
-        property.propertyCode?.toLowerCase().includes(term) ||
-        property.town?.toLowerCase().includes(term) ||
-        property.county?.toLowerCase().includes(term)
-      );
-    });
+    this.filteredProperties = this.properties.filter(property =>
+      !term ||
+      property.name?.toLowerCase().includes(term) ||
+      property.propertyCode?.toLowerCase().includes(term) ||
+      property.town?.toLowerCase().includes(term) ||
+      property.county?.toLowerCase().includes(term)
+    );
   }
 
   selectProperty(property: TenantPropertyResponse): void {
@@ -442,6 +639,7 @@ closeMaintenanceTitleOptions(): void {
     this.filteredUnits = [];
 
     this.unitLoadSequence++;
+    this.loadingUnits = false;
 
     this.refreshTenantOptions();
   }
@@ -461,10 +659,6 @@ closeMaintenanceTitleOptions(): void {
 
     this.unitService.getUnits(propertyId).subscribe({
       next: units => {
-        /*
-         * Ignore an outdated response if another property
-         * has been selected while this request was loading.
-         */
         if (
           requestSequence !== this.unitLoadSequence ||
           this.selectedPropertyId !== propertyId
@@ -473,23 +667,30 @@ closeMaintenanceTitleOptions(): void {
         }
 
         this.units = units || [];
-
         this.searchUnits();
 
         this.loadingUnits = false;
-      },
 
+        if (this.selectedUnitId !== null) {
+          const selectedUnit = this.units.find(
+            unit => unit.id === this.selectedUnitId
+          );
+
+          if (selectedUnit) {
+            this.unitSearch = selectedUnit.unitNumber;
+          }
+        }
+      },
       error: error => {
         if (requestSequence !== this.unitLoadSequence) {
           return;
         }
 
         this.loadingUnits = false;
-
-        this.unitLoadError =
-          error?.error?.message ||
-          error?.message ||
-          'Unable to load units for this property.';
+        this.unitLoadError = this.getErrorMessage(
+          error,
+          'Unable to load units for this property.'
+        );
       }
     });
   }
@@ -501,15 +702,13 @@ closeMaintenanceTitleOptions(): void {
   searchUnits(): void {
     const term = this.unitSearch.trim().toLowerCase();
 
-    this.filteredUnits = this.units.filter(unit => {
-      return (
-        !term ||
-        unit.unitNumber?.toLowerCase().includes(term) ||
-        unit.unitType?.toLowerCase().includes(term) ||
-        unit.floor?.toLowerCase().includes(term) ||
-        unit.status?.toLowerCase().includes(term)
-      );
-    });
+    this.filteredUnits = this.units.filter(unit =>
+      !term ||
+      unit.unitNumber?.toLowerCase().includes(term) ||
+      unit.unitType?.toLowerCase().includes(term) ||
+      unit.floor?.toLowerCase().includes(term) ||
+      unit.status?.toLowerCase().includes(term)
+    );
   }
 
   selectUnit(unit: TenantUnitResponse): void {
@@ -560,14 +759,12 @@ closeMaintenanceTitleOptions(): void {
 
         this.loadingTenants = false;
       },
-
       error: error => {
         this.loadingTenants = false;
-
-        this.tenantLoadError =
-          error?.error?.message ||
-          error?.message ||
-          'Unable to load registered tenants.';
+        this.tenantLoadError = this.getErrorMessage(
+          error,
+          'Unable to load registered tenants.'
+        );
       }
     });
   }
@@ -579,13 +776,10 @@ closeMaintenanceTitleOptions(): void {
   refreshTenantOptions(): void {
     let matchingTenants = [...this.tenants];
 
-    /*
-     * When a property is selected, only show tenants whose
-     * assignments belong to that property.
-     */
     if (this.selectedPropertyId !== null) {
-      matchingTenants = matchingTenants.filter(tenant => {
-        return (tenant.assignments || []).some(assignment => {
+      matchingTenants = matchingTenants.filter(tenant =>
+        (tenant.assignments || []).some(assignment => {
+
           const matchesProperty =
             Number(assignment.propertyId) === this.selectedPropertyId;
 
@@ -593,21 +787,24 @@ closeMaintenanceTitleOptions(): void {
             this.selectedUnitId === null ||
             Number(assignment.unitId) === this.selectedUnitId;
 
-          return matchesProperty && matchesUnit;
-        });
-      });
+          const leaseStatus = assignment.leaseStatus?.toUpperCase();
+
+          const matchesLease =
+            !leaseStatus || leaseStatus === 'ACTIVE';
+
+          return matchesProperty && matchesUnit && matchesLease;
+        })
+      );
     }
 
     const term = this.tenantSearch.trim().toLowerCase();
 
     if (term) {
-      matchingTenants = matchingTenants.filter(tenant => {
-        return (
-          tenant.fullName?.toLowerCase().includes(term) ||
-          tenant.phoneNumber?.toLowerCase().includes(term) ||
-          tenant.email?.toLowerCase().includes(term)
-        );
-      });
+      matchingTenants = matchingTenants.filter(tenant =>
+        tenant.fullName?.toLowerCase().includes(term) ||
+        tenant.phoneNumber?.toLowerCase().includes(term) ||
+        tenant.email?.toLowerCase().includes(term)
+      );
     }
 
     this.filteredTenants = matchingTenants;
@@ -646,6 +843,7 @@ closeMaintenanceTitleOptions(): void {
 
     return this.maintenanceRequests
       .filter(request => {
+
         const matchesSearch =
           !term ||
           request.reference?.toLowerCase().includes(term) ||
@@ -684,7 +882,7 @@ closeMaintenanceTitleOptions(): void {
      ============================================================ */
 
   get totalRequests(): number {
-    return this.maintenanceRequests.length;
+    return this.statistics.totalRequests || this.maintenanceRequests.length;
   }
 
   get openRequests(): number {
@@ -694,39 +892,23 @@ closeMaintenanceTitleOptions(): void {
   }
 
   get inProgressRequests(): number {
-    return this.maintenanceRequests.filter(
-      request => request.status === 'IN_PROGRESS'
-    ).length;
+    return this.statistics.inProgressRequests;
   }
 
   get completedRequests(): number {
-    return this.maintenanceRequests.filter(
-      request => request.status === 'COMPLETED'
-    ).length;
+    return this.statistics.completedRequests;
   }
 
   get overdueRequests(): number {
-    const today = this.today();
-
-    return this.maintenanceRequests.filter(request =>
-      !!request.dueDate &&
-      request.dueDate < today &&
-      !['COMPLETED', 'CANCELLED'].includes(request.status)
-    ).length;
+    return this.statistics.overdueRequests;
   }
 
   get totalMaintenanceCost(): number {
-    return this.maintenanceRequests.reduce(
-      (sum, request) => sum + Number(request.actualCost || 0),
-      0
-    );
+    return Number(this.statistics.actualCost || 0);
   }
 
   get estimatedMaintenanceCost(): number {
-    return this.maintenanceRequests.reduce(
-      (sum, request) => sum + Number(request.estimatedCost || 0),
-      0
-    );
+    return Number(this.statistics.estimatedCost || 0);
   }
 
   /* ============================================================
@@ -734,8 +916,8 @@ closeMaintenanceTitleOptions(): void {
      ============================================================ */
 
   get upcomingPreventiveTasks(): PreventiveTask[] {
-    return this.preventiveTasks.filter(
-      task => task.status !== 'OVERDUE'
+    return this.preventiveTasks.filter(task =>
+      task.status === 'SCHEDULED' || task.status === 'DUE'
     );
   }
 
@@ -782,6 +964,10 @@ closeMaintenanceTitleOptions(): void {
 
     this.unitLoadError = '';
     this.unitLoadSequence++;
+    this.loadingUnits = false;
+
+    this.requestSaveError = '';
+    this.requestSaveSuccess = '';
 
     this.refreshTenantOptions();
 
@@ -802,13 +988,13 @@ closeMaintenanceTitleOptions(): void {
       description: request.description || '',
 
       property: request.property || '',
-      propertyId: request.propertyId ?? null,
+      propertyId: request.propertyId,
 
       unit: request.unit || '',
-      unitId: request.unitId ?? null,
+      unitId: request.unitId,
 
       tenant: request.tenant || '',
-      tenantId: request.tenantId ?? null,
+      tenantId: request.tenantId,
 
       category: request.category,
       priority: request.priority,
@@ -823,9 +1009,9 @@ closeMaintenanceTitleOptions(): void {
       notes: request.notes || ''
     };
 
-    this.selectedPropertyId = request.propertyId ?? null;
-    this.selectedUnitId = request.unitId ?? null;
-    this.selectedTenantId = request.tenantId ?? null;
+    this.selectedPropertyId = request.propertyId;
+    this.selectedUnitId = request.unitId;
+    this.selectedTenantId = request.tenantId;
 
     this.propertySearch = request.property || '';
     this.unitSearch = request.unit || '';
@@ -833,6 +1019,9 @@ closeMaintenanceTitleOptions(): void {
 
     this.units = [];
     this.filteredUnits = [];
+
+    this.requestSaveError = '';
+    this.requestSaveSuccess = '';
 
     this.showDetails = false;
     this.showRequestForm = true;
@@ -845,63 +1034,160 @@ closeMaintenanceTitleOptions(): void {
   }
 
   /* ============================================================
+     BUILD BACKEND REQUEST PAYLOAD
+     ============================================================ */
+
+  private buildRequestPayload(): TenantMaintenanceRequestPayload {
+    return {
+      title: this.requestForm.title.trim(),
+      description: this.requestForm.description.trim(),
+
+      propertyId: this.selectedPropertyId!,
+
+      unitId: this.selectedUnitId,
+      tenantId: this.selectedTenantId,
+
+      category: this.requestForm.category,
+      priority: this.requestForm.priority,
+      status: this.requestForm.status,
+
+      reportedDate:
+        this.isEditing && this.selectedRequest?.reportedDate
+          ? this.selectedRequest.reportedDate
+          : this.today(),
+
+      dueDate: this.requestForm.dueDate || null,
+
+      assignedTo: this.requestForm.assignedTo.trim() || null,
+
+      estimatedCost: Number(this.requestForm.estimatedCost || 0),
+      actualCost: Number(this.requestForm.actualCost || 0),
+
+      notes: this.requestForm.notes.trim()
+    };
+  }
+
+  /* ============================================================
+     VALIDATE REQUEST FORM
+     ============================================================ */
+
+  private validateRequestForm(): boolean {
+    if (!this.requestForm.title.trim()) {
+      this.requestSaveError = 'Please enter a maintenance title.';
+      return false;
+    }
+
+    if (!this.requestForm.description.trim()) {
+      this.requestSaveError = 'Please provide a maintenance description.';
+      return false;
+    }
+
+    if (this.selectedPropertyId === null) {
+      this.requestSaveError = 'Please select a property.';
+      return false;
+    }
+
+    if (this.loadingUnits) {
+      this.requestSaveError = 'Please wait for the selected property units to load.';
+      return false;
+    }
+
+    if (
+      this.selectedUnitId !== null &&
+      !this.units.some(unit => unit.id === this.selectedUnitId)
+    ) {
+      this.requestSaveError = 'Please select a valid unit.';
+      return false;
+    }
+
+    if (
+      this.selectedTenantId !== null &&
+      !this.tenants.some(tenant => tenant.id === this.selectedTenantId)
+    ) {
+      this.requestSaveError = 'Please select a valid tenant.';
+      return false;
+    }
+
+    const estimated = Number(this.requestForm.estimatedCost || 0);
+    const actual = Number(this.requestForm.actualCost || 0);
+
+    if (!Number.isFinite(estimated) || estimated < 0) {
+      this.requestSaveError = 'Estimated cost must be a valid non-negative amount.';
+      return false;
+    }
+
+    if (!Number.isFinite(actual) || actual < 0) {
+      this.requestSaveError = 'Actual cost must be a valid non-negative amount.';
+      return false;
+    }
+
+    if (
+      this.requestForm.dueDate &&
+      this.requestForm.dueDate < this.today()
+    ) {
+      this.requestSaveError = 'The due date cannot be earlier than today.';
+      return false;
+    }
+
+    return true;
+  }
+
+  /* ============================================================
      SAVE MAINTENANCE REQUEST
      ============================================================ */
 
   saveRequest(): void {
-    const title = this.requestForm.title.trim();
-    const description = this.requestForm.description.trim();
-
-    if (
-      !title ||
-      !description ||
-      !this.requestForm.property.trim() ||
-      this.selectedPropertyId === null
-    ) {
+    if (this.savingRequest) {
       return;
     }
 
-    /*
-     * Keep the selected IDs and display labels together.
-     * This prevents a request from storing a label without
-     * its corresponding property/unit/tenant identifier.
-     */
-    this.requestForm.title = title;
-    this.requestForm.description = description;
+    this.requestSaveError = '';
+    this.requestSaveSuccess = '';
 
-    this.requestForm.propertyId = this.selectedPropertyId;
-    this.requestForm.unitId = this.selectedUnitId;
-    this.requestForm.tenantId = this.selectedTenantId;
-
-    this.requestForm.estimatedCost = Number(
-      this.requestForm.estimatedCost || 0
-    );
-
-    this.requestForm.actualCost = Number(
-      this.requestForm.actualCost || 0
-    );
-
-    if (this.isEditing && this.selectedRequest) {
-      Object.assign(this.selectedRequest, {
-        ...this.requestForm
-      });
-
-    } else {
-      const id = Date.now();
-
-      const request: MaintenanceRequest = {
-        id,
-        reference: `MNT-${id.toString().slice(-6)}`,
-
-        ...this.requestForm,
-
-        reportedDate: this.today()
-      };
-
-      this.maintenanceRequests.unshift(request);
+    if (!this.validateRequestForm()) {
+      return;
     }
 
-    this.closeRequestForm();
+    const payload = this.buildRequestPayload();
+
+    this.savingRequest = true;
+
+    const operation = this.isEditing && this.selectedRequest
+      ? this.maintenanceService.updateRequest(
+          this.selectedRequest.id,
+          payload
+        )
+      : this.maintenanceService.createRequest(payload);
+
+    operation.subscribe({
+      next: response => {
+        const savedRequest = this.mapRequest(response);
+
+        if (this.isEditing) {
+          this.maintenanceRequests = this.maintenanceRequests.map(request =>
+            request.id === savedRequest.id ? savedRequest : request
+          );
+        } else {
+          this.maintenanceRequests = [
+            savedRequest,
+            ...this.maintenanceRequests
+          ];
+        }
+
+        this.savingRequest = false;
+
+        this.closeRequestForm();
+
+        this.loadStatistics();
+      },
+      error: error => {
+        this.savingRequest = false;
+        this.requestSaveError = this.getErrorMessage(
+          error,
+          'Unable to save the maintenance request.'
+        );
+      }
+    });
   }
 
   /* ============================================================
@@ -909,6 +1195,10 @@ closeMaintenanceTitleOptions(): void {
      ============================================================ */
 
   closeRequestForm(): void {
+    if (this.savingRequest) {
+      return;
+    }
+
     this.showRequestForm = false;
 
     this.requestForm = this.emptyForm();
@@ -929,6 +1219,9 @@ closeMaintenanceTitleOptions(): void {
 
     this.unitLoadError = '';
     this.unitLoadSequence++;
+    this.loadingUnits = false;
+
+    this.showMaintenanceTitleOptions = false;
 
     this.refreshTenantOptions();
   }
@@ -948,14 +1241,182 @@ closeMaintenanceTitleOptions(): void {
   }
 
   /* ============================================================
-     UPDATE REQUEST STATUS
+     UPDATE REQUEST STATUS THROUGH BACKEND
      ============================================================ */
 
   updateStatus(
     request: MaintenanceRequest,
     status: MaintenanceStatus
   ): void {
-    request.status = status;
+
+    if (
+      this.updatingStatus ||
+      request.status === status
+    ) {
+      return;
+    }
+
+    this.statusUpdateError = '';
+    this.updatingStatus = true;
+
+    this.maintenanceService.updateRequestStatus(
+      request.id,
+      status
+    ).subscribe({
+      next: response => {
+        const updatedRequest = this.mapRequest(response);
+
+        this.maintenanceRequests = this.maintenanceRequests.map(item =>
+          item.id === updatedRequest.id ? updatedRequest : item
+        );
+
+        if (this.selectedRequest?.id === updatedRequest.id) {
+          this.selectedRequest = updatedRequest;
+        }
+
+        this.updatingStatus = false;
+
+        this.loadStatistics();
+      },
+      error: error => {
+        this.updatingStatus = false;
+
+        this.statusUpdateError = this.getErrorMessage(
+          error,
+          'Unable to update maintenance status.'
+        );
+      }
+    });
+  }
+
+  /* ============================================================
+     DELETE MAINTENANCE REQUEST
+     ============================================================ */
+
+  deleteRequest(request: MaintenanceRequest): void {
+    if (this.deletingRequest) {
+      return;
+    }
+
+    this.deletingRequest = true;
+    this.requestLoadError = '';
+
+    this.maintenanceService.deleteRequest(request.id).subscribe({
+      next: () => {
+        this.maintenanceRequests = this.maintenanceRequests.filter(
+          item => item.id !== request.id
+        );
+
+        if (this.selectedRequest?.id === request.id) {
+          this.closeDetails();
+        }
+
+        this.deletingRequest = false;
+
+        this.loadStatistics();
+      },
+      error: error => {
+        this.deletingRequest = false;
+
+        this.requestLoadError = this.getErrorMessage(
+          error,
+          'Unable to delete this maintenance request.'
+        );
+      }
+    });
+  }
+
+  /* ============================================================
+     PREVENTIVE TASK SAVE
+     ============================================================ */
+
+  savePreventiveTask(
+    payload: TenantPreventiveMaintenancePayload,
+    taskId?: number
+  ): void {
+
+    if (this.savingPreventiveTask) {
+      return;
+    }
+
+    if (
+      !payload.title?.trim() ||
+      !payload.propertyId ||
+      !payload.category ||
+      !payload.frequency?.trim() ||
+      !payload.nextDue
+    ) {
+      this.preventiveSaveError =
+        'Please complete the title, property, category, frequency and due date.';
+      return;
+    }
+
+    this.preventiveSaveError = '';
+    this.preventiveSaveSuccess = '';
+    this.savingPreventiveTask = true;
+
+    const operation = taskId
+      ? this.maintenanceService.updatePreventiveTask(taskId, payload)
+      : this.maintenanceService.createPreventiveTask(payload);
+
+    operation.subscribe({
+      next: response => {
+        const savedTask = this.mapPreventiveTask(response);
+
+        if (taskId) {
+          this.preventiveTasks = this.preventiveTasks.map(task =>
+            task.id === savedTask.id ? savedTask : task
+          );
+        } else {
+          this.preventiveTasks = [
+            savedTask,
+            ...this.preventiveTasks
+          ];
+        }
+
+        this.savingPreventiveTask = false;
+        this.preventiveSaveSuccess = 'Preventive maintenance task saved successfully.';
+
+        this.loadPreventiveTasks();
+      },
+      error: error => {
+        this.savingPreventiveTask = false;
+        this.preventiveSaveError = this.getErrorMessage(
+          error,
+          'Unable to save preventive maintenance task.'
+        );
+      }
+    });
+  }
+
+  /* ============================================================
+     DELETE PREVENTIVE TASK
+     ============================================================ */
+
+  deletePreventiveTask(task: PreventiveTask): void {
+    if (this.deletingPreventiveTask) {
+      return;
+    }
+
+    this.deletingPreventiveTask = true;
+    this.preventiveLoadError = '';
+
+    this.maintenanceService.deletePreventiveTask(task.id).subscribe({
+      next: () => {
+        this.preventiveTasks = this.preventiveTasks.filter(
+          item => item.id !== task.id
+        );
+
+        this.deletingPreventiveTask = false;
+      },
+      error: error => {
+        this.deletingPreventiveTask = false;
+        this.preventiveLoadError = this.getErrorMessage(
+          error,
+          'Unable to delete preventive maintenance task.'
+        );
+      }
+    });
   }
 
   /* ============================================================
@@ -964,6 +1425,10 @@ closeMaintenanceTitleOptions(): void {
 
   setTab(tab: 'requests' | 'preventive'): void {
     this.activeTab = tab;
+
+    if (tab === 'preventive' && this.preventiveTasks.length === 0) {
+      this.loadPreventiveTasks();
+    }
   }
 
   /* ============================================================
@@ -972,7 +1437,6 @@ closeMaintenanceTitleOptions(): void {
 
   clearFilters(): void {
     this.searchTerm = '';
-
     this.statusFilter = 'ALL';
     this.priorityFilter = 'ALL';
     this.categoryFilter = 'ALL';
@@ -990,18 +1454,45 @@ closeMaintenanceTitleOptions(): void {
     );
   }
 
+  isPreventiveOverdue(task: PreventiveTask): boolean {
+    return (
+      task.status !== 'COMPLETED' &&
+      task.status !== 'INACTIVE' &&
+      !!task.nextDue &&
+      task.nextDue < this.today()
+    );
+  }
+
   /* ============================================================
      DISPLAY LABELS
      ============================================================ */
 
   getStatusLabel(status: string): string {
-    return status.replace(/_/g, ' ');
+    return (status || '').replace(/_/g, ' ');
   }
 
   getPriorityLabel(priority: string): string {
+    if (!priority) {
+      return '';
+    }
+
+    return priority.charAt(0) + priority.slice(1).toLowerCase();
+  }
+
+  /* ============================================================
+     ERROR MESSAGE HANDLING
+     ============================================================ */
+
+  private getErrorMessage(error: any, fallback: string): string {
+    if (typeof error?.error === 'string' && error.error.trim()) {
+      return error.error;
+    }
+
     return (
-      priority.charAt(0) +
-      priority.slice(1).toLowerCase()
+      error?.error?.message ||
+      error?.error?.detail ||
+      error?.message ||
+      fallback
     );
   }
 

@@ -1221,7 +1221,7 @@
           <th class="text-end">Outstanding</th>
           <th class="text-end">Overdue</th>
           <th class="text-end">Credit</th>
-          <th class="text-center">Statement</th>
+          <th class="text-center tenant-actions-heading">Actions</th>
         </tr>
       </thead>
 
@@ -1357,27 +1357,53 @@
     {{ account.availableCredit | currency:'KES':'code':'1.2-2' }}
   </td>
 
-  <!-- STATEMENT -->
-  <td class="text-center">
+<!-- TENANT ACCOUNT ACTIONS -->
+<td class="text-center">
+  <div class="tenant-account-actions">
+
+    <!-- PAYMENT HISTORY -->
     <button
       type="button"
-      class="btn btn-sm"
-      [class.btn-primary]="!isStatementOpen(account)"
-      [class.btn-outline-secondary]="isStatementOpen(account)"
-      (click)="openTenantStatement(account)">
+      class="tenant-action-btn tenant-action-payments"
+      (click)="openTenantStatement(account)"
+      title="View payment history"
+      aria-label="View payment history">
 
-      <i
-        class="fa-solid me-1"
-        [ngClass]="isStatementOpen(account)
-          ? 'fa-chevron-up'
-          : 'fa-file-invoice'">
-      </i>
-
-      {{ isStatementOpen(account)
-          ? 'Hide Payments'
-          : 'View Payments' }}
+      <i class="fa-solid fa-receipt"></i>
     </button>
-  </td>
+
+    <!-- TENANT DETAILS -->
+    <button
+      type="button"
+      class="tenant-action-btn tenant-action-details"
+      title="View tenant details"
+      aria-label="View tenant details">
+
+      <i class="fa-solid fa-user-circle"></i>
+    </button>
+
+    <!-- PROMPT FOR PAYMENT -->
+    <button
+      type="button"
+      class="tenant-action-btn tenant-action-reminder"
+      title="Prompt tenant for payment"
+      aria-label="Prompt tenant for payment">
+
+      <i class="fa-solid fa-bell"></i>
+    </button>
+
+    <!-- CONTACT TENANT -->
+    <button
+      type="button"
+      class="tenant-action-btn tenant-action-contact"
+      title="Contact tenant"
+      aria-label="Contact tenant">
+
+      <i class="fa-solid fa-comments"></i>
+    </button>
+
+  </div>
+</td>
 
 </tr>
 

@@ -1372,15 +1372,16 @@
       <i class="fa-solid fa-receipt"></i>
     </button>
 
-    <!-- TENANT DETAILS -->
-    <button
-      type="button"
-      class="tenant-action-btn tenant-action-details"
-      title="View tenant details"
-      aria-label="View tenant details">
+<!-- TENANT DETAILS -->
+<button
+  type="button"
+  class="tenant-action-btn tenant-action-details"
+  (click)="openTenantDetails(account)"
+  [attr.aria-label]="'View details for ' + account.tenantName"
+  title="View tenant details">
 
-      <i class="fa-solid fa-user-circle"></i>
-    </button>
+  <i class="fa-solid fa-user-circle" aria-hidden="true"></i>
+</button>
 
     <!-- PROMPT FOR PAYMENT -->
     <button
@@ -1931,5 +1932,440 @@
     </button>
 
   </div>
+
+  <!-- =========================================================
+     CREDICORE — TENANT ACCOUNT DETAILS MODAL
+========================================================= -->
+
+<div
+  class="tenant-details-backdrop"
+  *ngIf="tenantDetailsModalOpen && selectedTenantDetails as tenant"
+  (click)="closeTenantDetails()"
+  role="presentation">
+
+  <section
+    class="tenant-details-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tenantDetailsTitle"
+    (click)="$event.stopPropagation()">
+
+    <!-- MODAL HEADER -->
+    <header class="tenant-details-header">
+
+      <div class="tenant-details-header-copy">
+
+        <div class="tenant-details-eyebrow">
+          <span class="tenant-details-eyebrow-dot"></span>
+          CREDICORE PROPERTYHUB
+          <span class="tenant-details-eyebrow-divider"></span>
+          ACCOUNT PROFILE
+        </div>
+
+        <h2 id="tenantDetailsTitle">
+          Tenant Details
+        </h2>
+
+        <p>
+          Tenant identity, property allocation and financial overview.
+        </p>
+
+      </div>
+
+      <button
+        type="button"
+        class="tenant-details-close"
+        (click)="closeTenantDetails()"
+        aria-label="Close tenant details">
+
+        <i class="fa-solid fa-xmark"></i>
+
+      </button>
+
+    </header>
+
+    <!-- MODAL BODY -->
+    <div class="tenant-details-body">
+
+      <!-- TENANT PROFILE -->
+      <section class="tenant-profile-banner">
+
+        <div class="tenant-profile-avatar">
+
+          <img
+            *ngIf="
+              tenant.tenantImageUrl &&
+              !tenantAccountImageErrors[tenant.leaseId]
+            "
+            [src]="getTenantAccountImageUrl(tenant.tenantImageUrl)"
+            [alt]="'Photograph of ' + tenant.tenantName"
+            (error)="onTenantAccountImageError(tenant.leaseId)">
+
+          <i
+            *ngIf="
+              !tenant.tenantImageUrl ||
+              tenantAccountImageErrors[tenant.leaseId]
+            "
+            class="fa-solid fa-user"
+            aria-hidden="true">
+          </i>
+
+        </div>
+
+        <div class="tenant-profile-information">
+
+          <span class="tenant-profile-label">
+            REGISTERED TENANT
+          </span>
+
+          <h3>
+            {{ tenant.tenantName || 'Unknown Tenant' }}
+          </h3>
+
+          <div class="tenant-profile-reference">
+
+            <span>
+              <i class="fa-solid fa-file-contract"></i>
+              {{ tenant.leaseReference || 'Lease not specified' }}
+            </span>
+
+            <span class="tenant-profile-separator"></span>
+
+            <span>
+              Lease ID: {{ tenant.leaseId }}
+            </span>
+
+          </div>
+
+        </div>
+
+        <div
+          class="tenant-account-status"
+          [ngClass]="{
+            'status-overdue': getTenantAccountStatus(tenant) === 'OVERDUE',
+            'status-balance': getTenantAccountStatus(tenant) === 'BALANCE DUE',
+            'status-credit': getTenantAccountStatus(tenant) === 'IN CREDIT',
+            'status-settled': getTenantAccountStatus(tenant) === 'SETTLED'
+          }">
+
+          <span class="tenant-status-indicator"></span>
+
+          {{ getTenantAccountStatus(tenant) }}
+
+        </div>
+
+      </section>
+
+      <!-- PROPERTY INFORMATION -->
+      <section class="tenant-details-section">
+
+        <div class="tenant-details-section-heading">
+
+          <div class="tenant-details-section-icon property-icon">
+            <i class="fa-solid fa-building"></i>
+          </div>
+
+          <div>
+            <h4>Property & Accommodation</h4>
+            <p>Current property and unit allocation</p>
+          </div>
+
+        </div>
+
+        <div class="tenant-details-information-grid">
+
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              PROPERTY NAME
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-building"></i>
+
+              {{ tenant.propertyName || 'Not specified' }}
+            </div>
+
+          </div>
+
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              UNIT / HOUSE
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-door-open"></i>
+
+              {{ tenant.unitName || 'Not specified' }}
+            </div>
+
+          </div>
+
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              LEASE REFERENCE
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-file-contract"></i>
+
+              {{ tenant.leaseReference || 'Not specified' }}
+            </div>
+
+          </div>
+
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              NEXT RENT DUE
+            </span>
+
+            <div class="tenant-information-value">
+
+              <i class="fa-regular fa-calendar"></i>
+
+              <ng-container *ngIf="tenant.nextRentDueDate; else noNextDue">
+                {{ tenant.nextRentDueDate | date:'dd MMM yyyy' }}
+              </ng-container>
+
+              <ng-template #noNextDue>
+                Not available
+              </ng-template>
+
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- FINANCIAL OVERVIEW -->
+      <section class="tenant-details-section">
+
+        <div class="tenant-details-section-heading">
+
+          <div class="tenant-details-section-icon finance-icon">
+            <i class="fa-solid fa-wallet"></i>
+          </div>
+
+          <div>
+            <h4>Financial Overview</h4>
+            <p>Consolidated rent account position</p>
+          </div>
+
+        </div>
+
+        <div class="tenant-financial-grid">
+
+          <!-- RENT CHARGED -->
+          <div class="tenant-financial-card charged-card">
+
+            <div class="tenant-financial-card-top">
+
+              <span>Rent Charged</span>
+
+              <span class="tenant-financial-icon">
+                <i class="fa-solid fa-file-invoice-dollar"></i>
+              </span>
+
+            </div>
+
+            <strong>
+              {{ tenant.totalRentCharged | currency:'KES':'code':'1.2-2' }}
+            </strong>
+
+            <small>Total rent charges recorded</small>
+
+          </div>
+
+          <!-- PAYMENTS -->
+          <div class="tenant-financial-card payments-card">
+
+            <div class="tenant-financial-card-top">
+
+              <span>Payments Received</span>
+
+              <span class="tenant-financial-icon">
+                <i class="fa-solid fa-circle-check"></i>
+              </span>
+
+            </div>
+
+            <strong>
+              {{ tenant.totalValidPayments | currency:'KES':'code':'1.2-2' }}
+            </strong>
+
+            <small>Valid payments received</small>
+
+          </div>
+
+          <!-- OUTSTANDING -->
+          <div class="tenant-financial-card outstanding-card">
+
+            <div class="tenant-financial-card-top">
+
+              <span>Outstanding Balance</span>
+
+              <span class="tenant-financial-icon">
+                <i class="fa-solid fa-scale-unbalanced"></i>
+              </span>
+
+            </div>
+
+            <strong>
+              {{ tenant.totalOutstanding | currency:'KES':'code':'1.2-2' }}
+            </strong>
+
+            <small>Current unpaid balance</small>
+
+          </div>
+
+          <!-- OVERDUE -->
+          <div class="tenant-financial-card overdue-card">
+
+            <div class="tenant-financial-card-top">
+
+              <span>Overdue Arrears</span>
+
+              <span class="tenant-financial-icon">
+                <i class="fa-solid fa-clock"></i>
+              </span>
+
+            </div>
+
+            <strong>
+              {{ tenant.overdueArrears | currency:'KES':'code':'1.2-2' }}
+            </strong>
+
+            <small>Outstanding overdue charges</small>
+
+          </div>
+
+          <!-- ADVANCE CREDIT -->
+          <div class="tenant-financial-card credit-card">
+
+            <div class="tenant-financial-card-top">
+
+              <span>Available Credit</span>
+
+              <span class="tenant-financial-icon">
+                <i class="fa-solid fa-piggy-bank"></i>
+              </span>
+
+            </div>
+
+            <strong>
+              {{ tenant.availableCredit | currency:'KES':'code':'1.2-2' }}
+            </strong>
+
+            <small>Available advance rent credit</small>
+
+          </div>
+
+          <!-- NET POSITION -->
+          <div class="tenant-financial-card net-position-card">
+
+            <div class="tenant-financial-card-top">
+
+              <span>Net Account Position</span>
+
+              <span class="tenant-financial-icon">
+                <i class="fa-solid fa-chart-line"></i>
+              </span>
+
+            </div>
+
+            <strong>
+              {{ tenant.netAccountPosition | currency:'KES':'code':'1.2-2' }}
+            </strong>
+
+            <small>Consolidated account position</small>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ACCOUNT INSIGHT -->
+      <section class="tenant-account-insight">
+
+        <div class="tenant-insight-icon">
+          <i class="fa-solid fa-lightbulb"></i>
+        </div>
+
+        <div>
+
+          <strong>Account overview</strong>
+
+          <p *ngIf="getTenantAccountStatus(tenant) === 'OVERDUE'">
+            This tenant has overdue rent arrears. Review the payment
+            statement to identify outstanding charges.
+          </p>
+
+          <p *ngIf="getTenantAccountStatus(tenant) === 'BALANCE DUE'">
+            This tenant has an outstanding rent balance that is not
+            currently classified as overdue.
+          </p>
+
+          <p *ngIf="getTenantAccountStatus(tenant) === 'IN CREDIT'">
+            This tenant has an available rent credit that can be
+            applied against eligible future charges.
+          </p>
+
+          <p *ngIf="getTenantAccountStatus(tenant) === 'SETTLED'">
+            No outstanding rent balance or available credit is
+            currently recorded for this account.
+          </p>
+
+        </div>
+
+      </section>
+
+    </div>
+
+    <!-- MODAL FOOTER -->
+    <footer class="tenant-details-footer">
+
+      <div class="tenant-details-footer-note">
+
+        <i class="fa-solid fa-shield-halved"></i>
+
+        Tenant account information is protected.
+
+      </div>
+
+      <div class="tenant-details-footer-actions">
+
+        <button
+          type="button"
+          class="tenant-details-statement-btn"
+          (click)="openTenantStatement(tenant); closeTenantDetails()">
+
+          <i class="fa-solid fa-receipt"></i>
+
+          View Payment History
+
+        </button>
+
+        <button
+          type="button"
+          class="tenant-details-done-btn"
+          (click)="closeTenantDetails()">
+
+          Close
+
+        </button>
+
+      </div>
+
+    </footer>
+
+  </section>
+
+</div>
 
 </div>

@@ -114,6 +114,11 @@ appliedDashboardDateFrom = this.dashboardDateFrom;
 appliedDashboardDateTo = this.dashboardDateTo;
 
 dateRangeError = '';
+
+
+selectedTenantDetails: TenantAccountSummary | null = null;
+
+tenantDetailsModalOpen = false; 
 // =========================================================
 // TENANT STATEMENT — INLINE EXPANSION
 // =========================================================
@@ -201,9 +206,9 @@ ngOnInit(): void {
 
  ngOnDestroy(): void {
   this.statementRequest?.unsubscribe();
-
   this.destroy$.next();
   this.destroy$.complete();
+  this.closeTenantDetails();
 }
 
   @HostListener('window:afterprint')
@@ -1024,5 +1029,47 @@ formatCompactCurrency(value: number | null | undefined): string {
 openTenantInvitation(): void {
   this.router.navigate(['/app/tenant/onboarding-centre'])
 }
+
+
+
+// =========================================================
+// TENANT DETAILS MODAL
+// =========================================================
+
+openTenantDetails(account: TenantAccountSummary): void {
+  if (!account || !Number.isFinite(Number(account.leaseId))) {
+    console.error('Cannot open tenant details: invalid account.', account);
+    return;
+  }
+
+  this.selectedTenantDetails = account;
+  this.tenantDetailsModalOpen = true;
+
+  document.body.classList.add('tenant-details-modal-open');
+}
+
+closeTenantDetails(): void {
+  this.tenantDetailsModalOpen = false;
+  this.selectedTenantDetails = null;
+
+  document.body.classList.remove('tenant-details-modal-open');
+}
+
+getTenantAccountStatus(account: TenantAccountSummary): string {
+  if (this.toNumber(account.overdueArrears) > 0) {
+    return 'OVERDUE';
+  }
+
+  if (this.toNumber(account.totalOutstanding) > 0) {
+    return 'BALANCE DUE';
+  }
+
+  if (this.toNumber(account.availableCredit) > 0) {
+    return 'IN CREDIT';
+  }
+
+  return 'SETTLED';
+}
+
 
 }

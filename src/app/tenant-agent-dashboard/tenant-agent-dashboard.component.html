@@ -1933,8 +1933,10 @@
 
   </div>
 
-  <!-- =========================================================
+
+<!-- =========================================================
      CREDICORE — TENANT ACCOUNT DETAILS MODAL
+     Complete Tenant Profile, Registration, Lease & Finance
 ========================================================= -->
 
 <div
@@ -1950,7 +1952,9 @@
     aria-labelledby="tenantDetailsTitle"
     (click)="$event.stopPropagation()">
 
-    <!-- MODAL HEADER -->
+    <!-- =====================================================
+         MODAL HEADER
+    ====================================================== -->
     <header class="tenant-details-header">
 
       <div class="tenant-details-header-copy">
@@ -1959,15 +1963,14 @@
           <span class="tenant-details-eyebrow-dot"></span>
           CREDICORE PROPERTYHUB
           <span class="tenant-details-eyebrow-divider"></span>
-          ACCOUNT PROFILE
+          TENANT ACCOUNT PROFILE
         </div>
 
-        <h2 id="tenantDetailsTitle">
-          Tenant Details
-        </h2>
+        <h2 id="tenantDetailsTitle">Tenant Details</h2>
 
         <p>
-          Tenant identity, property allocation and financial overview.
+          Complete tenant profile, registration, tenancy and
+          financial account information.
         </p>
 
       </div>
@@ -1978,16 +1981,20 @@
         (click)="closeTenantDetails()"
         aria-label="Close tenant details">
 
-        <i class="fa-solid fa-xmark"></i>
+        <i class="fa-solid fa-xmark" aria-hidden="true"></i>
 
       </button>
 
     </header>
 
-    <!-- MODAL BODY -->
+    <!-- =====================================================
+         MODAL BODY
+    ====================================================== -->
     <div class="tenant-details-body">
 
-      <!-- TENANT PROFILE -->
+      <!-- ===================================================
+           1. TENANT PROFILE
+      ==================================================== -->
       <section class="tenant-profile-banner">
 
         <div class="tenant-profile-avatar">
@@ -2037,6 +2044,20 @@
 
           </div>
 
+          <div class="tenant-profile-contact-preview">
+
+            <span *ngIf="tenant.tenantPhoneNumber">
+              <i class="fa-solid fa-phone"></i>
+              {{ tenant.tenantPhoneNumber }}
+            </span>
+
+            <span *ngIf="tenant.tenantEmail">
+              <i class="fa-solid fa-envelope"></i>
+              {{ tenant.tenantEmail }}
+            </span>
+
+          </div>
+
         </div>
 
         <div
@@ -2056,7 +2077,183 @@
 
       </section>
 
-      <!-- PROPERTY INFORMATION -->
+      <!-- ===================================================
+           2. CONTACT INFORMATION
+      ==================================================== -->
+      <section class="tenant-details-section">
+
+        <div class="tenant-details-section-heading">
+
+          <div class="tenant-details-section-icon contact-icon">
+            <i class="fa-solid fa-address-card"></i>
+          </div>
+
+          <div>
+            <h4>Contact Information</h4>
+            <p>Communication channels and emergency contacts</p>
+          </div>
+
+        </div>
+
+        <div class="tenant-details-information-grid">
+
+          <!-- PHONE -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              PHONE NUMBER
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-phone"></i>
+              {{ tenant.tenantPhoneNumber || 'Not provided' }}
+            </div>
+
+            <a
+              *ngIf="tenant.tenantPhoneNumber"
+              class="tenant-information-action"
+              [href]="'tel:' + tenant.tenantPhoneNumber">
+
+              <i class="fa-solid fa-phone"></i>
+              Call tenant
+
+            </a>
+
+          </div>
+
+          <!-- EMAIL -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              EMAIL ADDRESS
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-envelope"></i>
+              {{ tenant.tenantEmail || 'Not provided' }}
+            </div>
+
+            <a
+              *ngIf="tenant.tenantEmail"
+              class="tenant-information-action"
+              [href]="'mailto:' + tenant.tenantEmail">
+
+              <i class="fa-solid fa-paper-plane"></i>
+              Send email
+
+            </a>
+
+          </div>
+
+          <!-- ADDRESS -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              RESIDENTIAL ADDRESS
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-location-dot"></i>
+              {{ tenant.tenantAddress || 'Not provided' }}
+            </div>
+
+          </div>
+
+          <!-- EMERGENCY CONTACT NAME -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              EMERGENCY CONTACT NAME
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-user-shield"></i>
+              {{ tenant.tenantEmergencyContactName || 'Not provided' }}
+            </div>
+
+          </div>
+
+          <!-- EMERGENCY CONTACT PHONE -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              EMERGENCY CONTACT PHONE
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-phone-volume"></i>
+              {{ tenant.tenantEmergencyContactPhone || 'Not provided' }}
+            </div>
+
+            <a
+              *ngIf="tenant.tenantEmergencyContactPhone"
+              class="tenant-information-action"
+              [href]="'tel:' + tenant.tenantEmergencyContactPhone">
+
+              <i class="fa-solid fa-phone"></i>
+              Call emergency contact
+
+            </a>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ===================================================
+           3. REGISTRATION INFORMATION
+      ==================================================== -->
+      <section class="tenant-details-section">
+
+        <div class="tenant-details-section-heading">
+
+          <div class="tenant-details-section-icon registration-icon">
+            <i class="fa-solid fa-id-card"></i>
+          </div>
+
+          <div>
+            <h4>Tenant Registration Information</h4>
+            <p>Identification and personal registration details</p>
+          </div>
+
+        </div>
+
+        <div class="tenant-details-information-grid">
+
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              IDENTIFICATION NUMBER
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-fingerprint"></i>
+              {{ tenant.tenantIdentificationNumber || 'Not provided' }}
+            </div>
+
+          </div>
+
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              OCCUPATION
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-briefcase"></i>
+              {{ tenant.tenantOccupation || 'Not provided' }}
+            </div>
+
+          </div>
+
+        </div>
+
+      </section>
+
+      <!-- ===================================================
+           4. PROPERTY AND ACCOMMODATION
+      ==================================================== -->
       <section class="tenant-details-section">
 
         <div class="tenant-details-section-heading">
@@ -2067,7 +2264,7 @@
 
           <div>
             <h4>Property & Accommodation</h4>
-            <p>Current property and unit allocation</p>
+            <p>Property and unit allocation details</p>
           </div>
 
         </div>
@@ -2082,7 +2279,6 @@
 
             <div class="tenant-information-value">
               <i class="fa-solid fa-building"></i>
-
               {{ tenant.propertyName || 'Not specified' }}
             </div>
 
@@ -2096,12 +2292,36 @@
 
             <div class="tenant-information-value">
               <i class="fa-solid fa-door-open"></i>
-
               {{ tenant.unitName || 'Not specified' }}
             </div>
 
           </div>
 
+        </div>
+
+      </section>
+
+      <!-- ===================================================
+           5. LEASE INFORMATION
+      ==================================================== -->
+      <section class="tenant-details-section">
+
+        <div class="tenant-details-section-heading">
+
+          <div class="tenant-details-section-icon lease-icon">
+            <i class="fa-solid fa-file-contract"></i>
+          </div>
+
+          <div>
+            <h4>Lease & Tenancy Information</h4>
+            <p>Contract period, rental terms and tenancy status</p>
+          </div>
+
+        </div>
+
+        <div class="tenant-details-information-grid">
+
+          <!-- LEASE REFERENCE -->
           <div class="tenant-information-card">
 
             <span class="tenant-information-label">
@@ -2109,13 +2329,137 @@
             </span>
 
             <div class="tenant-information-value">
-              <i class="fa-solid fa-file-contract"></i>
-
+              <i class="fa-solid fa-hashtag"></i>
               {{ tenant.leaseReference || 'Not specified' }}
             </div>
 
           </div>
 
+          <!-- LEASE STATUS -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              LEASE STATUS
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-circle-check"></i>
+              {{ tenant.leaseStatus || 'Not specified' }}
+            </div>
+
+          </div>
+
+          <!-- START DATE -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              LEASE START DATE
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-regular fa-calendar-check"></i>
+
+              <ng-container *ngIf="tenant.leaseStartDate; else noLeaseStart">
+                {{ tenant.leaseStartDate | date:'dd MMM yyyy' }}
+              </ng-container>
+
+              <ng-template #noLeaseStart>
+                Not provided
+              </ng-template>
+
+            </div>
+
+          </div>
+
+          <!-- END DATE -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              LEASE END DATE
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-regular fa-calendar-xmark"></i>
+
+              <ng-container *ngIf="tenant.leaseEndDate; else noLeaseEnd">
+                {{ tenant.leaseEndDate | date:'dd MMM yyyy' }}
+              </ng-container>
+
+              <ng-template #noLeaseEnd>
+                Not provided
+              </ng-template>
+
+            </div>
+
+          </div>
+
+          <!-- MONTHLY RENT -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              MONTHLY RENT
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-money-bill-wave"></i>
+
+              <ng-container *ngIf="tenant.monthlyRent != null; else noMonthlyRent">
+                {{ tenant.monthlyRent | currency:'KES ':'symbol':'1.2-2' }}
+              </ng-container>
+
+              <ng-template #noMonthlyRent>
+                Not provided
+              </ng-template>
+
+            </div>
+
+          </div>
+
+          <!-- SECURITY DEPOSIT -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              SECURITY DEPOSIT
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-solid fa-shield-halved"></i>
+
+              <ng-container *ngIf="tenant.securityDeposit != null; else noDeposit">
+                {{ tenant.securityDeposit | currency:'KES ':'symbol':'1.2-2' }}
+              </ng-container>
+
+              <ng-template #noDeposit>
+                Not provided
+              </ng-template>
+
+            </div>
+
+          </div>
+
+          <!-- RENT DUE DAY -->
+          <div class="tenant-information-card">
+
+            <span class="tenant-information-label">
+              RENT DUE DAY
+            </span>
+
+            <div class="tenant-information-value">
+              <i class="fa-regular fa-calendar"></i>
+
+              <ng-container *ngIf="tenant.rentDueDay != null; else noDueDay">
+                Day {{ tenant.rentDueDay }} of each month
+              </ng-container>
+
+              <ng-template #noDueDay>
+                Not specified
+              </ng-template>
+
+            </div>
+
+          </div>
+
+          <!-- NEXT RENT DUE -->
           <div class="tenant-information-card">
 
             <span class="tenant-information-label">
@@ -2123,8 +2467,7 @@
             </span>
 
             <div class="tenant-information-value">
-
-              <i class="fa-regular fa-calendar"></i>
+              <i class="fa-solid fa-calendar-day"></i>
 
               <ng-container *ngIf="tenant.nextRentDueDate; else noNextDue">
                 {{ tenant.nextRentDueDate | date:'dd MMM yyyy' }}
@@ -2142,7 +2485,9 @@
 
       </section>
 
-      <!-- FINANCIAL OVERVIEW -->
+      <!-- ===================================================
+           6. FINANCIAL OVERVIEW
+      ==================================================== -->
       <section class="tenant-details-section">
 
         <div class="tenant-details-section-heading">
@@ -2160,126 +2505,102 @@
 
         <div class="tenant-financial-grid">
 
-          <!-- RENT CHARGED -->
           <div class="tenant-financial-card charged-card">
 
             <div class="tenant-financial-card-top">
-
               <span>Rent Charged</span>
-
               <span class="tenant-financial-icon">
                 <i class="fa-solid fa-file-invoice-dollar"></i>
               </span>
-
             </div>
 
             <strong>
-              {{ tenant.totalRentCharged | currency:'KES':'code':'1.2-2' }}
+              {{ tenant.totalRentCharged | currency:'KES ':'symbol':'1.2-2' }}
             </strong>
 
             <small>Total rent charges recorded</small>
 
           </div>
 
-          <!-- PAYMENTS -->
           <div class="tenant-financial-card payments-card">
 
             <div class="tenant-financial-card-top">
-
               <span>Payments Received</span>
-
               <span class="tenant-financial-icon">
                 <i class="fa-solid fa-circle-check"></i>
               </span>
-
             </div>
 
             <strong>
-              {{ tenant.totalValidPayments | currency:'KES':'code':'1.2-2' }}
+              {{ tenant.totalValidPayments | currency:'KES ':'symbol':'1.2-2' }}
             </strong>
 
             <small>Valid payments received</small>
 
           </div>
 
-          <!-- OUTSTANDING -->
           <div class="tenant-financial-card outstanding-card">
 
             <div class="tenant-financial-card-top">
-
               <span>Outstanding Balance</span>
-
               <span class="tenant-financial-icon">
                 <i class="fa-solid fa-scale-unbalanced"></i>
               </span>
-
             </div>
 
             <strong>
-              {{ tenant.totalOutstanding | currency:'KES':'code':'1.2-2' }}
+              {{ tenant.totalOutstanding | currency:'KES ':'symbol':'1.2-2' }}
             </strong>
 
             <small>Current unpaid balance</small>
 
           </div>
 
-          <!-- OVERDUE -->
           <div class="tenant-financial-card overdue-card">
 
             <div class="tenant-financial-card-top">
-
               <span>Overdue Arrears</span>
-
               <span class="tenant-financial-icon">
                 <i class="fa-solid fa-clock"></i>
               </span>
-
             </div>
 
             <strong>
-              {{ tenant.overdueArrears | currency:'KES':'code':'1.2-2' }}
+              {{ tenant.overdueArrears | currency:'KES ':'symbol':'1.2-2' }}
             </strong>
 
             <small>Outstanding overdue charges</small>
 
           </div>
 
-          <!-- ADVANCE CREDIT -->
           <div class="tenant-financial-card credit-card">
 
             <div class="tenant-financial-card-top">
-
               <span>Available Credit</span>
-
               <span class="tenant-financial-icon">
                 <i class="fa-solid fa-piggy-bank"></i>
               </span>
-
             </div>
 
             <strong>
-              {{ tenant.availableCredit | currency:'KES':'code':'1.2-2' }}
+              {{ tenant.availableCredit | currency:'KES ':'symbol':'1.2-2' }}
             </strong>
 
             <small>Available advance rent credit</small>
 
           </div>
 
-          <!-- NET POSITION -->
           <div class="tenant-financial-card net-position-card">
 
             <div class="tenant-financial-card-top">
-
               <span>Net Account Position</span>
-
               <span class="tenant-financial-icon">
                 <i class="fa-solid fa-chart-line"></i>
               </span>
-
             </div>
 
             <strong>
-              {{ tenant.netAccountPosition | currency:'KES':'code':'1.2-2' }}
+              {{ tenant.netAccountPosition | currency:'KES ':'symbol':'1.2-2' }}
             </strong>
 
             <small>Consolidated account position</small>
@@ -2290,7 +2611,9 @@
 
       </section>
 
-      <!-- ACCOUNT INSIGHT -->
+      <!-- ===================================================
+           7. ACCOUNT INSIGHT
+      ==================================================== -->
       <section class="tenant-account-insight">
 
         <div class="tenant-insight-icon">
@@ -2299,7 +2622,7 @@
 
         <div>
 
-          <strong>Account overview</strong>
+          <strong>Account Overview</strong>
 
           <p *ngIf="getTenantAccountStatus(tenant) === 'OVERDUE'">
             This tenant has overdue rent arrears. Review the payment
@@ -2312,7 +2635,7 @@
           </p>
 
           <p *ngIf="getTenantAccountStatus(tenant) === 'IN CREDIT'">
-            This tenant has an available rent credit that can be
+            This tenant has available rent credit that can be
             applied against eligible future charges.
           </p>
 
@@ -2327,15 +2650,14 @@
 
     </div>
 
-    <!-- MODAL FOOTER -->
+    <!-- =====================================================
+         MODAL FOOTER
+    ====================================================== -->
     <footer class="tenant-details-footer">
 
       <div class="tenant-details-footer-note">
-
         <i class="fa-solid fa-shield-halved"></i>
-
         Tenant account information is protected.
-
       </div>
 
       <div class="tenant-details-footer-actions">
@@ -2346,7 +2668,6 @@
           (click)="openTenantStatement(tenant); closeTenantDetails()">
 
           <i class="fa-solid fa-receipt"></i>
-
           View Payment History
 
         </button>
@@ -2367,5 +2688,6 @@
   </section>
 
 </div>
+
 
 </div>

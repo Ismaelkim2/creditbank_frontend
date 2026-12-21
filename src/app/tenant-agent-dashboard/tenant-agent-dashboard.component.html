@@ -1230,6 +1230,7 @@
         <tr>
           <th>Tenant</th>
           <th>Moved in</th>
+          <th class="text-center">Unit Account Status</th>
           <th class="text-center">Next Rent Due</th>
           <th class="text-end">Rent Charged</th>
           <th class="text-end">Payments</th>
@@ -1309,6 +1310,37 @@
   </div>
 </td>
 
+<!-- UNIT ACCOUNT STATUS -->
+<td class="text-center">
+  <span
+    class="unit-account-status"
+    [ngClass]="{
+      'status-awaiting': account.leaseStatus === 'DRAFT',
+      'status-activated': account.leaseStatus === 'ACTIVE',
+      'status-terminated': account.leaseStatus === 'TERMINATED',
+      'status-expired': account.leaseStatus === 'EXPIRED'
+    }">
+
+    <i
+      class="fa-solid"
+      [ngClass]="{
+        'fa-clock': account.leaseStatus === 'DRAFT',
+        'fa-circle-check': account.leaseStatus === 'ACTIVE',
+        'fa-circle-xmark': account.leaseStatus === 'TERMINATED',
+        'fa-calendar-xmark': account.leaseStatus === 'EXPIRED'
+      }">
+    </i>
+
+    <ng-container [ngSwitch]="account.leaseStatus">
+      <span *ngSwitchCase="'DRAFT'">Awaiting Activation</span>
+      <span *ngSwitchCase="'ACTIVE'">Activated</span>
+      <span *ngSwitchCase="'TERMINATED'">Terminated</span>
+      <span *ngSwitchCase="'EXPIRED'">Expired</span>
+      <span *ngSwitchDefault>Unknown Status</span>
+    </ng-container>
+
+  </span>
+</td>
 
   <!-- NEXT RENT DUE -->
 <!-- NEXT RENT DUE -->
@@ -1429,7 +1461,7 @@
             *ngIf="isStatementOpen(account)"
             class="tenant-statement-row">
 
-            <td colspan="9">
+            <td colspan="10">
 
               <div class="tenant-inline-statement">
 
@@ -1789,7 +1821,7 @@
 
         <!-- NO ACCOUNTS -->
         <tr *ngIf="!accountLoading && !filteredAccounts.length">
-          <td colspan="9" class="text-center py-5 text-muted">
+          <td colspan="10" class="text-center py-5 text-muted">
             <i class="fa-solid fa-folder-open fa-2x mb-2"></i>
             <div>No tenant accounts found.</div>
           </td>
@@ -1797,7 +1829,7 @@
 
         <!-- LOADING ACCOUNTS -->
         <tr *ngIf="accountLoading">
-          <td colspan="9" class="text-center py-4">
+          <td colspan="10" class="text-center py-4">
             <div class="spinner-border spinner-border-sm text-primary me-2"></div>
             Loading tenant accounts...
           </td>

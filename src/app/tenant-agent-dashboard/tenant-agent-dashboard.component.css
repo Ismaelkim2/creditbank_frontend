@@ -7009,164 +7009,195 @@
   }
 }
 
-/* =========================================================
-   CREDICORE — TENANT DETAILS MODAL
-========================================================= */
 
-body.tenant-details-modal-open {
-  overflow: hidden;
-}
+/* =========================================================
+   CREDICORE PROPERTYHUB
+   PREMIUM TENANT ACCOUNT DETAILS MODAL
+========================================================= */
 
 .tenant-details-backdrop {
   position: fixed;
   inset: 0;
-  z-index: 11000;
+  z-index: 1200;
   display: flex;
   align-items: center;
   justify-content: center;
-  padding: 24px;
-  background: rgba(12, 31, 59, 0.66);
-  animation: tenantModalFadeIn 0.2s ease-out;
+  padding: 22px;
+  background: rgba(8, 24, 48, 0.66);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
+  overflow-y: auto;
+  animation: tenantBackdropIn 0.2s ease;
 }
 
 .tenant-details-modal {
-  width: min(100%, 940px);
-  max-height: calc(100vh - 48px);
   display: flex;
   flex-direction: column;
+  width: min(1120px, 100%);
+  max-height: min(94vh, 960px);
+  background: #f6f8fc;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  border-radius: 19px;
+  box-shadow: 0 28px 90px rgba(0, 20, 55, 0.3);
   overflow: hidden;
-  background: #ffffff;
-  border: 1px solid #dce6f2;
-  border-radius: 20px;
-  box-shadow: 0 24px 80px rgba(0, 22, 55, 0.28);
-  animation: tenantModalSlideIn 0.25s ease-out;
+  animation: tenantModalIn 0.25s ease;
 }
 
-/* HEADER */
+/* =========================================================
+   HEADER
+========================================================= */
 
 .tenant-details-header {
+  position: relative;
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
   gap: 20px;
-  padding: 25px 30px;
+  padding: 23px 28px;
+  color: #ffffff;
   background:
-    radial-gradient(circle at 90% 0%, rgba(96, 165, 250, 0.18), transparent 34%),
-    linear-gradient(115deg, #ffffff 0%, #f3f8ff 100%);
-  border-bottom: 1px solid #e4edf7;
+    radial-gradient(
+      circle at 90% 0%,
+      rgba(76, 148, 255, 0.3),
+      transparent 35%
+    ),
+    linear-gradient(115deg, #08264d 0%, #103f78 58%, #1557a0 100%);
+  flex-shrink: 0;
+}
+
+.tenant-details-header-copy {
+  min-width: 0;
 }
 
 .tenant-details-eyebrow {
   display: flex;
   align-items: center;
-  gap: 8px;
-  color: #2463ad;
-  font-size: 11px;
+  flex-wrap: wrap;
+  gap: 9px;
+  margin-bottom: 9px;
+  color: #c7dcf7;
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 1.05px;
+  letter-spacing: 1.25px;
 }
 
 .tenant-details-eyebrow-dot {
-  width: 8px;
-  height: 8px;
-  flex: 0 0 8px;
+  width: 7px;
+  height: 7px;
   border-radius: 50%;
-  background: #16a6a0;
-  box-shadow: 0 0 0 4px #dff7f3;
+  background: #58d6a1;
+  box-shadow: 0 0 0 4px rgba(88, 214, 161, 0.13);
 }
 
 .tenant-details-eyebrow-divider {
-  width: 20px;
-  height: 1px;
-  background: #a9bfd8;
-  margin: 0 3px;
+  width: 1px;
+  height: 12px;
+  background: rgba(255, 255, 255, 0.35);
 }
 
 .tenant-details-header h2 {
-  margin: 11px 0 5px;
-  color: #102e56;
-  font-size: 25px;
+  margin: 0;
+  color: #ffffff;
+  font-size: clamp(20px, 2vw, 25px);
+  line-height: 1.25;
   font-weight: 800;
-  letter-spacing: -0.6px;
+  letter-spacing: -0.5px;
 }
 
 .tenant-details-header p {
-  margin: 0;
-  color: #64748b;
-  font-size: 13px;
-  line-height: 1.6;
+  margin: 6px 0 0;
+  color: #d3e2f5;
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .tenant-details-close {
-  width: 39px;
-  height: 39px;
-  flex: 0 0 39px;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  color: #52657d;
-  background: #ffffff;
-  border: 1px solid #dce5f0;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
+  border: 1px solid rgba(255, 255, 255, 0.25);
   border-radius: 11px;
-  font-size: 17px;
+  color: #ffffff;
+  background: rgba(255, 255, 255, 0.1);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: 0.2s ease;
 }
 
 .tenant-details-close:hover {
-  color: #dc2626;
-  background: #fff1f2;
-  border-color: #fecdd3;
-  transform: rotate(4deg);
+  color: #123e70;
+  background: #ffffff;
+  transform: rotate(90deg);
 }
 
-.tenant-details-close:focus-visible,
-.tenant-details-footer button:focus-visible {
-  outline: 3px solid rgba(37, 99, 235, 0.25);
-  outline-offset: 3px;
-}
-
-/* BODY */
+/* =========================================================
+   MODAL BODY
+========================================================= */
 
 .tenant-details-body {
-  padding: 25px 30px;
+  min-height: 0;
+  padding: 22px 25px 25px;
   overflow-y: auto;
   overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: #c2d0e1 transparent;
 }
 
-/* PROFILE BANNER */
+.tenant-details-body::-webkit-scrollbar {
+  width: 7px;
+}
+
+.tenant-details-body::-webkit-scrollbar-thumb {
+  border-radius: 10px;
+  background: #c2d0e1;
+}
+
+.tenant-details-body::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+/* =========================================================
+   PROFILE BANNER
+========================================================= */
 
 .tenant-profile-banner {
   display: flex;
   align-items: center;
-  gap: 18px;
-  padding: 20px;
-  margin-bottom: 27px;
-  background: linear-gradient(110deg, #f2f7ff, #f8fbff);
-  border: 1px solid #dce9f8;
+  gap: 17px;
+  min-width: 0;
+  margin-bottom: 19px;
+  padding: 18px 20px;
+  border: 1px solid #dfe8f4;
   border-radius: 15px;
+  background: linear-gradient(120deg, #ffffff, #f5f9ff);
+  box-shadow: 0 3px 12px rgba(23, 55, 95, 0.035);
 }
 
 .tenant-profile-avatar {
-  width: 76px;
-  height: 76px;
-  flex: 0 0 76px;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 70px;
+  height: 70px;
+  flex: 0 0 70px;
   overflow: hidden;
-  color: #2866b1;
-  background: #dceaff;
   border: 3px solid #ffffff;
-  border-radius: 18px;
-  box-shadow: 0 3px 12px rgba(37, 99, 235, 0.12);
-  font-size: 29px;
+  border-radius: 17px;
+  color: #2563a6;
+  background: #e7f0fc;
+  box-shadow: 0 0 0 1px #d8e5f4, 0 4px 12px rgba(20, 60, 110, 0.1);
 }
 
 .tenant-profile-avatar img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.tenant-profile-avatar > i {
+  font-size: 25px;
 }
 
 .tenant-profile-information {
@@ -7176,53 +7207,64 @@ body.tenant-details-modal-open {
 
 .tenant-profile-label {
   display: block;
-  margin-bottom: 5px;
-  color: #5680b4;
-  font-size: 10px;
+  margin-bottom: 4px;
+  color: #6481a3;
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 1px;
+  letter-spacing: 1.1px;
 }
 
 .tenant-profile-information h3 {
-  margin: 0 0 9px;
-  color: #15345c;
+  margin: 0;
+  color: #15385f;
   font-size: 20px;
+  line-height: 1.3;
   font-weight: 800;
   overflow-wrap: anywhere;
 }
 
-.tenant-profile-reference {
+.tenant-profile-reference,
+.tenant-profile-contact-preview {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 9px;
-  color: #60758e;
-  font-size: 12px;
-  font-weight: 600;
+  gap: 8px 14px;
+  margin-top: 8px;
+  color: #667991;
+  font-size: 11px;
 }
 
-.tenant-profile-reference i {
-  margin-right: 4px;
-  color: #3576c1;
+.tenant-profile-reference span,
+.tenant-profile-contact-preview span {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tenant-profile-reference i,
+.tenant-profile-contact-preview i {
+  color: #3978ba;
 }
 
 .tenant-profile-separator {
-  width: 4px;
-  height: 4px;
-  border-radius: 50%;
-  background: #a7b7c9;
+  width: 1px;
+  height: 12px;
+  background: #d7e1ee;
 }
 
 .tenant-account-status {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  flex: 0 0 auto;
-  padding: 8px 11px;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 1px solid transparent;
   border-radius: 30px;
-  font-size: 10px;
+  font-size: 9px;
   font-weight: 800;
   letter-spacing: 0.45px;
+  white-space: nowrap;
 }
 
 .tenant-status-indicator {
@@ -7234,139 +7276,367 @@ body.tenant-details-modal-open {
 
 .status-overdue {
   color: #b42318;
-  background: #feeceb;
+  border-color: #f5c9c5;
+  background: #fff0ef;
 }
 
 .status-balance {
-  color: #a15c00;
-  background: #fff5df;
+  color: #a35b00;
+  border-color: #f4d7a8;
+  background: #fff8e9;
 }
 
 .status-credit {
-  color: #087b57;
-  background: #e4f8ef;
+  color: #087c55;
+  border-color: #b8e8d4;
+  background: #eafaf3;
 }
 
 .status-settled {
-  color: #2459a6;
-  background: #eaf2ff;
+  color: #245e9e;
+  border-color: #c9ddf4;
+  background: #edf5ff;
 }
 
-/* SECTION HEADINGS */
+/* =========================================================
+   INFORMATION WORKSPACE
+   CONTACT LEFT / REGISTRATION RIGHT
+========================================================= */
 
-.tenant-details-section {
-  margin-top: 25px;
+.tenant-information-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0;
+  margin-bottom: 18px;
+  border: 1px solid #e0e8f2;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(23, 55, 95, 0.025);
+  overflow: hidden;
 }
+
+.tenant-information-column {
+  min-width: 0;
+  padding: 19px 21px;
+}
+
+.contact-column {
+  border-right: 1px solid #e3eaf3;
+}
+
+.registration-column {
+  background: #fcfdff;
+}
+
+/* =========================================================
+   SECTION HEADINGS
+========================================================= */
 
 .tenant-details-section-heading {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 11px;
+  min-width: 0;
   margin-bottom: 16px;
 }
 
 .tenant-details-section-icon {
-  width: 39px;
-  height: 39px;
-  flex: 0 0 39px;
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 39px;
+  height: 39px;
+  flex: 0 0 39px;
   border-radius: 11px;
-  font-size: 16px;
+  font-size: 15px;
+}
+
+.contact-icon {
+  color: #2168b4;
+  background: #eaf3ff;
+}
+
+.registration-icon {
+  color: #7250b5;
+  background: #f1edff;
 }
 
 .property-icon {
-  color: #2563eb;
-  background: #eaf2ff;
+  color: #13846f;
+  background: #e7f7f2;
+}
+
+.lease-icon {
+  color: #bd7824;
+  background: #fff5e7;
 }
 
 .finance-icon {
-  color: #087e70;
-  background: #e4f8f4;
+  color: #2365ad;
+  background: #eaf3ff;
 }
 
 .tenant-details-section-heading h4 {
-  margin: 0 0 3px;
-  color: #193858;
-  font-size: 15px;
+  margin: 0;
+  color: #193b63;
+  font-size: 14px;
   font-weight: 800;
+  line-height: 1.35;
 }
 
 .tenant-details-section-heading p {
-  margin: 0;
-  color: #8190a3;
+  margin: 4px 0 0;
+  color: #8291a5;
+  font-size: 10px;
+  line-height: 1.4;
+}
+
+/* =========================================================
+   INFORMATION ROWS
+========================================================= */
+
+.tenant-information-list {
+  display: flex;
+  flex-direction: column;
+}
+
+.tenant-information-row {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+  padding: 11px 0;
+  border-bottom: 1px solid #edf1f6;
+}
+
+.tenant-information-row:last-child {
+  border-bottom: 0;
+}
+
+.tenant-information-row-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 31px;
+  height: 31px;
+  flex: 0 0 31px;
+  border-radius: 9px;
+  color: #6d86a3;
+  background: #f1f5fa;
   font-size: 12px;
 }
 
-/* PROPERTY INFORMATION */
-
-.tenant-details-information-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.tenant-information-card {
+.tenant-information-content {
+  flex: 1;
   min-width: 0;
-  padding: 15px 16px;
-  background: #ffffff;
-  border: 1px solid #e2eaf3;
-  border-radius: 12px;
-  transition: border-color 0.2s ease, box-shadow 0.2s ease;
-}
-
-.tenant-information-card:hover {
-  border-color: #b9d3f4;
-  box-shadow: 0 4px 14px rgba(32, 76, 125, 0.06);
 }
 
 .tenant-information-label {
   display: block;
-  margin-bottom: 8px;
-  color: #8493a5;
-  font-size: 10px;
+  margin-bottom: 4px;
+  color: #8492a5;
+  font-size: 9px;
   font-weight: 800;
-  letter-spacing: 0.7px;
+  letter-spacing: 0.65px;
+  line-height: 1.3;
 }
 
 .tenant-information-value {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  color: #29425e;
-  font-size: 13px;
+  display: block;
+  color: #29435f;
+  font-size: 12px;
   font-weight: 700;
+  line-height: 1.5;
   overflow-wrap: anywhere;
 }
 
-.tenant-information-value i {
-  flex: 0 0 16px;
-  color: #3978bd;
-  font-size: 14px;
+.tenant-value-link {
+  color: #2368ad;
+  text-decoration: none;
 }
 
-/* FINANCIAL CARDS */
+.tenant-value-link:hover {
+  color: #104a86;
+  text-decoration: underline;
+}
+
+.tenant-information-missing {
+  display: inline-block;
+  color: #a0aaba;
+  font-size: 11px;
+  font-style: italic;
+  font-weight: 500;
+}
+
+/* =========================================================
+   MISSING FIELD EDIT BUTTON
+========================================================= */
+
+.tenant-field-edit {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  flex: 0 0 28px;
+  border: 1px solid #d9e6f5;
+  border-radius: 8px;
+  color: #3277bc;
+  background: #f0f6ff;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.tenant-field-edit i {
+  font-size: 10px;
+}
+
+.tenant-field-edit:hover {
+  color: #ffffff;
+  border-color: #2368ad;
+  background: #2368ad;
+  box-shadow: 0 3px 9px rgba(35, 104, 173, 0.2);
+  transform: translateY(-1px);
+}
+
+/* =========================================================
+   REGISTRATION NOTE
+========================================================= */
+
+.tenant-registration-note {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  margin-top: 15px;
+  padding: 11px 12px;
+  border: 1px solid #e9e4fb;
+  border-radius: 10px;
+  color: #74659a;
+  background: #f8f6ff;
+  font-size: 10px;
+  line-height: 1.55;
+}
+
+.tenant-registration-note i {
+  margin-top: 2px;
+  color: #8065bd;
+}
+
+/* =========================================================
+   PROPERTY AND LEASE SECTION
+========================================================= */
+
+.tenant-details-section {
+  margin-bottom: 18px;
+  padding: 19px 21px;
+  border: 1px solid #e0e8f2;
+  border-radius: 15px;
+  background: #ffffff;
+  box-shadow: 0 3px 12px rgba(23, 55, 95, 0.025);
+}
+
+.tenant-property-lease-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 11px;
+}
+
+.tenant-lease-item {
+  min-width: 0;
+  min-height: 68px;
+  padding: 12px;
+  border: 1px solid #edf1f6;
+  border-radius: 10px;
+  background: #f9fbfe;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.tenant-lease-item:hover {
+  border-color: #d6e5f6;
+  background: #f3f8ff;
+}
+
+.tenant-lease-item strong {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  color: #29435f;
+  font-size: 11px;
+  font-weight: 750;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+
+.tenant-lease-item strong i {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #4a7fb5;
+  font-size: 11px;
+}
+
+.next-due-item {
+  border-color: #d8e8fa;
+  background: #f1f7ff;
+}
+
+.next-due-item strong {
+  color: #1d5f9e;
+}
+
+/* =========================================================
+   FINANCIAL OVERVIEW
+========================================================= */
+
+.tenant-financial-section {
+  padding-bottom: 21px;
+}
+
+.tenant-financial-section .tenant-details-section-heading {
+  margin-bottom: 18px;
+}
+
+.tenant-financial-currency {
+  margin-left: auto;
+  padding: 6px 9px;
+  border: 1px solid #dce8f6;
+  border-radius: 20px;
+  color: #52769e;
+  background: #f4f8fd;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  white-space: nowrap;
+}
 
 .tenant-financial-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 13px;
+  gap: 12px;
 }
 
 .tenant-financial-card {
   position: relative;
   min-width: 0;
-  padding: 16px;
+  min-height: 111px;
+  padding: 14px 15px;
+  border: 1px solid #e7edf5;
+  border-radius: 12px;
+  background: #ffffff;
   overflow: hidden;
-  border: 1px solid;
-  border-radius: 13px;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
 }
 
 .tenant-financial-card:hover {
   transform: translateY(-2px);
-  box-shadow: 0 7px 20px rgba(30, 64, 110, 0.09);
+  box-shadow: 0 7px 17px rgba(24, 55, 90, 0.07);
+}
+
+.tenant-financial-card::before {
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 3px;
+  content: "";
+  background: var(--financial-accent, #3478bd);
 }
 
 .tenant-financial-card-top {
@@ -7374,222 +7644,204 @@ body.tenant-details-modal-open {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  margin-bottom: 13px;
-}
-
-.tenant-financial-card-top > span:first-child {
-  color: #53677e;
-  font-size: 11px;
-  font-weight: 700;
+  margin-bottom: 12px;
+  color: #72839a;
+  font-size: 10px;
+  font-weight: 750;
 }
 
 .tenant-financial-icon {
-  width: 31px;
-  height: 31px;
-  flex: 0 0 31px;
-  display: flex;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 29px;
+  height: 29px;
+  flex: 0 0 29px;
   border-radius: 9px;
-  font-size: 13px;
+  color: var(--financial-accent, #3478bd);
+  background: var(--financial-soft, #edf5ff);
+  font-size: 12px;
 }
 
 .tenant-financial-card strong {
   display: block;
-  color: #173451;
+  color: #193b63;
   font-size: clamp(15px, 1.5vw, 19px);
-  font-weight: 800;
-  letter-spacing: -0.4px;
+  font-weight: 850;
+  line-height: 1.35;
+  letter-spacing: -0.45px;
   overflow-wrap: anywhere;
-  line-height: 1.3;
 }
 
 .tenant-financial-card small {
   display: block;
-  margin-top: 6px;
-  color: #8090a2;
-  font-size: 11px;
-  line-height: 1.5;
+  margin-top: 5px;
+  color: #9aa6b5;
+  font-size: 9px;
+  line-height: 1.4;
 }
-
-/* FINANCIAL COLOURS */
 
 .charged-card {
-  background: #f0f6ff;
-  border-color: #d5e5ff;
-}
-
-.charged-card .tenant-financial-icon {
-  color: #2563eb;
-  background: #dceaff;
+  --financial-accent: #3679bf;
+  --financial-soft: #edf5ff;
 }
 
 .payments-card {
-  background: #effbf5;
-  border-color: #d0f0dd;
-}
-
-.payments-card .tenant-financial-icon {
-  color: #07865b;
-  background: #d7f5e5;
+  --financial-accent: #15956c;
+  --financial-soft: #e9f8f1;
 }
 
 .outstanding-card {
-  background: #fff9eb;
-  border-color: #f7e6bd;
-}
-
-.outstanding-card .tenant-financial-icon {
-  color: #b77908;
-  background: #ffefc9;
+  --financial-accent: #d18a28;
+  --financial-soft: #fff5e7;
 }
 
 .overdue-card {
-  background: #fff2f1;
-  border-color: #f8d8d5;
-}
-
-.overdue-card .tenant-financial-icon {
-  color: #cf3931;
-  background: #ffe0dd;
+  --financial-accent: #d34c4c;
+  --financial-soft: #fff0ef;
 }
 
 .credit-card {
-  background: #f2f0ff;
-  border-color: #e1dcff;
-}
-
-.credit-card .tenant-financial-icon {
-  color: #7652ca;
-  background: #e5dfff;
+  --financial-accent: #168d8b;
+  --financial-soft: #e9f8f7;
 }
 
 .net-position-card {
-  background: #edf8fc;
-  border-color: #d4edf6;
+  --financial-accent: #7359b5;
+  --financial-soft: #f1edfb;
 }
 
-.net-position-card .tenant-financial-icon {
-  color: #087d9b;
-  background: #d9f1f8;
-}
-
-/* ACCOUNT INSIGHT */
+/* =========================================================
+   ACCOUNT INSIGHT
+========================================================= */
 
 .tenant-account-insight {
   display: flex;
   align-items: flex-start;
-  gap: 12px;
-  margin-top: 23px;
+  gap: 13px;
   padding: 15px 17px;
-  background: #f5f8fc;
-  border: 1px solid #e1eaf4;
-  border-left: 4px solid #3b82c4;
-  border-radius: 10px;
+  border: 1px solid #dce8f5;
+  border-radius: 13px;
+  background: linear-gradient(110deg, #f0f6ff, #f9fbff);
 }
 
 .tenant-insight-icon {
-  color: #3476b8;
-  font-size: 17px;
-  padding-top: 2px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 35px;
+  height: 35px;
+  flex: 0 0 35px;
+  border-radius: 10px;
+  color: #276eb5;
+  background: #e0edfc;
 }
 
-.tenant-account-insight strong {
+.tenant-insight-content {
+  min-width: 0;
+}
+
+.tenant-insight-content strong {
   display: block;
   margin-bottom: 4px;
-  color: #294763;
+  color: #234c78;
   font-size: 12px;
   font-weight: 800;
 }
 
-.tenant-account-insight p {
+.tenant-insight-content p {
   margin: 0;
-  color: #66798e;
-  font-size: 12px;
+  color: #657c96;
+  font-size: 11px;
   line-height: 1.6;
 }
 
-/* FOOTER */
+/* =========================================================
+   FOOTER
+========================================================= */
 
 .tenant-details-footer {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 15px;
-  padding: 17px 30px;
-  background: #fbfcfe;
-  border-top: 1px solid #e7edf4;
+  padding: 15px 25px;
+  border-top: 1px solid #e5ebf3;
+  background: #ffffff;
+  flex-shrink: 0;
 }
 
 .tenant-details-footer-note {
   display: flex;
   align-items: center;
   gap: 8px;
-  color: #8190a2;
-  font-size: 11px;
+  color: #8291a4;
+  font-size: 10px;
 }
 
 .tenant-details-footer-note i {
-  color: #25866c;
-  font-size: 14px;
+  color: #2b8b70;
 }
 
 .tenant-details-footer-actions {
   display: flex;
   align-items: center;
   justify-content: flex-end;
+  flex-wrap: wrap;
   gap: 9px;
 }
 
-.tenant-details-footer-actions button {
-  min-height: 39px;
+.tenant-details-statement-btn,
+.tenant-details-done-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 8px;
+  min-height: 37px;
   padding: 0 15px;
   border-radius: 9px;
-  font-size: 12px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 750;
   cursor: pointer;
   transition: all 0.2s ease;
 }
 
 .tenant-details-statement-btn {
-  color: #ffffff;
-  background: #155fba;
-  border: 1px solid #155fba;
+  border: 1px solid #c9dff7;
+  color: #2368ad;
+  background: #f0f6ff;
 }
 
 .tenant-details-statement-btn:hover {
-  background: #104d98;
-  border-color: #104d98;
-  box-shadow: 0 4px 12px rgba(21, 95, 186, 0.2);
+  color: #ffffff;
+  border-color: #2368ad;
+  background: #2368ad;
 }
 
 .tenant-details-done-btn {
-  color: #52677e;
-  background: #ffffff;
-  border: 1px solid #dce5ef;
+  border: 1px solid #123e70;
+  color: #ffffff;
+  background: #123e70;
 }
 
 .tenant-details-done-btn:hover {
-  color: #173e68;
-  background: #f1f6fc;
-  border-color: #b9cce1;
+  border-color: #0b2d55;
+  background: #0b2d55;
 }
 
-/* ANIMATIONS */
+/* =========================================================
+   ANIMATIONS
+========================================================= */
 
-@keyframes tenantModalFadeIn {
+@keyframes tenantBackdropIn {
   from { opacity: 0; }
   to { opacity: 1; }
 }
 
-@keyframes tenantModalSlideIn {
+@keyframes tenantModalIn {
   from {
     opacity: 0;
-    transform: translateY(12px) scale(0.985);
+    transform: translateY(12px) scale(0.99);
   }
   to {
     opacity: 1;
@@ -7597,113 +7849,212 @@ body.tenant-details-modal-open {
   }
 }
 
-/* RESPONSIVE */
+/* =========================================================
+   RESPONSIVE — TABLETS
+========================================================= */
 
-@media (max-width: 760px) {
-  .tenant-details-backdrop {
-    padding: 12px;
-  }
+@media (max-width: 900px) {
 
   .tenant-details-modal {
-    max-height: calc(100vh - 24px);
-    border-radius: 15px;
+    width: min(100%, 820px);
   }
 
-  .tenant-details-header {
-    padding: 20px;
+  .tenant-information-column {
+    padding: 16px;
   }
 
-  .tenant-details-body {
-    padding: 19px 20px;
+  .tenant-property-lease-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .tenant-financial-grid {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .tenant-profile-banner {
-    flex-wrap: wrap;
-  }
-
-  .tenant-account-status {
-    margin-left: 94px;
-  }
-
-  .tenant-details-footer {
-    padding: 15px 20px;
-  }
 }
 
-@media (max-width: 480px) {
-  .tenant-details-header {
-    padding: 17px;
+/* =========================================================
+   RESPONSIVE — MOBILE
+========================================================= */
+
+@media (max-width: 640px) {
+
+  .tenant-details-backdrop {
+    align-items: flex-start;
+    padding: 9px;
   }
 
-  .tenant-details-header h2 {
-    font-size: 21px;
+  .tenant-details-modal {
+    width: 100%;
+    max-height: 96vh;
+    border-radius: 14px;
+  }
+
+  .tenant-details-header {
+    padding: 18px 16px;
+    gap: 10px;
   }
 
   .tenant-details-eyebrow {
-    font-size: 9px;
-    letter-spacing: 0.6px;
+    font-size: 8px;
+    letter-spacing: 0.7px;
+    gap: 6px;
+  }
+
+  .tenant-details-header h2 {
+    font-size: 19px;
+  }
+
+  .tenant-details-header p {
+    max-width: 290px;
+    font-size: 10px;
+  }
+
+  .tenant-details-close {
+    width: 34px;
+    height: 34px;
+    flex-basis: 34px;
   }
 
   .tenant-details-body {
-    padding: 16px;
+    padding: 13px;
   }
 
   .tenant-profile-banner {
+    align-items: flex-start;
+    flex-wrap: wrap;
     gap: 12px;
     padding: 14px;
   }
 
   .tenant-profile-avatar {
-    width: 60px;
-    height: 60px;
-    flex-basis: 60px;
-    border-radius: 14px;
+    width: 57px;
+    height: 57px;
+    flex-basis: 57px;
+    border-radius: 13px;
+  }
+
+  .tenant-profile-information {
+    flex: 1 1 calc(100% - 75px);
   }
 
   .tenant-profile-information h3 {
     font-size: 17px;
   }
 
-  .tenant-account-status {
-    margin-left: 72px;
+  .tenant-profile-contact-preview,
+  .tenant-profile-reference {
+    font-size: 10px;
   }
 
-  .tenant-details-information-grid,
+  .tenant-account-status {
+    margin-left: 69px;
+    font-size: 8px;
+  }
+
+  .tenant-information-workspace {
+    grid-template-columns: 1fr;
+  }
+
+  .contact-column {
+    border-right: 0;
+    border-bottom: 1px solid #e3eaf3;
+  }
+
+  .registration-column {
+    background: #ffffff;
+  }
+
+  .tenant-information-column {
+    padding: 15px;
+  }
+
+  .tenant-details-section {
+    padding: 15px;
+  }
+
+  .tenant-details-section-heading h4 {
+    font-size: 13px;
+  }
+
+  .tenant-property-lease-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .tenant-lease-item {
+    min-height: 66px;
+    padding: 10px;
+  }
+
+  .tenant-financial-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 9px;
+  }
+
+  .tenant-financial-card {
+    min-height: 105px;
+    padding: 12px;
+  }
+
+  .tenant-financial-card strong {
+    font-size: 15px;
+  }
+
+  .tenant-details-footer {
+    align-items: flex-start;
+    flex-direction: column;
+    padding: 13px 15px;
+  }
+
+  .tenant-details-footer-actions {
+    width: 100%;
+  }
+
+  .tenant-details-footer-actions button {
+    flex: 1;
+  }
+
+}
+
+/* =========================================================
+   RESPONSIVE — SMALL PHONES
+========================================================= */
+
+@media (max-width: 380px) {
+
+  .tenant-details-eyebrow {
+    max-width: 240px;
+    line-height: 1.5;
+  }
+
+  .tenant-profile-reference {
+    gap: 6px;
+  }
+
+  .tenant-property-lease-grid {
+    grid-template-columns: 1fr;
+  }
+
   .tenant-financial-grid {
     grid-template-columns: 1fr;
   }
 
   .tenant-financial-card {
-    padding: 14px;
+    min-height: 96px;
   }
 
-  .tenant-details-footer {
-    align-items: stretch;
-    flex-direction: column;
-    padding: 14px 16px;
+  .tenant-financial-currency {
+    font-size: 8px;
+    padding: 5px 7px;
   }
 
   .tenant-details-footer-actions {
-    display: grid;
-    grid-template-columns: 1fr 90px;
+    flex-direction: column;
   }
 
   .tenant-details-footer-actions button {
-    padding: 0 9px;
-    font-size: 11px;
+    width: 100%;
   }
-}
 
-@media (prefers-reduced-motion: reduce) {
-  .tenant-details-backdrop,
-  .tenant-details-modal,
-  .tenant-financial-card,
-  .tenant-information-card {
-    animation: none;
-    transition: none;
-  }
 }

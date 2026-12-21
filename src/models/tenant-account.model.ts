@@ -1,8 +1,15 @@
+
+// =========================================================
+// TENANT ACCOUNT SUMMARY
+// =========================================================
+
 export interface TenantAccountSummary {
+  // Lease and tenant identification
   leaseId: number;
   leaseReference: string;
   tenantName: string;
 
+  // Financial account summary
   totalRentCharged: number;
   totalValidPayments: number;
   totalOutstanding: number;
@@ -11,22 +18,35 @@ export interface TenantAccountSummary {
   netAccountPosition: number;
   nextRentDueDate: string | null;
 
+  // Property and accommodation
   propertyName: string;
   unitName: string;
   tenantImageUrl?: string | null;
 
-  // Contact information
+  // =======================================================
+  // CONTACT INFORMATION
+  // =======================================================
+
   tenantPhoneNumber?: string | null;
   tenantEmail?: string | null;
-
-  // Registration information
-  tenantIdentificationNumber?: string | null;
   tenantAddress?: string | null;
+
+  // =======================================================
+  // TENANT REGISTRATION INFORMATION
+  // =======================================================
+
+  tenantIdentificationType?: string | null;
+  tenantIdentificationNumber?: string | null;
   tenantOccupation?: string | null;
+
+  // Emergency contact
   tenantEmergencyContactName?: string | null;
   tenantEmergencyContactPhone?: string | null;
 
-  // Lease information
+  // =======================================================
+  // LEASE INFORMATION
+  // =======================================================
+
   leaseStartDate?: string | null;
   leaseEndDate?: string | null;
   monthlyRent?: number | null;
@@ -34,6 +54,10 @@ export interface TenantAccountSummary {
   rentDueDay?: number | null;
   leaseStatus?: string | null;
 }
+
+// =========================================================
+// TENANT RENT STATEMENT TRANSACTION
+// =========================================================
 
 export interface TenantRentStatementTransaction {
   date: string;
@@ -45,16 +69,23 @@ export interface TenantRentStatementTransaction {
   runningBalance: number;
 }
 
+// =========================================================
+// TENANT RENT STATEMENT
+// =========================================================
+
 export interface TenantRentStatement {
   leaseId: number;
   leaseReference: string;
   tenantName: string;
+
   from: string;
   to: string;
+
   openingBalance: number;
   totalCharges: number;
   totalPayments: number;
   totalReversals: number;
   closingBalance: number;
+
   transactions: TenantRentStatementTransaction[];
 }

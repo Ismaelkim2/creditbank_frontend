@@ -8,7 +8,13 @@ import {
 
 import { HttpErrorResponse } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { Subject, finalize, takeUntil, Subscription } from 'rxjs';
+
+import {
+  Subject,
+  finalize,
+  takeUntil,
+  Subscription
+} from 'rxjs';
 
 import {
   TenantDashboardService,
@@ -18,11 +24,20 @@ import {
 import { TenantAccountService } from '../services/tenant-account.service';
 
 import {
+  TenantReminder,
+  TenantRemindersService
+} from '../services/tenant-reminders.service';
+
+import {
   TenantAccountSummary,
   TenantRentStatement
 } from '../../models/tenant-account.model';
+
 import { environment } from '../../environments/environment';
-import { TenantReminder, TenantRemindersService } from '../services/tenant-reminders.service';
+
+// =========================================================
+// INTERFACES AND TYPES
+// =========================================================
 
 interface DashboardCalendarDay {
   date: Date;
@@ -58,6 +73,20 @@ interface TenantAccountTotals {
   credit: number;
 }
 
+type TenantEditableField =
+  | 'tenantPhoneNumber'
+  | 'tenantEmail'
+  | 'tenantAddress'
+  | 'tenantEmergencyContactName'
+  | 'tenantEmergencyContactPhone'
+  | 'tenantIdentificationNumber'
+  | 'tenantIdentificationType'
+  | 'tenantOccupation';
+
+// =========================================================
+// COMPONENT
+// =========================================================
+
 @Component({
   selector: 'app-tenant-agent-dashboard',
   templateUrl: './tenant-agent-dashboard.component.html',
@@ -66,33 +95,54 @@ interface TenantAccountTotals {
 export class TenantAgentDashboardComponent
   implements OnInit, OnDestroy {
 
-today = new Date();
-    // =========================================================
-// CUSTOM DASHBOARD CALENDAR
-// =========================================================
+  // =======================================================
+  // GENERAL DASHBOARD STATE
+  // =======================================================
 
-readonly calendarWeekdays = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'];
-
-calendarViewDate = new Date();
-selectedCalendarDate = new Date();
-calendarDays: DashboardCalendarDay[] = [];
+  today = new Date();
 
   dashboard: TenantDashboardResponse | null = null;
 
   loading = false;
   refreshing = false;
   errorMessage = '';
+
   lastUpdated: Date | null = null;
+
   quickActionsExpanded = false;
 
   private readonly destroy$ = new Subject<void>();
 
   stats: DashboardStat[] = [];
 
-  
-  // =========================================================
+  // =======================================================
+  // CUSTOM DASHBOARD CALENDAR
+  // =======================================================
+
+  readonly calendarWeekdays = [
+    'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'
+  ];
+
+  calendarViewDate = new Date();
+  selectedCalendarDate = new Date();
+
+  calendarDays: DashboardCalendarDay[] = [];
+
+  // =======================================================
+  // DASHBOARD DATE FILTER
+  // =======================================================
+
+  dashboardDateFrom = this.getMonthStartDate();
+  dashboardDateTo = this.getTodayDate();
+
+  appliedDashboardDateFrom = this.dashboardDateFrom;
+  appliedDashboardDateTo = this.dashboardDateTo;
+
+  dateRangeError = '';
+
+  // =======================================================
   // TENANT ACCOUNTS
-  // =========================================================
+  // =======================================================
 
   accounts: TenantAccountSummary[] = [];
 
@@ -102,51 +152,53 @@ calendarDays: DashboardCalendarDay[] = [];
 
   tenantAccountImageErrors: Record<number, boolean> = {};
 
-dashboardDateFrom = this.getMonthStartDate();
-dashboardDateTo = this.getTodayDate();
+  // =======================================================
+  // TENANT DETAILS MODAL
+  // =======================================================
 
-todayEvents: TenantReminder[] = [];
+  selectedTenantDetails: TenantAccountSummary | null = null;
 
-todayEventsLoading = false;
-todayEventsError = '';
+  tenantDetailsModalOpen = false;
 
-appliedDashboardDateFrom = this.dashboardDateFrom;
-appliedDashboardDateTo = this.dashboardDateTo;
+  // =======================================================
+  // TENANT STATEMENTS
+  // =======================================================
 
-dateRangeError = '';
+  selectedAccount: TenantAccountSummary | null = null;
 
+  selectedStatement: TenantRentStatement | null = null;
 
-selectedTenantDetails: TenantAccountSummary | null = null;
+  statementLoading = false;
+  statementError = '';
 
-tenantDetailsModalOpen = false; 
-// =========================================================
-// TENANT STATEMENT — INLINE EXPANSION
-// =========================================================
+  expandedStatementLeaseId: number | null = null;
 
-selectedAccount: TenantAccountSummary | null = null;
-selectedStatement: TenantRentStatement | null = null;
+  private statementRequest?: Subscription;
 
-statementLoading = false;
-statementError = '';
+  statementFrom = this.toLocalDateString(
+    new Date(
+      new Date().getFullYear(),
+      new Date().getMonth(),
+      1
+    )
+  );
 
-expandedStatementLeaseId: number | null = null;
+  statementTo = this.toLocalDateString(new Date());
 
-private statementRequest?: Subscription;
+  printingStatement = false;
 
-statementFrom = this.toLocalDateString(
-  new Date(new Date().getFullYear(), new Date().getMonth(), 1)
-);
+  // =======================================================
+  // TODAY'S EVENTS
+  // =======================================================
 
-statementTo = this.toLocalDateString(new Date());
+  todayEvents: TenantReminder[] = [];
 
-printingStatement = false;
+  todayEventsLoading = false;
+  todayEventsError = '';
 
-// Check whether a particular tenant's statement is expanded.
-isStatementOpen(account: TenantAccountSummary): boolean {
-  return Number(this.expandedStatementLeaseId) ===
-         Number(account.leaseId);
-}
-
+  // =======================================================
+  // QUICK ACTIONS
+  // =======================================================
 
   readonly quickActions: TenantQuickAction[] = [
     {
@@ -186,6 +238,10 @@ isStatementOpen(account: TenantAccountSummary): boolean {
     }
   ];
 
+  // =======================================================
+  // CONSTRUCTOR
+  // =======================================================
+
   constructor(
     private readonly dashboardService: TenantDashboardService,
     private readonly accountService: TenantAccountService,
@@ -193,180 +249,205 @@ isStatementOpen(account: TenantAccountSummary): boolean {
     private readonly router: Router
   ) {}
 
-  // =========================================================
+  // =======================================================
   // LIFECYCLE
-  // =========================================================
+  // =======================================================
 
-ngOnInit(): void {
-  this.buildCalendarDays();
-  this.loadDashboard();
-  this.loadTenantAccounts();
-  this.loadTodayEvents();
-}
+  ngOnInit(): void {
+    this.buildCalendarDays();
+    this.loadDashboard();
+    this.loadTenantAccounts();
+    this.loadTodayEvents();
+  }
 
- ngOnDestroy(): void {
-  this.statementRequest?.unsubscribe();
-  this.destroy$.next();
-  this.destroy$.complete();
-  this.closeTenantDetails();
-}
+  ngOnDestroy(): void {
+    this.statementRequest?.unsubscribe();
+
+    this.destroy$.next();
+    this.destroy$.complete();
+
+    this.closeTenantDetails();
+  }
 
   @HostListener('window:afterprint')
   handleAfterPrint(): void {
     this.printingStatement = false;
   }
 
-  // =========================================================
-// CUSTOM CALENDAR BEHAVIOUR
-// =========================================================
+  // =======================================================
+  // CALENDAR BEHAVIOUR
+  // =======================================================
 
-get calendarMonthLabel(): string {
-  return this.calendarViewDate.toLocaleDateString('en-GB', {
-    month: 'long',
-    year: 'numeric'
-  });
-}
+  get calendarMonthLabel(): string {
+    return this.calendarViewDate.toLocaleDateString('en-GB', {
+      month: 'long',
+      year: 'numeric'
+    });
+  }
 
-changeCalendarMonth(offset: number): void {
-  this.calendarViewDate = new Date(
-    this.calendarViewDate.getFullYear(),
-    this.calendarViewDate.getMonth() + offset,
-    1
-  );
-
-  this.buildCalendarDays();
-}
-
-goToCalendarToday(): void {
-  const today = new Date();
-
-  this.selectedCalendarDate = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    today.getDate()
-  );
-
-  this.calendarViewDate = new Date(
-    today.getFullYear(),
-    today.getMonth(),
-    1
-  );
-
-  this.buildCalendarDays();
-}
-
-selectCalendarDate(date: Date): void {
-  this.selectedCalendarDate = new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    date.getDate()
-  );
-
-  // If a date from an adjacent month is selected,
-  // navigate the calendar to that month.
-  this.calendarViewDate = new Date(
-    date.getFullYear(),
-    date.getMonth(),
-    1
-  );
-
-  this.buildCalendarDays();
-}
-
-private buildCalendarDays(): void {
-  const year = this.calendarViewDate.getFullYear();
-  const month = this.calendarViewDate.getMonth();
-
-  const firstOfMonth = new Date(year, month, 1);
-
-  // Convert JavaScript Sunday-first indexing to Monday-first.
-  const mondayBasedOffset = (firstOfMonth.getDay() + 6) % 7;
-
-  const gridStart = new Date(year, month, 1 - mondayBasedOffset);
-  const today = new Date();
-
-  today.setHours(0, 0, 0, 0);
-
-  const selected = new Date(
-    this.selectedCalendarDate.getFullYear(),
-    this.selectedCalendarDate.getMonth(),
-    this.selectedCalendarDate.getDate()
-  );
-
-  this.calendarDays = Array.from({ length: 42 }, (_, index) => {
-    const date = new Date(
-      gridStart.getFullYear(),
-      gridStart.getMonth(),
-      gridStart.getDate() + index
+  changeCalendarMonth(offset: number): void {
+    this.calendarViewDate = new Date(
+      this.calendarViewDate.getFullYear(),
+      this.calendarViewDate.getMonth() + offset,
+      1
     );
 
-    date.setHours(0, 0, 0, 0);
-
-    return {
-      date,
-      dayNumber: date.getDate(),
-      inCurrentMonth: date.getMonth() === month,
-      isToday: date.getTime() === today.getTime(),
-      isSelected: date.getTime() === selected.getTime()
-    };
-  });
-}
-
-trackByCalendarDate(
-  index: number,
-  day: DashboardCalendarDay
-): number {
-  return day.date.getTime();
-}
-
-private getTodayDate(): string {
-  const date = new Date();
-
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    String(date.getDate()).padStart(2, '0')
-  ].join('-');
-}
-
-private getMonthStartDate(): string {
-  const date = new Date();
-
-  return [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, '0'),
-    '01'
-  ].join('-');
-}
-
-applyDashboardDateRange(): void {
-
-  this.dateRangeError = '';
-
-  if (!this.dashboardDateFrom || !this.dashboardDateTo) {
-    this.dateRangeError = 'Please select both start and end dates.';
-    return;
+    this.buildCalendarDays();
   }
 
-  if (this.dashboardDateFrom > this.dashboardDateTo) {
-    this.dateRangeError = 'The start date cannot be after the end date.';
-    return;
+  goToCalendarToday(): void {
+    const today = new Date();
+
+    this.selectedCalendarDate = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      today.getDate()
+    );
+
+    this.calendarViewDate = new Date(
+      today.getFullYear(),
+      today.getMonth(),
+      1
+    );
+
+    this.buildCalendarDays();
   }
 
-  // Prevent selecting a future reporting period.
-  if (this.dashboardDateTo > this.getTodayDate()) {
-    this.dateRangeError = 'The end date cannot be in the future.';
-    return;
+  selectCalendarDate(date: Date): void {
+    this.selectedCalendarDate = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      date.getDate()
+    );
+
+    this.calendarViewDate = new Date(
+      date.getFullYear(),
+      date.getMonth(),
+      1
+    );
+
+    this.buildCalendarDays();
   }
 
-  this.appliedDashboardDateFrom = this.dashboardDateFrom;
-  this.appliedDashboardDateTo = this.dashboardDateTo;
+  private buildCalendarDays(): void {
+    const year = this.calendarViewDate.getFullYear();
+    const month = this.calendarViewDate.getMonth();
 
-  this.loadDashboard();
-}
-  // =========================================================
+    const firstOfMonth = new Date(year, month, 1);
+
+    const mondayBasedOffset =
+      (firstOfMonth.getDay() + 6) % 7;
+
+    const gridStart = new Date(
+      year,
+      month,
+      1 - mondayBasedOffset
+    );
+
+    const today = new Date();
+    today.setHours(0, 0, 0, 0);
+
+    const selected = new Date(
+      this.selectedCalendarDate.getFullYear(),
+      this.selectedCalendarDate.getMonth(),
+      this.selectedCalendarDate.getDate()
+    );
+
+    this.calendarDays = Array.from(
+      { length: 42 },
+      (_, index) => {
+        const date = new Date(
+          gridStart.getFullYear(),
+          gridStart.getMonth(),
+          gridStart.getDate() + index
+        );
+
+        date.setHours(0, 0, 0, 0);
+
+        return {
+          date,
+          dayNumber: date.getDate(),
+          inCurrentMonth: date.getMonth() === month,
+          isToday: date.getTime() === today.getTime(),
+          isSelected: date.getTime() === selected.getTime()
+        };
+      }
+    );
+  }
+
+  trackByCalendarDate(
+    index: number,
+    day: DashboardCalendarDay
+  ): number {
+    return day.date.getTime();
+  }
+
+  // =======================================================
+  // DATE UTILITIES
+  // =======================================================
+
+  private getTodayDate(): string {
+    const date = new Date();
+
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      String(date.getDate()).padStart(2, '0')
+    ].join('-');
+  }
+
+  private getMonthStartDate(): string {
+    const date = new Date();
+
+    return [
+      date.getFullYear(),
+      String(date.getMonth() + 1).padStart(2, '0'),
+      '01'
+    ].join('-');
+  }
+
+  private toLocalDateString(date: Date): string {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+
+    return `${year}-${month}-${day}`;
+  }
+
+  // =======================================================
+  // DASHBOARD DATE RANGE
+  // =======================================================
+
+  applyDashboardDateRange(): void {
+    this.dateRangeError = '';
+
+    if (!this.dashboardDateFrom || !this.dashboardDateTo) {
+      this.dateRangeError =
+        'Please select both start and end dates.';
+      return;
+    }
+
+    if (this.dashboardDateFrom > this.dashboardDateTo) {
+      this.dateRangeError =
+        'The start date cannot be after the end date.';
+      return;
+    }
+
+    if (this.dashboardDateTo > this.getTodayDate()) {
+      this.dateRangeError =
+        'The end date cannot be in the future.';
+      return;
+    }
+
+    this.appliedDashboardDateFrom = this.dashboardDateFrom;
+    this.appliedDashboardDateTo = this.dashboardDateTo;
+
+    this.loadDashboard();
+  }
+
+  // =======================================================
   // DASHBOARD
-  // =========================================================
+  // =======================================================
 
   loadDashboard(isRefresh = false): void {
     if (this.loading) {
@@ -378,9 +459,9 @@ applyDashboardDateRange(): void {
     this.errorMessage = '';
 
     this.dashboardService.getDashboard(
-  this.appliedDashboardDateFrom,
-  this.appliedDashboardDateTo
-)
+      this.appliedDashboardDateFrom,
+      this.appliedDashboardDateTo
+    )
       .pipe(
         takeUntil(this.destroy$),
         finalize(() => {
@@ -392,10 +473,15 @@ applyDashboardDateRange(): void {
         next: (response: TenantDashboardResponse) => {
           this.dashboard = response;
           this.lastUpdated = new Date();
+
           this.buildStats(response);
         },
+
         error: (error: HttpErrorResponse) => {
-          console.error('Tenant dashboard loading failed:', error);
+          console.error(
+            'Tenant dashboard loading failed:',
+            error
+          );
 
           if (error.status === 401) {
             this.errorMessage =
@@ -456,9 +542,9 @@ applyDashboardDateRange(): void {
     ];
   }
 
-  // =========================================================
+  // =======================================================
   // NAVIGATION
-  // =========================================================
+  // =======================================================
 
   openRoute(route: string): void {
     if (!route || !route.startsWith('/app/')) {
@@ -477,30 +563,21 @@ applyDashboardDateRange(): void {
       });
   }
 
-  trackByTitle(
-    index: number,
-    item: DashboardStat
-  ): string {
+  trackByTitle(index: number, item: DashboardStat): string {
     return item.title;
   }
 
-  trackByAction(
-    index: number,
-    action: TenantQuickAction
-  ): string {
+  trackByAction(index: number, action: TenantQuickAction): string {
     return action.title;
   }
 
-  trackByAccount(
-    index: number,
-    account: TenantAccountSummary
-  ): number {
+  trackByAccount(index: number, account: TenantAccountSummary): number {
     return account.leaseId;
   }
 
-  // =========================================================
+  // =======================================================
   // TENANT ACCOUNT SUMMARIES
-  // =========================================================
+  // =======================================================
 
   loadTenantAccounts(): void {
     if (this.accountLoading) {
@@ -521,6 +598,7 @@ applyDashboardDateRange(): void {
         next: (accounts: TenantAccountSummary[] | null) => {
           this.accounts = Array.isArray(accounts) ? accounts : [];
         },
+
         error: (error: HttpErrorResponse) => {
           console.error('Tenant accounts loading failed:', error);
 
@@ -557,106 +635,96 @@ applyDashboardDateRange(): void {
   }
 
   get accountTotals(): TenantAccountTotals {
-  return this.accounts.reduce<TenantAccountTotals>(
-    (totals, account) => {
+    return this.accounts.reduce<TenantAccountTotals>(
+      (totals, account) => {
+        const totalOutstanding = Math.max(
+          0,
+          this.toNumber(account.totalOutstanding)
+        );
 
-      const totalOutstanding = Math.max(
-        0,
-        this.toNumber(account.totalOutstanding)
-      );
+        const overdueArrears = Math.max(
+          0,
+          this.toNumber(account.overdueArrears)
+        );
 
-      const overdueArrears = Math.max(
-        0,
-        this.toNumber(account.overdueArrears)
-      );
+        return {
+          charged: totals.charged +
+            this.toNumber(account.totalRentCharged),
 
-      return {
-        charged:
-          totals.charged +
-          this.toNumber(account.totalRentCharged),
+          payments: totals.payments +
+            this.toNumber(account.totalValidPayments),
 
-        payments:
-          totals.payments +
-          this.toNumber(account.totalValidPayments),
+          outstanding: totals.outstanding +
+            Math.max(0, totalOutstanding - overdueArrears),
 
-        // Outstanding excludes the overdue portion.
-        outstanding:
-          totals.outstanding +
-          Math.max(0, totalOutstanding - overdueArrears),
+          arrears: totals.arrears + overdueArrears,
 
-        arrears:
-          totals.arrears +
-          overdueArrears,
+          credit: totals.credit +
+            this.toNumber(account.availableCredit)
+        };
+      },
+      {
+        charged: 0,
+        payments: 0,
+        outstanding: 0,
+        arrears: 0,
+        credit: 0
+      }
+    );
+  }
 
-        credit:
-          totals.credit +
-          this.toNumber(account.availableCredit)
-      };
-    },
-    {
-      charged: 0,
-      payments: 0,
-      outstanding: 0,
-      arrears: 0,
-      credit: 0
+  get dashboardMonthLabel(): string {
+    const fromValue = this.appliedDashboardDateFrom;
+    const toValue = this.appliedDashboardDateTo;
+
+    if (!fromValue || !toValue) {
+      return 'Selected Period';
     }
-  );
-}
 
-get dashboardMonthLabel(): string {
-  const fromValue = this.appliedDashboardDateFrom;
-  const toValue = this.appliedDashboardDateTo;
+    const [fromYear, fromMonth, fromDay] =
+      fromValue.split('-').map(Number);
 
-  if (!fromValue || !toValue) {
-    return 'Selected Period';
+    const [toYear, toMonth, toDay] =
+      toValue.split('-').map(Number);
+
+    if (
+      !fromYear || !fromMonth || !fromDay ||
+      !toYear || !toMonth || !toDay
+    ) {
+      return 'Selected Period';
+    }
+
+    const fromDate = new Date(fromYear, fromMonth - 1, fromDay);
+    const toDate = new Date(toYear, toMonth - 1, toDay);
+
+    const monthFormatter = new Intl.DateTimeFormat('en-GB', {
+      month: 'long',
+      year: 'numeric'
+    });
+
+    const dateFormatter = new Intl.DateTimeFormat('en-GB', {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    });
+
+    if (fromYear === toYear && fromMonth === toMonth) {
+      return monthFormatter.format(fromDate);
+    }
+
+    return `${dateFormatter.format(fromDate)} – ${dateFormatter.format(toDate)}`;
   }
 
-  const [fromYear, fromMonth, fromDay] =
-    fromValue.split('-').map(Number);
-
-  const [toYear, toMonth, toDay] =
-    toValue.split('-').map(Number);
-
-  if (!fromYear || !fromMonth || !fromDay ||
-      !toYear || !toMonth || !toDay) {
-    return 'Selected Period';
-  }
-
-  const fromDate = new Date(fromYear, fromMonth - 1, fromDay);
-  const toDate = new Date(toYear, toMonth - 1, toDay);
-
-  const monthFormatter = new Intl.DateTimeFormat('en-GB', {
-    month: 'long',
-    year: 'numeric'
-  });
-
-  const dateFormatter = new Intl.DateTimeFormat('en-GB', {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric'
-  });
-
-  if (
-    fromYear === toYear &&
-    fromMonth === toMonth
-  ) {
-    return monthFormatter.format(fromDate);
-  }
-
-  return `${dateFormatter.format(fromDate)} – ${dateFormatter.format(toDate)}`;
-}
-
-  // =========================================================
+  // =======================================================
   // TENANT STATEMENTS
-  // =========================================================
+  // =======================================================
 
- 
-  // =========================================================
-  // TENANT STATEMENTS — INLINE TENANT-SPECIFIC EXPANSION
-  // =========================================================
+  isStatementOpen(account: TenantAccountSummary): boolean {
+    return Number(this.expandedStatementLeaseId) ===
+      Number(account.leaseId);
+  }
 
   openTenantStatement(account: TenantAccountSummary): void {
-
     if (!account || !Number.isFinite(Number(account.leaseId))) {
       this.statementError =
         'A valid lease is required to generate a statement.';
@@ -665,16 +733,13 @@ get dashboardMonthLabel(): string {
 
     const leaseId = Number(account.leaseId);
 
-    // Clicking the already-open tenant collapses the statement.
     if (this.expandedStatementLeaseId === leaseId) {
       this.closeTenantStatement();
       return;
     }
 
-    // Cancel any previous statement request.
     this.statementRequest?.unsubscribe();
 
-    // Open the selected tenant's statement.
     this.expandedStatementLeaseId = leaseId;
     this.selectedAccount = account;
     this.selectedStatement = null;
@@ -682,12 +747,10 @@ get dashboardMonthLabel(): string {
     this.printingStatement = false;
     this.statementLoading = false;
 
-    // Load the selected tenant's payment history.
     this.loadTenantStatement();
   }
 
   loadTenantStatement(): void {
-
     if (!this.selectedAccount) {
       return;
     }
@@ -709,7 +772,6 @@ get dashboardMonthLabel(): string {
       return;
     }
 
-    // Cancel any outstanding request before starting another.
     this.statementRequest?.unsubscribe();
 
     this.statementLoading = true;
@@ -728,10 +790,7 @@ get dashboardMonthLabel(): string {
         })
       )
       .subscribe({
-
         next: (statement: TenantRentStatement) => {
-
-          // Never display a response belonging to another lease.
           if (this.expandedStatementLeaseId !== leaseId) {
             return;
           }
@@ -740,32 +799,24 @@ get dashboardMonthLabel(): string {
         },
 
         error: (error: HttpErrorResponse) => {
-
           if (this.expandedStatementLeaseId !== leaseId) {
             return;
           }
 
-          console.error(
-            'Tenant statement loading failed:',
-            error
-          );
+          console.error('Tenant statement loading failed:', error);
 
           if (error.status === 401) {
             this.statementError =
               'Your session may have expired. Please sign in again.';
-
           } else if (error.status === 403) {
             this.statementError =
               'You are not authorized to view this lease statement.';
-
           } else if (error.status === 404) {
             this.statementError =
               'The lease or statement could not be found.';
-
           } else if (error.status === 0) {
             this.statementError =
               'Unable to connect to the server. Please try again.';
-
           } else {
             this.statementError =
               error.error?.message ??
@@ -776,7 +827,6 @@ get dashboardMonthLabel(): string {
   }
 
   closeTenantStatement(): void {
-
     this.statementRequest?.unsubscribe();
     this.statementRequest = undefined;
 
@@ -789,7 +839,6 @@ get dashboardMonthLabel(): string {
     this.printingStatement = false;
   }
 
-
   printTenantStatement(): void {
     if (!this.selectedStatement || this.statementLoading) {
       return;
@@ -797,7 +846,6 @@ get dashboardMonthLabel(): string {
 
     this.printingStatement = true;
 
-    // Allow Angular to apply the print-specific class before printing.
     setTimeout(() => {
       if (this.printingStatement) {
         window.print();
@@ -805,11 +853,13 @@ get dashboardMonthLabel(): string {
     }, 0);
   }
 
-  // =========================================================
-  // UTILITIES
-  // =========================================================
+  // =======================================================
+  // GENERAL UTILITIES
+  // =======================================================
 
-  formatKes(value: number | string | null | undefined): string {
+  formatKes(
+    value: number | string | null | undefined
+  ): string {
     const amount = this.toNumber(value);
 
     return new Intl.NumberFormat('en-KE', {
@@ -820,256 +870,311 @@ get dashboardMonthLabel(): string {
     }).format(amount);
   }
 
-  private toNumber(value: number | string | null | undefined): number {
+  private toNumber(
+    value: number | string | null | undefined
+  ): number {
     const amount = Number(value ?? 0);
 
     return Number.isFinite(amount) ? amount : 0;
   }
 
-  private toLocalDateString(date: Date): string {
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
+  clampPercent(
+    value: number | string | null | undefined
+  ): number {
+    const percentage = Number(value);
 
-    return `${year}-${month}-${day}`;
-  }
-
-  clampPercent(value: number | string | null | undefined): number {
-  const percentage = Number(value);
-
-  if (!Number.isFinite(percentage)) {
-    return 0;
-  }
-
-  return Math.min(100, Math.max(0, percentage));
-}
-
-// =========================================================
-// TENANT ACCOUNT IMAGE HANDLING
-// =========================================================
-
-getTenantAccountImageUrl(
-  imageUrl: string | null | undefined
-): string {
-
-  if (!imageUrl?.trim()) {
-    return '';
-  }
-
-  const cleanedUrl = imageUrl.trim();
-
-  try {
-    const backendOrigin = new URL(environment.apiUrl).origin;
-
-    // Handle absolute URLs.
-    if (/^https?:\/\//i.test(cleanedUrl)) {
-      const parsedUrl = new URL(cleanedUrl);
-
-      // Repair URLs previously saved with localhost.
-      if (
-        parsedUrl.hostname === 'localhost' ||
-        parsedUrl.hostname === '127.0.0.1'
-      ) {
-        return `${backendOrigin}${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
-      }
-
-      // Preserve external URLs such as Cloudinary.
-      return cleanedUrl;
+    if (!Number.isFinite(percentage)) {
+      return 0;
     }
 
-    // Resolve relative backend upload paths.
-    return new URL(
-      cleanedUrl.replace(/^\/+/, ''),
-      `${backendOrigin}/`
-    ).toString();
-
-  } catch (error) {
-    console.error('Unable to resolve tenant image URL:', cleanedUrl, error);
-    return '';
+    return Math.min(100, Math.max(0, percentage));
   }
-}
 
-onTenantAccountImageError(leaseId: number): void {
+  // =======================================================
+  // TENANT ACCOUNT IMAGE HANDLING
+  // =======================================================
 
-  this.tenantAccountImageErrors[leaseId] = true;
+  getTenantAccountImageUrl(
+    imageUrl: string | null | undefined
+  ): string {
+    if (!imageUrl?.trim()) {
+      return '';
+    }
 
-  console.warn(
-    'Tenant photograph could not be loaded for lease:',
-    leaseId
-  );
-}
+    const cleanedUrl = imageUrl.trim();
 
+    try {
+      const backendOrigin = new URL(environment.apiUrl).origin;
 
-// =====================================================
-// TODAY'S REMINDERS / CALENDAR EVENTS
-// =====================================================
+      if (/^https?:\/\//i.test(cleanedUrl)) {
+        const parsedUrl = new URL(cleanedUrl);
 
-loadTodayEvents(): void {
+        if (
+          parsedUrl.hostname === 'localhost' ||
+          parsedUrl.hostname === '127.0.0.1'
+        ) {
+          return `${backendOrigin}${parsedUrl.pathname}${parsedUrl.search}${parsedUrl.hash}`;
+        }
 
-  this.todayEventsLoading = true;
-  this.todayEventsError = '';
-
-  const todayDate = this.getTodayDate();
-
-  this.remindersService.getCalendarEvents(
-    todayDate,
-    todayDate
-  )
-    .pipe(
-      takeUntil(this.destroy$),
-      finalize(() => {
-        this.todayEventsLoading = false;
-      })
-    )
-    .subscribe({
-
-      next: (events: TenantReminder[] | null) => {
-
-        this.todayEvents = (Array.isArray(events) ? events : [])
-          .filter(event =>
-            event.dueDate === todayDate &&
-            event.status !== 'CANCELLED'
-          )
-          .sort((a, b) => {
-
-            const first = a.scheduledAt ?? '';
-            const second = b.scheduledAt ?? '';
-
-            return first.localeCompare(second);
-          });
-
-      },
-
-      error: (error: HttpErrorResponse) => {
-
-        console.error(
-          'Unable to load today\'s calendar events:',
-          error
-        );
-
-        this.todayEventsError =
-          'Unable to load today\'s events.';
-
-        this.todayEvents = [];
-
+        return cleanedUrl;
       }
-    });
-}
 
-openTenantCalendar(): void {
-  this.openRoute('/app/tenant/calendar');
-}
+      return new URL(
+        cleanedUrl.replace(/^\/+/, ''),
+        `${backendOrigin}/`
+      ).toString();
 
+    } catch (error) {
+      console.error(
+        'Unable to resolve tenant image URL:',
+        cleanedUrl,
+        error
+      );
 
-// =====================================================
-// RENT COLLECTION FINANCIAL CHART
-// =====================================================
-
-getRentCollectionGradient(): string {
-  const collected = Math.max(
-    0,
-    this.toNumber(this.dashboard?.rentCollectedThisMonth)
-  );
-
-  const outstanding = Math.max(
-    0,
-    this.toNumber(this.dashboard?.outstandingRent)
-  );
-
-  const total = collected + outstanding;
-
-  if (total <= 0) {
-    return 'conic-gradient(#e8eef5 0deg 360deg)';
+      return '';
+    }
   }
 
-  const collectedAngle = (collected / total) * 360;
+  onTenantAccountImageError(leaseId: number): void {
+    this.tenantAccountImageErrors[leaseId] = true;
 
-  return `conic-gradient(
-    #16a34a 0deg ${collectedAngle}deg,
-    #f59e0b ${collectedAngle}deg 360deg
-  )`;
-}
-
-getRentCollectionRate(): number {
-  const charged = this.toNumber(
-    this.dashboard?.rentChargedThisMonth
-  );
-
-  const collected = this.toNumber(
-    this.dashboard?.rentCollectedThisMonth
-  );
-
-  if (charged <= 0) {
-    return 0;
+    console.warn(
+      'Tenant photograph could not be loaded for lease:',
+      leaseId
+    );
   }
 
-  return (collected / charged) * 100;
-}
+  // =======================================================
+  // TODAY'S REMINDERS / CALENDAR EVENTS
+  // =======================================================
 
+  loadTodayEvents(): void {
+    this.todayEventsLoading = true;
+    this.todayEventsError = '';
 
-formatCompactCurrency(value: number | null | undefined): string {
-  const amount = Number(value ?? 0);
+    const todayDate = this.getTodayDate();
 
-  if (!Number.isFinite(amount)) {
-    return 'KSh 0';
+    this.remindersService.getCalendarEvents(
+      todayDate,
+      todayDate
+    )
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.todayEventsLoading = false;
+        })
+      )
+      .subscribe({
+        next: (events: TenantReminder[] | null) => {
+          this.todayEvents = (
+            Array.isArray(events) ? events : []
+          )
+            .filter(event =>
+              event.dueDate === todayDate &&
+              event.status !== 'CANCELLED'
+            )
+            .sort((a, b) => {
+              const first = a.scheduledAt ?? '';
+              const second = b.scheduledAt ?? '';
+
+              return first.localeCompare(second);
+            });
+        },
+
+        error: (error: HttpErrorResponse) => {
+          console.error(
+            'Unable to load today\'s calendar events:',
+            error
+          );
+
+          this.todayEventsError =
+            'Unable to load today\'s events.';
+
+          this.todayEvents = [];
+        }
+      });
   }
 
-  if (amount >= 1_000_000) {
-    return `KSh ${(amount / 1_000_000).toFixed(2)}M`;
+  openTenantCalendar(): void {
+    this.openRoute('/app/tenant/calendar');
   }
 
-  if (amount >= 1_000) {
-    return `KSh ${(amount / 1_000).toFixed(1)}K`;
+  // =======================================================
+  // RENT COLLECTION FINANCIAL CHART
+  // =======================================================
+
+  getRentCollectionGradient(): string {
+    const collected = Math.max(
+      0,
+      this.toNumber(this.dashboard?.rentCollectedThisMonth)
+    );
+
+    const outstanding = Math.max(
+      0,
+      this.toNumber(this.dashboard?.outstandingRent)
+    );
+
+    const total = collected + outstanding;
+
+    if (total <= 0) {
+      return 'conic-gradient(#e8eef5 0deg 360deg)';
+    }
+
+    const collectedAngle = (collected / total) * 360;
+
+    return `conic-gradient(
+      #16a34a 0deg ${collectedAngle}deg,
+      #f59e0b ${collectedAngle}deg 360deg
+    )`;
   }
 
-  return `KSh ${Math.round(amount).toLocaleString('en-KE')}`;
-}
+  getRentCollectionRate(): number {
+    const charged = this.toNumber(
+      this.dashboard?.rentChargedThisMonth
+    );
 
+    const collected = this.toNumber(
+      this.dashboard?.rentCollectedThisMonth
+    );
 
-openTenantInvitation(): void {
-  this.router.navigate(['/app/tenant/onboarding-centre'])
-}
+    if (charged <= 0) {
+      return 0;
+    }
 
-
-
-// =========================================================
-// TENANT DETAILS MODAL
-// =========================================================
-
-openTenantDetails(account: TenantAccountSummary): void {
-  if (!account || !Number.isFinite(Number(account.leaseId))) {
-    console.error('Cannot open tenant details: invalid account.', account);
-    return;
+    return (collected / charged) * 100;
   }
 
-  this.selectedTenantDetails = account;
-  this.tenantDetailsModalOpen = true;
+  formatCompactCurrency(
+    value: number | null | undefined
+  ): string {
+    const amount = Number(value ?? 0);
 
-  document.body.classList.add('tenant-details-modal-open');
-}
+    if (!Number.isFinite(amount)) {
+      return 'KSh 0';
+    }
 
-closeTenantDetails(): void {
-  this.tenantDetailsModalOpen = false;
-  this.selectedTenantDetails = null;
+    if (amount >= 1_000_000) {
+      return `KSh ${(amount / 1_000_000).toFixed(2)}M`;
+    }
 
-  document.body.classList.remove('tenant-details-modal-open');
-}
+    if (amount >= 1_000) {
+      return `KSh ${(amount / 1_000).toFixed(1)}K`;
+    }
 
-getTenantAccountStatus(account: TenantAccountSummary): string {
-  if (this.toNumber(account.overdueArrears) > 0) {
-    return 'OVERDUE';
+    return `KSh ${Math.round(amount).toLocaleString('en-KE')}`;
   }
 
-  if (this.toNumber(account.totalOutstanding) > 0) {
-    return 'BALANCE DUE';
+  // =======================================================
+  // TENANT INVITATION
+  // =======================================================
+
+  openTenantInvitation(): void {
+    this.router.navigate([
+      '/app/tenant/onboarding-centre'
+    ]);
   }
 
-  if (this.toNumber(account.availableCredit) > 0) {
-    return 'IN CREDIT';
+  // =======================================================
+  // TENANT DETAILS MODAL
+  // =======================================================
+
+  openTenantDetails(account: TenantAccountSummary): void {
+    if (!account || !Number.isFinite(Number(account.leaseId))) {
+      console.error(
+        'Cannot open tenant details: invalid account.',
+        account
+      );
+
+      return;
+    }
+
+    this.selectedTenantDetails = account;
+    this.tenantDetailsModalOpen = true;
+
+    document.body.classList.add('tenant-details-modal-open');
   }
 
-  return 'SETTLED';
-}
+  closeTenantDetails(): void {
+    this.tenantDetailsModalOpen = false;
+    this.selectedTenantDetails = null;
 
+    document.body.classList.remove('tenant-details-modal-open');
+  }
 
+  getTenantAccountStatus(
+    account: TenantAccountSummary
+  ): string {
+    if (this.toNumber(account.overdueArrears) > 0) {
+      return 'OVERDUE';
+    }
+
+    if (this.toNumber(account.totalOutstanding) > 0) {
+      return 'BALANCE DUE';
+    }
+
+    if (this.toNumber(account.availableCredit) > 0) {
+      return 'IN CREDIT';
+    }
+
+    return 'SETTLED';
+  }
+
+  // =======================================================
+  // TENANT PROFILE FIELD EDITING
+  // =======================================================
+
+  editTenantField(
+    tenant: TenantAccountSummary,
+    field: TenantEditableField
+  ): void {
+    if (!tenant) {
+      return;
+    }
+
+    const fieldLabels: Record<TenantEditableField, string> = {
+      tenantPhoneNumber: 'Phone Number',
+      tenantEmail: 'Email Address',
+      tenantAddress: 'Residential Address',
+      tenantEmergencyContactName: 'Emergency Contact Name',
+      tenantEmergencyContactPhone: 'Emergency Contact Phone',
+      tenantIdentificationNumber: 'Identification Number',
+      tenantIdentificationType: 'Identification Type',
+      tenantOccupation: 'Occupation'
+    };
+
+    const currentValue = tenant[field] ?? '';
+
+    const updatedValue = window.prompt(
+      `Enter ${fieldLabels[field]} for ${tenant.tenantName}:`,
+      String(currentValue)
+    );
+
+    if (updatedValue === null) {
+      return;
+    }
+
+    const value = updatedValue.trim();
+
+    if (!value) {
+      return;
+    }
+
+    // Client-side update only. This does not persist to the database.
+    (tenant as unknown as Record<string, unknown>)[field] = value;
+
+    this.accounts = this.accounts.map(account =>
+      account.leaseId === tenant.leaseId
+        ? { ...account, [field]: value }
+        : account
+    );
+
+    if (
+      this.selectedTenantDetails?.leaseId === tenant.leaseId
+    ) {
+      this.selectedTenantDetails = {
+        ...this.selectedTenantDetails,
+        [field]: value
+      };
+    }
+  }
 }

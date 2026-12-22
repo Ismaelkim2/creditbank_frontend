@@ -8231,372 +8231,537 @@
 }
 
 /* =========================================================
-   TENANCY MANAGEMENT MODAL
+   CREDICORE PROPERTYHUB
+   TENANCY & ACCOUNT MANAGEMENT
+   PREMIUM LIFECYCLE CONTROL CENTRE
 ========================================================= */
 
-.lease-action-modal-backdrop {
-  position: fixed;
-  inset: 0;
-  z-index: 1090;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  padding: 20px;
-  background: rgba(15, 32, 56, 0.58);
-  backdrop-filter: blur(5px);
-  -webkit-backdrop-filter: blur(5px);
-  overflow-y: auto;
-}
-
-.lease-action-modal {
-  width: 100%;
-  max-width: 590px;
-  max-height: calc(100vh - 40px);
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-  background: #fff;
-  border: 1px solid #e4eaf2;
-  border-radius: 17px;
-  box-shadow: 0 24px 75px rgba(15, 35, 65, 0.24);
-  animation: leaseModalEnter 0.2s ease-out;
-}
-
-@keyframes leaseModalEnter {
-  from {
-    opacity: 0;
-    transform: translateY(12px) scale(0.985);
-  }
-
-  to {
-    opacity: 1;
-    transform: translateY(0) scale(1);
-  }
-}
-
-/* HEADER */
-
-.lease-action-modal-header {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding: 20px 22px;
-  background: #f8faff;
-  border-bottom: 1px solid #e9eef5;
-}
-
-.lease-action-modal-icon {
-  width: 43px;
-  height: 43px;
-  flex: 0 0 43px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: #1756a9;
-  background: #eaf2ff;
-  border: 1px solid #d6e5fb;
-  border-radius: 12px;
-  font-size: 18px;
-}
-
-.lease-action-modal-header h5 {
-  margin: 0 0 4px;
-  color: #17365f;
-  font-size: 16px;
-  font-weight: 750;
-}
-
-.lease-action-modal-header p {
-  margin: 0;
-  color: #718096;
-  font-size: 12px;
-}
-
-.lease-modal-close {
-  width: 34px;
-  height: 34px;
-  flex: 0 0 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 1px solid #e1e7ef;
-  border-radius: 9px;
-  background: #fff;
-  color: #64748b;
-  cursor: pointer;
-}
-
-.lease-modal-close:hover {
-  color: #dc3545;
-  background: #fff5f5;
-  border-color: #f2c6cb;
-}
-
-/* BODY */
-
-.lease-action-modal-body {
+.tenant-lifecycle-section {
+  position: relative;
+  margin-top: 22px;
   padding: 22px;
-  overflow-y: auto;
+  overflow: hidden;
+  background: #ffffff;
+  border: 1px solid #dce6f2;
+  border-radius: 17px;
+  box-shadow: 0 5px 18px rgba(20, 48, 85, 0.045);
 }
 
-.lease-review-tenant {
+/* Subtle premium accent */
+
+.tenant-lifecycle-section::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 4px;
+  background: linear-gradient(
+    90deg,
+    #123f78 0%,
+    #2474c7 55%,
+    #65a6e8 100%
+  );
+}
+
+/* =========================================================
+   SECTION HEADING
+========================================================= */
+
+.tenant-lifecycle-section .tenant-details-section-heading {
   display: flex;
   align-items: center;
   gap: 13px;
-  padding-bottom: 19px;
-  border-bottom: 1px solid #edf1f6;
+  margin-bottom: 19px;
 }
 
-.lease-review-avatar {
-  width: 53px;
-  height: 53px;
-  flex: 0 0 53px;
+.tenant-lifecycle-section .tenant-details-section-icon.lifecycle-icon {
   display: flex;
   align-items: center;
   justify-content: center;
-  overflow: hidden;
-  border-radius: 50%;
-  background: #edf3fc;
-  color: #2860a5;
-  font-size: 19px;
+  flex: 0 0 44px;
+  width: 44px;
+  height: 44px;
+  color: #1559a0;
+  font-size: 17px;
+  background: linear-gradient(145deg, #eaf3ff, #dceaff);
+  border: 1px solid #d2e4fa;
+  border-radius: 13px;
 }
 
-.lease-review-avatar img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
+.tenant-lifecycle-section .tenant-details-section-heading h4 {
+  margin: 0 0 4px;
+  color: #17385f;
+  font-size: 15px;
+  font-weight: 800;
+  letter-spacing: -0.2px;
 }
 
-.lease-review-tenant h6 {
-  margin: 0 0 5px;
-  color: #1e3555;
-  font-size: 14px;
-  font-weight: 750;
+.tenant-lifecycle-section .tenant-details-section-heading p {
+  margin: 0;
+  color: #74849a;
+  font-size: 11.5px;
+  line-height: 1.5;
 }
 
-.lease-review-tenant span {
-  color: #8491a4;
-  font-size: 11px;
+/* =========================================================
+   MAIN MANAGEMENT PANEL
+========================================================= */
+
+.tenant-lifecycle-panel {
+  position: relative;
+  padding: 18px;
+  background: #f7faff;
+  border: 1px solid #e0eaf6;
+  border-radius: 14px;
 }
 
-/* LEASE INFORMATION GRID */
+/* =========================================================
+   CURRENT STATUS AREA
+========================================================= */
 
-.lease-review-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 11px;
-  padding: 19px 0;
-}
-
-.lease-review-item {
-  min-width: 0;
-  padding: 12px;
-  background: #f8fafd;
-  border: 1px solid #eaf0f6;
-  border-radius: 10px;
-}
-
-.lease-review-item span {
-  display: block;
-  margin-bottom: 5px;
-  color: #8290a4;
-  font-size: 10px;
-  font-weight: 650;
-  text-transform: uppercase;
-  letter-spacing: 0.35px;
-}
-
-.lease-review-item strong {
-  display: block;
-  overflow-wrap: anywhere;
-  color: #263d5c;
-  font-size: 12px;
-  font-weight: 700;
-}
-
-/* CURRENT STATUS */
-
-.lease-current-status {
+.tenant-lifecycle-status {
   display: flex;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  flex-wrap: wrap;
-  padding: 13px 14px;
-  background: #fbfcfe;
-  border: 1px solid #e9eef5;
-  border-radius: 10px;
-}
-
-.lease-current-status > span:first-child {
-  color: #68778c;
-  font-size: 12px;
-  font-weight: 650;
-}
-
-/* ACTION INFORMATION */
-
-.lease-action-information,
-.lease-action-confirmation {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 17px;
+  gap: 14px;
+  min-width: 0;
   padding: 15px;
-  border: 1px solid transparent;
+  background: #ffffff;
+  border: 1px solid #e2eaf4;
+  border-radius: 12px;
+  box-shadow: 0 2px 7px rgba(24, 54, 91, 0.035);
+}
+
+.tenant-lifecycle-status-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  color: #2865a5;
+  font-size: 16px;
+  background: #edf5ff;
+  border: 1px solid #dceaff;
   border-radius: 11px;
 }
 
-.lease-information-activate,
-.confirmation-activate {
-  color: #087443;
-  background: #effaf3;
-  border-color: #ccebd8;
+.tenant-lifecycle-status-information {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
 }
 
-.lease-information-terminate,
-.confirmation-terminate {
-  color: #b42332;
-  background: #fff3f3;
-  border-color: #f3d1d4;
+.tenant-lifecycle-status-information .tenant-information-label {
+  color: #8190a4;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.85px;
 }
 
-.lease-action-information > i {
-  margin-top: 2px;
-  font-size: 17px;
-}
-
-.lease-action-information strong,
-.lease-action-confirmation h6 {
-  display: block;
-  margin: 0 0 5px;
+.tenant-lifecycle-status-information strong {
+  color: #1b3556;
   font-size: 13px;
-  font-weight: 750;
+  font-weight: 800;
+  line-height: 1.4;
 }
 
-.lease-action-information p,
-.lease-action-confirmation p {
-  margin: 0;
-  font-size: 12px;
-  line-height: 1.6;
+.tenant-lifecycle-status-information small {
+  color: #74849a;
+  font-size: 11px;
+  line-height: 1.5;
 }
 
-.confirmation-icon {
-  width: 35px;
-  height: 35px;
-  flex: 0 0 35px;
+/* =========================================================
+   STATUS BADGES
+========================================================= */
+
+.tenant-lifecycle-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 auto;
+  min-height: 27px;
+  padding: 5px 11px;
+  border: 1px solid transparent;
+  border-radius: 30px;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 0.45px;
+  white-space: nowrap;
+}
+
+.tenant-lifecycle-badge.lifecycle-pending {
+  color: #94600b;
+  background: #fff7e6;
+  border-color: #f4dfae;
+}
+
+.tenant-lifecycle-badge.lifecycle-active {
+  color: #147347;
+  background: #e9f8f0;
+  border-color: #c5ebd5;
+}
+
+.tenant-lifecycle-badge.lifecycle-terminated {
+  color: #a23d3d;
+  background: #fff0f0;
+  border-color: #f1d0d0;
+}
+
+.tenant-lifecycle-badge.lifecycle-expired {
+  color: #5c6472;
+  background: #eef1f5;
+  border-color: #dce1e8;
+}
+
+/* =========================================================
+   MANAGEMENT ACTION AREA
+========================================================= */
+
+.tenant-lifecycle-actions {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 11px;
+  margin-top: 15px;
+}
+
+.tenant-lifecycle-action-btn {
+  position: relative;
+  display: flex;
+  align-items: center;
+  width: 100%;
+  min-height: 76px;
+  gap: 14px;
+  padding: 14px 17px;
+  overflow: hidden;
+  text-align: left;
+  background: #ffffff;
+  border: 1px solid #dce6f2;
+  border-radius: 12px;
+  cursor: pointer;
+  transition:
+    background 0.2s ease,
+    border-color 0.2s ease,
+    box-shadow 0.2s ease,
+    transform 0.2s ease;
+}
+
+.tenant-lifecycle-action-btn > i:first-child {
   display: flex;
   align-items: center;
   justify-content: center;
-  background: rgba(255, 255, 255, 0.8);
-  border-radius: 50%;
+  flex: 0 0 42px;
+  width: 42px;
+  height: 42px;
+  border-radius: 11px;
   font-size: 16px;
 }
 
-.lease-action-confirmation strong {
-  display: block;
-  margin-top: 8px;
-  font-size: 12px;
-}
-
-/* FOOTER */
-
-.lease-action-modal-footer {
+.tenant-lifecycle-action-btn > span {
   display: flex;
-  align-items: center;
-  justify-content: flex-end;
-  gap: 10px;
-  padding: 16px 22px;
-  background: #fafbfd;
-  border-top: 1px solid #e9eef5;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  gap: 4px;
 }
 
-.lease-action-modal-footer .btn {
-  min-height: 39px;
-  padding: 8px 15px;
-  border-radius: 8px;
+.tenant-lifecycle-action-btn > span strong {
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 800;
+  line-height: 1.4;
 }
 
-.lease-action-modal-footer .btn-success {
-  background: #13834d;
-  border-color: #13834d;
+.tenant-lifecycle-action-btn > span small {
+  font-size: 10.5px;
+  line-height: 1.5;
 }
 
-.lease-action-modal-footer .btn-danger {
-  background: #c93645;
-  border-color: #c93645;
+.tenant-lifecycle-action-btn .lifecycle-action-arrow {
+  flex: 0 0 auto;
+  margin-left: auto;
+  font-size: 13px;
+  transition: transform 0.2s ease;
 }
 
-.lease-action-modal-footer .btn:disabled {
-  opacity: 0.65;
-  cursor: not-allowed;
+/* =========================================================
+   ACTIVATE TENANCY BUTTON
+========================================================= */
+
+.tenant-lifecycle-action-btn.activate-lease-btn {
+  border-color: #cfe8da;
+  background: linear-gradient(110deg, #ffffff 0%, #f5fcf8 100%);
 }
 
-/* ACTION BUTTON IN ACCOUNT TABLE */
-
-.tenant-action-lease {
-  color: #1756a9;
-  background: #edf4ff;
-  border-color: #d7e5fb;
+.activate-lease-btn > i:first-child {
+  color: #168052;
+  background: #e6f7ee;
+  border: 1px solid #ccebd9;
 }
 
-.tenant-action-lease:hover {
-  color: #fff;
-  background: #1756a9;
-  border-color: #1756a9;
+.activate-lease-btn > span strong {
+  color: #176b48;
 }
 
-/* BODY SCROLL LOCK */
-
-body.lease-action-modal-open {
-  overflow: hidden;
+.activate-lease-btn > span small {
+  color: #718b7e;
 }
 
-/* RESPONSIVE */
+.activate-lease-btn .lifecycle-action-arrow {
+  color: #168052;
+}
 
-@media (max-width: 576px) {
-  .lease-action-modal-backdrop {
+.activate-lease-btn:hover {
+  background: #f0fbf5;
+  border-color: #8cc9a7;
+  box-shadow: 0 7px 17px rgba(27, 128, 80, 0.09);
+  transform: translateY(-1px);
+}
+
+.activate-lease-btn:hover .lifecycle-action-arrow {
+  transform: translateX(4px);
+}
+
+/* =========================================================
+   TERMINATE TENANCY BUTTON
+========================================================= */
+
+.tenant-lifecycle-action-btn.terminate-lease-btn {
+  border-color: #f0d7d7;
+  background: linear-gradient(110deg, #ffffff 0%, #fff8f8 100%);
+}
+
+.terminate-lease-btn > i:first-child {
+  color: #bd4a4a;
+  background: #fff0f0;
+  border: 1px solid #f2d5d5;
+}
+
+.terminate-lease-btn > span strong {
+  color: #a43d3d;
+}
+
+.terminate-lease-btn > span small {
+  color: #987979;
+}
+
+.terminate-lease-btn .lifecycle-action-arrow {
+  color: #bd4a4a;
+}
+
+.terminate-lease-btn:hover {
+  background: #fff2f2;
+  border-color: #e7aaaa;
+  box-shadow: 0 7px 17px rgba(174, 62, 62, 0.08);
+  transform: translateY(-1px);
+}
+
+.terminate-lease-btn:hover .lifecycle-action-arrow {
+  transform: translateX(4px);
+}
+
+/* =========================================================
+   DISABLED / INFORMATIONAL LIFECYCLE STATES
+========================================================= */
+
+.tenant-lifecycle-information {
+  display: flex;
+  align-items: flex-start;
+  gap: 11px;
+  padding: 13px 15px;
+  color: #5e6f84;
+  background: #ffffff;
+  border: 1px solid #e1e8f0;
+  border-radius: 10px;
+  font-size: 11px;
+  line-height: 1.6;
+}
+
+.tenant-lifecycle-information > i {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #6482a5;
+  font-size: 14px;
+}
+
+.tenant-lifecycle-information span {
+  min-width: 0;
+}
+
+/* =========================================================
+   MANAGEMENT GUIDANCE
+========================================================= */
+
+.tenant-lifecycle-guidance {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin-top: 15px;
+  padding: 11px 13px;
+  background: #eef5fd;
+  border: 1px solid #dce9f8;
+  border-radius: 9px;
+}
+
+.tenant-lifecycle-guidance > i {
+  flex: 0 0 auto;
+  margin-top: 2px;
+  color: #3974b3;
+  font-size: 12px;
+}
+
+.tenant-lifecycle-guidance p {
+  margin: 0;
+  color: #5c718b;
+  font-size: 10.5px;
+  line-height: 1.65;
+}
+
+/* =========================================================
+   KEYBOARD ACCESSIBILITY
+========================================================= */
+
+.tenant-lifecycle-action-btn:focus-visible {
+  outline: 3px solid rgba(39, 112, 190, 0.25);
+  outline-offset: 3px;
+}
+
+.tenant-lifecycle-action-btn:active {
+  transform: translateY(0);
+}
+
+/* =========================================================
+   RESPONSIVE TABLET
+========================================================= */
+
+@media (max-width: 768px) {
+  .tenant-lifecycle-section {
+    margin-top: 17px;
+    padding: 17px;
+    border-radius: 14px;
+  }
+
+  .tenant-lifecycle-panel {
+    padding: 13px;
+  }
+
+  .tenant-lifecycle-status {
     align-items: flex-start;
+    flex-wrap: wrap;
+    gap: 11px;
     padding: 12px;
   }
 
-  .lease-action-modal {
-    max-height: calc(100dvh - 24px);
-    margin: auto 0;
-    border-radius: 13px;
+  .tenant-lifecycle-status-information {
+    flex-basis: calc(100% - 58px);
   }
 
-  .lease-action-modal-header {
-    padding: 16px;
+  .tenant-lifecycle-badge {
+    margin-left: 53px;
   }
 
-  .lease-action-modal-body {
-    padding: 16px;
-  }
-
-  .lease-review-grid {
-    gap: 8px;
-  }
-
-  .lease-review-item {
-    padding: 10px;
-  }
-
-  .lease-action-modal-footer {
-    padding: 13px 16px;
-  }
-
-  .lease-action-modal-footer .btn {
-    flex: 1;
-    padding-left: 8px;
-    padding-right: 8px;
+  .tenant-lifecycle-action-btn {
+    min-height: 70px;
+    padding: 12px;
   }
 }
 
-@media (max-width: 360px) {
-  .lease-review-grid {
-    grid-template-columns: 1fr;
+/* =========================================================
+   RESPONSIVE MOBILE
+========================================================= */
+
+@media (max-width: 480px) {
+  .tenant-lifecycle-section {
+    padding: 14px;
+  }
+
+  .tenant-lifecycle-section .tenant-details-section-heading {
+    align-items: flex-start;
+    gap: 10px;
+  }
+
+  .tenant-lifecycle-section .tenant-details-section-icon.lifecycle-icon {
+    flex-basis: 38px;
+    width: 38px;
+    height: 38px;
+    font-size: 15px;
+    border-radius: 10px;
+  }
+
+  .tenant-lifecycle-section .tenant-details-section-heading h4 {
+    font-size: 13px;
+  }
+
+  .tenant-lifecycle-section .tenant-details-section-heading p {
+    font-size: 10.5px;
+  }
+
+  .tenant-lifecycle-panel {
+    padding: 10px;
+  }
+
+  .tenant-lifecycle-status {
+    gap: 9px;
+    padding: 10px;
+  }
+
+  .tenant-lifecycle-status-icon {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .tenant-lifecycle-status-information {
+    flex-basis: calc(100% - 48px);
+  }
+
+  .tenant-lifecycle-status-information strong {
+    font-size: 12px;
+  }
+
+  .tenant-lifecycle-status-information small {
+    font-size: 10px;
+  }
+
+  .tenant-lifecycle-badge {
+    margin-left: 45px;
+    min-height: 24px;
+    font-size: 8px;
+  }
+
+  .tenant-lifecycle-action-btn {
+    min-height: 66px;
+    gap: 10px;
+    padding: 10px;
+  }
+
+  .tenant-lifecycle-action-btn > i:first-child {
+    flex-basis: 36px;
+    width: 36px;
+    height: 36px;
+    font-size: 14px;
+  }
+
+  .tenant-lifecycle-action-btn > span strong {
+    font-size: 11px;
+  }
+
+  .tenant-lifecycle-action-btn > span small {
+    font-size: 9.5px;
+  }
+
+  .tenant-lifecycle-action-btn .lifecycle-action-arrow {
+    font-size: 11px;
+  }
+
+  .tenant-lifecycle-guidance {
+    padding: 10px;
+  }
+
+  .tenant-lifecycle-guidance p {
+    font-size: 9.5px;
   }
 }

@@ -13,7 +13,12 @@ import {
   Subject,
   finalize,
   takeUntil,
-  Subscription
+  Subscription,
+  map,
+  catchError,
+  of,
+  Observable,
+  forkJoin
 } from 'rxjs';
 
 import {
@@ -35,6 +40,7 @@ import {
 
 import { environment } from '../../environments/environment';
 import { TenantLeaseResponse, TenantLeaseService } from '../services/tenant-lease.service';
+import { TenantCommunicationService } from '../services/tenant-communication.service';
 
 // =========================================================
 // INTERFACES AND TYPES
@@ -83,6 +89,14 @@ type TenantEditableField =
   | 'tenantIdentificationNumber'
   | 'tenantIdentificationType'
   | 'tenantOccupation';
+
+type TenantCommunicationChannel = 'EMAIL' | 'SMS' | 'BOTH';
+
+interface TenantCommunicationResult {
+  channel: 'EMAIL' | 'SMS';
+  success: boolean;
+  message: string;
+}
 
 // =========================================================
 // COMPONENT
@@ -160,6 +174,26 @@ export class TenantAgentDashboardComponent
   selectedTenantDetails: TenantAccountSummary | null = null;
 
   tenantDetailsModalOpen = false;
+
+  // =======================================================
+// TENANT COMMUNICATION MODAL
+// =======================================================
+
+selectedCommunicationTenant: TenantAccountSummary | null = null;
+
+communicationModalOpen = false;
+
+communicationChannel: TenantCommunicationChannel = 'BOTH';
+
+communicationSubject = '';
+communicationMessage = '';
+
+communicationLoading = false;
+
+communicationError = '';
+communicationSuccess = '';
+
+communicationResults: TenantCommunicationResult[] = [];
 
   // =======================================================
   // TENANT STATEMENTS
@@ -248,6 +282,7 @@ export class TenantAgentDashboardComponent
     private readonly accountService: TenantAccountService,
     private readonly remindersService: TenantRemindersService,
      private readonly leaseService: TenantLeaseService,
+      private readonly communicationService: TenantCommunicationService,
     private readonly router: Router
   ) {}
 
@@ -262,14 +297,18 @@ export class TenantAgentDashboardComponent
     this.loadTodayEvents();
   }
 
-  ngOnDestroy(): void {
-    this.statementRequest?.unsubscribe();
+ngOnDestroy(): void {
+  this.statementRequest?.unsubscribe();
 
-    this.destroy$.next();
-    this.destroy$.complete();
+  this.destroy$.next();
+  this.destroy$.complete();
 
-    this.closeTenantDetails();
-  }
+  this.closeTenantDetails();
+
+  document.body.classList.remove(
+    'tenant-communication-modal-open'
+  );
+}
 
   @HostListener('window:afterprint')
   handleAfterPrint(): void {
@@ -1402,4 +1441,337 @@ get canManageSelectedLease(): boolean {
       };
     }
   }
+
+
+// =======================================================
+// TENANT COMMUNICATION
+// =======================================================
+
+openTenantCommunication(account: TenantAccountSummary): void {
+  if (!account) {
+    return;
+  }
+
+  const tenantId = Number(account.tenantId);
+
+  if (!Number.isInteger(tenantId) || tenantId <= 0) {
+    console.error(
+      'Cannot open tenant communication: missing tenant resident ID.',
+      account
+    );
+    return;
+  }
+
+  this.selectedCommunicationTenant = account;
+
+  this.communicationModalOpen = true;
+  this.communicationChannel = 'BOTH';
+
+  this.communicationSubject = '';
+  this.communicationMessage = '';
+
+  this.communicationError = '';
+  this.communicationSuccess = '';
+  this.communicationResults = [];
+
+  document.body.classList.add('tenant-communication-modal-open');
+}
+
+closeTenantCommunication(): void {
+  if (this.communicationLoading) {
+    return;
+  }
+
+  this.communicationModalOpen = false;
+  this.selectedCommunicationTenant = null;
+
+  this.communicationSubject = '';
+  this.communicationMessage = '';
+
+  this.communicationError = '';
+  this.communicationSuccess = '';
+  this.communicationResults = [];
+
+  document.body.classList.remove('tenant-communication-modal-open');
+}
+
+/**
+ * Indicates whether email is selected.
+ */
+get communicationEmailSelected(): boolean {
+  return (
+    this.communicationChannel === 'EMAIL' ||
+    this.communicationChannel === 'BOTH'
+  );
+}
+
+/**
+ * Indicates whether SMS is selected.
+ */
+get communicationSmsSelected(): boolean {
+  return (
+    this.communicationChannel === 'SMS' ||
+    this.communicationChannel === 'BOTH'
+  );
+}
+
+/**
+ * Submit the selected communication channel(s).
+ *
+ * Each channel is handled independently so that a failed
+ * SMS does not hide a successful email, or vice versa.
+ */
+sendTenantCommunication(): void {
+  if (
+    !this.selectedCommunicationTenant ||
+    this.communicationLoading
+  ) {
+    return;
+  }
+
+  const tenant = this.selectedCommunicationTenant;
+
+  const tenantId = Number(tenant.tenantId);
+
+  const message = this.communicationMessage.trim();
+  const subject = this.communicationSubject.trim();
+
+  this.communicationError = '';
+  this.communicationSuccess = '';
+  this.communicationResults = [];
+
+  // Validate tenant resident ID.
+  if (!Number.isInteger(tenantId) || tenantId <= 0) {
+    this.communicationError =
+      'The tenant record is missing a valid resident ID. Refresh the account register and try again.';
+    return;
+  }
+
+  // Validate message.
+  if (!message) {
+    this.communicationError =
+      'Please enter a message before sending.';
+    return;
+  }
+
+  // Validate email recipient and subject.
+  if (this.communicationEmailSelected) {
+    if (!tenant.tenantEmail?.trim()) {
+      this.communicationError =
+        'This tenant does not have a registered email address.';
+      return;
+    }
+
+    if (!subject) {
+      this.communicationError =
+        'Please enter an email subject.';
+      return;
+    }
+
+    if (subject.length > 180) {
+      this.communicationError =
+        'The email subject cannot exceed 180 characters.';
+      return;
+    }
+
+    if (message.length > 5000) {
+      this.communicationError =
+        'The email message cannot exceed 5,000 characters.';
+      return;
+    }
+  }
+
+  // Validate SMS recipient and message length.
+  if (this.communicationSmsSelected) {
+    if (!tenant.tenantPhoneNumber?.trim()) {
+      this.communicationError =
+        'This tenant does not have a registered phone number.';
+      return;
+    }
+
+    if (message.length > 1600) {
+      this.communicationError =
+        'The SMS message cannot exceed 1,600 characters.';
+      return;
+    }
+  }
+
+  const requests: Observable<TenantCommunicationResult>[] = [];
+
+  // -------------------------------------------------------
+  // EMAIL REQUEST
+  // -------------------------------------------------------
+
+  if (this.communicationEmailSelected) {
+    const emailRequest$ = this.communicationService
+      .sendTenantEmail(tenantId, {
+        subject,
+        message
+      })
+      .pipe(
+        map((): TenantCommunicationResult => ({
+          channel: 'EMAIL',
+          success: true,
+          message: 'Email accepted successfully by the server.'
+        })),
+
+        catchError((error: unknown) =>
+          of<TenantCommunicationResult>({
+            channel: 'EMAIL',
+            success: false,
+            message: this.getCommunicationErrorMessage(
+              error,
+              'Email could not be sent.'
+            )
+          })
+        )
+      );
+
+    requests.push(emailRequest$);
+  }
+
+  // -------------------------------------------------------
+  // SMS REQUEST
+  // -------------------------------------------------------
+
+  if (this.communicationSmsSelected) {
+    const smsRequest$ = this.communicationService
+      .sendTenantSms(tenantId, {
+        message
+      })
+      .pipe(
+        map((): TenantCommunicationResult => ({
+          channel: 'SMS',
+          success: true,
+          message: 'SMS accepted by Twilio for processing.'
+        })),
+
+        catchError((error: unknown) =>
+          of<TenantCommunicationResult>({
+            channel: 'SMS',
+            success: false,
+            message: this.getCommunicationErrorMessage(
+              error,
+              'SMS could not be sent.'
+            )
+          })
+        )
+      );
+
+    requests.push(smsRequest$);
+  }
+
+  if (requests.length === 0) {
+    this.communicationError =
+      'Please select at least one communication channel.';
+    return;
+  }
+
+  this.communicationLoading = true;
+
+  forkJoin(requests)
+    .pipe(
+      takeUntil(this.destroy$),
+      finalize(() => {
+        this.communicationLoading = false;
+      })
+    )
+    .subscribe({
+      next: (results: TenantCommunicationResult[]) => {
+        this.communicationResults = results;
+
+        const successful = results.filter(
+          result => result.success
+        );
+
+        const failed = results.filter(
+          result => !result.success
+        );
+
+        if (successful.length === results.length) {
+          this.communicationSuccess =
+            successful.length === 2
+              ? 'Email and SMS have both been submitted successfully.'
+              : `${successful[0].channel} communication has been submitted successfully.`;
+
+          return;
+        }
+
+        if (successful.length > 0) {
+          this.communicationSuccess =
+            `${successful.map(result => result.channel).join(' and ')} submitted successfully.`;
+
+          this.communicationError =
+            failed
+              .map(result => `${result.channel}: ${result.message}`)
+              .join(' ');
+
+          return;
+        }
+
+        this.communicationError =
+          failed
+            .map(result => `${result.channel}: ${result.message}`)
+            .join(' ');
+      },
+
+      error: (error: unknown) => {
+        console.error(
+          'Tenant communication request failed:',
+          error
+        );
+
+        this.communicationError =
+          this.getCommunicationErrorMessage(
+            error,
+            'Unable to process the communication request. Please try again.'
+          );
+      }
+    });
+}
+
+/**
+ * Extracts a safe, readable error message from HTTP errors.
+ */
+private getCommunicationErrorMessage(
+  error: unknown,
+  fallback: string
+): string {
+  if (error instanceof HttpErrorResponse) {
+    if (error.status === 0) {
+      return 'Unable to connect to the server. Check your connection.';
+    }
+
+    if (error.status === 401) {
+      return 'Your session may have expired. Please sign in again.';
+    }
+
+    if (error.status === 403) {
+      return 'You are not authorized to contact this tenant.';
+    }
+
+    if (error.status === 404) {
+      return 'The tenant record or contact details could not be found.';
+    }
+
+    if (error.status === 400) {
+      return error.error?.message ??
+        'Please check the communication details and try again.';
+    }
+
+    if (error.status >= 500) {
+      return error.error?.message ??
+        'The communication provider could not process this request.';
+    }
+
+    return error.error?.message ?? fallback;
+  }
+
+  if (error instanceof Error) {
+    return error.message || fallback;
+  }
+
+  return fallback;
+}
+
 }

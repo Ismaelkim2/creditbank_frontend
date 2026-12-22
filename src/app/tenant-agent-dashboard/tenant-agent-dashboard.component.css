@@ -9661,3 +9661,516 @@
     transform: translateY(0);
   }
 }
+
+
+/* =========================================================
+   TENANT COMMUNICATION MODAL
+========================================================= */
+
+.tenant-communication-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 12000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(15, 35, 65, 0.55);
+  backdrop-filter: blur(5px);
+  overflow-y: auto;
+}
+
+.tenant-communication-modal {
+  width: 100%;
+  max-width: 650px;
+  max-height: calc(100vh - 48px);
+  display: flex;
+  flex-direction: column;
+  background: #ffffff;
+  border: 1px solid #e6edf5;
+  border-radius: 18px;
+  box-shadow: 0 24px 80px rgba(15, 35, 65, 0.22);
+  overflow: hidden;
+  animation: communicationModalEnter 0.2s ease-out;
+}
+
+@keyframes communicationModalEnter {
+  from {
+    opacity: 0;
+    transform: translateY(12px) scale(0.985);
+  }
+
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* HEADER */
+
+.communication-modal-header {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+  padding: 23px 26px;
+  border-bottom: 1px solid #edf1f6;
+  background: #ffffff;
+}
+
+.communication-header-icon {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 13px;
+  background: #eaf2ff;
+  color: #1456a0;
+  font-size: 21px;
+}
+
+.communication-header-content {
+  flex: 1;
+  min-width: 0;
+}
+
+.communication-header-content h2 {
+  margin: 0;
+  color: #142b49;
+  font-size: 19px;
+  font-weight: 750;
+  letter-spacing: -0.35px;
+}
+
+.communication-header-content p {
+  margin: 5px 0 0;
+  color: #718096;
+  font-size: 12px;
+}
+
+.communication-close-btn {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border: 0;
+  border-radius: 9px;
+  background: #f1f5f9;
+  color: #64748b;
+  font-size: 17px;
+  transition: all 0.2s ease;
+}
+
+.communication-close-btn:hover:not(:disabled) {
+  background: #e2e8f0;
+  color: #1e293b;
+}
+
+.communication-close-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+/* BODY */
+
+.communication-modal-body {
+  padding: 24px 26px;
+  overflow-y: auto;
+}
+
+/* RECIPIENT */
+
+.communication-recipient-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 15px;
+  padding: 17px;
+  margin-bottom: 25px;
+  border: 1px solid #e2ebf6;
+  border-radius: 13px;
+  background: #f7faff;
+}
+
+.communication-recipient-avatar {
+  width: 46px;
+  height: 46px;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 12px;
+  background: #dceaff;
+  color: #1456a0;
+  font-size: 19px;
+}
+
+.communication-recipient-info {
+  min-width: 0;
+  flex: 1;
+}
+
+.communication-small-label {
+  display: block;
+  margin-bottom: 4px;
+  color: #8292a8;
+  font-size: 9px;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+.communication-recipient-info h3 {
+  margin: 0 0 9px;
+  color: #1c3554;
+  font-size: 15px;
+  font-weight: 750;
+}
+
+.communication-contact-details {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.communication-contact-details span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #64748b;
+  font-size: 11px;
+  overflow-wrap: anywhere;
+}
+
+.communication-contact-details i {
+  width: 13px;
+  color: #3974b9;
+}
+
+/* FORM SECTIONS */
+
+.communication-form-section {
+  margin-bottom: 21px;
+}
+
+.communication-section-label {
+  display: block;
+  margin-bottom: 10px;
+  color: #273d58;
+  font-size: 12px;
+  font-weight: 750;
+}
+
+.required-indicator {
+  color: #dc3545;
+}
+
+/* CHANNEL SELECTION */
+
+.communication-channel-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.communication-channel-option {
+  position: relative;
+  min-width: 0;
+  min-height: 82px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 13px 11px;
+  border: 1px solid #e1e8f0;
+  border-radius: 11px;
+  background: #ffffff;
+  color: #64748b;
+  text-align: left;
+  transition: all 0.2s ease;
+}
+
+.communication-channel-option > i:first-child {
+  color: #4776ad;
+  font-size: 19px;
+}
+
+.communication-channel-option span {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+
+.communication-channel-option strong {
+  color: #30445e;
+  font-size: 11px;
+  font-weight: 750;
+}
+
+.communication-channel-option small {
+  color: #8795a8;
+  font-size: 9px;
+}
+
+.communication-channel-option.active {
+  border-color: #3479c7;
+  background: #f0f6ff;
+  box-shadow: 0 0 0 2px rgba(52, 121, 199, 0.08);
+}
+
+.communication-channel-option.active strong,
+.communication-channel-option.active > i:first-child {
+  color: #1456a0;
+}
+
+.communication-channel-option:hover:not(:disabled) {
+  border-color: #8bb4e0;
+}
+
+.communication-channel-option:disabled {
+  opacity: 0.65;
+  cursor: not-allowed;
+}
+
+.communication-channel-option .channel-selected-icon {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  color: #1d70bd;
+  font-size: 12px;
+}
+
+/* INPUTS */
+
+.communication-input,
+.communication-textarea {
+  width: 100%;
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+  background: #ffffff;
+  color: #243b55;
+  font-size: 12px;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+
+.communication-input {
+  height: 43px;
+  padding: 0 13px;
+}
+
+.communication-textarea {
+  min-height: 135px;
+  padding: 13px;
+  resize: vertical;
+  line-height: 1.65;
+}
+
+.communication-input:focus,
+.communication-textarea:focus {
+  border-color: #4385ca;
+  box-shadow: 0 0 0 3px rgba(67, 133, 202, 0.11);
+}
+
+.communication-input:disabled,
+.communication-textarea:disabled {
+  background: #f5f7fa;
+  cursor: not-allowed;
+}
+
+.communication-input::placeholder,
+.communication-textarea::placeholder {
+  color: #a2adbb;
+}
+
+.communication-message-label-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.communication-character-count {
+  color: #8997a8;
+  font-size: 10px;
+  font-weight: 600;
+}
+
+.communication-helper-text {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin: 9px 0 0;
+  color: #7c8ba0;
+  font-size: 10px;
+}
+
+.communication-helper-text i {
+  color: #4385ca;
+}
+
+/* FEEDBACK */
+
+.communication-feedback {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  padding: 12px 14px;
+  margin-bottom: 13px;
+  border-radius: 9px;
+  font-size: 11px;
+  line-height: 1.55;
+}
+
+.communication-feedback-error {
+  border: 1px solid #f3cccc;
+  background: #fff5f5;
+  color: #b42318;
+}
+
+.communication-feedback-success {
+  border: 1px solid #ccebd9;
+  background: #f0fbf4;
+  color: #167344;
+}
+
+.communication-results {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.communication-result-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 9px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f5f8fc;
+  color: #596c83;
+  font-size: 10px;
+  line-height: 1.5;
+}
+
+.communication-result-item .fa-circle-check {
+  color: #16834a;
+}
+
+.communication-result-item .fa-circle-exclamation {
+  color: #d97706;
+}
+
+.communication-result-item strong {
+  margin-right: 4px;
+  color: #263e59;
+}
+
+/* FOOTER */
+
+.communication-modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 11px;
+  padding: 17px 26px;
+  border-top: 1px solid #edf1f6;
+  background: #ffffff;
+}
+
+.communication-cancel-btn,
+.communication-send-btn {
+  min-height: 41px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 0 18px;
+  border-radius: 8px;
+  font-size: 11px;
+  font-weight: 750;
+  transition: all 0.2s ease;
+}
+
+.communication-cancel-btn {
+  border: 1px solid #dce4ed;
+  background: #ffffff;
+  color: #596b80;
+}
+
+.communication-cancel-btn:hover:not(:disabled) {
+  background: #f3f6fa;
+}
+
+.communication-send-btn {
+  min-width: 140px;
+  border: 1px solid #1456a0;
+  background: #1456a0;
+  color: #ffffff;
+}
+
+.communication-send-btn:hover:not(:disabled) {
+  border-color: #0d447f;
+  background: #0d447f;
+}
+
+.communication-send-btn:disabled,
+.communication-cancel-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* LOADING */
+
+.communication-spinner {
+  width: 15px;
+  height: 15px;
+  border: 2px solid rgba(255, 255, 255, 0.35);
+  border-top-color: #ffffff;
+  border-radius: 50%;
+  animation: communicationSpin 0.7s linear infinite;
+}
+
+@keyframes communicationSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* RESPONSIVE */
+
+@media (max-width: 600px) {
+  .tenant-communication-overlay {
+    align-items: flex-end;
+    padding: 0;
+  }
+
+  .tenant-communication-modal {
+    max-width: 100%;
+    max-height: 94vh;
+    border-radius: 18px 18px 0 0;
+  }
+
+  .communication-modal-header {
+    padding: 18px;
+  }
+
+  .communication-modal-body {
+    padding: 18px;
+  }
+
+  .communication-channel-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .communication-channel-option {
+    min-height: 65px;
+  }
+
+  .communication-modal-footer {
+    padding: 14px 18px;
+  }
+
+  .communication-cancel-btn,
+  .communication-send-btn {
+    flex: 1;
+  }
+}
+

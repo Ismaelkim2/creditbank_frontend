@@ -4,12 +4,20 @@
 // =========================================================
 
 export interface TenantAccountSummary {
-  // Lease and tenant identification
+
+  // =======================================================
+  // LEASE AND TENANT IDENTIFICATION
+  // =======================================================
+
   leaseId: number;
+  tenantId: number | null;
   leaseReference: string;
   tenantName: string;
 
-  // Financial account summary
+  // =======================================================
+  // FINANCIAL ACCOUNT SUMMARY
+  // =======================================================
+
   totalRentCharged: number;
   totalValidPayments: number;
   totalOutstanding: number;
@@ -18,7 +26,10 @@ export interface TenantAccountSummary {
   netAccountPosition: number;
   nextRentDueDate: string | null;
 
-  // Property and accommodation
+  // =======================================================
+  // PROPERTY AND ACCOMMODATION
+  // =======================================================
+
   propertyName: string;
   unitName: string;
   tenantImageUrl?: string | null;
@@ -39,7 +50,10 @@ export interface TenantAccountSummary {
   tenantIdentificationNumber?: string | null;
   tenantOccupation?: string | null;
 
-  // Emergency contact
+  // =======================================================
+  // EMERGENCY CONTACT
+  // =======================================================
+
   tenantEmergencyContactName?: string | null;
   tenantEmergencyContactPhone?: string | null;
 

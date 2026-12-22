@@ -1484,15 +1484,17 @@
                 </button>
 
 
-                <!-- CONTACT TENANT -->
+                    <!-- CONTACT TENANT -->
                 <button
-                  type="button"
-                  class="tenant-action-btn tenant-action-contact"
-                  title="Contact tenant"
-                  aria-label="Connet with the tenant">
+                type="button"
+                class="tenant-action-btn tenant-action-contact"
+                title="Contact tenant"
+                aria-label="Contact tenant"
+                (click)="openTenantCommunication(account)"
+                [disabled]="!account.tenantId"
+                [attr.aria-disabled]="!account.tenantId">
 
-                  <i class="fa-solid fa-comment-sms" aria-hidden="true"></i>
-
+                <i class="fa-solid fa-comment-sms" aria-hidden="true"></i>
                 </button>
 
               </div>
@@ -3641,6 +3643,310 @@
       </section>
 
     </div>
+
+
+
+<!-- =========================================================
+     TENANT COMMUNICATION MODAL
+========================================================== -->
+
+<div
+  class="tenant-communication-overlay"
+  *ngIf="communicationModalOpen && selectedCommunicationTenant as tenant"
+  (click)="closeTenantCommunication()">
+
+  <section
+    class="tenant-communication-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="tenantCommunicationTitle"
+    (click)="$event.stopPropagation()">
+
+    <!-- HEADER -->
+    <header class="communication-modal-header">
+
+      <div class="communication-header-icon">
+        <i class="fa-solid fa-comments"></i>
+      </div>
+
+      <div class="communication-header-content">
+        <h2 id="tenantCommunicationTitle">Contact Tenant</h2>
+        <p>Send a message directly to this tenant.</p>
+      </div>
+
+      <button
+        type="button"
+        class="communication-close-btn"
+        aria-label="Close communication modal"
+        [disabled]="communicationLoading"
+        (click)="closeTenantCommunication()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+    </header>
+
+    <!-- BODY -->
+    <div class="communication-modal-body">
+
+      <!-- TENANT INFORMATION -->
+      <div class="communication-recipient-card">
+
+        <div class="communication-recipient-avatar">
+          <i class="fa-solid fa-user"></i>
+        </div>
+
+        <div class="communication-recipient-info">
+          <span class="communication-small-label">
+            RECIPIENT
+          </span>
+
+          <h3>{{ tenant.tenantName }}</h3>
+
+          <div class="communication-contact-details">
+
+            <span>
+              <i class="fa-solid fa-envelope"></i>
+              {{ tenant.tenantEmail || 'No email registered' }}
+            </span>
+
+            <span>
+              <i class="fa-solid fa-phone"></i>
+              {{ tenant.tenantPhoneNumber || 'No phone registered' }}
+            </span>
+
+          </div>
+        </div>
+
+      </div>
+
+      <!-- CHANNEL SELECTION -->
+      <div class="communication-form-section">
+
+        <label class="communication-section-label">
+          Communication Channel
+        </label>
+
+        <div class="communication-channel-grid">
+
+          <button
+            type="button"
+            class="communication-channel-option"
+            [class.active]="communicationChannel === 'EMAIL'"
+            [disabled]="communicationLoading"
+            (click)="communicationChannel = 'EMAIL'">
+
+            <i class="fa-solid fa-envelope"></i>
+
+            <span>
+              <strong>Email</strong>
+              <small>Send an email</small>
+            </span>
+
+            <i
+              *ngIf="communicationChannel === 'EMAIL'"
+              class="fa-solid fa-circle-check channel-selected-icon">
+            </i>
+
+          </button>
+
+          <button
+            type="button"
+            class="communication-channel-option"
+            [class.active]="communicationChannel === 'SMS'"
+            [disabled]="communicationLoading"
+            (click)="communicationChannel = 'SMS'">
+
+            <i class="fa-solid fa-comment-sms"></i>
+
+            <span>
+              <strong>SMS</strong>
+              <small>Send a text message</small>
+            </span>
+
+            <i
+              *ngIf="communicationChannel === 'SMS'"
+              class="fa-solid fa-circle-check channel-selected-icon">
+            </i>
+
+          </button>
+
+          <button
+            type="button"
+            class="communication-channel-option communication-channel-both"
+            [class.active]="communicationChannel === 'BOTH'"
+            [disabled]="communicationLoading"
+            (click)="communicationChannel = 'BOTH'">
+
+            <i class="fa-solid fa-comments"></i>
+
+            <span>
+              <strong>Both Channels</strong>
+              <small>Email and SMS</small>
+            </span>
+
+            <i
+              *ngIf="communicationChannel === 'BOTH'"
+              class="fa-solid fa-circle-check channel-selected-icon">
+            </i>
+
+          </button>
+
+        </div>
+
+      </div>
+
+      <!-- EMAIL SUBJECT -->
+      <div
+        class="communication-form-section"
+        *ngIf="communicationEmailSelected">
+
+        <label
+          for="tenantCommunicationSubject"
+          class="communication-section-label">
+          Email Subject
+          <span class="required-indicator">*</span>
+        </label>
+
+        <input
+          id="tenantCommunicationSubject"
+          type="text"
+          class="communication-input"
+          name="communicationSubject"
+          [(ngModel)]="communicationSubject"
+          maxlength="180"
+          placeholder="e.g. Rent Payment Reminder"
+          [disabled]="communicationLoading">
+
+      </div>
+
+      <!-- MESSAGE -->
+      <div class="communication-form-section">
+
+        <div class="communication-message-label-row">
+
+          <label
+            for="tenantCommunicationMessage"
+            class="communication-section-label">
+            Message
+            <span class="required-indicator">*</span>
+          </label>
+
+          <span class="communication-character-count">
+            {{ communicationMessage.length || 0 }} /
+            {{ communicationSmsSelected ? 1600 : 5000 }}
+          </span>
+
+        </div>
+
+        <textarea
+          id="tenantCommunicationMessage"
+          class="communication-textarea"
+          name="communicationMessage"
+          [(ngModel)]="communicationMessage"
+          [maxlength]="communicationSmsSelected ? 1600 : 5000"
+          rows="6"
+          placeholder="Type your message to the tenant here..."
+          [disabled]="communicationLoading">
+        </textarea>
+
+        <p class="communication-helper-text">
+          <i class="fa-solid fa-circle-info"></i>
+          <ng-container *ngIf="communicationChannel === 'BOTH'">
+            Your message will be sent through both email and SMS.
+          </ng-container>
+          <ng-container *ngIf="communicationChannel === 'EMAIL'">
+            Your message will be sent to the tenant's email address.
+          </ng-container>
+          <ng-container *ngIf="communicationChannel === 'SMS'">
+            Your message will be sent to the tenant's registered phone number.
+          </ng-container>
+        </p>
+
+      </div>
+
+      <!-- ERROR FEEDBACK -->
+      <div
+        class="communication-feedback communication-feedback-error"
+        *ngIf="communicationError">
+
+        <i class="fa-solid fa-circle-exclamation"></i>
+
+        <span>{{ communicationError }}</span>
+
+      </div>
+
+      <!-- SUCCESS FEEDBACK -->
+      <div
+        class="communication-feedback communication-feedback-success"
+        *ngIf="communicationSuccess">
+
+        <i class="fa-solid fa-circle-check"></i>
+
+        <span>{{ communicationSuccess }}</span>
+
+      </div>
+
+      <!-- INDIVIDUAL CHANNEL RESULTS -->
+      <div
+        class="communication-results"
+        *ngIf="communicationResults.length > 0">
+
+        <div
+          class="communication-result-item"
+          *ngFor="let result of communicationResults">
+
+          <i
+            [class.fa-circle-check]="result.success"
+            [class.fa-circle-exclamation]="!result.success"
+            [class.fa-solid]="true">
+          </i>
+
+          <span>
+            <strong>{{ result.channel }}</strong>
+            {{ result.message }}
+          </span>
+
+        </div>
+
+      </div>
+
+    </div>
+
+    <!-- FOOTER -->
+    <footer class="communication-modal-footer">
+
+      <button
+        type="button"
+        class="communication-cancel-btn"
+        [disabled]="communicationLoading"
+        (click)="closeTenantCommunication()">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="communication-send-btn"
+        [disabled]="communicationLoading || !communicationMessage.trim()"
+        (click)="sendTenantCommunication()">
+
+        <ng-container *ngIf="!communicationLoading">
+          <i class="fa-solid fa-paper-plane"></i>
+          Send Message
+        </ng-container>
+
+        <ng-container *ngIf="communicationLoading">
+          <span class="communication-spinner"></span>
+          Sending...
+        </ng-container>
+
+      </button>
+
+    </footer>
+
+  </section>
+
+</div>
+
 
     <!-- =====================================================
          FOOTER

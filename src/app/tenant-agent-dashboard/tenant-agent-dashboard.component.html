@@ -1179,48 +1179,63 @@
      TENANT ACCOUNT REGISTER
 ================================================== -->
 
-<!-- =================================================
+
+<!-- =========================================================
      TENANT ACCOUNT REGISTER
-================================================== -->
+========================================================== -->
+
 <div class="account-table-panel">
 
+  <!-- REGISTER TOOLBAR -->
   <div class="account-table-toolbar">
-<div class="tenant-accounts-heading">
-  <div class="tenant-accounts-heading__icon">
-    <i class="fas fa-building-user"></i>
+
+    <div class="tenant-accounts-heading">
+
+      <div class="tenant-accounts-heading__icon">
+        <i class="fas fa-building-user"></i>
+      </div>
+
+      <div class="tenant-accounts-heading__content">
+        <h5 class="tenant-accounts-heading__title">
+          Tenant Unit Occupancy-Linked Financial Accounts
+        </h5>
+
+        <p class="tenant-accounts-heading__subtitle">
+          Financial accounts for tenants occupying allocated rental units
+        </p>
+      </div>
+
+      <span class="tenant-accounts-count">
+        <i class="fas fa-wallet"></i>
+        {{ filteredAccounts.length }}
+        <span>Accounts</span>
+      </span>
+
+    </div>
+
+    <!-- SEARCH -->
+    <div class="account-search">
+
+      <span class="search-icon">
+        <i class="fa-solid fa-magnifying-glass"></i>
+      </span>
+
+      <input
+        type="search"
+        class="form-control"
+        placeholder="Search tenant, property or unit..."
+        [value]="accountSearch"
+        (input)="accountSearch = $any($event.target).value"
+        aria-label="Search tenant accounts">
+
+    </div>
+
   </div>
 
-  <div class="tenant-accounts-heading__content">
-    <h5 class="tenant-accounts-heading__title">
-      Tenant Unit Occupancy-Linked Financial Accounts
-    </h5>
 
-    <p class="tenant-accounts-heading__subtitle">
-      Financial accounts for tenants occupying allocated rental units
-    </p>
-  </div>
-
-  <span class="tenant-accounts-count">
-    <i class="fas fa-wallet"></i>
-    {{ filteredAccounts.length }}
-    <span>Accounts</span>
-  </span>
-</div>
-
-<div class="account-search">
-  <span class="search-icon">
-    <i class="fa-solid fa-magnifying-glass"></i>
-  </span>
-
-  <input
-    type="search"
-    class="form-control"
-    placeholder="Search tenant, property or unit..."
-    [value]="accountSearch"
-    (input)="accountSearch = $any($event.target).value"
-    aria-label="Search tenant accounts">
-</div>
-  </div>
+  <!-- =======================================================
+       ACCOUNT TABLE
+  ======================================================== -->
 
   <div class="table-responsive">
 
@@ -1229,8 +1244,8 @@
       <thead>
         <tr>
           <th>Tenant</th>
-          <th>Moved in</th>
-          <th class="text-center">Unit Account Status</th>
+          <th>Property / Unit</th>
+          <th class="text-center">Tenancy Status</th>
           <th class="text-center">Next Rent Due</th>
           <th class="text-end">Rent Charged</th>
           <th class="text-end">Payments</th>
@@ -1241,244 +1256,256 @@
         </tr>
       </thead>
 
+
       <tbody>
 
         <ng-container
           *ngFor="let account of filteredAccounts; trackBy: trackByAccount">
 
-          <!-- TENANT ACCOUNT ROW -->
-         
-<!-- TENANT ACCOUNT ROW -->
-<tr class="tenant-account-row">
+          <!-- =================================================
+               TENANT ACCOUNT ROW
+          ================================================== -->
 
-<!-- TENANT -->
-<td>
-  <div class="tenant-account-identity">
+          <tr class="tenant-account-row">
 
-    <!-- TENANT PHOTOGRAPH -->
-    <div class="tenant-account-avatar">
+            <!-- TENANT IDENTITY -->
+            <td>
 
-      <img
-        *ngIf="account.tenantImageUrl && !tenantAccountImageErrors[account.leaseId]"
-        [src]="getTenantAccountImageUrl(account.tenantImageUrl)"
-        [alt]="'Photograph of ' + (account.tenantName || 'tenant')"
-        class="tenant-account-photo"
-        loading="lazy"
-        (error)="onTenantAccountImageError(account.leaseId)">
+              <div class="tenant-account-identity">
 
-      <i
-        *ngIf="!account.tenantImageUrl || tenantAccountImageErrors[account.leaseId]"
-        class="fa-solid fa-user">
-      </i>
+                <div class="tenant-account-avatar">
 
-    </div>
+                  <img
+                    *ngIf="account.tenantImageUrl && !tenantAccountImageErrors[account.leaseId]"
+                    [src]="getTenantAccountImageUrl(account.tenantImageUrl)"
+                    [alt]="'Photograph of ' + (account.tenantName || 'tenant')"
+                    class="tenant-account-photo"
+                    loading="lazy"
+                    (error)="onTenantAccountImageError(account.leaseId)">
 
-    <!-- TENANT DETAILS -->
-    <div class="tenant-account-details">
+                  <i
+                    *ngIf="!account.tenantImageUrl || tenantAccountImageErrors[account.leaseId]"
+                    class="fa-solid fa-user">
+                  </i>
 
-      <div class="fw-semibold">
-        {{ account.tenantName || 'Unknown Tenant' }}
-      </div>
+                </div>
 
-      <small class="text-muted">
-        Lease ID: {{ account.leaseId }}
-      </small>
+                <div class="tenant-account-details">
 
-    </div>
+                  <div class="fw-semibold">
+                    {{ account.tenantName || 'Unknown Tenant' }}
+                  </div>
 
-  </div>
-</td>
+                  <small class="text-muted">
+                    Lease ID: {{ account.leaseId }}
+                  </small>
 
+                </div>
 
-<!-- PROPERTY / UNIT -->
-<td>
-  <div class="property-unit-cell">
-    <div class="property-unit-icon">
-      <i class="fa-solid fa-building"></i>
-    </div>
+              </div>
 
-    <div class="property-unit-details">
-      <div class="property-name">
-        {{ account.propertyName || 'Property not specified' }}
-      </div>
-
-      <div class="unit-name">
-        <i class="fa-solid fa-door-open me-1"></i>
-        {{ account.unitName || 'Unit not specified' }}
-      </div>
-    </div>
-  </div>
-</td>
-
-<!-- UNIT ACCOUNT STATUS -->
-<td class="text-center">
-  <span
-    class="unit-account-status"
-    [ngClass]="{
-      'status-awaiting': account.leaseStatus === 'DRAFT',
-      'status-activated': account.leaseStatus === 'ACTIVE',
-      'status-terminated': account.leaseStatus === 'TERMINATED',
-      'status-expired': account.leaseStatus === 'EXPIRED'
-    }">
-
-    <i
-      class="fa-solid"
-      [ngClass]="{
-        'fa-clock': account.leaseStatus === 'DRAFT',
-        'fa-circle-check': account.leaseStatus === 'ACTIVE',
-        'fa-circle-xmark': account.leaseStatus === 'TERMINATED',
-        'fa-calendar-xmark': account.leaseStatus === 'EXPIRED'
-      }">
-    </i>
-
-    <ng-container [ngSwitch]="account.leaseStatus">
-      <span *ngSwitchCase="'DRAFT'">Awaiting Activation</span>
-      <span *ngSwitchCase="'ACTIVE'">Activated</span>
-      <span *ngSwitchCase="'TERMINATED'">Terminated</span>
-      <span *ngSwitchCase="'EXPIRED'">Expired</span>
-      <span *ngSwitchDefault>Unknown Status</span>
-    </ng-container>
-
-  </span>
-</td>
-
-  <!-- NEXT RENT DUE -->
-<!-- NEXT RENT DUE -->
-<td class="text-center text-nowrap">
-
-  <ng-container *ngIf="account.nextRentDueDate; else noRentDueDate">
-
-    <span
-      class="rent-due-date"
-      [class.text-danger]="account.nextRentDueDate < statementTo"
-      [class.text-success]="account.nextRentDueDate >= statementTo">
-
-      <i class="fa-regular fa-calendar me-1"></i>
-
-      {{ account.nextRentDueDate | date:'dd MMM yyyy' }}
-
-    </span>
-
-  </ng-container>
-
-  <ng-template #noRentDueDate>
-    <span class="text-muted small">
-      <i class="fa-solid fa-circle-check me-1"></i>
-      No unpaid charge
-    </span>
-  </ng-template>
-
-</td>
-
-  <!-- RENT CHARGED -->
-  <td class="text-end text-nowrap">
-    {{ account.totalRentCharged | currency:'KES':'code':'1.2-2' }}
-  </td>
-
-  <!-- PAYMENTS -->
-  <td class="text-end text-nowrap text-success fw-semibold">
-    {{ account.totalValidPayments | currency:'KES':'code':'1.2-2' }}
-  </td>
-
-  <!-- OUTSTANDING -->
-  <td
-    class="text-end text-nowrap"
-    [class.text-danger]="account.totalOutstanding > 0"
-    [class.text-success]="account.totalOutstanding <= 0">
-
-    {{ account.totalOutstanding | currency:'KES':'code':'1.2-2' }}
-  </td>
-
-  <!-- OVERDUE -->
-  <td class="text-end text-nowrap">
-    <span
-      [class.text-danger]="account.overdueArrears > 0"
-      [class.text-muted]="account.overdueArrears <= 0">
-
-      {{ account.overdueArrears | currency:'KES':'code':'1.2-2' }}
-    </span>
-  </td>
-
-  <!-- CREDIT -->
-  <td class="text-end text-nowrap text-success">
-    {{ account.availableCredit | currency:'KES':'code':'1.2-2' }}
-  </td>
-
-<!-- TENANT ACCOUNT ACTIONS -->
-<td class="text-center">
-  <div class="tenant-account-actions">
+            </td>
 
 
-    <!-- TENANCY MANAGEMENT -->
-<button
-  *ngIf="account.leaseStatus === 'DRAFT' || account.leaseStatus === 'ACTIVE'"
-  type="button"
-  class="tenant-action-btn tenant-action-lease"
-  (click)="openLeaseActionModal(account)"
-  [title]="account.leaseStatus === 'DRAFT'
-    ? 'Review and activate tenancy'
-    : 'Manage or terminate tenancy'"
-  [attr.aria-label]="account.leaseStatus === 'DRAFT'
-    ? 'Activate tenancy'
-    : 'Terminate tenancy'">
+            <!-- PROPERTY / UNIT -->
+            <td>
 
-  <i
-    class="fa-solid"
-    [ngClass]="account.leaseStatus === 'DRAFT'
-      ? 'fa-clipboard-check'
-      : 'fa-file-circle-xmark'">
-  </i>
-</button>
+              <div class="property-unit-cell">
 
-    <!-- PAYMENT HISTORY -->
-    <button
-      type="button"
-      class="tenant-action-btn tenant-action-payments"
-      (click)="openTenantStatement(account)"
-      title="View payment history"
-      aria-label="View payment history">
+                <div class="property-unit-icon">
+                  <i class="fa-solid fa-building"></i>
+                </div>
 
-      <i class="fa-solid fa-receipt"></i>
-    </button>
+                <div class="property-unit-details">
 
-<!-- TENANT DETAILS -->
-<button
-  type="button"
-  class="tenant-action-btn tenant-action-details"
-  (click)="openTenantDetails(account)"
-  [attr.aria-label]="'View details for ' + account.tenantName"
-  title="View tenant details">
+                  <div class="property-name">
+                    {{ account.propertyName || 'Property not specified' }}
+                  </div>
 
-  <i class="fa-solid fa-user-circle" aria-hidden="true"></i>
-</button>
+                  <div class="unit-name">
+                    <i class="fa-solid fa-door-open me-1"></i>
+                    {{ account.unitName || 'Unit not specified' }}
+                  </div>
 
-    <!-- PROMPT FOR PAYMENT -->
-    <button
-      type="button"
-      class="tenant-action-btn tenant-action-reminder"
-      title="Prompt tenant for payment"
-      aria-label="Prompt tenant for payment">
+                </div>
 
-      <i class="fa-solid fa-bell"></i>
-    </button>
+              </div>
 
-    <!-- CONTACT TENANT -->
-    <button
-      type="button"
-      class="tenant-action-btn tenant-action-contact"
-      title="Contact tenant"
-      aria-label="Contact tenant">
-
-      <i class="fa-solid fa-comments"></i>
-    </button>
-
-  </div>
-</td>
-
-</tr>
+            </td>
 
 
-          <!-- PAYMENT STATEMENT: DIRECTLY BELOW THIS TENANT -->
+            <!-- TENANCY STATUS -->
+            <td class="text-center">
+
+              <span
+                class="unit-account-status"
+                [ngClass]="{
+                  'status-awaiting': account.leaseStatus === 'DRAFT',
+                  'status-activated': account.leaseStatus === 'ACTIVE',
+                  'status-terminated': account.leaseStatus === 'TERMINATED',
+                  'status-expired': account.leaseStatus === 'EXPIRED'
+                }">
+
+                <i
+                  class="fa-solid"
+                  [ngClass]="{
+                    'fa-clock': account.leaseStatus === 'DRAFT',
+                    'fa-circle-check': account.leaseStatus === 'ACTIVE',
+                    'fa-circle-xmark': account.leaseStatus === 'TERMINATED',
+                    'fa-calendar-xmark': account.leaseStatus === 'EXPIRED'
+                  }">
+                </i>
+
+                <ng-container [ngSwitch]="account.leaseStatus">
+                  <span *ngSwitchCase="'DRAFT'">Awaiting Activation</span>
+                  <span *ngSwitchCase="'ACTIVE'">Activated</span>
+                  <span *ngSwitchCase="'TERMINATED'">Terminated</span>
+                  <span *ngSwitchCase="'EXPIRED'">Expired</span>
+                  <span *ngSwitchDefault>Unknown Status</span>
+                </ng-container>
+
+              </span>
+
+            </td>
+
+
+            <!-- NEXT RENT DUE -->
+            <td class="text-center text-nowrap">
+
+              <ng-container
+                *ngIf="account.nextRentDueDate; else noRentDueDate">
+
+                <span
+                  class="rent-due-date"
+                  [class.text-danger]="account.nextRentDueDate < statementTo"
+                  [class.text-success]="account.nextRentDueDate >= statementTo">
+
+                  <i class="fa-regular fa-calendar me-1"></i>
+
+                  {{ account.nextRentDueDate | date:'dd MMM yyyy' }}
+
+                </span>
+
+              </ng-container>
+
+              <ng-template #noRentDueDate>
+                <span class="text-muted small">
+                  <i class="fa-solid fa-circle-check me-1"></i>
+                  No unpaid charge
+                </span>
+              </ng-template>
+
+            </td>
+
+
+            <!-- RENT CHARGED -->
+            <td class="text-end text-nowrap">
+              {{ account.totalRentCharged | currency:'KES':'code':'1.2-2' }}
+            </td>
+
+
+            <!-- PAYMENTS -->
+            <td class="text-end text-nowrap text-success fw-semibold">
+              {{ account.totalValidPayments | currency:'KES':'code':'1.2-2' }}
+            </td>
+
+
+            <!-- OUTSTANDING -->
+            <td
+              class="text-end text-nowrap"
+              [class.text-danger]="account.totalOutstanding > 0"
+              [class.text-success]="account.totalOutstanding <= 0">
+
+              {{ account.totalOutstanding | currency:'KES':'code':'1.2-2' }}
+
+            </td>
+
+
+            <!-- OVERDUE -->
+            <td class="text-end text-nowrap">
+
+              <span
+                [class.text-danger]="account.overdueArrears > 0"
+                [class.text-muted]="account.overdueArrears <= 0">
+
+                {{ account.overdueArrears | currency:'KES':'code':'1.2-2' }}
+
+              </span>
+
+            </td>
+
+
+            <!-- CREDIT -->
+            <td class="text-end text-nowrap text-success">
+              {{ account.availableCredit | currency:'KES':'code':'1.2-2' }}
+            </td>
+
+
+            <!-- GENERAL ACCOUNT ACTIONS ONLY -->
+            <td class="text-center">
+
+              <div class="tenant-account-actions">
+
+                <!-- PAYMENT HISTORY -->
+                <button
+                  type="button"
+                  class="tenant-action-btn tenant-action-payments"
+                  (click)="openTenantStatement(account)"
+                  title="View payment history"
+                  aria-label="View payment history">
+
+                  <i class="fa-solid fa-receipt"></i>
+
+                </button>
+
+
+                <!-- TENANT ACCOUNT DETAILS -->
+                <button
+                  type="button"
+                  class="tenant-action-btn tenant-action-details"
+                  (click)="openTenantDetails(account)"
+                  [attr.aria-label]="'View account details for ' + account.tenantName"
+                  title="View tenant account details">
+
+                  <i class="fa-solid fa-user-circle" aria-hidden="true"></i>
+
+                </button>
+
+
+                <!-- PAYMENT REMINDER -->
+                <button
+                  type="button"
+                  class="tenant-action-btn tenant-action-reminder"
+                  title="Prompt tenant for payment"
+                  aria-label="Prompt tenant for payment">
+
+                  <i class="fa-solid fa-bell"></i>
+
+                </button>
+
+
+                <!-- CONTACT TENANT -->
+                <button
+                  type="button"
+                  class="tenant-action-btn tenant-action-contact"
+                  title="Contact tenant"
+                  aria-label="Contact tenant">
+
+                  <i class="fa-solid fa-comments"></i>
+
+                </button>
+
+              </div>
+
+            </td>
+
+          </tr>
+
+
+          <!-- =================================================
+               INLINE PAYMENT STATEMENT
+          ================================================== -->
+
           <tr
             *ngIf="isStatementOpen(account)"
             class="tenant-statement-row">
@@ -1491,6 +1518,7 @@
                 <div class="tenant-statement-heading">
 
                   <div>
+
                     <span class="statement-eyebrow">
                       TENANT FINANCIAL RECORD
                     </span>
@@ -1502,6 +1530,7 @@
                     <span class="text-muted small">
                       Lease: {{ account.leaseReference || account.leaseId }}
                     </span>
+
                   </div>
 
                   <button
@@ -1511,9 +1540,11 @@
 
                     <i class="fa-solid fa-xmark me-1"></i>
                     Close
+
                   </button>
 
                 </div>
+
 
                 <!-- DATE FILTERS -->
                 <div class="statement-filter-panel my-3">
@@ -1521,6 +1552,7 @@
                   <div class="row g-3 align-items-end">
 
                     <div class="col-12 col-md-4">
+
                       <label class="form-label">
                         Statement from
                       </label>
@@ -1531,9 +1563,12 @@
                         [value]="statementFrom"
                         (change)="statementFrom = $any($event.target).value"
                         [max]="statementTo || null">
+
                     </div>
 
+
                     <div class="col-12 col-md-4">
+
                       <label class="form-label">
                         Statement to
                       </label>
@@ -1544,9 +1579,12 @@
                         [value]="statementTo"
                         (change)="statementTo = $any($event.target).value"
                         [min]="statementFrom || null">
+
                     </div>
 
+
                     <div class="col-12 col-md-4">
+
                       <button
                         type="button"
                         class="btn btn-primary w-100"
@@ -1559,13 +1597,17 @@
                         <i class="fa-solid fa-file-circle-check me-2"></i>
 
                         {{ statementLoading
-                            ? 'Generating...'
-                            : 'Generate Statement' }}
+                          ? 'Generating...'
+                          : 'Generate Statement' }}
+
                       </button>
+
                     </div>
 
                   </div>
+
                 </div>
+
 
                 <!-- LOADING -->
                 <div
@@ -1573,10 +1615,13 @@
                   class="text-center py-4">
 
                   <div class="spinner-border text-primary"></div>
+
                   <p class="text-muted mt-2 mb-0">
                     Loading payment history...
                   </p>
+
                 </div>
+
 
                 <!-- ERROR -->
                 <div
@@ -1585,12 +1630,16 @@
 
                   <i class="fa-solid fa-circle-exclamation me-2"></i>
                   {{ statementError }}
+
                 </div>
 
+
                 <!-- COMPLETE STATEMENT -->
-                <ng-container *ngIf="!statementLoading && selectedStatement as statement">
+                <ng-container
+                  *ngIf="!statementLoading && selectedStatement as statement">
 
                   <div class="d-flex justify-content-end mb-3">
+
                     <button
                       type="button"
                       class="btn btn-outline-primary btn-sm"
@@ -1598,8 +1647,11 @@
 
                       <i class="fa-solid fa-print me-2"></i>
                       Print / Save PDF
+
                     </button>
+
                   </div>
+
 
                   <article class="tenant-statement-document">
 
@@ -1607,6 +1659,7 @@
                     <div class="statement-document-header">
 
                       <div>
+
                         <div class="statement-brand">
                           RENTAL MANAGEMENT
                         </div>
@@ -1616,9 +1669,11 @@
                         <p class="text-muted mb-0">
                           Financial transaction history
                         </p>
+
                       </div>
 
                       <div class="statement-period">
+
                         <span>STATEMENT PERIOD</span>
 
                         <strong>
@@ -1628,17 +1683,22 @@
                         <strong>
                           {{ statement.to | date:'dd MMM yyyy' }}
                         </strong>
+
                       </div>
 
                     </div>
 
                     <hr>
 
+
                     <!-- TENANT INFORMATION -->
                     <div class="row g-3 mb-4">
 
                       <div class="col-12 col-md-6">
-                        <div class="statement-info-label">TENANT</div>
+
+                        <div class="statement-info-label">
+                          TENANT
+                        </div>
 
                         <div class="statement-info-value">
                           {{ statement.tenantName }}
@@ -1647,9 +1707,12 @@
                         <div class="text-muted small">
                           Lease reference: {{ statement.leaseReference }}
                         </div>
+
                       </div>
 
+
                       <div class="col-12 col-md-6">
+
                         <div class="statement-info-label">
                           ACCOUNT POSITION
                         </div>
@@ -1659,11 +1722,12 @@
                           [class.text-danger]="statement.closingBalance > 0"
                           [class.text-success]="statement.closingBalance < 0">
 
-                          {{ statement.closingBalance
-                            | currency:'KES':'code':'1.2-2' }}
+                          {{ statement.closingBalance | currency:'KES':'code':'1.2-2' }}
+
                         </div>
 
                         <div class="text-muted small">
+
                           {{
                             statement.closingBalance > 0
                               ? 'Amount owed'
@@ -1671,55 +1735,78 @@
                                 ? 'Credit balance'
                                 : 'Account settled'
                           }}
+
                         </div>
+
                       </div>
 
                     </div>
+
 
                     <!-- STATEMENT TOTALS -->
                     <div class="row g-3 mb-4">
 
                       <div class="col-6 col-lg-3">
+
                         <div class="statement-total">
+
                           <span>Opening Balance</span>
+
                           <strong>
-                            {{ statement.openingBalance
-                              | currency:'KES':'code':'1.2-2' }}
+                            {{ statement.openingBalance | currency:'KES':'code':'1.2-2' }}
                           </strong>
+
                         </div>
+
                       </div>
 
+
                       <div class="col-6 col-lg-3">
+
                         <div class="statement-total">
+
                           <span>Total Charges</span>
+
                           <strong>
-                            {{ statement.totalCharges
-                              | currency:'KES':'code':'1.2-2' }}
+                            {{ statement.totalCharges | currency:'KES':'code':'1.2-2' }}
                           </strong>
+
                         </div>
+
                       </div>
 
+
                       <div class="col-6 col-lg-3">
+
                         <div class="statement-total">
+
                           <span>Payments Received</span>
+
                           <strong class="text-success">
-                            {{ statement.totalPayments
-                              | currency:'KES':'code':'1.2-2' }}
+                            {{ statement.totalPayments | currency:'KES':'code':'1.2-2' }}
                           </strong>
+
                         </div>
+
                       </div>
 
+
                       <div class="col-6 col-lg-3">
+
                         <div class="statement-total">
+
                           <span>Payment Reversals</span>
+
                           <strong class="text-danger">
-                            {{ statement.totalReversals
-                              | currency:'KES':'code':'1.2-2' }}
+                            {{ statement.totalReversals | currency:'KES':'code':'1.2-2' }}
                           </strong>
+
                         </div>
+
                       </div>
 
                     </div>
+
 
                     <!-- TRANSACTION LEDGER -->
                     <div class="table-responsive">
@@ -1738,6 +1825,7 @@
                           </tr>
                         </thead>
 
+
                         <tbody>
 
                           <tr
@@ -1748,6 +1836,7 @@
                             </td>
 
                             <td>
+
                               <span
                                 class="transaction-type"
                                 [ngClass]="{
@@ -1757,7 +1846,9 @@
                                 }">
 
                                 {{ transaction.type.replace('_', ' ') }}
+
                               </span>
+
                             </td>
 
                             <td>
@@ -1769,65 +1860,92 @@
                             </td>
 
                             <td class="text-end text-nowrap">
+
                               <ng-container *ngIf="transaction.debit; else noDebit">
-                                {{ transaction.debit
-                                  | currency:'KES':'code':'1.2-2' }}
+
+                                {{ transaction.debit | currency:'KES':'code':'1.2-2' }}
+
                               </ng-container>
+
                               <ng-template #noDebit>—</ng-template>
+
                             </td>
 
                             <td class="text-end text-nowrap">
+
                               <ng-container *ngIf="transaction.credit; else noCredit">
-                                {{ transaction.credit
-                                  | currency:'KES':'code':'1.2-2' }}
+
+                                {{ transaction.credit | currency:'KES':'code':'1.2-2' }}
+
                               </ng-container>
+
                               <ng-template #noCredit>—</ng-template>
+
                             </td>
 
                             <td class="text-end text-nowrap fw-semibold">
-                              {{ transaction.runningBalance
-                                | currency:'KES':'code':'1.2-2' }}
+                              {{ transaction.runningBalance | currency:'KES':'code':'1.2-2' }}
                             </td>
 
                           </tr>
 
+
                           <tr *ngIf="!statement.transactions.length">
+
                             <td colspan="7" class="text-center text-muted py-4">
+
                               <i class="fa-solid fa-file-circle-question me-2"></i>
+
                               No transactions were recorded during this period.
+
                             </td>
+
                           </tr>
 
                         </tbody>
 
+
                         <tfoot>
+
                           <tr>
+
                             <th colspan="6" class="text-end">
                               Closing Balance
                             </th>
 
                             <th class="text-end">
-                              {{ statement.closingBalance
-                                | currency:'KES':'code':'1.2-2' }}
+                              {{ statement.closingBalance | currency:'KES':'code':'1.2-2' }}
                             </th>
+
                           </tr>
+
                         </tfoot>
 
                       </table>
+
                     </div>
 
+
+                    <!-- STATEMENT FOOTNOTE -->
                     <div class="statement-footnote">
+
                       <i class="fa-solid fa-circle-info me-2"></i>
+
                       Payments and reversals are shown separately.
                       Contact your property manager if you have a query
                       about this statement.
+
                     </div>
 
+
                     <div class="statement-signoff">
+
                       <span>
                         Generated electronically from the rental management system.
                       </span>
+
                       <span>Currency: KES</span>
+
                     </div>
 
                   </article>
@@ -1837,33 +1955,63 @@
               </div>
 
             </td>
+
           </tr>
 
         </ng-container>
 
+
         <!-- NO ACCOUNTS -->
         <tr *ngIf="!accountLoading && !filteredAccounts.length">
+
           <td colspan="10" class="text-center py-5 text-muted">
+
             <i class="fa-solid fa-folder-open fa-2x mb-2"></i>
+
             <div>No tenant accounts found.</div>
+
           </td>
+
         </tr>
+
 
         <!-- LOADING ACCOUNTS -->
         <tr *ngIf="accountLoading">
+
           <td colspan="10" class="text-center py-4">
+
             <div class="spinner-border spinner-border-sm text-primary me-2"></div>
+
             Loading tenant accounts...
+
           </td>
+
         </tr>
 
       </tbody>
 
     </table>
 
-    <!-- =================================================
+  </div>
+
+
+  <!-- REGISTER FOOTER -->
+  <div class="account-table-footer">
+
+    <span>
+      <i class="fa-solid fa-shield-halved me-2"></i>
+      Account information is scoped to your authorized portfolio.
+    </span>
+
+  </div>
+
+</div>
+
+
+<!-- =========================================================
      TENANCY MANAGEMENT MODAL
-================================================== -->
+     Kept outside the account table.
+========================================================== -->
 
 <div
   *ngIf="leaseActionModalOpen && selectedLeaseAction as lease"
@@ -1877,6 +2025,7 @@
     aria-labelledby="leaseActionModalTitle"
     (click)="$event.stopPropagation()">
 
+
     <!-- MODAL HEADER -->
     <div class="lease-action-modal-header">
 
@@ -1885,6 +2034,7 @@
       </div>
 
       <div class="flex-grow-1">
+
         <h5 id="leaseActionModalTitle">
           Tenancy Management
         </h5>
@@ -1892,6 +2042,7 @@
         <p>
           Review the tenancy details before changing its status.
         </p>
+
       </div>
 
       <button
@@ -1902,9 +2053,11 @@
         (click)="closeLeaseActionModal()">
 
         <i class="fa-solid fa-xmark"></i>
+
       </button>
 
     </div>
+
 
     <!-- MODAL BODY -->
     <div class="lease-action-modal-body">
@@ -1913,6 +2066,7 @@
       <div class="lease-review-tenant">
 
         <div class="lease-review-avatar">
+
           <img
             *ngIf="lease.tenantImageUrl && !tenantAccountImageErrors[lease.leaseId]"
             [src]="getTenantAccountImageUrl(lease.tenantImageUrl)"
@@ -1923,16 +2077,21 @@
             *ngIf="!lease.tenantImageUrl || tenantAccountImageErrors[lease.leaseId]"
             class="fa-solid fa-user">
           </i>
+
         </div>
 
         <div>
+
           <h6>{{ lease.tenantName }}</h6>
+
           <span>
             Lease reference: {{ lease.leaseReference || lease.leaseId }}
           </span>
+
         </div>
 
       </div>
+
 
       <!-- LEASE DETAILS -->
       <div class="lease-review-grid">
@@ -1977,6 +2136,7 @@
 
       </div>
 
+
       <!-- CURRENT STATUS -->
       <div class="lease-current-status">
 
@@ -1991,7 +2151,8 @@
             'status-expired': lease.leaseStatus === 'EXPIRED'
           }">
 
-          <i class="fa-solid"
+          <i
+            class="fa-solid"
             [ngClass]="{
               'fa-clock': lease.leaseStatus === 'DRAFT',
               'fa-circle-check': lease.leaseStatus === 'ACTIVE',
@@ -2000,14 +2161,21 @@
             }">
           </i>
 
-          {{ lease.leaseStatus === 'DRAFT'
+          {{
+            lease.leaseStatus === 'DRAFT'
               ? 'AWAITING ACTIVATION'
-              : lease.leaseStatus }}
+              : lease.leaseStatus
+          }}
+
         </span>
 
       </div>
 
-      <!-- INITIAL ACTION INFORMATION -->
+
+      <!-- =================================================
+           ACTION INFORMATION
+      ================================================== -->
+
       <div
         *ngIf="!leaseActionConfirmation"
         class="lease-action-information"
@@ -2022,22 +2190,32 @@
         </i>
 
         <div>
+
           <strong>
-            {{ leaseActionType === 'ACTIVATE'
-              ? 'Activate this tenancy'
-              : 'Terminate this tenancy' }}
+            {{
+              leaseActionType === 'ACTIVATE'
+                ? 'Activate this tenancy'
+                : 'Terminate this tenancy'
+            }}
           </strong>
 
           <p>
-            {{ leaseActionType === 'ACTIVATE'
-              ? 'Activation will change this lease from awaiting activation to active.'
-              : 'Termination will end this active lease. Review the tenancy carefully before proceeding.' }}
+            {{
+              leaseActionType === 'ACTIVATE'
+                ? 'Activation will change this lease from awaiting activation to active.'
+                : 'Termination will end this active lease. Review the tenancy carefully before proceeding.'
+            }}
           </p>
+
         </div>
 
       </div>
 
-      <!-- SECOND CONFIRMATION -->
+
+      <!-- =================================================
+           SECOND CONFIRMATION
+      ================================================== -->
+
       <div
         *ngIf="leaseActionConfirmation"
         class="lease-action-confirmation"
@@ -2045,29 +2223,38 @@
         [class.confirmation-terminate]="leaseActionType === 'TERMINATE'">
 
         <div class="confirmation-icon">
+
           <i
             class="fa-solid"
             [ngClass]="leaseActionType === 'ACTIVATE'
               ? 'fa-circle-check'
               : 'fa-triangle-exclamation'">
           </i>
+
         </div>
 
         <div>
+
           <h6>
-            {{ leaseActionType === 'ACTIVATE'
-              ? 'Confirm Tenancy Activation'
-              : 'Confirm Tenancy Termination' }}
+            {{
+              leaseActionType === 'ACTIVATE'
+                ? 'Confirm Tenancy Activation'
+                : 'Confirm Tenancy Termination'
+            }}
           </h6>
 
-          <p>{{ leaseActionConfirmationMessage }}</p>
+          <p>
+            {{ leaseActionConfirmationMessage }}
+          </p>
 
           <strong>
             Tenant: {{ lease.tenantName }}
           </strong>
+
         </div>
 
       </div>
+
 
       <!-- API ERROR -->
       <div
@@ -2081,6 +2268,7 @@
 
     </div>
 
+
     <!-- MODAL FOOTER -->
     <div class="lease-action-modal-footer">
 
@@ -2093,7 +2281,9 @@
           : closeLeaseActionModal()">
 
         {{ leaseActionConfirmation ? 'Back' : 'Cancel' }}
+
       </button>
+
 
       <!-- FIRST STAGE -->
       <button
@@ -2114,7 +2304,9 @@
         </i>
 
         {{ leaseActionTitle }}
+
       </button>
+
 
       <!-- FINAL CONFIRMATION -->
       <button
@@ -2140,28 +2332,20 @@
         {{
           leaseActionLoading
             ? 'Processing...'
-            : 'Yes, Confirm ' + (leaseActionType === 'ACTIVATE'
-                ? 'Activation'
-                : 'Termination')
+            : 'Yes, Confirm ' + (
+                leaseActionType === 'ACTIVATE'
+                  ? 'Activation'
+                  : 'Termination'
+              )
         }}
+
       </button>
 
     </div>
 
   </div>
-</div>
-
-  </div>
-
-  <div class="account-table-footer">
-    <span>
-      <i class="fa-solid fa-shield-halved me-2"></i>
-      Account information is scoped to your authorized portfolio.
-    </span>
-  </div>
 
 </div>
-
 
 
         </section>

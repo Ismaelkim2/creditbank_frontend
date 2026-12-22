@@ -260,12 +260,6 @@ export class TenantAgentDashboardComponent
     this.loadDashboard();
     this.loadTenantAccounts();
     this.loadTodayEvents();
-
-      this.destroy$.next();
-  this.destroy$.complete();
-
-  document.body.classList.remove('tenant-details-modal-open');
-  document.body.classList.remove('lease-action-modal-open');
   }
 
   ngOnDestroy(): void {

@@ -260,6 +260,12 @@ export class TenantAgentDashboardComponent
     this.loadDashboard();
     this.loadTenantAccounts();
     this.loadTodayEvents();
+
+      this.destroy$.next();
+  this.destroy$.complete();
+
+  document.body.classList.remove('tenant-details-modal-open');
+  document.body.classList.remove('lease-action-modal-open');
   }
 
   ngOnDestroy(): void {
@@ -1172,6 +1178,22 @@ openLeaseActionModal(account: TenantAccountSummary): void {
   document.body.classList.add('lease-action-modal-open');
 }
 
+
+closeLeaseActionModal(): void {
+  if (this.leaseActionLoading) {
+    return;
+  }
+
+  this.leaseActionModalOpen = false;
+  this.leaseActionConfirmation = false;
+  this.selectedLeaseAction = null;
+  this.leaseActionType = null;
+  this.leaseActionError = '';
+  this.leaseActionSuccess = '';
+
+  document.body.classList.remove('lease-action-modal-open');
+}
+
 /**
  * Opens the second confirmation stage.
  * No backend operation happens at this point.
@@ -1283,6 +1305,9 @@ confirmLeaseStatusChange(): void {
         // Refresh authoritative account information.
         this.loadTenantAccounts();
         this.loadDashboard(true);
+
+        // Close the modal after a successful backend response.
+        this.closeLeaseActionModal();
       },
 
       error: (error: Error | HttpErrorResponse) => {

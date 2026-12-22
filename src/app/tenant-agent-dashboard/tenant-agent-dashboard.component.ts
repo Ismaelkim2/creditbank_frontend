@@ -1137,48 +1137,39 @@ leaseActionSuccess = '';
 
 leaseActionType: 'ACTIVATE' | 'TERMINATE' | null = null;
 
-// =======================================================
-// TENANCY ACTIVATION AND TERMINATION
-// =======================================================
-
 openLeaseActionModal(account: TenantAccountSummary): void {
-  if (!account || !Number.isFinite(Number(account.leaseId))) {
+  if (!account || !account.leaseId) {
     return;
   }
 
-  const status = String(account.leaseStatus ?? '').toUpperCase();
-
-  // Only pending and active leases can be managed here.
-  if (status !== 'DRAFT' && status !== 'ACTIVE') {
+  // Only supported lifecycle actions should proceed.
+  if (
+    account.leaseStatus !== 'DRAFT' &&
+    account.leaseStatus !== 'ACTIVE'
+  ) {
     return;
   }
 
+  // Preserve the selected account before closing the profile modal.
   this.selectedLeaseAction = account;
-  this.leaseActionModalOpen = true;
-  this.leaseActionConfirmation = false;
-  this.leaseActionLoading = false;
-  this.leaseActionError = '';
-  this.leaseActionSuccess = '';
 
+  // Determine the action from the current lease status.
   this.leaseActionType =
-    status === 'DRAFT' ? 'ACTIVATE' : 'TERMINATE';
+    account.leaseStatus === 'DRAFT'
+      ? 'ACTIVATE'
+      : 'TERMINATE';
 
+  // Close the Tenant Account Details modal first.
+  this.tenantDetailsModalOpen = false;
+
+  // Remove the body styling applied by the details modal.
+  document.body.classList.remove('tenant-details-modal-open');
+
+  // Open the separate tenancy management modal.
+  this.leaseActionModalOpen = true;
+
+  // Apply the body styling used by the lease management modal.
   document.body.classList.add('lease-action-modal-open');
-}
-
-closeLeaseActionModal(): void {
-  if (this.leaseActionLoading) {
-    return;
-  }
-
-  this.leaseActionModalOpen = false;
-  this.leaseActionConfirmation = false;
-  this.selectedLeaseAction = null;
-  this.leaseActionType = null;
-  this.leaseActionError = '';
-  this.leaseActionSuccess = '';
-
-  document.body.classList.remove('lease-action-modal-open');
 }
 
 /**
@@ -1292,9 +1283,6 @@ confirmLeaseStatusChange(): void {
         // Refresh authoritative account information.
         this.loadTenantAccounts();
         this.loadDashboard(true);
-
-        // Close the modal after a successful backend response.
-        this.closeLeaseActionModal();
       },
 
       error: (error: Error | HttpErrorResponse) => {

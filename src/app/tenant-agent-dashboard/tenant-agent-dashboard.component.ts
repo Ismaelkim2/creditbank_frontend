@@ -34,6 +34,7 @@ import {
 } from '../../models/tenant-account.model';
 
 import { environment } from '../../environments/environment';
+import { TenantLeaseResponse, TenantLeaseService } from '../services/tenant-lease.service';
 
 // =========================================================
 // INTERFACES AND TYPES
@@ -246,6 +247,7 @@ export class TenantAgentDashboardComponent
     private readonly dashboardService: TenantDashboardService,
     private readonly accountService: TenantAccountService,
     private readonly remindersService: TenantRemindersService,
+     private readonly leaseService: TenantLeaseService,
     private readonly router: Router
   ) {}
 
@@ -1118,6 +1120,222 @@ export class TenantAgentDashboardComponent
 
     return 'SETTLED';
   }
+
+
+  // =======================================================
+// TENANCY ACTIVATION / TERMINATION MODAL
+// =======================================================
+
+selectedLeaseAction: TenantAccountSummary | null = null;
+
+leaseActionModalOpen = false;
+leaseActionConfirmation = false;
+
+leaseActionLoading = false;
+leaseActionError = '';
+leaseActionSuccess = '';
+
+leaseActionType: 'ACTIVATE' | 'TERMINATE' | null = null;
+
+// =======================================================
+// TENANCY ACTIVATION AND TERMINATION
+// =======================================================
+
+openLeaseActionModal(account: TenantAccountSummary): void {
+  if (!account || !Number.isFinite(Number(account.leaseId))) {
+    return;
+  }
+
+  const status = String(account.leaseStatus ?? '').toUpperCase();
+
+  // Only pending and active leases can be managed here.
+  if (status !== 'DRAFT' && status !== 'ACTIVE') {
+    return;
+  }
+
+  this.selectedLeaseAction = account;
+  this.leaseActionModalOpen = true;
+  this.leaseActionConfirmation = false;
+  this.leaseActionLoading = false;
+  this.leaseActionError = '';
+  this.leaseActionSuccess = '';
+
+  this.leaseActionType =
+    status === 'DRAFT' ? 'ACTIVATE' : 'TERMINATE';
+
+  document.body.classList.add('lease-action-modal-open');
+}
+
+closeLeaseActionModal(): void {
+  if (this.leaseActionLoading) {
+    return;
+  }
+
+  this.leaseActionModalOpen = false;
+  this.leaseActionConfirmation = false;
+  this.selectedLeaseAction = null;
+  this.leaseActionType = null;
+  this.leaseActionError = '';
+  this.leaseActionSuccess = '';
+
+  document.body.classList.remove('lease-action-modal-open');
+}
+
+/**
+ * Opens the second confirmation stage.
+ * No backend operation happens at this point.
+ */
+requestLeaseStatusChange(): void {
+  if (
+    !this.selectedLeaseAction ||
+    this.leaseActionLoading ||
+    !this.leaseActionType
+  ) {
+    return;
+  }
+
+  const currentStatus = String(
+    this.selectedLeaseAction.leaseStatus ?? ''
+  ).toUpperCase();
+
+  if (
+    (this.leaseActionType === 'ACTIVATE' && currentStatus !== 'DRAFT') ||
+    (this.leaseActionType === 'TERMINATE' && currentStatus !== 'ACTIVE')
+  ) {
+    this.leaseActionError =
+      'The tenancy status has changed. Refresh the account register and try again.';
+
+    return;
+  }
+
+  this.leaseActionConfirmation = true;
+  this.leaseActionError = '';
+}
+
+/**
+ * Performs the operation only after explicit confirmation.
+ */
+confirmLeaseStatusChange(): void {
+  const account = this.selectedLeaseAction;
+  const action = this.leaseActionType;
+
+  if (
+    !account ||
+    !action ||
+    !this.leaseActionConfirmation ||
+    this.leaseActionLoading
+  ) {
+    return;
+  }
+
+  const leaseId = Number(account.leaseId);
+
+  if (!Number.isFinite(leaseId) || leaseId <= 0) {
+    this.leaseActionError = 'Invalid lease reference.';
+    return;
+  }
+
+  const expectedStatus = action === 'ACTIVATE'
+    ? 'DRAFT'
+    : 'ACTIVE';
+
+  if (
+    String(account.leaseStatus ?? '').toUpperCase() !== expectedStatus
+  ) {
+    this.leaseActionError =
+      'This tenancy is no longer eligible for the selected operation. Refresh the account register.';
+
+    return;
+  }
+
+  this.leaseActionLoading = true;
+  this.leaseActionError = '';
+
+  const request$ = action === 'ACTIVATE'
+    ? this.leaseService.activateLease(leaseId)
+    : this.leaseService.terminateLease(leaseId);
+
+  request$
+    .pipe(
+      takeUntil(this.destroy$),
+      finalize(() => {
+        this.leaseActionLoading = false;
+      })
+    )
+    .subscribe({
+      next: (response: TenantLeaseResponse) => {
+        const newStatus = response.status;
+
+        // Update the displayed account immediately.
+        this.accounts = this.accounts.map(existing =>
+          existing.leaseId === leaseId
+            ? {
+                ...existing,
+                leaseStatus: newStatus
+              }
+            : existing
+        );
+
+        if (this.selectedTenantDetails?.leaseId === leaseId) {
+          this.selectedTenantDetails = {
+            ...this.selectedTenantDetails,
+            leaseStatus: newStatus
+          };
+        }
+
+        this.leaseActionSuccess = action === 'ACTIVATE'
+          ? 'The tenancy has been successfully activated.'
+          : 'The tenancy has been successfully terminated.';
+
+        this.leaseActionConfirmation = false;
+
+        // Refresh authoritative account information.
+        this.loadTenantAccounts();
+        this.loadDashboard(true);
+
+        // Close the modal after a successful backend response.
+        this.closeLeaseActionModal();
+      },
+
+      error: (error: Error | HttpErrorResponse) => {
+        console.error(
+          `Tenant lease ${action.toLowerCase()} failed:`,
+          error
+        );
+
+        const message = error instanceof HttpErrorResponse
+          ? error.error?.message
+          : error.message;
+
+        this.leaseActionError =
+          message ||
+          `Unable to ${action.toLowerCase()} this tenancy. Please try again.`;
+      }
+    });
+}
+
+/**
+ * Human-readable action labels.
+ */
+get leaseActionTitle(): string {
+  return this.leaseActionType === 'ACTIVATE'
+    ? 'Activate Tenancy'
+    : 'Terminate Tenancy';
+}
+
+get leaseActionConfirmationMessage(): string {
+  return this.leaseActionType === 'ACTIVATE'
+    ? 'Are you sure you want to activate this tenancy? The lease will become active.'
+    : 'Are you sure you want to terminate this tenancy? This action will change the lease status to TERMINATED.';
+}
+
+get canManageSelectedLease(): boolean {
+  const status = String(
+    this.selectedLeaseAction?.leaseStatus ?? ''
+  ).toUpperCase();
+
+  return status === 'DRAFT' || status === 'ACTIVE';
+}
 
   // =======================================================
   // TENANT PROFILE FIELD EDITING

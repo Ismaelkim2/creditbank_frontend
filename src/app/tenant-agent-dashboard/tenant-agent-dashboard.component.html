@@ -1408,6 +1408,28 @@
 <td class="text-center">
   <div class="tenant-account-actions">
 
+
+    <!-- TENANCY MANAGEMENT -->
+<button
+  *ngIf="account.leaseStatus === 'DRAFT' || account.leaseStatus === 'ACTIVE'"
+  type="button"
+  class="tenant-action-btn tenant-action-lease"
+  (click)="openLeaseActionModal(account)"
+  [title]="account.leaseStatus === 'DRAFT'
+    ? 'Review and activate tenancy'
+    : 'Manage or terminate tenancy'"
+  [attr.aria-label]="account.leaseStatus === 'DRAFT'
+    ? 'Activate tenancy'
+    : 'Terminate tenancy'">
+
+  <i
+    class="fa-solid"
+    [ngClass]="account.leaseStatus === 'DRAFT'
+      ? 'fa-clipboard-check'
+      : 'fa-file-circle-xmark'">
+  </i>
+</button>
+
     <!-- PAYMENT HISTORY -->
     <button
       type="button"
@@ -1838,6 +1860,296 @@
       </tbody>
 
     </table>
+
+    <!-- =================================================
+     TENANCY MANAGEMENT MODAL
+================================================== -->
+
+<div
+  *ngIf="leaseActionModalOpen && selectedLeaseAction as lease"
+  class="lease-action-modal-backdrop"
+  (click)="closeLeaseActionModal()">
+
+  <div
+    class="lease-action-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="leaseActionModalTitle"
+    (click)="$event.stopPropagation()">
+
+    <!-- MODAL HEADER -->
+    <div class="lease-action-modal-header">
+
+      <div class="lease-action-modal-icon">
+        <i class="fa-solid fa-file-contract"></i>
+      </div>
+
+      <div class="flex-grow-1">
+        <h5 id="leaseActionModalTitle">
+          Tenancy Management
+        </h5>
+
+        <p>
+          Review the tenancy details before changing its status.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="lease-modal-close"
+        aria-label="Close modal"
+        [disabled]="leaseActionLoading"
+        (click)="closeLeaseActionModal()">
+
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+
+    </div>
+
+    <!-- MODAL BODY -->
+    <div class="lease-action-modal-body">
+
+      <!-- TENANT IDENTITY -->
+      <div class="lease-review-tenant">
+
+        <div class="lease-review-avatar">
+          <img
+            *ngIf="lease.tenantImageUrl && !tenantAccountImageErrors[lease.leaseId]"
+            [src]="getTenantAccountImageUrl(lease.tenantImageUrl)"
+            [alt]="lease.tenantName"
+            (error)="onTenantAccountImageError(lease.leaseId)">
+
+          <i
+            *ngIf="!lease.tenantImageUrl || tenantAccountImageErrors[lease.leaseId]"
+            class="fa-solid fa-user">
+          </i>
+        </div>
+
+        <div>
+          <h6>{{ lease.tenantName }}</h6>
+          <span>
+            Lease reference: {{ lease.leaseReference || lease.leaseId }}
+          </span>
+        </div>
+
+      </div>
+
+      <!-- LEASE DETAILS -->
+      <div class="lease-review-grid">
+
+        <div class="lease-review-item">
+          <span>Property</span>
+          <strong>{{ lease.propertyName || 'Not specified' }}</strong>
+        </div>
+
+        <div class="lease-review-item">
+          <span>Rental Unit</span>
+          <strong>{{ lease.unitName || 'Not specified' }}</strong>
+        </div>
+
+        <div class="lease-review-item">
+          <span>Monthly Rent</span>
+          <strong>
+            {{ lease.monthlyRent | currency:'KES':'code':'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="lease-review-item">
+          <span>Security Deposit</span>
+          <strong>
+            {{ lease.securityDeposit | currency:'KES':'code':'1.2-2' }}
+          </strong>
+        </div>
+
+        <div class="lease-review-item">
+          <span>Lease Start</span>
+          <strong>
+            {{ lease.leaseStartDate ? (lease.leaseStartDate | date:'dd MMM yyyy') : '—' }}
+          </strong>
+        </div>
+
+        <div class="lease-review-item">
+          <span>Lease End</span>
+          <strong>
+            {{ lease.leaseEndDate ? (lease.leaseEndDate | date:'dd MMM yyyy') : '—' }}
+          </strong>
+        </div>
+
+      </div>
+
+      <!-- CURRENT STATUS -->
+      <div class="lease-current-status">
+
+        <span>Current tenancy status</span>
+
+        <span
+          class="unit-account-status"
+          [ngClass]="{
+            'status-awaiting': lease.leaseStatus === 'DRAFT',
+            'status-activated': lease.leaseStatus === 'ACTIVE',
+            'status-terminated': lease.leaseStatus === 'TERMINATED',
+            'status-expired': lease.leaseStatus === 'EXPIRED'
+          }">
+
+          <i class="fa-solid"
+            [ngClass]="{
+              'fa-clock': lease.leaseStatus === 'DRAFT',
+              'fa-circle-check': lease.leaseStatus === 'ACTIVE',
+              'fa-circle-xmark': lease.leaseStatus === 'TERMINATED',
+              'fa-calendar-xmark': lease.leaseStatus === 'EXPIRED'
+            }">
+          </i>
+
+          {{ lease.leaseStatus === 'DRAFT'
+              ? 'AWAITING ACTIVATION'
+              : lease.leaseStatus }}
+        </span>
+
+      </div>
+
+      <!-- INITIAL ACTION INFORMATION -->
+      <div
+        *ngIf="!leaseActionConfirmation"
+        class="lease-action-information"
+        [class.lease-information-activate]="leaseActionType === 'ACTIVATE'"
+        [class.lease-information-terminate]="leaseActionType === 'TERMINATE'">
+
+        <i
+          class="fa-solid"
+          [ngClass]="leaseActionType === 'ACTIVATE'
+            ? 'fa-circle-info'
+            : 'fa-triangle-exclamation'">
+        </i>
+
+        <div>
+          <strong>
+            {{ leaseActionType === 'ACTIVATE'
+              ? 'Activate this tenancy'
+              : 'Terminate this tenancy' }}
+          </strong>
+
+          <p>
+            {{ leaseActionType === 'ACTIVATE'
+              ? 'Activation will change this lease from awaiting activation to active.'
+              : 'Termination will end this active lease. Review the tenancy carefully before proceeding.' }}
+          </p>
+        </div>
+
+      </div>
+
+      <!-- SECOND CONFIRMATION -->
+      <div
+        *ngIf="leaseActionConfirmation"
+        class="lease-action-confirmation"
+        [class.confirmation-activate]="leaseActionType === 'ACTIVATE'"
+        [class.confirmation-terminate]="leaseActionType === 'TERMINATE'">
+
+        <div class="confirmation-icon">
+          <i
+            class="fa-solid"
+            [ngClass]="leaseActionType === 'ACTIVATE'
+              ? 'fa-circle-check'
+              : 'fa-triangle-exclamation'">
+          </i>
+        </div>
+
+        <div>
+          <h6>
+            {{ leaseActionType === 'ACTIVATE'
+              ? 'Confirm Tenancy Activation'
+              : 'Confirm Tenancy Termination' }}
+          </h6>
+
+          <p>{{ leaseActionConfirmationMessage }}</p>
+
+          <strong>
+            Tenant: {{ lease.tenantName }}
+          </strong>
+        </div>
+
+      </div>
+
+      <!-- API ERROR -->
+      <div
+        *ngIf="leaseActionError"
+        class="alert alert-danger mt-3 mb-0">
+
+        <i class="fa-solid fa-circle-exclamation me-2"></i>
+        {{ leaseActionError }}
+
+      </div>
+
+    </div>
+
+    <!-- MODAL FOOTER -->
+    <div class="lease-action-modal-footer">
+
+      <button
+        type="button"
+        class="btn btn-light"
+        [disabled]="leaseActionLoading"
+        (click)="leaseActionConfirmation
+          ? leaseActionConfirmation = false
+          : closeLeaseActionModal()">
+
+        {{ leaseActionConfirmation ? 'Back' : 'Cancel' }}
+      </button>
+
+      <!-- FIRST STAGE -->
+      <button
+        *ngIf="!leaseActionConfirmation"
+        type="button"
+        class="btn"
+        [ngClass]="leaseActionType === 'ACTIVATE'
+          ? 'btn-success'
+          : 'btn-danger'"
+        [disabled]="!canManageSelectedLease || leaseActionLoading"
+        (click)="requestLeaseStatusChange()">
+
+        <i
+          class="fa-solid me-2"
+          [ngClass]="leaseActionType === 'ACTIVATE'
+            ? 'fa-check'
+            : 'fa-ban'">
+        </i>
+
+        {{ leaseActionTitle }}
+      </button>
+
+      <!-- FINAL CONFIRMATION -->
+      <button
+        *ngIf="leaseActionConfirmation"
+        type="button"
+        class="btn"
+        [ngClass]="leaseActionType === 'ACTIVATE'
+          ? 'btn-success'
+          : 'btn-danger'"
+        [disabled]="leaseActionLoading"
+        (click)="confirmLeaseStatusChange()">
+
+        <span
+          *ngIf="leaseActionLoading"
+          class="spinner-border spinner-border-sm me-2">
+        </span>
+
+        <i
+          *ngIf="!leaseActionLoading"
+          class="fa-solid fa-shield-check me-2">
+        </i>
+
+        {{
+          leaseActionLoading
+            ? 'Processing...'
+            : 'Yes, Confirm ' + (leaseActionType === 'ACTIVATE'
+                ? 'Activation'
+                : 'Termination')
+        }}
+      </button>
+
+    </div>
+
+  </div>
+</div>
 
   </div>
 

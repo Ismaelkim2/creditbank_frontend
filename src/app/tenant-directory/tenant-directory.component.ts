@@ -2,7 +2,7 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
-import { interval, Subject, takeUntil } from 'rxjs';
+import {interval,Subject,takeUntil,forkJoin,of,catchError,Subscription} from 'rxjs';
 
 import {
   TenantDirectoryService,
@@ -34,6 +34,8 @@ interface StatusOption {
   styleUrls: ['./tenant-directory.component.css']
 })
 export class TenantDirectoryComponent implements OnInit, OnDestroy {
+
+  private directoryRequest?: Subscription;
 
   directoryType: DirectoryType = 'properties';
 
@@ -443,58 +445,117 @@ interval(60_000)
     ];
   }
 
-  // =========================================================
-  // LOAD DIRECTORY RECORDS
-  // =========================================================
 
-  loadDirectory(): void {
-    this.loading = true;
-    this.errorMessage = '';
-    this.warningMessage = '';
+// =========================================================
+// LOAD DIRECTORY RECORDS - OPTIMISED
+// =========================================================
 
-    this.properties = [];
-    this.units = [];
-    this.residents = [];
+loadDirectory(): void {
 
-    // Reset image errors when fresh records are loaded.
-    this.propertyImageErrors = {};
-    this.unitImageErrors = {};
-    this.tenantImageErrors = {};
+  // Cancel any previous directory request.
+  this.directoryRequest?.unsubscribe();
+  this.directoryRequest = undefined;
 
-    this.selectedRecordId = null;
-    this.page = 1;
+  this.loading = true;
+  this.errorMessage = '';
+  this.warningMessage = '';
 
-    this.closeTenantMenu();
-    // -------------------------------------------------------
-    // PROPERTY DIRECTORY
-    // -------------------------------------------------------
+  this.properties = [];
+  this.units = [];
+  this.residents = [];
 
-  
-// -------------------------------------------------------
-// PROPERTY DIRECTORY
-// Load properties, units and tenant occupancy information.
-// -------------------------------------------------------
+  this.propertyImageErrors = {};
+  this.unitImageErrors = {};
+  this.tenantImageErrors = {};
 
-if (this.directoryType === 'properties') {
+  this.selectedRecordId = null;
+  this.page = 1;
 
-  this.directoryService.getProperties()
+  this.closeTenantMenu();
+
+  // -------------------------------------------------------
+  // TENANT DIRECTORY
+  // Only resident records are required for the main table.
+  // Onboarding requests run independently afterwards.
+  // -------------------------------------------------------
+
+  if (this.directoryType === 'tenants') {
+
+    this.directoryRequest = this.directoryService
+      .getResidents()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+
+        next: records => {
+
+          this.residents = records ?? [];
+          this.loading = false;
+
+          // These requests must not delay the tenant table.
+          this.loadPendingRegistrations();
+          this.loadTenantInvitations();
+
+        },
+
+        error: error => {
+          this.handleLoadError(error);
+        }
+
+      });
+
+    return;
+  }
+
+  // -------------------------------------------------------
+  // PROPERTIES AND UNITS
+  //
+  // Properties and residents are independent requests.
+  // Retrieve them concurrently rather than sequentially.
+  // -------------------------------------------------------
+
+  this.directoryRequest = forkJoin({
+
+    properties: this.directoryService.getProperties(),
+
+    residents: this.directoryService.getResidents().pipe(
+      catchError(error => {
+
+        console.error(
+          'Tenant occupancy records could not be retrieved:',
+          error
+        );
+
+        this.warningMessage =
+          'The main directory is available, but tenant occupancy information could not be loaded.';
+
+        return of([]);
+      })
+    )
+
+  })
     .pipe(takeUntil(this.destroy$))
     .subscribe({
 
-      next: properties => {
+      next: ({ properties, residents }) => {
 
         this.properties = properties ?? [];
+        this.residents = residents ?? [];
 
-        // No properties: nothing else needs to be loaded.
+        // No properties means there are no units to retrieve.
         if (this.properties.length === 0) {
+
           this.units = [];
-          this.residents = [];
           this.loading = false;
+
           return;
         }
 
-        // Load all units belonging to the owner's properties.
-        this.directoryService.getUnitsAcrossProperties(this.properties)
+        // -------------------------------------------------
+        // LOAD UNITS ACROSS THE OWNER'S PROPERTIES
+        // -------------------------------------------------
+
+        this.directoryService
+          .getUnitsAcrossProperties(this.properties)
           .pipe(takeUntil(this.destroy$))
           .subscribe({
 
@@ -502,201 +563,74 @@ if (this.directoryType === 'properties') {
 
               const loadedUnits = result.units ?? [];
 
-              // Preserve partial loading warnings.
+              // Preserve warnings from partial property loading.
               if ((result.failedPropertyIds ?? []).length > 0) {
+
                 this.warningMessage =
-                  `Units could not be loaded for ${result.failedPropertyIds.length} property or properties. Portfolio figures may be incomplete.`;
+                  `Units could not be loaded for ${result.failedPropertyIds.length} property or properties. Some portfolio figures may be incomplete.`;
+
               }
 
-              // Load tenants and their lease assignments.
-              this.directoryService.getResidents()
-                .pipe(takeUntil(this.destroy$))
-                .subscribe({
+              // Match active tenant assignments to each unit.
+              this.units = loadedUnits.map(unit => {
 
-                  next: residents => {
+                const tenants = this.residents.filter(resident =>
 
-                    this.residents = residents ?? [];
+                  (resident.assignments ?? []).some(assignment =>
 
-                    // Match units with tenants having active leases.
-                    this.units = loadedUnits.map(unit => {
+                    Number(assignment.unitId) === Number(unit.id) &&
 
-                      const tenants = this.residents.filter(resident =>
-                        (resident.assignments ?? []).some(assignment =>
-                          Number(assignment.unitId) === Number(unit.id) &&
-                          Number(assignment.propertyId) === Number(unit.propertyId) &&
-                          (assignment.leaseStatus ?? '').toUpperCase() === 'ACTIVE'
-                        )
-                      );
+                    Number(assignment.propertyId) ===
+                      Number(unit.propertyId) &&
 
-                      return {
-                        ...unit,
-                        tenants,
-                        status: tenants.length > 0
-                          ? 'OCCUPIED'
-                          : unit.status
-                      };
+                    (assignment.leaseStatus ?? '')
+                      .toUpperCase() === 'ACTIVE'
 
-                    });
+                  )
 
-                    this.loading = false;
-                  },
+                );
 
-                  error: error => {
+                return {
+                  ...unit,
+                  tenants,
+                  status: tenants.length > 0
+                    ? 'OCCUPIED'
+                    : unit.status
+                };
 
-                    console.error(
-                      'Could not load tenant occupancy information:',
-                      error
-                    );
+              });
 
-                    // Keep unit data even if tenant loading fails.
-                    this.units = loadedUnits.map(unit => ({
-                      ...unit,
-                      tenants: []
-                    }));
-
-                    this.warningMessage =
-                      'Property and unit records loaded, but tenant occupancy information could not be retrieved.';
-
-                    this.loading = false;
-                  }
-
-                });
+              this.loading = false;
 
             },
 
             error: error => {
 
-              console.error('Could not load property units:', error);
+              console.error(
+                'Could not retrieve units across properties:',
+                error
+              );
 
               this.units = [];
-              this.residents = [];
 
               this.warningMessage =
-                'Properties loaded successfully, but their unit information could not be retrieved.';
+                'Properties loaded successfully, but unit information could not be retrieved.';
 
               this.loading = false;
+
             }
 
           });
 
       },
 
-      error: error => this.handleLoadError(error)
+      error: error => {
+        this.handleLoadError(error);
+      }
 
     });
-
-  return;
 }
 
-
-    // -------------------------------------------------------
-    // TENANT DIRECTORY
-    // -------------------------------------------------------
-
-   if (this.directoryType === 'tenants') {
-
-  this.directoryService.getResidents()
-    .pipe(takeUntil(this.destroy$))
-    .subscribe({
-
-      next: records => {
-
-        this.residents = records ?? [];
-        this.loading = false;
-
-        // Load onboarding workflows independently.
-        this.loadPendingRegistrations();
-        this.loadTenantInvitations();
-      },
-
-      error: error => this.handleLoadError(error)
-
-    });
-
-  return;
-}
-
-    // -------------------------------------------------------
-    // UNIT DIRECTORY
-    // First load properties, then load units across them.
-    // -------------------------------------------------------
-
-    this.directoryService.getProperties()
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: properties => {
-          this.properties = properties ?? [];
-
-this.directoryService.getUnitsAcrossProperties(this.properties)
-  .pipe(takeUntil(this.destroy$))
-  .subscribe({
-    next: result => {
-
-      // Load tenant records together with the units.
-      this.directoryService.getResidents()
-        .pipe(takeUntil(this.destroy$))
-        .subscribe({
-
-          next: residents => {
-
-            this.residents = residents ?? [];
-
-            // Match each unit against tenants with ACTIVE leases.
-            this.units = (result.units ?? []).map(unit => {
-
-              const tenants = this.residents.filter(resident =>
-                (resident.assignments ?? []).some(assignment =>
-                  Number(assignment.unitId) === Number(unit.id) &&
-                  (assignment.leaseStatus ?? '').toUpperCase() === 'ACTIVE'
-                )
-              );
-
-              return {
-                ...unit,
-                tenants,
-
-                // Keep the displayed unit status consistent
-                // with the active lease assignments.
-                status: tenants.length > 0
-                  ? 'OCCUPIED'
-                  : unit.status
-              };
-
-            });
-
-           if ((result.failedPropertyIds ?? []).length > 0) {
-  this.warningMessage =
-    `Units could not be loaded for ${result.failedPropertyIds.length} property or properties. The directory may be incomplete.`;
-}
-
-            this.loading = false;
-          },
-
-          error: error => {
-
-            console.error('Could not load tenant occupancy information:', error);
-
-            // Preserve the unit records and their existing statuses.
-            this.units = (result.units ?? []).map(unit => ({
-              ...unit,
-              tenants: []
-            }));
-
-            this.warningMessage =
-              'Unit records loaded, but tenant occupancy details could not be retrieved. Please refresh.';
-
-            this.loading = false;
-          }
-
-        });
-    },
-
-    error: error => this.handleLoadError(error)
-  });
-        },
-        error: error => this.handleLoadError(error)
-      });
-  }
 
   refresh(): void {
     if (!this.loading) {
@@ -1210,27 +1144,35 @@ statusClass(status: string | null | undefined): string {
     return String(value ?? '').toLowerCase().includes(query);
   }
 
-  private handleLoadError(error: HttpErrorResponse): void {
-    console.error('Tenant directory loading failed:', error);
+private handleLoadError(error: HttpErrorResponse): void {
 
-    this.loading = false;
+  console.error('Tenant directory loading failed:', error);
 
-    if (error.status === 401) {
-      this.errorMessage =
-        'Your session has expired. Please sign in again.';
-    } else if (error.status === 403) {
-      this.errorMessage =
-        'You do not have permission to view these records.';
-    } else if (error.status === 0) {
-      this.errorMessage =
-        'Cannot connect to the server. Check your connection and try again.';
-    } else {
-      this.errorMessage =
-        error.error?.message ||
-        'Records could not be loaded. Please try again.';
-    }
+  this.loading = false;
+
+  if (error.status === 401) {
+
+    this.errorMessage =
+      'Your session may have expired. Please sign in again.';
+
+  } else if (error.status === 403) {
+
+    this.errorMessage =
+      'You are not authorized to access this directory.';
+
+  } else if (error.status === 0) {
+
+    this.errorMessage =
+      'Unable to connect to the server. Check your connection and try again.';
+
+  } else {
+
+    this.errorMessage =
+      error.error?.message ??
+      'Unable to retrieve directory information. Please try again.';
+
   }
-
+}
 
 
 /* =========================================================
@@ -2508,9 +2450,12 @@ sendTenantEmail(): void {
   // =========================================================
   // CLEANUP
   // =========================================================
+ngOnDestroy(): void {
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
+  this.directoryRequest?.unsubscribe();
+
+  this.destroy$.next();
+  this.destroy$.complete();
+
+}
 }

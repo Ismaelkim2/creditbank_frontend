@@ -57,6 +57,7 @@ import { PricingComponent } from '../../credit-management/public-website/pricing
 import { AboutComponent } from '../../credit-management/public-website/about/about.component';
 import { ContactComponent } from '../../credit-management/public-website/contact/contact.component';
 import { TenantMaintenanceComponent } from './tenant-maintenance/tenant-maintenance.component';
+import { TenantFinancialOperationsComponent } from './tenant-financial-operations/tenant-financial-operations.component';
 
 const routes: Routes = [
 
@@ -275,6 +276,17 @@ const routes: Routes = [
           roles: ['TENANT_AGENT', 'ADMIN']
         }
       },
+
+
+        {
+        path: 'tenant/financial-operations',
+        component: TenantFinancialOperationsComponent,
+        canActivate: [AuthGuard],
+        data: {
+        roles: ['TENANT_AGENT', 'ADMIN']
+        }
+        },
+
 
             {
         path: 'tenant/maintenance',

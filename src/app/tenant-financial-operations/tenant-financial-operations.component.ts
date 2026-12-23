@@ -1,7 +1,7 @@
 
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { forkJoin, of, Subject } from 'rxjs';
-import { catchError, takeUntil } from 'rxjs/operators';
+import { catchError, finalize, takeUntil } from 'rxjs/operators';
 
 import {
   TenantRentService,
@@ -33,7 +33,13 @@ type FinancialTab =
   | 'reports';
 
 type PaymentFilter = 'ALL' | 'POSTED' | 'REVERSED';
-type ChargeFilter = 'ALL' | 'OPEN' | 'PARTIALLY_PAID' | 'OVERDUE' | 'PAID';
+
+type ChargeFilter =
+  | 'ALL'
+  | 'OPEN'
+  | 'PARTIALLY_PAID'
+  | 'OVERDUE'
+  | 'PAID';
 
 interface DueDateRecord {
   id: string;
@@ -61,12 +67,14 @@ export class TenantFinancialOperationsComponent
 
   loading = false;
   refreshing = false;
+
   errorMessage = '';
   successMessage = '';
 
   searchTerm = '';
   selectedProperty = 'ALL';
   selectedPeriod = 'ALL';
+
   paymentFilter: PaymentFilter = 'ALL';
   chargeFilter: ChargeFilter = 'ALL';
 
@@ -77,6 +85,7 @@ export class TenantFinancialOperationsComponent
   selectedPayment: TenantRentPaymentResponse | null = null;
 
   reverseReason = '';
+
   paymentSubmitting = false;
   reversalSubmitting = false;
 
@@ -88,7 +97,7 @@ export class TenantFinancialOperationsComponent
     notes: null
   };
 
-  paymentMethods: RentPaymentMethod[] = [
+  readonly paymentMethods: RentPaymentMethod[] = [
     'MPESA',
     'BANK_TRANSFER',
     'CASH',
@@ -98,8 +107,12 @@ export class TenantFinancialOperationsComponent
   charges: TenantRentChargeResponse[] = [];
   payments: TenantRentPaymentResponse[] = [];
   leases: TenantRentLeaseOption[] = [];
+
   maintenanceRequests: TenantMaintenanceRequest[] = [];
+
   maintenanceStatistics: TenantMaintenanceStatistics | null = null;
+
+  detailedLeases: TenantLeaseResponse[] = [];
 
   lastUpdated: Date | null = null;
 
@@ -109,70 +122,111 @@ export class TenantFinancialOperationsComponent
     private readonly maintenanceService: TenantMaintenanceService
   ) {}
 
- ngOnInit(): void {
-  this.loadWorkspace();
-  this.loadDetailedLeases();
-}
+  // =========================================================
+  // LIFECYCLE
+  // =========================================================
+
+  ngOnInit(): void {
+    this.loadWorkspace();
+  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
 
+  // =========================================================
+  // WORKSPACE LOADING
+  // =========================================================
+
   loadWorkspace(isRefresh = false): void {
+
     if (this.loading) {
       return;
     }
 
     this.loading = true;
     this.refreshing = isRefresh;
+
     this.errorMessage = '';
-    this.successMessage = '';
 
     forkJoin({
       charges: this.rentService.getCharges().pipe(
         catchError(() => of([] as TenantRentChargeResponse[]))
       ),
+
       payments: this.rentService.getPayments().pipe(
         catchError(() => of([] as TenantRentPaymentResponse[]))
       ),
+
       leases: this.rentService.getLeases().pipe(
         catchError(() => of([] as TenantRentLeaseOption[]))
       ),
+
+      detailedLeases: this.leaseService.getLeases().pipe(
+        catchError(() => of([] as TenantLeaseResponse[]))
+      ),
+
       maintenance: this.maintenanceService.getRequests().pipe(
         catchError(() => of([] as TenantMaintenanceRequest[]))
       ),
+
       maintenanceStatistics: this.maintenanceService.getStatistics().pipe(
         catchError(() => of(null))
       )
     })
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: result => {
-          this.charges = result.charges ?? [];
-          this.payments = result.payments ?? [];
-          this.leases = result.leases ?? [];
-          this.maintenanceRequests = result.maintenance ?? [];
-          this.maintenanceStatistics = result.maintenanceStatistics;
-          this.lastUpdated = new Date();
+      .pipe(
+        takeUntil(this.destroy$),
 
+        finalize(() => {
           this.loading = false;
           this.refreshing = false;
+        })
+      )
+      .subscribe({
+        next: result => {
+
+          this.charges = result.charges ?? [];
+
+          this.payments = result.payments ?? [];
+
+          this.leases = result.leases ?? [];
+
+          this.detailedLeases = result.detailedLeases ?? [];
+
+          this.maintenanceRequests = result.maintenance ?? [];
+
+          this.maintenanceStatistics =
+            result.maintenanceStatistics;
+
+          this.lastUpdated = new Date();
+
+          this.successMessage = '';
         },
+
         error: () => {
           this.errorMessage =
             'Unable to load the financial workspace. Please try again.';
-          this.loading = false;
-          this.refreshing = false;
         }
       });
   }
 
+  refreshWorkspace(): void {
+    this.loadWorkspace(true);
+  }
+
+  // =========================================================
+  // NAVIGATION
+  // =========================================================
+
   setTab(tab: FinancialTab): void {
+
     this.activeTab = tab;
+
     this.showMoreMenu = false;
-    this.successMessage = '';
+
     this.errorMessage = '';
+    this.successMessage = '';
   }
 
   toggleMoreMenu(): void {
@@ -183,211 +237,395 @@ export class TenantFinancialOperationsComponent
     this.showMoreMenu = false;
   }
 
+  getTabLabel(tab: FinancialTab): string {
+
+    const labels: Record<FinancialTab, string> = {
+      overview: 'Overview',
+      payments: 'Payments',
+      deposits: 'Deposits',
+      expenses: 'Expenses',
+      arrears: 'Arrears',
+      'due-dates': 'Due Dates',
+      reports: 'Reports'
+    };
+
+    return labels[tab];
+  }
+
+  // =========================================================
+  // PROPERTY OPTIONS
+  // =========================================================
+
   get propertyOptions(): string[] {
+
     const names = [
       ...this.charges.map(item => item.propertyName),
+
       ...this.leases.map(item => item.propertyName),
+
       ...this.maintenanceRequests.map(item => item.property)
     ];
 
-    return [...new Set(names.filter(Boolean))].sort();
+    return Array.from(
+      new Set(
+        names
+          .filter((name): name is string =>
+            typeof name === 'string' && name.trim().length > 0
+          )
+          .map(name => name.trim())
+      )
+    ).sort((a, b) => a.localeCompare(b));
   }
 
-  get filteredCharges(): TenantRentChargeResponse[] {
-    return this.charges.filter(charge => {
-      const search = this.searchTerm.toLowerCase().trim();
+  // =========================================================
+  // SEARCH HELPERS
+  // =========================================================
 
-      const matchesSearch = !search || [
+  private get normalizedSearchTerm(): string {
+    return this.searchTerm.trim().toLowerCase();
+  }
+
+  private matchesSearch(values: unknown[]): boolean {
+
+    const search = this.normalizedSearchTerm;
+
+    if (!search) {
+      return true;
+    }
+
+    return values.some(value =>
+      String(value ?? '').toLowerCase().includes(search)
+    );
+  }
+
+  private matchesProperty(propertyName: string | null | undefined): boolean {
+
+    return this.selectedProperty === 'ALL' ||
+      propertyName === this.selectedProperty;
+  }
+
+  // =========================================================
+  // FILTERED FINANCIAL RECORDS
+  // =========================================================
+
+  get filteredCharges(): TenantRentChargeResponse[] {
+
+    return this.charges.filter(charge => {
+
+      const matchesSearch = this.matchesSearch([
         charge.tenantName,
         charge.propertyName,
         charge.unitNumber,
         charge.leaseCode
-      ].some(value => (value || '').toLowerCase().includes(search));
+      ]);
 
       const matchesProperty =
-        this.selectedProperty === 'ALL' ||
-        charge.propertyName === this.selectedProperty;
+        this.matchesProperty(charge.propertyName);
 
       const matchesStatus =
         this.chargeFilter === 'ALL' ||
         charge.status === this.chargeFilter;
 
-      return matchesSearch && matchesProperty && matchesStatus;
+      return matchesSearch &&
+        matchesProperty &&
+        matchesStatus;
     });
   }
 
   get filteredPayments(): TenantRentPaymentResponse[] {
-    return this.payments.filter(payment => {
-      const search = this.searchTerm.toLowerCase().trim();
 
-      const matchesSearch = !search || [
+    return this.payments.filter(payment => {
+
+      const relatedLease = this.leases.find(
+        lease => lease.id === payment.leaseId
+      );
+
+      const matchesSearch = this.matchesSearch([
         payment.tenantName,
         payment.paymentReference,
         payment.leaseCode,
         payment.paymentMethod
-      ].some(value => (value || '').toLowerCase().includes(search));
+      ]);
+
+      const matchesProperty =
+        this.selectedProperty === 'ALL' ||
+        relatedLease?.propertyName === this.selectedProperty;
 
       const matchesStatus =
         this.paymentFilter === 'ALL' ||
         payment.status === this.paymentFilter;
 
-      return matchesSearch && matchesStatus;
+      return matchesSearch &&
+        matchesProperty &&
+        matchesStatus;
     });
   }
 
   get filteredLeases(): TenantRentLeaseOption[] {
-    return this.leases.filter(lease => {
-      const search = this.searchTerm.toLowerCase().trim();
 
-      const matchesSearch = !search || [
+    return this.leases.filter(lease => {
+
+      const matchesSearch = this.matchesSearch([
         lease.tenantName,
         lease.propertyName,
         lease.unitNumber,
         lease.leaseCode
-      ].some(value => (value || '').toLowerCase().includes(search));
+      ]);
 
-      const matchesProperty =
-        this.selectedProperty === 'ALL' ||
-        lease.propertyName === this.selectedProperty;
-
-      return matchesSearch && matchesProperty;
+      return matchesSearch &&
+        this.matchesProperty(lease.propertyName);
     });
   }
 
   get filteredMaintenance(): TenantMaintenanceRequest[] {
-    return this.maintenanceRequests.filter(request => {
-      const search = this.searchTerm.toLowerCase().trim();
 
-      const matchesSearch = !search || [
+    return this.maintenanceRequests.filter(request => {
+
+      const matchesSearch = this.matchesSearch([
         request.title,
         request.reference,
         request.property,
-        request.unit || '',
-        request.tenant || '',
+        request.unit,
+        request.tenant,
         request.category
-      ].some(value => value.toLowerCase().includes(search));
+      ]);
 
-      const matchesProperty =
-        this.selectedProperty === 'ALL' ||
-        request.property === this.selectedProperty;
-
-      return matchesSearch && matchesProperty;
+      return matchesSearch &&
+        this.matchesProperty(request.property);
     });
   }
 
+  // =========================================================
+  // FINANCIAL SUMMARY
+  // =========================================================
+
   get totalRentCharged(): number {
+
     return this.charges.reduce(
-      (total, item) => total + this.toNumber(item.amount),
+      (total, item) =>
+        total + this.toNumber(item.amount),
       0
     );
   }
 
   get totalPostedPayments(): number {
+
     return this.payments
       .filter(payment => payment.status === 'POSTED')
       .reduce(
-        (total, payment) => total + this.toNumber(payment.amount),
+        (total, payment) =>
+          total + this.toNumber(payment.amount),
         0
       );
   }
 
   get totalReversedPayments(): number {
+
     return this.payments
       .filter(payment => payment.status === 'REVERSED')
       .reduce(
-        (total, payment) => total + this.toNumber(payment.amount),
+        (total, payment) =>
+          total + this.toNumber(payment.amount),
         0
       );
   }
 
   get totalOutstanding(): number {
-    return this.charges.reduce(
-      (total, charge) => total + Math.max(0, this.toNumber(charge.balance)),
-      0
-    );
-  }
 
-  get totalOverdue(): number {
-    return this.charges
-      .filter(charge => charge.status === 'OVERDUE')
-      .reduce(
-        (total, charge) => total + Math.max(0, this.toNumber(charge.balance)),
-        0
-      );
-  }
-
-  get totalAvailableCredit(): number {
     return this.charges.reduce(
       (total, charge) =>
         total + Math.max(
           0,
-          this.toNumber(charge.paidAmount) - this.toNumber(charge.amount)
+          this.toNumber(charge.balance)
         ),
       0
     );
   }
 
+  get totalOverdue(): number {
+
+    return this.charges
+      .filter(charge => charge.status === 'OVERDUE')
+      .reduce(
+        (total, charge) =>
+          total + Math.max(
+            0,
+            this.toNumber(charge.balance)
+          ),
+        0
+      );
+  }
+
+  get totalAvailableCredit(): number {
+
+    return this.charges.reduce(
+      (total, charge) => {
+
+        const credit =
+          this.toNumber(charge.paidAmount) -
+          this.toNumber(charge.amount);
+
+        return total + Math.max(0, credit);
+      },
+      0
+    );
+  }
+
   get collectionRate(): number {
+
     if (this.totalRentCharged <= 0) {
       return 0;
     }
 
     return Math.min(
       100,
-      (this.totalPostedPayments / this.totalRentCharged) * 100
-    );
-  }
-
-  get contractualDeposits(): number {
-    return this.leases.reduce(
-      (total, lease) => total + this.toNumber(lease.monthlyRent >= 0
-        ? this.getLeaseDeposit(lease.id)
-        : 0),
-      0
+      Math.max(
+        0,
+        (this.totalPostedPayments / this.totalRentCharged) * 100
+      )
     );
   }
 
   get activeLeaseCount(): number {
-    return this.leases.filter(lease => lease.status === 'ACTIVE').length;
+
+    return this.leases.filter(
+      lease => lease.status === 'ACTIVE'
+    ).length;
   }
 
   get overdueChargeCount(): number {
+
     return this.charges.filter(charge =>
-      charge.status === 'OVERDUE' && charge.balance > 0
+      charge.status === 'OVERDUE' &&
+      this.toNumber(charge.balance) > 0
     ).length;
   }
 
   get openChargeCount(): number {
+
     return this.charges.filter(charge =>
-      charge.status === 'OPEN' || charge.status === 'PARTIALLY_PAID'
+      charge.status === 'OPEN' ||
+      charge.status === 'PARTIALLY_PAID'
     ).length;
   }
 
+  // =========================================================
+  // CONTRACTUAL DEPOSITS
+  // =========================================================
+
+  getLeaseDeposit(leaseId: number): number {
+
+    const detailedLease = this.detailedLeases.find(
+      lease => lease.id === leaseId
+    );
+
+    return detailedLease
+      ? this.toNumber(detailedLease.depositAmount)
+      : 0;
+  }
+
+  get contractualDeposits(): number {
+    return this.totalContractualDeposits;
+  }
+
+  get totalContractualDeposits(): number {
+
+    return this.detailedLeases.reduce(
+      (total, lease) =>
+        total + Math.max(
+          0,
+          this.toNumber(lease.depositAmount)
+        ),
+      0
+    );
+  }
+
+  get depositLeaseCount(): number {
+
+    return this.detailedLeases.filter(
+      lease => this.toNumber(lease.depositAmount) > 0
+    ).length;
+  }
+
+  // =========================================================
+  // MAINTENANCE COSTS
+  // =========================================================
+
   get maintenanceActualCost(): number {
+
     return this.maintenanceRequests
       .filter(request => request.status !== 'CANCELLED')
       .reduce(
-        (total, request) => total + this.toNumber(request.actualCost),
+        (total, request) =>
+          total + this.toNumber(request.actualCost),
         0
       );
   }
 
   get maintenanceEstimatedCost(): number {
+
     return this.maintenanceRequests
       .filter(request => request.status !== 'CANCELLED')
       .reduce(
-        (total, request) => total + this.toNumber(request.estimatedCost),
+        (total, request) =>
+          total + this.toNumber(request.estimatedCost),
         0
       );
   }
 
+  get filteredMaintenanceEstimatedTotal(): number {
+
+    return this.filteredMaintenance
+      .filter(request => request.status !== 'CANCELLED')
+      .reduce(
+        (total, item) =>
+          total + this.toNumber(item.estimatedCost),
+        0
+      );
+  }
+
+  get filteredMaintenanceActualTotal(): number {
+
+    return this.filteredMaintenance
+      .filter(request => request.status !== 'CANCELLED')
+      .reduce(
+        (total, item) =>
+          total + this.toNumber(item.actualCost),
+        0
+      );
+  }
+
+  // =========================================================
+  // DUE DATE MANAGEMENT
+  // =========================================================
+
   get upcomingDueDates(): DueDateRecord[] {
+
     const today = this.startOfToday();
 
     const records: DueDateRecord[] = [];
 
+    // RENT DUE DATES
     this.charges.forEach(charge => {
-      if (!charge.dueDate || charge.status === 'PAID') {
+
+      if (
+        !charge.dueDate ||
+        charge.status === 'PAID' ||
+        this.toNumber(charge.balance) <= 0
+      ) {
+        return;
+      }
+
+      if (!this.matchesProperty(charge.propertyName)) {
+        return;
+      }
+
+      if (!this.matchesSearch([
+        charge.tenantName,
+        charge.propertyName,
+        charge.unitNumber,
+        charge.leaseCode
+      ])) {
         return;
       }
 
@@ -405,15 +643,31 @@ export class TenantFinancialOperationsComponent
         category: 'RENT',
         propertyName: charge.propertyName,
         tenantName: charge.tenantName,
-        amount: charge.balance,
-        status: due < today ? 'OVERDUE' : due.getTime() === today.getTime()
-          ? 'DUE'
-          : 'UPCOMING'
+        amount: this.toNumber(charge.balance),
+        status: this.getDueStatus(due, today)
       });
     });
 
+    // LEASE EXPIRATION DATES
     this.leases.forEach(lease => {
-      if (!lease.endDate || lease.status !== 'ACTIVE') {
+
+      if (
+        !lease.endDate ||
+        lease.status !== 'ACTIVE'
+      ) {
+        return;
+      }
+
+      if (!this.matchesProperty(lease.propertyName)) {
+        return;
+      }
+
+      if (!this.matchesSearch([
+        lease.tenantName,
+        lease.propertyName,
+        lease.unitNumber,
+        lease.leaseCode
+      ])) {
         return;
       }
 
@@ -432,15 +686,32 @@ export class TenantFinancialOperationsComponent
         propertyName: lease.propertyName,
         tenantName: lease.tenantName,
         amount: 0,
-        status: due < today ? 'OVERDUE' : due.getTime() === today.getTime()
-          ? 'DUE'
-          : 'UPCOMING'
+        status: this.getDueStatus(due, today)
       });
     });
 
+    // MAINTENANCE DEADLINES
     this.maintenanceRequests.forEach(request => {
-      if (!request.dueDate ||
-          ['COMPLETED', 'CANCELLED'].includes(request.status)) {
+
+      if (
+        !request.dueDate ||
+        ['COMPLETED', 'CANCELLED'].includes(request.status)
+      ) {
+        return;
+      }
+
+      if (!this.matchesProperty(request.property)) {
+        return;
+      }
+
+      if (!this.matchesSearch([
+        request.title,
+        request.reference,
+        request.property,
+        request.unit,
+        request.tenant,
+        request.category
+      ])) {
         return;
       }
 
@@ -459,124 +730,125 @@ export class TenantFinancialOperationsComponent
         propertyName: request.property,
         tenantName: request.tenant || 'Not assigned',
         amount: this.toNumber(request.estimatedCost),
-        status: due < today ? 'OVERDUE' : due.getTime() === today.getTime()
-          ? 'DUE'
-          : 'UPCOMING'
+        status: this.getDueStatus(due, today)
       });
     });
 
     return records.sort(
-      (a, b) => (this.parseDate(a.date)?.getTime() ?? 0) -
+      (a, b) =>
+        (this.parseDate(a.date)?.getTime() ?? 0) -
         (this.parseDate(b.date)?.getTime() ?? 0)
     );
   }
 
+  private getDueStatus(
+    dueDate: Date,
+    today: Date
+  ): DueDateRecord['status'] {
+
+    const dueTime = dueDate.getTime();
+    const todayTime = today.getTime();
+
+    if (dueTime < todayTime) {
+      return 'OVERDUE';
+    }
+
+    if (dueTime === todayTime) {
+      return 'DUE';
+    }
+
+    return 'UPCOMING';
+  }
+
   get overdueDueDateCount(): number {
-    return this.upcomingDueDates.filter(item =>
-      item.status === 'OVERDUE'
+
+    return this.upcomingDueDates.filter(
+      item => item.status === 'OVERDUE'
     ).length;
   }
 
   get upcomingDueDateCount(): number {
-    return this.upcomingDueDates.filter(item =>
-      item.status === 'UPCOMING' || item.status === 'DUE'
+
+    return this.upcomingDueDates.filter(
+      item =>
+        item.status === 'UPCOMING' ||
+        item.status === 'DUE'
     ).length;
   }
 
+  // =========================================================
+  // FINANCIAL REPORTS
+  // =========================================================
+
   get reportPayments(): TenantRentPaymentResponse[] {
-    return this.payments.filter(payment =>
+
+    return this.filteredPayments.filter(payment =>
       payment.status === 'POSTED' &&
       this.isWithinSelectedPeriod(payment.receivedAt)
     );
   }
 
   get reportCharges(): TenantRentChargeResponse[] {
-    return this.charges.filter(charge =>
+
+    return this.filteredCharges.filter(charge =>
       this.isWithinSelectedPeriod(charge.periodStart)
     );
   }
 
   get reportIncome(): number {
+
     return this.reportPayments.reduce(
-      (total, payment) => total + this.toNumber(payment.amount),
+      (total, payment) =>
+        total + this.toNumber(payment.amount),
       0
     );
   }
 
   get reportRentCharged(): number {
+
     return this.reportCharges.reduce(
-      (total, charge) => total + this.toNumber(charge.amount),
+      (total, charge) =>
+        total + this.toNumber(charge.amount),
       0
     );
   }
 
   get reportMaintenanceCost(): number {
+
     return this.filteredMaintenance
       .filter(request =>
         this.isWithinSelectedPeriod(request.reportedDate) &&
         request.status !== 'CANCELLED'
       )
       .reduce(
-        (total, request) => total + this.toNumber(request.actualCost),
+        (total, request) =>
+          total + this.toNumber(request.actualCost),
         0
       );
   }
 
   get reportNetAfterMaintenance(): number {
-    return this.reportIncome - this.reportMaintenanceCost;
+
+    return this.reportIncome -
+      this.reportMaintenanceCost;
   }
 
   get recentPayments(): TenantRentPaymentResponse[] {
-    return [...this.payments]
+
+    return [...this.filteredPayments]
       .sort((a, b) =>
-        new Date(b.receivedAt).getTime() -
-        new Date(a.receivedAt).getTime()
+        this.getTimestamp(b.receivedAt) -
+        this.getTimestamp(a.receivedAt)
       )
       .slice(0, 6);
   }
 
-  getLeaseDeposit(leaseId: number): number {
-    const lease = this.leases.find(item => item.id === leaseId);
-
-    // TenantRentLeaseOption does not expose depositAmount.
-    // Contractual deposit values are therefore read from the
-    // detailed lease response when that data is loaded.
-    const detailedLease = this.detailedLeases.find(
-      item => item.id === leaseId
-    );
-
-    return detailedLease
-      ? this.toNumber(detailedLease.depositAmount)
-      : 0;
-  }
-
-  detailedLeases: TenantLeaseResponse[] = [];
-
-  loadDetailedLeases(): void {
-    this.leaseService.getLeases()
-      .pipe(
-        catchError(() => of([] as TenantLeaseResponse[])),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(result => {
-        this.detailedLeases = result ?? [];
-      });
-  }
-
-  get totalContractualDeposits(): number {
-    return this.detailedLeases.reduce(
-      (total, lease) => total + this.toNumber(lease.depositAmount),
-      0
-    );
-  }
-
-  get depositLeaseCount(): number {
-    return this.detailedLeases.filter(
-      lease => lease.depositAmount > 0
-    ).length;
-  }
+  // =========================================================
+  // PAYMENT MODAL
+  // =========================================================
 
   openPaymentModal(leaseId?: number): void {
+
     this.paymentForm = {
       leaseId: leaseId ?? 0,
       paymentReference: '',
@@ -585,111 +857,222 @@ export class TenantFinancialOperationsComponent
       notes: null
     };
 
-    this.showPaymentModal = true;
     this.errorMessage = '';
     this.successMessage = '';
+
+    this.showPaymentModal = true;
   }
 
   closePaymentModal(): void {
-    if (!this.paymentSubmitting) {
-      this.showPaymentModal = false;
+
+    if (this.paymentSubmitting) {
+      return;
     }
+
+    this.showPaymentModal = false;
+
+    this.errorMessage = '';
   }
 
   submitPayment(): void {
-    if (
-      !this.paymentForm.leaseId ||
-      !this.paymentForm.paymentReference.trim() ||
-      this.paymentForm.amount <= 0
-    ) {
+
+    if (this.paymentSubmitting) {
+      return;
+    }
+
+    const reference =
+      this.paymentForm.paymentReference?.trim() ?? '';
+
+    const amount = this.toNumber(this.paymentForm.amount);
+
+    if (!this.paymentForm.leaseId) {
+
       this.errorMessage =
-        'Select a lease and enter a valid reference and payment amount.';
+        'Please select a lease before recording the payment.';
+
+      return;
+    }
+
+    if (!reference) {
+
+      this.errorMessage =
+        'Enter the payment reference.';
+
+      return;
+    }
+
+    if (!Number.isFinite(amount) || amount <= 0) {
+
+      this.errorMessage =
+        'Enter a valid payment amount greater than zero.';
+
       return;
     }
 
     this.paymentSubmitting = true;
+
     this.errorMessage = '';
 
     const request: TenantRentPaymentRequest = {
       ...this.paymentForm,
-      paymentReference: this.paymentForm.paymentReference.trim(),
+      paymentReference: reference,
+      amount,
       notes: this.paymentForm.notes?.trim() || null
     };
 
     this.rentService.recordPayment(request)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
+
         next: () => {
+
           this.paymentSubmitting = false;
+
           this.showPaymentModal = false;
-          this.successMessage = 'Payment successfully recorded.';
+
+          this.successMessage =
+            'Payment successfully recorded.';
+
           this.loadWorkspace(true);
         },
+
         error: error => {
+
           this.paymentSubmitting = false;
+
           this.errorMessage =
-            error?.message || 'Unable to record the payment.';
+            error?.error?.message ||
+            error?.message ||
+            'Unable to record the payment. Please try again.';
         }
       });
   }
 
-  openReverseModal(payment: TenantRentPaymentResponse): void {
+  // =========================================================
+  // PAYMENT REVERSAL
+  // =========================================================
+
+  openReverseModal(
+    payment: TenantRentPaymentResponse
+  ): void {
+
     if (payment.status !== 'POSTED') {
       return;
     }
 
     this.selectedPayment = payment;
+
     this.reverseReason = '';
-    this.showReverseModal = true;
+
     this.errorMessage = '';
+    this.successMessage = '';
+
+    this.showReverseModal = true;
   }
 
   closeReverseModal(): void {
-    if (!this.reversalSubmitting) {
-      this.showReverseModal = false;
-      this.selectedPayment = null;
+
+    if (this.reversalSubmitting) {
+      return;
     }
+
+    this.showReverseModal = false;
+
+    this.selectedPayment = null;
+
+    this.reverseReason = '';
+
+    this.errorMessage = '';
   }
 
   confirmReversePayment(): void {
-    if (!this.selectedPayment || !this.reverseReason.trim()) {
-      this.errorMessage = 'Enter a reason for reversing this payment.';
+
+    if (this.reversalSubmitting) {
+      return;
+    }
+
+    if (!this.selectedPayment) {
+
+      this.errorMessage =
+        'No payment has been selected for reversal.';
+
+      return;
+    }
+
+    const reason = this.reverseReason.trim();
+
+    if (!reason) {
+
+      this.errorMessage =
+        'Enter a reason for reversing this payment.';
+
       return;
     }
 
     this.reversalSubmitting = true;
+
     this.errorMessage = '';
 
+    const paymentId = this.selectedPayment.id;
+
     this.rentService.reversePayment(
-      this.selectedPayment.id,
-      this.reverseReason.trim()
+      paymentId,
+      reason
     )
       .pipe(takeUntil(this.destroy$))
       .subscribe({
+
         next: () => {
+
           this.reversalSubmitting = false;
+
           this.showReverseModal = false;
+
           this.selectedPayment = null;
-          this.successMessage = 'Payment reversal completed.';
+
+          this.reverseReason = '';
+
+          this.successMessage =
+            'Payment reversal completed successfully.';
+
           this.loadWorkspace(true);
         },
+
         error: error => {
+
           this.reversalSubmitting = false;
+
           this.errorMessage =
-            error?.message || 'Unable to reverse this payment.';
+            error?.error?.message ||
+            error?.message ||
+            'Unable to reverse this payment. Please try again.';
         }
       });
   }
 
+  // =========================================================
+  // FILTER MANAGEMENT
+  // =========================================================
+
   clearFilters(): void {
+
     this.searchTerm = '';
+
     this.selectedProperty = 'ALL';
+
     this.paymentFilter = 'ALL';
+
     this.chargeFilter = 'ALL';
+
     this.selectedPeriod = 'ALL';
   }
 
+  // =========================================================
+  // CSV EXPORT
+  // =========================================================
+
   exportPaymentsCsv(): void {
+
     const rows = this.filteredPayments;
 
     const headers = [
@@ -712,10 +1095,15 @@ export class TenantFinancialOperationsComponent
       payment.receivedAt
     ]);
 
-    this.downloadCsv('credicore-payments.csv', headers, data);
+    this.downloadCsv(
+      'credicore-payments.csv',
+      headers,
+      data
+    );
   }
 
   exportChargesCsv(): void {
+
     const headers = [
       'Tenant',
       'Property',
@@ -742,11 +1130,11 @@ export class TenantFinancialOperationsComponent
       charge.status
     ]);
 
-    this.downloadCsv('credicore-rent-charges.csv', headers, data);
-  }
-
-  printReport(): void {
-    window.print();
+    this.downloadCsv(
+      'credicore-rent-charges.csv',
+      headers,
+      data
+    );
   }
 
   downloadCsv(
@@ -754,32 +1142,61 @@ export class TenantFinancialOperationsComponent
     headers: string[],
     rows: unknown[][]
   ): void {
-    const escape = (value: unknown): string => {
+
+    const escapeCsvValue = (value: unknown): string => {
+
       const text = String(value ?? '');
+
       return `"${text.replace(/"/g, '""')}"`;
     };
 
     const content = [
-      headers.map(escape).join(','),
-      ...rows.map(row => row.map(escape).join(','))
+      headers.map(escapeCsvValue).join(','),
+
+      ...rows.map(row =>
+        row.map(escapeCsvValue).join(',')
+      )
     ].join('\r\n');
 
     const blob = new Blob(
       ['\uFEFF' + content],
-      { type: 'text/csv;charset=utf-8;' }
+      {
+        type: 'text/csv;charset=utf-8;'
+      }
     );
 
     const url = URL.createObjectURL(blob);
+
     const anchor = document.createElement('a');
 
     anchor.href = url;
     anchor.download = filename;
+
+    document.body.appendChild(anchor);
+
     anchor.click();
+
+    anchor.remove();
 
     URL.revokeObjectURL(url);
   }
 
-  isWithinSelectedPeriod(value: string | null | undefined): boolean {
+  // =========================================================
+  // PRINTING
+  // =========================================================
+
+  printReport(): void {
+    window.print();
+  }
+
+  // =========================================================
+  // PERIOD FILTERING
+  // =========================================================
+
+  isWithinSelectedPeriod(
+    value: string | null | undefined
+  ): boolean {
+
     if (!value || this.selectedPeriod === 'ALL') {
       return true;
     }
@@ -793,47 +1210,95 @@ export class TenantFinancialOperationsComponent
     const now = new Date();
 
     if (this.selectedPeriod === 'MONTH') {
+
       return date.getFullYear() === now.getFullYear() &&
         date.getMonth() === now.getMonth();
     }
 
     if (this.selectedPeriod === 'QUARTER') {
-      const currentQuarter = Math.floor(now.getMonth() / 3);
-      const recordQuarter = Math.floor(date.getMonth() / 3);
+
+      const currentQuarter =
+        Math.floor(now.getMonth() / 3);
+
+      const recordQuarter =
+        Math.floor(date.getMonth() / 3);
 
       return date.getFullYear() === now.getFullYear() &&
         recordQuarter === currentQuarter;
     }
 
     if (this.selectedPeriod === 'YEAR') {
+
       return date.getFullYear() === now.getFullYear();
     }
 
     return true;
   }
 
+  // =========================================================
+  // DATE HELPERS
+  // =========================================================
+
   private startOfToday(): Date {
+
     const today = new Date();
+
     today.setHours(0, 0, 0, 0);
+
     return today;
   }
 
-  private parseDate(value: string): Date | null {
+  private parseDate(
+    value: string | null | undefined
+  ): Date | null {
+
     if (!value) {
       return null;
     }
 
-    const date = new Date(`${value.substring(0, 10)}T00:00:00`);
+    const normalizedValue = value.substring(0, 10);
 
-    return Number.isNaN(date.getTime()) ? null : date;
+    const date = new Date(
+      `${normalizedValue}T00:00:00`
+    );
+
+    return Number.isNaN(date.getTime())
+      ? null
+      : date;
   }
+
+  private getTimestamp(
+    value: string | null | undefined
+  ): number {
+
+    if (!value) {
+      return 0;
+    }
+
+    const timestamp = new Date(value).getTime();
+
+    return Number.isNaN(timestamp)
+      ? 0
+      : timestamp;
+  }
+
+  // =========================================================
+  // NUMBER AND CURRENCY HELPERS
+  // =========================================================
 
   private toNumber(value: unknown): number {
+
     const number = Number(value);
-    return Number.isFinite(number) ? number : 0;
+
+    return Number.isFinite(number)
+      ? number
+      : 0;
   }
 
-  formatCurrency(value: number | null | undefined): string {
+  formatCurrency(
+    value: number | null | undefined
+  ): string {
+
     return new Intl.NumberFormat('en-KE', {
       style: 'currency',
       currency: 'KES',
@@ -842,7 +1307,10 @@ export class TenantFinancialOperationsComponent
     }).format(this.toNumber(value));
   }
 
-  formatDate(value: string | null | undefined): string {
+  formatDate(
+    value: string | null | undefined
+  ): string {
+
     if (!value) {
       return '—';
     }
@@ -860,8 +1328,14 @@ export class TenantFinancialOperationsComponent
     }).format(date);
   }
 
+  // =========================================================
+  // STATUS PRESENTATION
+  // =========================================================
+
   getStatusClass(status: string): string {
+
     switch (status) {
+
       case 'PAID':
       case 'POSTED':
       case 'COMPLETED':
@@ -885,39 +1359,15 @@ export class TenantFinancialOperationsComponent
     }
   }
 
-  getTabLabel(tab: FinancialTab): string {
-    const labels: Record<FinancialTab, string> = {
-      overview: 'Overview',
-      payments: 'Payments',
-      deposits: 'Deposits',
-      expenses: 'Expenses',
-      arrears: 'Arrears',
-      'due-dates': 'Due Dates',
-      reports: 'Reports'
-    };
-
-    return labels[tab];
-  }
+  // =========================================================
+  // TRACKING
+  // =========================================================
 
   trackById(
     index: number,
     item: { id: number | string }
   ): number | string {
+
     return item.id;
   }
-
-get filteredMaintenanceEstimatedTotal(): number {
-  return this.filteredMaintenance.reduce(
-    (sum, item) => sum + this.toNumber(item.estimatedCost),
-    0
-  );
-}
-
-get filteredMaintenanceActualTotal(): number {
-  return this.filteredMaintenance.reduce(
-    (sum, item) => sum + this.toNumber(item.actualCost),
-    0
-  );
-}
-
 }

@@ -10078,75 +10078,68 @@
 .account-table-panel .table-responsive {
   width: 100%;
   max-width: 100%;
-  overflow-x: hidden;
+  overflow-x: auto;
   overflow-y: visible;
+  -webkit-overflow-scrolling: touch;
 }
 
 /* ================================================================
-   02. MAIN TABLE
+   02. MAIN TABLE — CONTENT-DRIVEN LAYOUT
 ================================================================ */
 
 .tenant-account-table {
   width: 100%;
   max-width: 100%;
   margin: 0;
-  table-layout: fixed;
+  table-layout: auto;
   border-collapse: separate;
   border-spacing: 0;
   color: #40516a;
   font-size: 10px;
 }
 
-/* COLUMN WIDTHS — ALL 10 COLUMNS */
+/*
+  No percentage-based column widths.
+  The browser calculates the required width from the content.
+*/
 
+/* Tenant */
 .tenant-account-table th:nth-child(1),
 .tenant-account-table td:nth-child(1) {
-  width: 14%;
+  min-width: 145px;
 }
 
+/* Property / Unit */
 .tenant-account-table th:nth-child(2),
 .tenant-account-table td:nth-child(2) {
-  width: 14%;
+  min-width: 135px;
 }
 
+/* Tenancy Status */
 .tenant-account-table th:nth-child(3),
 .tenant-account-table td:nth-child(3) {
-  width: 10%;
+  min-width: 105px;
 }
 
+/* Next Rent Due */
 .tenant-account-table th:nth-child(4),
 .tenant-account-table td:nth-child(4) {
-  width: 11%;
+  min-width: 100px;
+  white-space: nowrap;
 }
 
-.tenant-account-table th:nth-child(5),
-.tenant-account-table td:nth-child(5) {
-  width: 10%;
+/* Financial columns */
+.tenant-account-table th:nth-child(n+5):nth-child(-n+9),
+.tenant-account-table td:nth-child(n+5):nth-child(-n+9) {
+  min-width: 82px;
+  white-space: nowrap;
 }
 
-.tenant-account-table th:nth-child(6),
-.tenant-account-table td:nth-child(6) {
-  width: 10%;
-}
-
-.tenant-account-table th:nth-child(7),
-.tenant-account-table td:nth-child(7) {
-  width: 10%;
-}
-
-.tenant-account-table th:nth-child(8),
-.tenant-account-table td:nth-child(8) {
-  width: 9%;
-}
-
-.tenant-account-table th:nth-child(9),
-.tenant-account-table td:nth-child(9) {
-  width: 6%;
-}
-
+/* Actions */
 .tenant-account-table th:nth-child(10),
 .tenant-account-table td:nth-child(10) {
-  width: 6%;
+  min-width: 116px;
+  white-space: nowrap;
 }
 
 /* ================================================================
@@ -10154,26 +10147,26 @@
 ================================================================ */
 
 .tenant-account-table thead th {
-  padding: 12px 5px;
+  padding: 12px 8px;
   background: #f1f5fb;
   color: #50627b;
   border-bottom: 1px solid #dce5f0;
-  font-size: 8px;
+  font-size: 8.5px;
   font-weight: 850;
   letter-spacing: 0.35px;
   line-height: 1.4;
   text-align: left;
   text-transform: uppercase;
   vertical-align: middle;
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .tenant-account-table thead th:first-child {
-  padding-left: 10px;
+  padding-left: 12px;
 }
 
 .tenant-account-table thead th:last-child {
-  padding-right: 7px;
+  padding-right: 9px;
   text-align: center;
 }
 
@@ -10182,23 +10175,23 @@
 ================================================================ */
 
 .tenant-account-table tbody td {
-  padding: 11px 5px;
+  padding: 11px 8px;
   background: #ffffff;
   color: #45566d;
   border-bottom: 1px solid #edf1f6;
   font-size: 9.5px;
   line-height: 1.4;
   vertical-align: middle;
-  overflow-wrap: anywhere;
+  overflow-wrap: normal;
   word-break: normal;
 }
 
 .tenant-account-table tbody td:first-child {
-  padding-left: 10px;
+  padding-left: 12px;
 }
 
 .tenant-account-table tbody td:last-child {
-  padding-right: 7px;
+  padding-right: 9px;
 }
 
 .tenant-account-table tbody tr.tenant-account-row {
@@ -10225,7 +10218,7 @@
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: 6px;
+  gap: 7px;
   width: 100%;
   min-width: 0;
 }
@@ -10386,7 +10379,7 @@
   font-size: 9px;
   font-weight: 700;
   line-height: 1.35;
-  white-space: normal;
+  white-space: nowrap;
 }
 
 .rent-due-date.text-danger {
@@ -10404,6 +10397,7 @@
 .tenant-account-table td.text-end {
   font-size: 9px;
   font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
 .tenant-account-table td.text-success {
@@ -10432,9 +10426,10 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   gap: 3px;
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
 }
 
 .tenant-action-btn {
@@ -10451,10 +10446,11 @@
   color: #42658f;
   font-size: 10px;
   cursor: pointer;
-  transition: background 0.2s ease,
-              color 0.2s ease,
-              border-color 0.2s ease,
-              transform 0.2s ease;
+  transition:
+    background 0.2s ease,
+    color 0.2s ease,
+    border-color 0.2s ease,
+    transform 0.2s ease;
 }
 
 .tenant-action-btn:hover:not(:disabled) {
@@ -10768,15 +10764,48 @@
 
 @media (min-width: 768px) and (max-width: 1199.98px) {
 
+  .account-table-panel .table-responsive {
+    overflow-x: auto;
+  }
+
+  .tenant-account-table {
+    font-size: 9px;
+  }
+
   .tenant-account-table thead th {
-    padding: 10px 3px;
-    font-size: 7px;
+    padding: 10px 5px;
+    font-size: 7.5px;
     letter-spacing: 0.1px;
   }
 
   .tenant-account-table tbody td {
-    padding: 9px 3px;
-    font-size: 8px;
+    padding: 9px 5px;
+    font-size: 8.5px;
+  }
+
+  .tenant-account-table th:nth-child(1),
+  .tenant-account-table td:nth-child(1) {
+    min-width: 125px;
+  }
+
+  .tenant-account-table th:nth-child(2),
+  .tenant-account-table td:nth-child(2) {
+    min-width: 115px;
+  }
+
+  .tenant-account-table th:nth-child(3),
+  .tenant-account-table td:nth-child(3) {
+    min-width: 90px;
+  }
+
+  .tenant-account-table th:nth-child(n+5):nth-child(-n+9),
+  .tenant-account-table td:nth-child(n+5):nth-child(-n+9) {
+    min-width: 75px;
+  }
+
+  .tenant-account-table th:nth-child(10),
+  .tenant-account-table td:nth-child(10) {
+    min-width: 108px;
   }
 
   .tenant-account-avatar {
@@ -10838,25 +10867,46 @@
     -webkit-overflow-scrolling: touch;
   }
 
-  /*
-    Keep financial data readable on phones.
-    The mobile table uses compact widths and may scroll inside
-    its own panel, rather than expanding the entire page.
-  */
-
   .tenant-account-table {
-    min-width: 760px;
+    width: max-content;
+    min-width: 850px;
+    max-width: none;
     font-size: 9px;
   }
 
   .tenant-account-table thead th {
-    padding: 9px 5px;
+    padding: 9px 6px;
     font-size: 8px;
   }
 
   .tenant-account-table tbody td {
-    padding: 9px 5px;
+    padding: 9px 6px;
     font-size: 9px;
+  }
+
+  .tenant-account-table th:nth-child(1),
+  .tenant-account-table td:nth-child(1) {
+    min-width: 135px;
+  }
+
+  .tenant-account-table th:nth-child(2),
+  .tenant-account-table td:nth-child(2) {
+    min-width: 125px;
+  }
+
+  .tenant-account-table th:nth-child(3),
+  .tenant-account-table td:nth-child(3) {
+    min-width: 95px;
+  }
+
+  .tenant-account-table th:nth-child(n+5):nth-child(-n+9),
+  .tenant-account-table td:nth-child(n+5):nth-child(-n+9) {
+    min-width: 82px;
+  }
+
+  .tenant-account-table th:nth-child(10),
+  .tenant-account-table td:nth-child(10) {
+    min-width: 116px;
   }
 
   .tenant-account-avatar {

@@ -63,13 +63,29 @@ export class TenantFinancialOperationsComponent
 
   private readonly destroy$ = new Subject<void>();
 
+  // =========================================================
+  // NAVIGATION
+  // =========================================================
+
   activeTab: FinancialTab = 'overview';
+
+  showMoreMenu = false;
+
+  // =========================================================
+  // WORKSPACE STATE
+  // =========================================================
 
   loading = false;
   refreshing = false;
 
   errorMessage = '';
   successMessage = '';
+
+  lastUpdated: Date | null = null;
+
+  // =========================================================
+  // FILTERS
+  // =========================================================
 
   searchTerm = '';
   selectedProperty = 'ALL';
@@ -78,30 +94,12 @@ export class TenantFinancialOperationsComponent
   paymentFilter: PaymentFilter = 'ALL';
   chargeFilter: ChargeFilter = 'ALL';
 
-  showMoreMenu = false;
-  showPaymentModal = false;
-  showReverseModal = false;
-
-  selectedPayment: TenantRentPaymentResponse | null = null;
-
-  reverseReason = '';
-
-  paymentSubmitting = false;
-  reversalSubmitting = false;
-
   // =========================================================
-// TRANSACTION ACTION MENU
-// =========================================================
+  // PAYMENT MODAL STATE
+  // =========================================================
 
-activeTransactionMenu: string | null = null;
-
-// =========================================================
-// TRANSACTION MODALS
-// =========================================================
-
-paymentReceiptModalOpen = false;
-transactionDetailsModalOpen = false;
-reversalDetailsModalOpen = false;
+  showPaymentModal = false;
+  paymentSubmitting = false;
 
   paymentForm: TenantRentPaymentRequest = {
     leaseId: 0,
@@ -118,17 +116,46 @@ reversalDetailsModalOpen = false;
     'OTHER'
   ];
 
+  // =========================================================
+  // PAYMENT REVERSAL STATE
+  // =========================================================
+
+  showReverseModal = false;
+  reversalSubmitting = false;
+
+  selectedPayment: TenantRentPaymentResponse | null = null;
+
+  reverseReason = '';
+
+  // =========================================================
+  // TRANSACTION ACTION MENU
+  // =========================================================
+
+  activeTransactionMenu: string | null = null;
+
+  // =========================================================
+  // TRANSACTION DETAIL MODALS
+  // =========================================================
+
+  paymentReceiptModalOpen = false;
+  transactionDetailsModalOpen = false;
+  reversalDetailsModalOpen = false;
+
+  // =========================================================
+  // DATA COLLECTIONS
+  // =========================================================
+
   charges: TenantRentChargeResponse[] = [];
+
   payments: TenantRentPaymentResponse[] = [];
+
   leases: TenantRentLeaseOption[] = [];
+
+  detailedLeases: TenantLeaseResponse[] = [];
 
   maintenanceRequests: TenantMaintenanceRequest[] = [];
 
   maintenanceStatistics: TenantMaintenanceStatistics | null = null;
-
-  detailedLeases: TenantLeaseResponse[] = [];
-
-  lastUpdated: Date | null = null;
 
   constructor(
     private readonly rentService: TenantRentService,
@@ -191,7 +218,6 @@ reversalDetailsModalOpen = false;
     })
       .pipe(
         takeUntil(this.destroy$),
-
         finalize(() => {
           this.loading = false;
           this.refreshing = false;
@@ -201,11 +227,8 @@ reversalDetailsModalOpen = false;
         next: result => {
 
           this.charges = result.charges ?? [];
-
           this.payments = result.payments ?? [];
-
           this.leases = result.leases ?? [];
-
           this.detailedLeases = result.detailedLeases ?? [];
 
           this.maintenanceRequests = result.maintenance ?? [];
@@ -218,8 +241,9 @@ reversalDetailsModalOpen = false;
           this.successMessage = '';
         },
 
-        error: () => {
+        error: error => {
           this.errorMessage =
+            error?.error?.message ||
             'Unable to load the financial workspace. Please try again.';
         }
       });
@@ -227,6 +251,28 @@ reversalDetailsModalOpen = false;
 
   refreshWorkspace(): void {
     this.loadWorkspace(true);
+  }
+
+  /**
+   * Reloads detailed lease information independently.
+   * Used by the contractual deposits section.
+   */
+  loadDetailedLeases(): void {
+
+    this.leaseService.getLeases()
+      .pipe(
+        takeUntil(this.destroy$),
+        catchError(error => {
+          this.errorMessage =
+            error?.error?.message ||
+            'Unable to load detailed lease information.';
+
+          return of([] as TenantLeaseResponse[]);
+        })
+      )
+      .subscribe(leases => {
+        this.detailedLeases = leases ?? [];
+      });
   }
 
   // =========================================================
@@ -238,6 +284,7 @@ reversalDetailsModalOpen = false;
     this.activeTab = tab;
 
     this.showMoreMenu = false;
+    this.activeTransactionMenu = null;
 
     this.errorMessage = '';
     this.successMessage = '';
@@ -274,9 +321,7 @@ reversalDetailsModalOpen = false;
 
     const names = [
       ...this.charges.map(item => item.propertyName),
-
       ...this.leases.map(item => item.propertyName),
-
       ...this.maintenanceRequests.map(item => item.property)
     ];
 
@@ -312,7 +357,9 @@ reversalDetailsModalOpen = false;
     );
   }
 
-  private matchesProperty(propertyName: string | null | undefined): boolean {
+  private matchesProperty(
+    propertyName: string | null | undefined
+  ): boolean {
 
     return this.selectedProperty === 'ALL' ||
       propertyName === this.selectedProperty;
@@ -448,10 +495,7 @@ reversalDetailsModalOpen = false;
 
     return this.charges.reduce(
       (total, charge) =>
-        total + Math.max(
-          0,
-          this.toNumber(charge.balance)
-        ),
+        total + Math.max(0, this.toNumber(charge.balance)),
       0
     );
   }
@@ -462,10 +506,7 @@ reversalDetailsModalOpen = false;
       .filter(charge => charge.status === 'OVERDUE')
       .reduce(
         (total, charge) =>
-          total + Math.max(
-            0,
-            this.toNumber(charge.balance)
-          ),
+          total + Math.max(0, this.toNumber(charge.balance)),
         0
       );
   }
@@ -884,7 +925,6 @@ reversalDetailsModalOpen = false;
     }
 
     this.showPaymentModal = false;
-
     this.errorMessage = '';
   }
 
@@ -900,31 +940,24 @@ reversalDetailsModalOpen = false;
     const amount = this.toNumber(this.paymentForm.amount);
 
     if (!this.paymentForm.leaseId) {
-
       this.errorMessage =
         'Please select a lease before recording the payment.';
-
       return;
     }
 
     if (!reference) {
-
       this.errorMessage =
         'Enter the payment reference.';
-
       return;
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
-
       this.errorMessage =
         'Enter a valid payment amount greater than zero.';
-
       return;
     }
 
     this.paymentSubmitting = true;
-
     this.errorMessage = '';
 
     const request: TenantRentPaymentRequest = {
@@ -935,12 +968,15 @@ reversalDetailsModalOpen = false;
     };
 
     this.rentService.recordPayment(request)
-      .pipe(takeUntil(this.destroy$))
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.paymentSubmitting = false;
+        })
+      )
       .subscribe({
 
         next: () => {
-
-          this.paymentSubmitting = false;
 
           this.showPaymentModal = false;
 
@@ -951,8 +987,6 @@ reversalDetailsModalOpen = false;
         },
 
         error: error => {
-
-          this.paymentSubmitting = false;
 
           this.errorMessage =
             error?.error?.message ||
@@ -975,13 +1009,13 @@ reversalDetailsModalOpen = false;
     }
 
     this.selectedPayment = payment;
-
     this.reverseReason = '';
 
     this.errorMessage = '';
     this.successMessage = '';
 
     this.showReverseModal = true;
+    this.closeTransactionMenu();
   }
 
   closeReverseModal(): void {
@@ -993,7 +1027,6 @@ reversalDetailsModalOpen = false;
     this.showReverseModal = false;
 
     this.selectedPayment = null;
-
     this.reverseReason = '';
 
     this.errorMessage = '';
@@ -1006,25 +1039,20 @@ reversalDetailsModalOpen = false;
     }
 
     if (!this.selectedPayment) {
-
       this.errorMessage =
         'No payment has been selected for reversal.';
-
       return;
     }
 
     const reason = this.reverseReason.trim();
 
     if (!reason) {
-
       this.errorMessage =
         'Enter a reason for reversing this payment.';
-
       return;
     }
 
     this.reversalSubmitting = true;
-
     this.errorMessage = '';
 
     const paymentId = this.selectedPayment.id;
@@ -1033,17 +1061,19 @@ reversalDetailsModalOpen = false;
       paymentId,
       reason
     )
-      .pipe(takeUntil(this.destroy$))
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.reversalSubmitting = false;
+        })
+      )
       .subscribe({
 
         next: () => {
 
-          this.reversalSubmitting = false;
-
           this.showReverseModal = false;
 
           this.selectedPayment = null;
-
           this.reverseReason = '';
 
           this.successMessage =
@@ -1054,14 +1084,169 @@ reversalDetailsModalOpen = false;
 
         error: error => {
 
-          this.reversalSubmitting = false;
-
           this.errorMessage =
             error?.error?.message ||
             error?.message ||
             'Unable to reverse this payment. Please try again.';
         }
       });
+  }
+
+  // =========================================================
+  // TRANSACTION ACTION MENU
+  // =========================================================
+
+  toggleTransactionMenu(reference: string): void {
+
+    if (!reference) {
+      return;
+    }
+
+    this.activeTransactionMenu =
+      this.activeTransactionMenu === reference
+        ? null
+        : reference;
+  }
+
+  closeTransactionMenu(): void {
+    this.activeTransactionMenu = null;
+  }
+
+  // =========================================================
+  // COPY PAYMENT REFERENCE
+  // =========================================================
+
+  copyPaymentReference(reference: string): void {
+
+    if (!reference) {
+      this.errorMessage = 'No transaction reference is available.';
+      return;
+    }
+
+    if (!navigator.clipboard?.writeText) {
+      this.errorMessage =
+        'Clipboard access is unavailable in this browser.';
+      return;
+    }
+
+    navigator.clipboard.writeText(reference)
+      .then(() => {
+        this.successMessage =
+          'Transaction reference copied successfully.';
+        this.errorMessage = '';
+      })
+      .catch(() => {
+        this.errorMessage =
+          'Unable to copy transaction reference.';
+      });
+  }
+
+  // =========================================================
+  // PAYMENT RECEIPT MODAL
+  // =========================================================
+
+  viewPaymentReceipt(
+    payment: TenantRentPaymentResponse
+  ): void {
+
+    this.selectedPayment = payment;
+
+    this.paymentReceiptModalOpen = true;
+
+    this.closeTransactionMenu();
+  }
+
+  closePaymentReceiptModal(): void {
+
+    this.paymentReceiptModalOpen = false;
+  }
+
+  // =========================================================
+  // PRINT PAYMENT RECEIPT
+  // =========================================================
+
+  printPaymentReceipt(
+    payment: TenantRentPaymentResponse
+  ): void {
+
+    this.selectedPayment = payment;
+
+    this.paymentReceiptModalOpen = true;
+
+    this.closeTransactionMenu();
+
+    // Allow Angular to render the receipt before printing.
+    setTimeout(() => {
+      window.print();
+    }, 300);
+  }
+
+  // =========================================================
+  // TRANSACTION DETAILS MODAL
+  // =========================================================
+
+  viewTransactionDetails(
+    payment: TenantRentPaymentResponse
+  ): void {
+
+    this.selectedPayment = payment;
+
+    this.transactionDetailsModalOpen = true;
+
+    this.closeTransactionMenu();
+  }
+
+  closeTransactionDetailsModal(): void {
+
+    this.transactionDetailsModalOpen = false;
+  }
+
+  // =========================================================
+  // REVERSAL DETAILS MODAL
+  // =========================================================
+
+  viewReversalDetails(
+    payment: TenantRentPaymentResponse
+  ): void {
+
+    if (payment.status !== 'REVERSED') {
+      return;
+    }
+
+    this.selectedPayment = payment;
+
+    this.reversalDetailsModalOpen = true;
+
+    this.closeTransactionMenu();
+  }
+
+  closeReversalDetailsModal(): void {
+
+    this.reversalDetailsModalOpen = false;
+  }
+
+  // =========================================================
+  // PRINT REVERSAL ADVICE
+  // =========================================================
+
+  printReversalAdvice(
+    payment: TenantRentPaymentResponse
+  ): void {
+
+    if (payment.status !== 'REVERSED') {
+      return;
+    }
+
+    this.selectedPayment = payment;
+
+    this.reversalDetailsModalOpen = true;
+
+    this.closeTransactionMenu();
+
+    // Allow Angular to render the reversal advice before printing.
+    setTimeout(() => {
+      window.print();
+    }, 300);
   }
 
   // =========================================================
@@ -1196,7 +1381,7 @@ reversalDetailsModalOpen = false;
   }
 
   // =========================================================
-  // PRINTING
+  // REPORT PRINTING
   // =========================================================
 
   printReport(): void {
@@ -1384,70 +1569,4 @@ reversalDetailsModalOpen = false;
 
     return item.id;
   }
-
-
-toggleTransactionMenu(reference: string): void {
-  this.activeTransactionMenu =
-    this.activeTransactionMenu === reference ? null : reference;
-}
-
-closeTransactionMenu(): void {
-  this.activeTransactionMenu = null;
-}
-
-copyPaymentReference(reference: string): void {
-  if (!reference) {
-    return;
-  }
-
-  navigator.clipboard.writeText(reference).then(
-    () => {
-      this.successMessage = 'Transaction reference copied successfully.';
-    },
-    () => {
-      this.errorMessage = 'Unable to copy transaction reference.';
-    }
-  );
-}
-
-// =========================================================
-// PRINT PAYMENT RECEIPT
-// =========================================================
-
-printPaymentReceipt(payment: TenantRentPaymentResponse): void {
-  this.closeTransactionMenu();
-
-  this.selectedPayment = payment;
-  this.paymentReceiptModalOpen = true;
-
-  // Printing is triggered after the receipt modal is rendered.
-  setTimeout(() => {
-    window.print();
-  }, 300);
-}
-
-
-viewPaymentReceipt(payment: TenantRentPaymentResponse): void {
-  this.selectedPayment = payment;
-  this.paymentReceiptModalOpen = true;
-}
-
-viewTransactionDetails(payment: TenantRentPaymentResponse): void {
-  this.selectedPayment = payment;
-  this.transactionDetailsModalOpen = true;
-}
-
-viewReversalDetails(payment: TenantRentPaymentResponse): void {
-  this.selectedPayment = payment;
-  this.reversalDetailsModalOpen = true;
-}
-
-printReversalAdvice(payment: TenantRentPaymentResponse): void {
-  this.selectedPayment = payment;
-  this.reversalDetailsModalOpen = true;
-
-  // Printing should be triggered from the reversal-details
-  // modal after its complete content has rendered.
-}
-
 }

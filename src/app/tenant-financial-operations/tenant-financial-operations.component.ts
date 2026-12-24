@@ -89,6 +89,20 @@ export class TenantFinancialOperationsComponent
   paymentSubmitting = false;
   reversalSubmitting = false;
 
+  // =========================================================
+// TRANSACTION ACTION MENU
+// =========================================================
+
+activeTransactionMenu: string | null = null;
+
+// =========================================================
+// TRANSACTION MODALS
+// =========================================================
+
+paymentReceiptModalOpen = false;
+transactionDetailsModalOpen = false;
+reversalDetailsModalOpen = false;
+
   paymentForm: TenantRentPaymentRequest = {
     leaseId: 0,
     paymentReference: '',
@@ -1370,4 +1384,70 @@ export class TenantFinancialOperationsComponent
 
     return item.id;
   }
+
+
+toggleTransactionMenu(reference: string): void {
+  this.activeTransactionMenu =
+    this.activeTransactionMenu === reference ? null : reference;
+}
+
+closeTransactionMenu(): void {
+  this.activeTransactionMenu = null;
+}
+
+copyPaymentReference(reference: string): void {
+  if (!reference) {
+    return;
+  }
+
+  navigator.clipboard.writeText(reference).then(
+    () => {
+      this.successMessage = 'Transaction reference copied successfully.';
+    },
+    () => {
+      this.errorMessage = 'Unable to copy transaction reference.';
+    }
+  );
+}
+
+// =========================================================
+// PRINT PAYMENT RECEIPT
+// =========================================================
+
+printPaymentReceipt(payment: TenantRentPaymentResponse): void {
+  this.closeTransactionMenu();
+
+  this.selectedPayment = payment;
+  this.paymentReceiptModalOpen = true;
+
+  // Printing is triggered after the receipt modal is rendered.
+  setTimeout(() => {
+    window.print();
+  }, 300);
+}
+
+
+viewPaymentReceipt(payment: TenantRentPaymentResponse): void {
+  this.selectedPayment = payment;
+  this.paymentReceiptModalOpen = true;
+}
+
+viewTransactionDetails(payment: TenantRentPaymentResponse): void {
+  this.selectedPayment = payment;
+  this.transactionDetailsModalOpen = true;
+}
+
+viewReversalDetails(payment: TenantRentPaymentResponse): void {
+  this.selectedPayment = payment;
+  this.reversalDetailsModalOpen = true;
+}
+
+printReversalAdvice(payment: TenantRentPaymentResponse): void {
+  this.selectedPayment = payment;
+  this.reversalDetailsModalOpen = true;
+
+  // Printing should be triggered from the reversal-details
+  // modal after its complete content has rendered.
+}
+
 }

@@ -432,7 +432,7 @@
                 <th>Date received</th>
                 <th class="text-end">Amount</th>
                 <th>Status</th>
-                <th></th>
+                <th class="text-end">Actions</th>
               </tr>
             </thead>
 
@@ -466,14 +466,126 @@
                 </td>
 
                 <td class="text-end">
-                  <button
-                    type="button"
-                    class="row-menu-btn"
-                    title="Reverse payment"
-                    *ngIf="payment.status === 'POSTED'"
-                    (click)="openReverseModal(payment)">
-                    <i class="fa-solid fa-ellipsis-vertical"></i>
-                  </button>
+
+                <div class="transaction-actions">
+
+                <button
+                type="button"
+                class="row-menu-btn"
+                title="Transaction actions"
+                aria-label="Open transaction actions"
+                (click)="toggleTransactionMenu(payment.paymentReference)">
+
+                <i class="fa-solid fa-ellipsis-vertical"></i>
+
+                </button>
+
+                <div
+                class="transaction-dropdown"
+                *ngIf="activeTransactionMenu === payment.paymentReference">
+
+                <!-- VIEW RECEIPT -->
+                <button
+                type="button"
+                class="transaction-dropdown-item"
+                (click)="viewPaymentReceipt(payment); closeTransactionMenu()">
+
+                <i class="fa-solid fa-receipt"></i>
+                <span>View payment receipt</span>
+
+                </button>
+
+                <!-- PRINT RECEIPT -->
+                <button
+                type="button"
+                class="transaction-dropdown-item"
+                (click)="printPaymentReceipt(payment); closeTransactionMenu()">
+
+                <i class="fa-solid fa-print"></i>
+                <span>Print receipt</span>
+
+                </button>
+
+                <!-- TRANSACTION DETAILS -->
+                <button
+                type="button"
+                class="transaction-dropdown-item"
+                (click)="viewTransactionDetails(payment); closeTransactionMenu()">
+
+                <i class="fa-solid fa-file-invoice"></i>
+                <span>Transaction details</span>
+
+                </button>
+
+                <div class="transaction-dropdown-divider"></div>
+
+                <!-- REVERSED PAYMENT ACTIONS -->
+                <ng-container *ngIf="payment.status === 'REVERSED'">
+
+                <div class="transaction-menu-label">
+                REVERSAL RECORD
+                </div>
+
+                <button
+                type="button"
+                class="transaction-dropdown-item"
+                (click)="viewReversalDetails(payment); closeTransactionMenu()">
+
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                <span>View reversal details</span>
+
+                </button>
+
+                <button
+                type="button"
+                class="transaction-dropdown-item"
+                (click)="printReversalAdvice(payment); closeTransactionMenu()">
+
+                <i class="fa-solid fa-file-pdf"></i>
+                <span>Print reversal advice</span>
+
+                </button>
+
+                </ng-container>
+
+                <!-- POSTED PAYMENT ACTIONS -->
+                <ng-container *ngIf="payment.status === 'POSTED'">
+
+                <div class="transaction-dropdown-divider"></div>
+
+                <div class="transaction-menu-label">
+                PAYMENT MANAGEMENT
+                </div>
+
+                <button
+                type="button"
+                class="transaction-dropdown-item danger-item"
+                (click)="openReverseModal(payment); closeTransactionMenu()">
+
+                <i class="fa-solid fa-rotate-left"></i>
+                <span>Reverse payment</span>
+
+                </button>
+
+                </ng-container>
+
+                <!-- COPY REFERENCE -->
+                <div class="transaction-dropdown-divider"></div>
+
+                <button
+                type="button"
+                class="transaction-dropdown-item"
+                (click)="copyPaymentReference(payment.paymentReference); closeTransactionMenu()">
+
+                <i class="fa-regular fa-copy"></i>
+                <span>Copy transaction reference</span>
+
+                </button>
+
+                </div>
+
+                </div>
+
                 </td>
 
               </tr>

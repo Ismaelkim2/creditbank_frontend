@@ -18,9 +18,10 @@ import {
 } from '../services/tenant-reminders.service';
 
 @Component({
-  selector: 'app-tenant-reminders',
-  templateUrl: './tenant-reminders.component.html',
-  styleUrls: ['./tenant-reminders.component.css']
+    selector: 'app-tenant-reminders',
+    templateUrl: './tenant-reminders.component.html',
+    styleUrls: ['./tenant-reminders.component.css'],
+    standalone: false
 })
 export class TenantRemindersComponent implements OnInit, OnDestroy {
 

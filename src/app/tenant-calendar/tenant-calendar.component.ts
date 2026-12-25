@@ -50,9 +50,10 @@ interface CalendarEditor {
 }
 
 @Component({
-  selector: 'app-tenant-calendar',
-  templateUrl: './tenant-calendar.component.html',
-  styleUrls: ['./tenant-calendar.component.css']
+    selector: 'app-tenant-calendar',
+    templateUrl: './tenant-calendar.component.html',
+    styleUrls: ['./tenant-calendar.component.css'],
+    standalone: false
 })
 export class TenantCalendarComponent implements OnInit, OnDestroy {
 

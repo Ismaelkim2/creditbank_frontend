@@ -46,9 +46,10 @@ export enum ModeOfOperation {
 }
 
 @Component({
-  selector: 'app-account-registration',
-  templateUrl: './account-registration.component.html',
-  styleUrls: ['./account-registration.component.css']
+    selector: 'app-account-registration',
+    templateUrl: './account-registration.component.html',
+    styleUrls: ['./account-registration.component.css'],
+    standalone: false
 })
 export class AccountRegistrationComponent implements OnInit {
 

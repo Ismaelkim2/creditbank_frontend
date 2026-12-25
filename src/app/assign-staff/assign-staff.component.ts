@@ -6,9 +6,10 @@ import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 
 @Component({
-  selector: 'app-assign-staff',
-  templateUrl: './assign-staff.component.html',
-  styleUrls: ['./assign-staff.component.css']
+    selector: 'app-assign-staff',
+    templateUrl: './assign-staff.component.html',
+    styleUrls: ['./assign-staff.component.css'],
+    standalone: false
 })
 export class AssignStaffComponent implements OnInit {
 

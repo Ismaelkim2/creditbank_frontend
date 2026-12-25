@@ -103,9 +103,10 @@ interface TenantCommunicationResult {
 // =========================================================
 
 @Component({
-  selector: 'app-tenant-agent-dashboard',
-  templateUrl: './tenant-agent-dashboard.component.html',
-  styleUrls: ['./tenant-agent-dashboard.component.css']
+    selector: 'app-tenant-agent-dashboard',
+    templateUrl: './tenant-agent-dashboard.component.html',
+    styleUrls: ['./tenant-agent-dashboard.component.css'],
+    standalone: false
 })
 export class TenantAgentDashboardComponent
   implements OnInit, OnDestroy {

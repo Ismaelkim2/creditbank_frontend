@@ -27,9 +27,10 @@ import {
 
 
 @Component({
-  selector: 'app-tenant-onboarding-centre',
-  templateUrl: './tenant-onboarding-centre.component.html',
-  styleUrls: ['./tenant-onboarding-centre.component.css']
+    selector: 'app-tenant-onboarding-centre',
+    templateUrl: './tenant-onboarding-centre.component.html',
+    styleUrls: ['./tenant-onboarding-centre.component.css'],
+    standalone: false
 })
 export class TenantOnboardingCentreComponent
   implements OnInit, OnDestroy {

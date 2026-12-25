@@ -7,9 +7,10 @@ import { DataServiceService } from '../services/data.service';
 import { AccountService } from '../services/account.service';
 
 @Component({
-  selector: 'app-debtloans',
-  templateUrl: './debtloans.component.html',
-  styleUrls: ['./debtloans.component.css']
+    selector: 'app-debtloans',
+    templateUrl: './debtloans.component.html',
+    styleUrls: ['./debtloans.component.css'],
+    standalone: false
 })
 export class DebtloansComponent implements OnInit {
   loans: Loan[] = [];

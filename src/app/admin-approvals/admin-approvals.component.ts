@@ -19,9 +19,10 @@ interface User {
 type UserAction = 'delete' | 'suspend' | 'reactivate';
 
 @Component({
-  selector: 'app-admin-approvals',
-  templateUrl: './admin-approvals.component.html',
-  styleUrls: ['./admin-approvals.component.css']
+    selector: 'app-admin-approvals',
+    templateUrl: './admin-approvals.component.html',
+    styleUrls: ['./admin-approvals.component.css'],
+    standalone: false
 })
 export class AdminApprovalsComponent implements OnInit, OnDestroy {
 

@@ -5,9 +5,10 @@ import { catchError, finalize, retry } from 'rxjs/operators';
 import jsPDF from 'jspdf';
 
 @Component({
-selector: 'app-transactions',
-templateUrl: './transactions.component.html',
-styleUrls: ['./transactions.component.css']
+    selector: 'app-transactions',
+    templateUrl: './transactions.component.html',
+    styleUrls: ['./transactions.component.css'],
+    standalone: false
 })
 export class TransactionsComponent implements OnInit, OnDestroy {
 

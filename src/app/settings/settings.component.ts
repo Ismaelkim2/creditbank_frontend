@@ -3,9 +3,10 @@ import { FormBuilder, FormGroup } from '@angular/forms';
 import { LoanSetting, SettingsService } from '../services/settings.service';
 
 @Component({
-  selector: 'app-settings',
-  templateUrl: './settings.component.html',
-   styleUrls: ['./settings.component.css']
+    selector: 'app-settings',
+    templateUrl: './settings.component.html',
+    styleUrls: ['./settings.component.css'],
+    standalone: false
 })
 export class SettingsComponent implements OnInit {
   settingsForm: FormGroup;

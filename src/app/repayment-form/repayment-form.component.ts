@@ -8,9 +8,10 @@ import { LoanService } from '../services/loan.service';
 import { TransactionService } from '../services/services/transaction.service';
 
 @Component({
-  selector: 'app-repayment-form',
-  templateUrl: './repayment-form.component.html',
-  styleUrls: ['./repayment-form.component.css']
+    selector: 'app-repayment-form',
+    templateUrl: './repayment-form.component.html',
+    styleUrls: ['./repayment-form.component.css'],
+    standalone: false
 })
 export class RepaymentFormComponent implements OnInit, OnDestroy {
 

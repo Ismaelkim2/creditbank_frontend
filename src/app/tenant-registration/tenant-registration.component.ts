@@ -19,9 +19,10 @@ import {
 import { environment } from '../../environments/environment';
 
 @Component({
-  selector: 'app-tenant-registration',
-  templateUrl: './tenant-registration.component.html',
-  styleUrls: ['./tenant-registration.component.css']
+    selector: 'app-tenant-registration',
+    templateUrl: './tenant-registration.component.html',
+    styleUrls: ['./tenant-registration.component.css'],
+    standalone: false
 })
 export class TenantRegistrationComponent implements OnInit, OnDestroy {
 

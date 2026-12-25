@@ -15,9 +15,10 @@ interface User {
 }
 
 @Component({
-  selector: 'app-staff',
-  templateUrl: './staff.component.html',
-  styleUrls: ['./staff.component.css']
+    selector: 'app-staff',
+    templateUrl: './staff.component.html',
+    styleUrls: ['./staff.component.css'],
+    standalone: false
 })
 export class StaffComponent implements OnInit {
 

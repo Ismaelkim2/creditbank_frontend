@@ -27,9 +27,10 @@ interface RecentPayment {
 }
 
 @Component({
-  selector: 'app-payment-summary',
-  templateUrl: './payment-summary.component.html',
-  styleUrls: ['./payment-summary.component.css']
+    selector: 'app-payment-summary',
+    templateUrl: './payment-summary.component.html',
+    styleUrls: ['./payment-summary.component.css'],
+    standalone: false
 })
 export class PaymentsComponent implements OnInit {
   paymentSummaries: PaymentSummary[] = [];

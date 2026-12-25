@@ -14,9 +14,10 @@ import { Router } from '@angular/router';
 import { AccountService } from '../services/account.service';
 
 @Component({
-  selector: 'app-main-dashboard',
-  templateUrl: './main-dashboard.component.html',
-  styleUrls: ['./main-dashboard.component.css']
+    selector: 'app-main-dashboard',
+    templateUrl: './main-dashboard.component.html',
+    styleUrls: ['./main-dashboard.component.css'],
+    standalone: false
 })
 export class MainDashboardComponent {
 

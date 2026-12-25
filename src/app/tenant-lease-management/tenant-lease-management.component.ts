@@ -19,9 +19,10 @@ import {
 } from '../services/tenant-lease.service';
 
 @Component({
-  selector: 'app-tenant-lease-management',
-  templateUrl: './tenant-lease-management.component.html',
-  styleUrls: ['./tenant-lease-management.component.css']
+    selector: 'app-tenant-lease-management',
+    templateUrl: './tenant-lease-management.component.html',
+    styleUrls: ['./tenant-lease-management.component.css'],
+    standalone: false
 })
 export class TenantLeaseManagementComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();

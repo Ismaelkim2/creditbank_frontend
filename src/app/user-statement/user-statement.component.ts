@@ -23,9 +23,10 @@ interface UserDetails {
 }
 
 @Component({
-  selector: 'app-user-statement',
-  templateUrl: './user-statement.component.html',
-  styleUrls: ['./user-statement.component.css']
+    selector: 'app-user-statement',
+    templateUrl: './user-statement.component.html',
+    styleUrls: ['./user-statement.component.css'],
+    standalone: false
 })
 export class UserStatementComponent implements OnInit {
   user: UserDetails = {

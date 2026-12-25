@@ -32,9 +32,10 @@ interface RentStatementEntry {
 }
 
 @Component({
-  selector: 'app-tenant-rent-management',
-  templateUrl: './tenant-rent-management.component.html',
-  styleUrls: ['./tenant-rent-management.component.css']
+    selector: 'app-tenant-rent-management',
+    templateUrl: './tenant-rent-management.component.html',
+    styleUrls: ['./tenant-rent-management.component.css'],
+    standalone: false
 })
 export class TenantRentManagementComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();

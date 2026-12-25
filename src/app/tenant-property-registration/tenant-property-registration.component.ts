@@ -31,9 +31,10 @@ import {
 } from './../services/tenant-property.service';
 
 @Component({
-  selector: 'app-tenant-property-registration',
-  templateUrl: './tenant-property-registration.component.html',
-  styleUrls: ['./tenant-property-registration.component.css']
+    selector: 'app-tenant-property-registration',
+    templateUrl: './tenant-property-registration.component.html',
+    styleUrls: ['./tenant-property-registration.component.css'],
+    standalone: false
 })
 export class TenantPropertyRegistrationComponent
   implements OnInit, OnDestroy {

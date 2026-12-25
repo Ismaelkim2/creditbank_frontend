@@ -46,9 +46,10 @@ interface ActivitySourceResult<T> {
 }
 
 @Component({
-  selector: 'app-tenant-portfolio-activity',
-  templateUrl: './tenant-portfolio-activity.component.html',
-  styleUrls: ['./tenant-portfolio-activity.component.css']
+    selector: 'app-tenant-portfolio-activity',
+    templateUrl: './tenant-portfolio-activity.component.html',
+    styleUrls: ['./tenant-portfolio-activity.component.css'],
+    standalone: false
 })
 export class TenantPortfolioActivityComponent implements OnInit {
 

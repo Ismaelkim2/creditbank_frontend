@@ -13,9 +13,10 @@ interface UserDetails {
 }
 
 @Component({
-  selector: 'app-applicant-sidebar',
-  templateUrl: './applicant-sidebar.component.html',
-  styleUrls: ['./applicant-sidebar.component.css']
+    selector: 'app-applicant-sidebar',
+    templateUrl: './applicant-sidebar.component.html',
+    styleUrls: ['./applicant-sidebar.component.css'],
+    standalone: false
 })
 export class ApplicantSidebarComponent implements OnInit {
   @Input() sidebarOpen = false;

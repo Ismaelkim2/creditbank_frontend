@@ -29,9 +29,10 @@ interface StatusOption {
 }
 
 @Component({
-  selector: 'app-tenant-directory',
-  templateUrl: './tenant-directory.component.html',
-  styleUrls: ['./tenant-directory.component.css']
+    selector: 'app-tenant-directory',
+    templateUrl: './tenant-directory.component.html',
+    styleUrls: ['./tenant-directory.component.css'],
+    standalone: false
 })
 export class TenantDirectoryComponent implements OnInit, OnDestroy {
 

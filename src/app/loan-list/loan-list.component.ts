@@ -15,10 +15,11 @@ import { interval } from 'rxjs';
         declare var bootstrap: any;
 
         @Component({
-        selector: 'app-loan-list',
-        templateUrl: './loan-list.component.html',
-        styleUrls: ['./loan-list.component.css']
-        })
+    selector: 'app-loan-list',
+    templateUrl: './loan-list.component.html',
+    styleUrls: ['./loan-list.component.css'],
+    standalone: false
+})
         export class LoanListComponent implements OnInit {
         processingLoanId: number | null = null;
         @Input() loans: Loan[] = [];

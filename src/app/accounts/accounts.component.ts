@@ -30,9 +30,10 @@ interface AccountDocument {
 }
 
 @Component({
-  selector: 'app-accounts',
-  templateUrl: './accounts.component.html',
-  styleUrls: ['./accounts.component.css']
+    selector: 'app-accounts',
+    templateUrl: './accounts.component.html',
+    styleUrls: ['./accounts.component.css'],
+    standalone: false
 })
 export class AccountsComponent implements OnInit {
   accounts: any[] = [];

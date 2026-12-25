@@ -15,9 +15,10 @@ import { environment } from '../../environments/environment';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-tenant-unit-management',
-  templateUrl: './tenant-unit-management.component.html',
-  styleUrls: ['./tenant-unit-management.component.css']
+    selector: 'app-tenant-unit-management',
+    templateUrl: './tenant-unit-management.component.html',
+    styleUrls: ['./tenant-unit-management.component.css'],
+    standalone: false
 })
 export class TenantUnitManagementComponent implements OnInit, OnDestroy {
 

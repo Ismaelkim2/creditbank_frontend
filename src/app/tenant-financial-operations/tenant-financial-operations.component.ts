@@ -54,9 +54,10 @@ interface DueDateRecord {
 }
 
 @Component({
-  selector: 'app-tenant-financial-operations',
-  templateUrl: './tenant-financial-operations.component.html',
-  styleUrls: ['./tenant-financial-operations.component.css']
+    selector: 'app-tenant-financial-operations',
+    templateUrl: './tenant-financial-operations.component.html',
+    styleUrls: ['./tenant-financial-operations.component.css'],
+    standalone: false
 })
 export class TenantFinancialOperationsComponent
   implements OnInit, OnDestroy {

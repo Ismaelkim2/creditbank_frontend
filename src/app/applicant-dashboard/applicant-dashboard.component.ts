@@ -46,9 +46,10 @@ interface UserDetails {
 }
 
 @Component({
-  selector: 'app-applicant-dashboard',
-  templateUrl: './applicant-dashboard.component.html',
-  styleUrls: ['./applicant-dashboard.component.css'],
+    selector: 'app-applicant-dashboard',
+    templateUrl: './applicant-dashboard.component.html',
+    styleUrls: ['./applicant-dashboard.component.css'],
+    standalone: false
 })
 export class ApplicantDashboardComponent implements OnInit, OnDestroy {
 

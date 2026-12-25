@@ -3,9 +3,10 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { AccountService } from '../services/account.service';
 
 @Component({
-  selector: 'app-customer-info',
-  templateUrl: './customer-info.component.html',
-  styleUrls: ['./customer-info.component.css']
+    selector: 'app-customer-info',
+    templateUrl: './customer-info.component.html',
+    styleUrls: ['./customer-info.component.css'],
+    standalone: false
 })
 export class CustomerInfoComponent implements OnInit {
 

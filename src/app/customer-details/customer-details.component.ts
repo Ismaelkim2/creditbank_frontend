@@ -6,9 +6,10 @@ import { AuthService } from '../services/auth-service.service';
 import { Loan } from '../../models/loan.model';
 
 @Component({
-  selector: 'app-customer-details',
-  templateUrl: './customer-details.component.html',
-  styleUrls: ['./customer-details.component.css']
+    selector: 'app-customer-details',
+    templateUrl: './customer-details.component.html',
+    styleUrls: ['./customer-details.component.css'],
+    standalone: false
 })
 export class CustomerDetailsComponent implements OnInit {
   

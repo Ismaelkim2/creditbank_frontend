@@ -16,9 +16,10 @@ import { ThemeService } from './services/theme-service.service';
 import { SeoService } from './services/seo.service';
 
 @Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+    selector: 'app-root',
+    templateUrl: './app.component.html',
+    styleUrls: ['./app.component.css'],
+    standalone: false
 })
 export class AppComponent implements OnInit, AfterViewInit {
 

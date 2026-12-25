@@ -10,9 +10,10 @@ import { Router } from '@angular/router';
 import { AuthService } from '../services/auth-service.service';
 
 @Component({
-  selector: 'app-register',
-  templateUrl: './registration.component.html',
-  styleUrls: ['./registration.component.css']
+    selector: 'app-register',
+    templateUrl: './registration.component.html',
+    styleUrls: ['./registration.component.css'],
+    standalone: false
 })
 export class RegistrationComponent {
 

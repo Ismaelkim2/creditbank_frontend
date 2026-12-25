@@ -56,6 +56,7 @@ import { PricingComponent } from '../../credit-management/public-website/pricing
 import { AboutComponent } from '../../credit-management/public-website/about/about.component';
 import { ContactComponent } from '../../credit-management/public-website/contact/contact.component';
 import { PropertyManagementKenyaComponent } from '../../credit-management/public-website/property-management-kenya/property-management-kenya.component';
+import { RentCollectionReconciliationComponent } from '../../credit-management/public-website/rent-collection-reconciliation/rent-collection-reconciliation.component';
 import { TenantMaintenanceComponent } from './tenant-maintenance/tenant-maintenance.component';
 import { TenantFinancialOperationsComponent } from './tenant-financial-operations/tenant-financial-operations.component';
 
@@ -111,6 +112,7 @@ import { TenantFinancialOperationsComponent } from './tenant-financial-operation
     AboutComponent,
     ContactComponent,
     PropertyManagementKenyaComponent,
+    RentCollectionReconciliationComponent,
     TenantMaintenanceComponent,
     TenantFinancialOperationsComponent
   

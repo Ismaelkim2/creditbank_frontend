@@ -56,6 +56,7 @@ import { FeaturesComponent } from '../../credit-management/public-website/featur
 import { PricingComponent } from '../../credit-management/public-website/pricing/pricing.component';
 import { AboutComponent } from '../../credit-management/public-website/about/about.component';
 import { ContactComponent } from '../../credit-management/public-website/contact/contact.component';
+import { PropertyManagementKenyaComponent } from '../../credit-management/public-website/property-management-kenya/property-management-kenya.component';
 import { TenantMaintenanceComponent } from './tenant-maintenance/tenant-maintenance.component';
 import { TenantFinancialOperationsComponent } from './tenant-financial-operations/tenant-financial-operations.component';
 
@@ -108,7 +109,18 @@ const routes: Routes = [
 },
 
 {
-  path: 'pricing',
+  path: 'property-management-software-kenya',
+  component: PropertyManagementKenyaComponent,
+  data: {
+    seo: {
+      title: 'Property Management Software in Kenya for Landlords & Agents | CrediCore',
+      description: 'Manage rental properties, units, tenants, leases, rent records and maintenance in one organised workspace. Discover CrediCore PropertyHub for landlords and property managers in Kenya.',
+      robots: 'index, follow'
+    }
+  }
+},
+
+{  path: 'pricing',
   component: PricingComponent,
   data: {
     seo: {

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   catchError,
   finalize,
@@ -17,6 +17,7 @@ import { AccountService } from '../services/account.service';
     selector: 'app-main-dashboard',
     templateUrl: './main-dashboard.component.html',
     styleUrls: ['./main-dashboard.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class MainDashboardComponent {

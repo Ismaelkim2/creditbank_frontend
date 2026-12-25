@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   Subject,
@@ -35,6 +35,7 @@ interface RentStatementEntry {
     selector: 'app-tenant-rent-management',
     templateUrl: './tenant-rent-management.component.html',
     styleUrls: ['./tenant-rent-management.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class TenantRentManagementComponent implements OnInit, OnDestroy {

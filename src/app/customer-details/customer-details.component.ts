@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { LoanService } from '../services/loan.service';
 import jsPDF from 'jspdf';
@@ -9,6 +9,7 @@ import { Loan } from '../../models/loan.model';
     selector: 'app-customer-details',
     templateUrl: './customer-details.component.html',
     styleUrls: ['./customer-details.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class CustomerDetailsComponent implements OnInit {

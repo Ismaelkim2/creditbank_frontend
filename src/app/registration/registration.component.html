@@ -1,36 +1,36 @@
 
 <link rel="stylesheet"
-href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
 
-<link rel="stylesheet"
-href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+  <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
 
-<div class="register-wrapper">
+    <div class="register-wrapper">
 
-    <div class="floating-circle circle-one"></div>
-    <div class="floating-circle circle-two"></div>
+      <div class="floating-circle circle-one"></div>
+      <div class="floating-circle circle-two"></div>
 
-    <div class="register-card animate__animated animate__fadeInRight">
+      <div class="register-card animate__animated animate__fadeInRight">
 
         <!-- LOGO -->
 
         <div class="logo-section">
 
-            <img
-                src="assets/creditbank.png"
-                class="register-logo"
-                alt="CreditBank Logo">
+          <img
+            src="assets/creditbank.png"
+            class="register-logo"
+            alt="CreditBank Logo">
 
             <h2>Create Account</h2>
 
             <p>
-                Create your independent CreditBank profile
-                to access our digital financial services.
+              Create your independent CreditBank profile
+              to access our digital financial services.
             </p>
 
-        </div>
+          </div>
 
-        <form
+          <form
             [formGroup]="registerForm"
             (ngSubmit)="onSubmit()"
             novalidate>
@@ -39,383 +39,388 @@ href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/
 
             <div class="input-group-custom">
 
-                <label>Full Name</label>
+              <label>Full Name</label>
 
-                <div
-                    class="input-box"
-                    [class.invalid]="submitted && f['name'].invalid">
+              <div
+                class="input-box"
+                [class.invalid]="submitted && f['name'].invalid">
 
-                    <i class="bi bi-person-fill"></i>
+                <i class="bi bi-person-fill"></i>
 
-                    <input
-                        type="text"
-                        placeholder="Enter your full name"
-                        formControlName="name"
-                        autocomplete="name">
+                <input
+                  type="text"
+                  placeholder="Enter your full name"
+                  formControlName="name"
+                  autocomplete="name">
 
                 </div>
 
-                <small class="validation-error"
-                    *ngIf="submitted && f['name'].errors?.['required']">
+                @if (submitted && f['name'].errors?.['required']) {
+                  <small class="validation-error"
+                    >
                     Full name is required.
-                </small>
+                  </small>
+                }
 
-                <small class="validation-error"
-                    *ngIf="submitted && f['name'].errors?.['minlength']">
+                @if (submitted && f['name'].errors?.['minlength']) {
+                  <small class="validation-error"
+                    >
                     Name must contain at least 2 characters.
-                </small>
+                  </small>
+                }
 
-            </div>
+              </div>
 
-            <!-- EMAIL -->
+              <!-- EMAIL -->
 
-            <div class="input-group-custom">
+              <div class="input-group-custom">
 
                 <label>Email Address</label>
 
                 <div
-                    class="input-box"
-                    [class.invalid]="submitted && f['email'].invalid">
+                  class="input-box"
+                  [class.invalid]="submitted && f['email'].invalid">
 
-                    <i class="bi bi-envelope-fill"></i>
+                  <i class="bi bi-envelope-fill"></i>
 
-                    <input
-                        type="email"
-                        placeholder="Enter your email address"
-                        formControlName="email"
-                        autocomplete="email">
+                  <input
+                    type="email"
+                    placeholder="Enter your email address"
+                    formControlName="email"
+                    autocomplete="email">
+
+                  </div>
+
+                  @if (submitted && f['email'].errors?.['required']) {
+                    <small class="validation-error"
+                      >
+                      Email address is required.
+                    </small>
+                  }
+
+                  @if (submitted && f['email'].errors?.['email']) {
+                    <small class="validation-error"
+                      >
+                      Enter a valid email address.
+                    </small>
+                  }
 
                 </div>
 
-                <small class="validation-error"
-                    *ngIf="submitted && f['email'].errors?.['required']">
-                    Email address is required.
-                </small>
+                <!-- NATIONAL ID -->
 
-                <small class="validation-error"
-                    *ngIf="submitted && f['email'].errors?.['email']">
-                    Enter a valid email address.
-                </small>
+                <div class="input-group-custom">
 
-            </div>
+                  <label>National ID</label>
 
-            <!-- NATIONAL ID -->
-
-            <div class="input-group-custom">
-
-                <label>National ID</label>
-
-                <div
+                  <div
                     class="input-box"
                     [class.invalid]="submitted && f['nationalId'].invalid">
 
                     <i class="bi bi-credit-card-2-front-fill"></i>
 
                     <input
-                        type="text"
-                        inputmode="numeric"
-                        maxlength="8"
-                        placeholder="Enter National ID"
-                        formControlName="nationalId"
-                        autocomplete="off">
+                      type="text"
+                      inputmode="numeric"
+                      maxlength="8"
+                      placeholder="Enter National ID"
+                      formControlName="nationalId"
+                      autocomplete="off">
 
-                </div>
+                    </div>
 
-                <small class="validation-error"
-                    *ngIf="submitted && f['nationalId'].errors?.['required']">
-                    National ID is required.
-                </small>
+                    @if (submitted && f['nationalId'].errors?.['required']) {
+                      <small class="validation-error"
+                        >
+                        National ID is required.
+                      </small>
+                    }
 
-                <small class="validation-error"
-                    *ngIf="submitted && f['nationalId'].errors?.['pattern']">
-                    National ID must contain 7 or 8 digits.
-                </small>
+                    @if (submitted && f['nationalId'].errors?.['pattern']) {
+                      <small class="validation-error"
+                        >
+                        National ID must contain 7 or 8 digits.
+                      </small>
+                    }
 
-            </div>
+                  </div>
 
-            <!-- PHONE NUMBER -->
+                  <!-- PHONE NUMBER -->
 
-            <div class="input-group-custom">
+                  <div class="input-group-custom">
 
-                <label>Phone Number</label>
+                    <label>Phone Number</label>
 
-                <div
-                    class="input-box"
-                    [class.invalid]="submitted && f['phoneNumber'].invalid">
+                    <div
+                      class="input-box"
+                      [class.invalid]="submitted && f['phoneNumber'].invalid">
 
-                    <i class="bi bi-telephone-fill"></i>
+                      <i class="bi bi-telephone-fill"></i>
 
-                    <input
+                      <input
                         type="tel"
                         placeholder="e.g. 0712345678"
                         formControlName="phoneNumber"
                         autocomplete="tel">
 
-                </div>
+                      </div>
 
-                <small class="validation-error"
-                    *ngIf="submitted && f['phoneNumber'].errors?.['required']">
-                    Phone number is required.
-                </small>
+                      @if (submitted && f['phoneNumber'].errors?.['required']) {
+                        <small class="validation-error"
+                          >
+                          Phone number is required.
+                        </small>
+                      }
 
-                <small class="validation-error"
-                    *ngIf="submitted && f['phoneNumber'].errors?.['pattern']">
-                    Enter a valid phone number.
-                </small>
-
-            </div>
-
-            <!-- PASSWORD -->
-
-            <div class="input-group-custom">
-
-                <label>Password</label>
-
-                <div
-                    class="input-box"
-                    [class.invalid]="submitted && f['password'].invalid">
-
-                    <i class="bi bi-lock-fill"></i>
-
-                    <input
-                        [type]="showPassword ? 'text' : 'password'"
-                        formControlName="password"
-                        placeholder="Create password"
-                        autocomplete="new-password">
-
-                    <button
-                        type="button"
-                        class="password-btn"
-                        (click)="togglePassword()">
-
-                        <i
-                            class="bi"
-                            [class.bi-eye]="!showPassword"
-                            [class.bi-eye-slash]="showPassword">
-                        </i>
-
-                    </button>
-
-                </div>
-
-                <small class="validation-error"
-                    *ngIf="submitted && f['password'].errors?.['required']">
-                    Password is required.
-                </small>
-
-                <small class="validation-error"
-                    *ngIf="submitted && f['password'].errors?.['minlength']">
-                    Password must contain at least 8 characters.
-                </small>
-
-                <small class="validation-error"
-                    *ngIf="submitted && f['password'].errors?.['pattern']">
-                    Password must contain letters and numbers.
-                </small>
-
-                <!-- PASSWORD STRENGTH -->
-
-                <div
-                    class="password-strength-wrapper"
-                    *ngIf="f['password'].value">
-
-                    <div class="strength-header">
-
-                        <span>Password Strength</span>
-
-                        <span
-                            class="strength-badge"
-                            [ngClass]="{
-                                weak: passwordStrength === 'Weak',
-                                medium: passwordStrength === 'Medium',
-                                strong: passwordStrength === 'Strong'
-                            }">
-
-                            {{ passwordStrength }}
-
-                        </span>
+                      @if (submitted && f['phoneNumber'].errors?.['pattern']) {
+                        <small class="validation-error"
+                          >
+                          Enter a valid phone number.
+                        </small>
+                      }
 
                     </div>
 
-                    <div class="strength-meter">
+                    <!-- PASSWORD -->
 
-                        <div
-                            class="strength-fill"
-                            [ngClass]="{
-                                weak: passwordStrength === 'Weak',
-                                medium: passwordStrength === 'Medium',
-                                strong: passwordStrength === 'Strong'
-                            }">
+                    <div class="input-group-custom">
+
+                      <label>Password</label>
+
+                      <div
+                        class="input-box"
+                        [class.invalid]="submitted && f['password'].invalid">
+
+                        <i class="bi bi-lock-fill"></i>
+
+                        <input
+                          [type]="showPassword ? 'text' : 'password'"
+                          formControlName="password"
+                          placeholder="Create password"
+                          autocomplete="new-password">
+
+                          <button
+                            type="button"
+                            class="password-btn"
+                            (click)="togglePassword()">
+
+                            <i
+                              class="bi"
+                              [class.bi-eye]="!showPassword"
+                              [class.bi-eye-slash]="showPassword">
+                            </i>
+
+                          </button>
+
                         </div>
 
-                    </div>
+                        @if (submitted && f['password'].errors?.['required']) {
+                          <small class="validation-error"
+                            >
+                            Password is required.
+                          </small>
+                        }
 
-                    <ul class="password-checklist">
+                        @if (submitted && f['password'].errors?.['minlength']) {
+                          <small class="validation-error"
+                            >
+                            Password must contain at least 8 characters.
+                          </small>
+                        }
 
-                        <li [class.valid]="passwordHasLength">
-                            <i class="bi"
-                                [class.bi-check-circle-fill]="passwordHasLength"
-                                [class.bi-circle]="!passwordHasLength">
-                            </i>
-                            Minimum 8 characters
-                        </li>
+                        @if (submitted && f['password'].errors?.['pattern']) {
+                          <small class="validation-error"
+                            >
+                            Password must contain letters and numbers.
+                          </small>
+                        }
 
-                        <li [class.valid]="passwordHasUpper">
-                            <i class="bi"
-                                [class.bi-check-circle-fill]="passwordHasUpper"
-                                [class.bi-circle]="!passwordHasUpper">
-                            </i>
-                            Uppercase letter
-                        </li>
+                        <!-- PASSWORD STRENGTH -->
 
-                        <li [class.valid]="passwordHasLower">
-                            <i class="bi"
-                                [class.bi-check-circle-fill]="passwordHasLower"
-                                [class.bi-circle]="!passwordHasLower">
-                            </i>
-                            Lowercase letter
-                        </li>
+                        @if (f['password'].value) {
+                          <div
+                            class="password-strength-wrapper"
+                            >
+                            <div class="strength-header">
+                              <span>Password Strength</span>
+                              <span
+                                class="strength-badge"
+                            [ngClass]="{
+                                weak: passwordStrength === 'Weak',
+                                medium: passwordStrength === 'Medium',
+                                strong: passwordStrength === 'Strong'
+                            }">
+                                {{ passwordStrength }}
+                              </span>
+                            </div>
+                            <div class="strength-meter">
+                              <div
+                                class="strength-fill"
+                            [ngClass]="{
+                                weak: passwordStrength === 'Weak',
+                                medium: passwordStrength === 'Medium',
+                                strong: passwordStrength === 'Strong'
+                            }">
+                              </div>
+                            </div>
+                            <ul class="password-checklist">
+                              <li [class.valid]="passwordHasLength">
+                                <i class="bi"
+                                  [class.bi-check-circle-fill]="passwordHasLength"
+                                  [class.bi-circle]="!passwordHasLength">
+                                </i>
+                                Minimum 8 characters
+                              </li>
+                              <li [class.valid]="passwordHasUpper">
+                                <i class="bi"
+                                  [class.bi-check-circle-fill]="passwordHasUpper"
+                                  [class.bi-circle]="!passwordHasUpper">
+                                </i>
+                                Uppercase letter
+                              </li>
+                              <li [class.valid]="passwordHasLower">
+                                <i class="bi"
+                                  [class.bi-check-circle-fill]="passwordHasLower"
+                                  [class.bi-circle]="!passwordHasLower">
+                                </i>
+                                Lowercase letter
+                              </li>
+                              <li [class.valid]="passwordHasNumber">
+                                <i class="bi"
+                                  [class.bi-check-circle-fill]="passwordHasNumber"
+                                  [class.bi-circle]="!passwordHasNumber">
+                                </i>
+                                Number
+                              </li>
+                              <li [class.valid]="passwordHasSpecial">
+                                <i class="bi"
+                                  [class.bi-check-circle-fill]="passwordHasSpecial"
+                                  [class.bi-circle]="!passwordHasSpecial">
+                                </i>
+                                Special character
+                              </li>
+                            </ul>
+                          </div>
+                        }
 
-                        <li [class.valid]="passwordHasNumber">
-                            <i class="bi"
-                                [class.bi-check-circle-fill]="passwordHasNumber"
-                                [class.bi-circle]="!passwordHasNumber">
-                            </i>
-                            Number
-                        </li>
+                      </div>
 
-                        <li [class.valid]="passwordHasSpecial">
-                            <i class="bi"
-                                [class.bi-check-circle-fill]="passwordHasSpecial"
-                                [class.bi-circle]="!passwordHasSpecial">
-                            </i>
-                            Special character
-                        </li>
+                      <!-- CONFIRM PASSWORD -->
 
-                    </ul>
+                      <div class="input-group-custom">
 
-                </div>
+                        <label>Confirm Password</label>
 
-            </div>
-
-            <!-- CONFIRM PASSWORD -->
-
-            <div class="input-group-custom">
-
-                <label>Confirm Password</label>
-
-                <div
-                    class="input-box"
+                        <div
+                          class="input-box"
                     [class.invalid]="submitted &&
                     (f['confirmPassword'].invalid || passwordsDoNotMatch())">
 
-                    <i class="bi bi-shield-lock-fill"></i>
+                          <i class="bi bi-shield-lock-fill"></i>
 
-                    <input
-                        [type]="showConfirmPassword ? 'text' : 'password'"
-                        formControlName="confirmPassword"
-                        placeholder="Confirm password"
-                        autocomplete="new-password">
+                          <input
+                            [type]="showConfirmPassword ? 'text' : 'password'"
+                            formControlName="confirmPassword"
+                            placeholder="Confirm password"
+                            autocomplete="new-password">
 
-                    <button
-                        type="button"
-                        class="password-btn"
-                        (click)="toggleConfirmPassword()">
+                            <button
+                              type="button"
+                              class="password-btn"
+                              (click)="toggleConfirmPassword()">
 
-                        <i
-                            class="bi"
-                            [class.bi-eye]="!showConfirmPassword"
-                            [class.bi-eye-slash]="showConfirmPassword">
-                        </i>
+                              <i
+                                class="bi"
+                                [class.bi-eye]="!showConfirmPassword"
+                                [class.bi-eye-slash]="showConfirmPassword">
+                              </i>
 
-                    </button>
+                            </button>
 
-                </div>
+                          </div>
 
-                <small class="validation-error"
-                    *ngIf="submitted && f['confirmPassword'].errors?.['required']">
-                    Please confirm your password.
-                </small>
+                          @if (submitted && f['confirmPassword'].errors?.['required']) {
+                            <small class="validation-error"
+                              >
+                              Please confirm your password.
+                            </small>
+                          }
 
-                <small class="validation-error"
-                    *ngIf="submitted &&
-                    !f['confirmPassword'].errors?.['required'] &&
-                    passwordsDoNotMatch()">
-                    Passwords do not match.
-                </small>
+                          @if (submitted &&
+                            !f['confirmPassword'].errors?.['required'] &&
+                            passwordsDoNotMatch()) {
+                            <small class="validation-error"
+                              >
+                              Passwords do not match.
+                            </small>
+                          }
 
-            </div>
+                        </div>
 
-            <!-- ACCOUNT TYPE INFORMATION -->
+                        <!-- ACCOUNT TYPE INFORMATION -->
 
-            <div class="alert alert-info small">
-                <i class="bi bi-info-circle-fill me-2"></i>
-                Public registration creates an Applicant profile.
-                Staff accounts are created by authorized administrators.
-            </div>
+                        <div class="alert alert-info small">
+                          <i class="bi bi-info-circle-fill me-2"></i>
+                          Public registration creates an Applicant profile.
+                          Staff accounts are created by authorized administrators.
+                        </div>
 
-            <!-- ERROR -->
+                        <!-- ERROR -->
 
-            <div
-                *ngIf="registrationError"
-                class="error-box animate__animated animate__shakeX">
+                        @if (registrationError) {
+                          <div
+                            class="error-box animate__animated animate__shakeX">
+                            <i class="bi bi-exclamation-circle-fill"></i>
+                            {{ registrationError }}
+                          </div>
+                        }
 
-                <i class="bi bi-exclamation-circle-fill"></i>
+                        <!-- SUCCESS -->
 
-                {{ registrationError }}
+                        @if (registrationSuccess) {
+                          <div
+                            class="success-box animate__animated animate__fadeIn">
+                            <i class="bi bi-check-circle-fill"></i>
+                            {{ registrationSuccess }}
+                          </div>
+                        }
 
-            </div>
+                        <!-- REGISTER BUTTON -->
 
-            <!-- SUCCESS -->
+                        <button
+                          type="submit"
+                          class="register-btn"
+                          [disabled]="loading">
 
-            <div
-                *ngIf="registrationSuccess"
-                class="success-box animate__animated animate__fadeIn">
+                          @if (!loading) {
+                            <span>
+                              <i class="bi bi-person-plus-fill"></i>
+                              Create Applicant Account
+                            </span>
+                          }
 
-                <i class="bi bi-check-circle-fill"></i>
+                          @if (loading) {
+                            <span>
+                              <span class="spinner-border spinner-border-sm me-2">
+                              </span>
+                              Creating Account...
+                            </span>
+                          }
 
-                {{ registrationSuccess }}
+                        </button>
 
-            </div>
+                      </form>
 
-            <!-- REGISTER BUTTON -->
+                      <!-- FOOTER -->
 
-            <button
-                type="submit"
-                class="register-btn"
-                [disabled]="loading">
+                      <div class="register-footer">
 
-                <span *ngIf="!loading">
+                        <span>Already have an account?</span>
 
-                    <i class="bi bi-person-plus-fill"></i>
+                        <a routerLink="/login">Login</a>
 
-                    Create Applicant Account
+                      </div>
 
-                </span>
+                    </div>
 
-                <span *ngIf="loading">
-
-                    <span class="spinner-border spinner-border-sm me-2">
-                    </span>
-
-                    Creating Account...
-
-                </span>
-
-            </button>
-
-        </form>
-
-        <!-- FOOTER -->
-
-        <div class="register-footer">
-
-            <span>Already have an account?</span>
-
-            <a routerLink="/login">Login</a>
-
-        </div>
-
-    </div>
-
-</div>
+                  </div>

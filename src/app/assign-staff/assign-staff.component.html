@@ -1,578 +1,499 @@
 
 <!-- ==========================================
-     STAFF MANAGEMENT / LOAN ASSIGNMENT
+STAFF MANAGEMENT / LOAN ASSIGNMENT
 =========================================== -->
 
-<div class="assignment-dashboard" *ngIf="!isLoading">
-
-  <!-- HEADER -->
-  <div class="dashboard-header">
-
-    <div>
-      <h2>
-        <i class="fa fa-users"></i>
-        {{ isOnboardingOnly ? 'Staff Management Center' : 'Staff Assignment Center' }}
-      </h2>
-
-      <p>
-        {{
+@if (!isLoading) {
+  <div class="assignment-dashboard">
+    <!-- HEADER -->
+    <div class="dashboard-header">
+      <div>
+        <h2>
+          <i class="fa fa-users"></i>
+          {{ isOnboardingOnly ? 'Staff Management Center' : 'Staff Assignment Center' }}
+        </h2>
+        <p>
+          {{
           isOnboardingOnly
-            ? 'Manage staff accounts, invitations, roles and onboarding progress.'
-            : 'Allocate relationship managers and loan officers to customer facilities.'
-        }}
-      </p>
-    </div>
-
-    <div class="header-actions">
-
-      <button
-        class="btn btn-success btn-premium"
-        (click)="openStaffModal(staffModal)">
-
-        <i class="fa fa-user-plus me-2"></i>
-        Onboard Staff
-
-      </button>
-
-    </div>
-
-  </div>
-
-  <!-- KPI CARDS -->
-  <div class="row g-4 mb-4">
-
-    <div class="col-lg-3 col-md-6">
-      <div class="metric-card">
-        <span>Total Staff</span>
-        <h3>{{ staffList.length }}</h3>
-      </div>
-    </div>
-
-    <div class="col-lg-3 col-md-6">
-      <div class="metric-card">
-        <span>
-          {{ isOnboardingOnly ? 'Completed Registration' : 'Available Officers' }}
-        </span>
-
-        <h3>
-  {{ isOnboardingOnly
-      ? getCompletedRegistrationCount()
-      : staffList.length }}
-</h3>
-      </div>
-    </div>
-
-    <ng-container *ngIf="!isOnboardingOnly">
-
-      <div class="col-lg-3 col-md-6">
-        <div class="metric-card">
-          <span>Facility Amount</span>
-          <h3>{{ loan?.amount | currency:'KES':'symbol':'1.0-0' }}</h3>
-        </div>
-      </div>
-
-      <div class="col-lg-3 col-md-6">
-        <div class="metric-card">
-          <span>Facility ID</span>
-          <h3>#{{ loan?.id }}</h3>
-        </div>
-      </div>
-
-    </ng-container>
-
-    <ng-container *ngIf="isOnboardingOnly">
-
-      <div class="col-lg-3 col-md-6">
-        <div class="metric-card">
-          <span>Pending Approval</span>
-         
-           <h3>{{ getPendingApprovalCount() }}</h3>
-         
-        </div>
-      </div>
-
-      <div class="col-lg-3 col-md-6">
-        <div class="metric-card">
-          <span>Invitations Pending</span>
-          <h3>{{ getPendingInvitationCount() }}</h3>
-        </div>
-      </div>
-
-    </ng-container>
-
-  </div>
-
-  <!-- INVITATION RESULT -->
-  <div class="card border-0 shadow-sm mb-4"
-       *ngIf="invitationResult">
-
-    <div class="card-body">
-
-      <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
-
-        <div>
-          <h5 class="mb-1 text-success">
-            <i class="fa fa-check-circle me-2"></i>
-            Staff Invitation Generated
-          </h5>
-
-          <p class="text-muted mb-0">
-            Share this secure link with the staff member.
-            It expires after 24 hours and can only be used once.
-          </p>
-        </div>
-
-        <span class="badge bg-success">
-          {{ invitationResult.deliveryStatus || 'GENERATED' }}
-        </span>
-
-      </div>
-
-      <div class="mt-3" *ngIf="getInvitationUrl(); else missingInvitationUrl">
-
-        <label class="form-label fw-semibold">
-          Invitation Link
-        </label>
-
-        <div class="input-group">
-
-          <input
-            type="text"
-            class="form-control"
-            [value]="getInvitationUrl()"
-            readonly>
-
-          <button
-            class="btn btn-primary"
-            type="button"
-            (click)="copyInvitationLink()">
-
-            <i class="fa fa-copy me-2"></i>
-            Copy Link
-
-          </button>
-
-        </div>
-
-        <small class="text-muted d-block mt-2">
-          The raw invitation link is displayed only when it is generated.
-          Store or share it securely.
-        </small>
-
-      </div>
-
-      <ng-template #missingInvitationUrl>
-        <div class="alert alert-warning mt-3 mb-0">
-          The server did not return an invitation URL. Check the response
-          from the staff onboarding endpoint.
-        </div>
-      </ng-template>
-
-      <div *ngIf="invitationResult.emailError"
-           class="alert alert-warning mt-3 mb-0">
-
-        Email delivery failed. You can still share the invitation link manually.
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <!-- CUSTOMER PROFILE -->
-  <div class="loan-profile-card" *ngIf="!isOnboardingOnly">
-
-    <div class="customer-avatar">
-      {{ loan?.applicantName?.charAt(0) }}
-    </div>
-
-    <div class="customer-details">
-
-      <h4>{{ loan?.applicantName }}</h4>
-
-      <div class="details-grid">
-
-        <span>
-          <i class="fa fa-id-card"></i>
-          Loan ID: {{ loan?.id }}
-        </span>
-
-        <span>
-          <i class="fa fa-money"></i>
-          {{ loan?.amount | currency:'KES' }}
-        </span>
-
-        <span>
-          <i class="fa fa-check-circle text-success"></i>
-          {{ loan?.status }}
-        </span>
-
-      </div>
-
-    </div>
-
-  </div>
-
-  <!-- SEARCH BAR -->
-  <div class="search-wrapper">
-
-    <i class="fa fa-search"></i>
-
-    <input
-      type="text"
-      placeholder="Search by name, email, phone, role or department..."
-      [(ngModel)]="searchText">
-
-  </div>
-
-  <!-- STAFF GRID -->
-  <div class="staff-grid">
-
-    <div
-      class="staff-card"
-      *ngFor="let staff of filteredStaff()"
-      (click)="!isOnboardingOnly && (selectedStaffId = staff.id)"
-      [class.selected]="!isOnboardingOnly && selectedStaffId === staff.id">
-
-      <div class="staff-top">
-
-        <div class="avatar">
-          {{ staff.name?.charAt(0) }}
-        </div>
-
-        <div>
-
-          <h5>{{ staff.name }}</h5>
-
-          <span class="role-badge">
-            {{ staff.role || staff.department || 'Staff Member' }}
-          </span>
-
-        </div>
-
-      </div>
-
-      <div class="staff-body">
-
-        <p>
-          <i class="fa fa-envelope"></i>
-          {{ staff.email }}
+          ? 'Manage staff accounts, invitations, roles and onboarding progress.'
+          : 'Allocate relationship managers and loan officers to customer facilities.'
+          }}
         </p>
-
-        <p>
-          <i class="fa fa-phone"></i>
-          {{ staff.phone }}
-        </p>
-
-        <p *ngIf="staff.department">
-          <i class="fa fa-building"></i>
-          {{ staff.department }}
-        </p>
-
       </div>
-
-      <!-- ADMIN STAFF STATUS -->
-      <ng-container *ngIf="isOnboardingOnly">
-
-        <div class="mt-3 d-flex flex-wrap gap-2">
-
-          <span
-            class="badge"
-            [ngClass]="staff.registrationCompleted ? 'bg-success' : 'bg-warning text-dark'">
-
-            {{ getRegistrationStatus(staff) }}
-
-          </span>
-
-          <span
-            class="badge"
-            [ngClass]="staff.status === 'APPROVED' ? 'bg-success' : 'bg-secondary'">
-
-            {{ getApprovalStatus(staff) }}
-
-          </span>
-
-        </div>
-
-        <div class="mt-3" *ngIf="!staff.registrationCompleted && staff.userId">
-
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-sm"
-            [disabled]="isRegenerating"
-            (click)="regenerateInvitation(staff, false); $event.stopPropagation()">
-
-            <i class="fa fa-refresh me-1"></i>
-            Regenerate Invitation
-
-          </button>
-
-        </div>
-
-      </ng-container>
-
-      <!-- LOAN ASSIGNMENT STATUS -->
-      <div class="availability" *ngIf="!isOnboardingOnly">
-
-        <span class="online-dot"></span>
-        Available for Assignment
-
+      <div class="header-actions">
+        <button
+          class="btn btn-success btn-premium"
+          (click)="openStaffModal(staffModal)">
+          <i class="fa fa-user-plus me-2"></i>
+          Onboard Staff
+        </button>
       </div>
-
     </div>
-
-  </div>
-
-  <!-- EMPTY STATE -->
-  <div class="text-center py-5"
-       *ngIf="staffList.length === 0">
-
-    <i class="fa fa-users fa-3x text-muted mb-3"></i>
-
-    <h5>No Staff Records Found</h5>
-
-    <p class="text-muted">
-      Create a staff account to get started.
-    </p>
-
-  </div>
-
-  <!-- LOAN ASSIGNMENT ACTION -->
-  <button
-    *ngIf="!isOnboardingOnly"
-    class="assign-btn"
-    (click)="assign()"
-    [disabled]="isAssigning || !selectedStaffId">
-
-    <i class="fa fa-check-circle me-2"></i>
-
-    {{
-      isAssigning
-        ? 'Assigning Officer...'
-        : 'Assign Selected Officer'
-    }}
-
-  </button>
-
-</div>
-
-<!-- LOADER -->
-<div *ngIf="isLoading" class="loading-state">
-
-  <div class="spinner-border text-primary"></div>
-
-  <h5 class="mt-3">
-    {{ isOnboardingOnly ? 'Loading Staff Directory...' : 'Loading Staff Assignment Center...' }}
-  </h5>
-
-</div>
-
-<!-- ==========================================
-     STAFF ONBOARDING MODAL
-=========================================== -->
-
-<ng-template #staffModal let-modal>
-
-  <div class="modal-header premium-header">
-
-    <h5>
-      <i class="fa fa-user-plus me-2"></i>
-      Administrator Staff Onboarding
-    </h5>
-
-    <button
-      class="btn-close btn-close-white"
-      (click)="modal.dismiss()">
-    </button>
-
-  </div>
-
-  <div class="modal-body">
-
-    <div class="alert alert-info">
-
-      <i class="fa fa-info-circle me-2"></i>
-
-      Staff accounts are created by an administrator.
-      The staff member will receive an invitation to complete registration.
-      Approval is a separate administrator action.
-
-    </div>
-
-    <form [formGroup]="staffForm">
-
-      <div class="row">
-
-        <div class="col-md-6 mb-3">
-
-          <label class="form-label">Full Name *</label>
-
-          <input
-            class="form-control"
-            formControlName="name"
-            placeholder="Enter full name">
-
-          <small class="text-danger"
-                 *ngIf="staffForm.get('name')?.touched && staffForm.get('name')?.invalid">
-            Full name is required.
-          </small>
-
+    <!-- KPI CARDS -->
+    <div class="row g-4 mb-4">
+      <div class="col-lg-3 col-md-6">
+        <div class="metric-card">
+          <span>Total Staff</span>
+          <h3>{{ staffList.length }}</h3>
         </div>
-
-        <div class="col-md-6 mb-3">
-
-          <label class="form-label">Email Address *</label>
-
-          <input
-            type="email"
-            class="form-control"
-            formControlName="email"
-            placeholder="Enter email address">
-
-          <small class="text-danger"
-                 *ngIf="staffForm.get('email')?.touched && staffForm.get('email')?.invalid">
-            Enter a valid email address.
-          </small>
-
+      </div>
+      <div class="col-lg-3 col-md-6">
+        <div class="metric-card">
+          <span>
+            {{ isOnboardingOnly ? 'Completed Registration' : 'Available Officers' }}
+          </span>
+          <h3>
+            {{ isOnboardingOnly
+            ? getCompletedRegistrationCount()
+            : staffList.length }}
+          </h3>
         </div>
-
-        <div class="col-md-6 mb-3">
-
-          <label class="form-label">National ID *</label>
-
-          <input
-            class="form-control"
-            formControlName="nationalId"
-            placeholder="Enter national ID">
-
-          <small class="text-danger"
-                 *ngIf="staffForm.get('nationalId')?.touched && staffForm.get('nationalId')?.invalid">
-            National ID is required.
-          </small>
-
-        </div>
-
-        <div class="col-md-6 mb-3">
-
-          <label class="form-label">Phone Number *</label>
-
-          <input
-            type="tel"
-            class="form-control"
-            formControlName="phone"
-            placeholder="Enter phone number">
-
-          <small class="text-danger"
-                 *ngIf="staffForm.get('phone')?.touched && staffForm.get('phone')?.invalid">
-            Phone number is required.
-          </small>
-
-        </div>
-
-        <div class="col-md-6 mb-3">
-
-          <label class="form-label">Department *</label>
-
-          <select
-            class="form-select"
-            formControlName="department">
-
-            <option value="Loans">Loans</option>
-            <option value="Collections">Collections</option>
-            <option value="Customer Service">Customer Service</option>
-            <option value="Credit Risk">Credit Risk</option>
-            <option value="Operations">Operations</option>
-            <option value="Property Management">Property Management</option>
-            <option value="Administration">Administration</option>
-
-          </select>
-
-        </div>
-
-        <div class="col-md-6 mb-3">
-
-          <label class="form-label">System Role *</label>
-
-          <select
-            class="form-select"
-            formControlName="role">
-
-            <option
-              *ngFor="let role of staffRoles"
-              [value]="role.value">
-
-              {{ role.label }}
-
-            </option>
-
-          </select>
-
-          <small class="text-muted">
-            The selected role determines system access.
-          </small>
-
-        </div>
-
-        <div class="col-12 mb-3">
-
-          <div class="form-check">
-
-            <input
-              class="form-check-input"
-              type="checkbox"
-              id="sendStaffEmail"
-              formControlName="sendEmail">
-
-            <label class="form-check-label" for="sendStaffEmail">
-              Send invitation by email
-            </label>
-
+      </div>
+      @if (!isOnboardingOnly) {
+        <div class="col-lg-3 col-md-6">
+          <div class="metric-card">
+            <span>Facility Amount</span>
+            <h3>{{ $safeNavigationMigration(loan?.amount) | currency:'KES':'symbol':'1.0-0' }}</h3>
           </div>
-
-          <small class="text-muted">
-            If email delivery fails, the invitation link will still be
-            generated for manual sharing.
-          </small>
-
         </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="metric-card">
+            <span>Facility ID</span>
+            <h3>#{{ loan?.id }}</h3>
+          </div>
+        </div>
+      }
+      @if (isOnboardingOnly) {
+        <div class="col-lg-3 col-md-6">
+          <div class="metric-card">
+            <span>Pending Approval</span>
+            <h3>{{ getPendingApprovalCount() }}</h3>
+          </div>
+        </div>
+        <div class="col-lg-3 col-md-6">
+          <div class="metric-card">
+            <span>Invitations Pending</span>
+            <h3>{{ getPendingInvitationCount() }}</h3>
+          </div>
+        </div>
+      }
+    </div>
+    <!-- INVITATION RESULT -->
+    @if (invitationResult) {
+      <div class="card border-0 shadow-sm mb-4"
+        >
+        <div class="card-body">
+          <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+            <div>
+              <h5 class="mb-1 text-success">
+                <i class="fa fa-check-circle me-2"></i>
+                Staff Invitation Generated
+              </h5>
+              <p class="text-muted mb-0">
+                Share this secure link with the staff member.
+                It expires after 24 hours and can only be used once.
+              </p>
+            </div>
+            <span class="badge bg-success">
+              {{ invitationResult.deliveryStatus || 'GENERATED' }}
+            </span>
+          </div>
+          @if (getInvitationUrl()) {
+            <div class="mt-3">
+              <label class="form-label fw-semibold">
+                Invitation Link
+              </label>
+              <div class="input-group">
+                <input
+                  type="text"
+                  class="form-control"
+                  [value]="getInvitationUrl()"
+                  readonly>
+                  <button
+                    class="btn btn-primary"
+                    type="button"
+                    (click)="copyInvitationLink()">
+                    <i class="fa fa-copy me-2"></i>
+                    Copy Link
+                  </button>
+                </div>
+                <small class="text-muted d-block mt-2">
+                  The raw invitation link is displayed only when it is generated.
+                  Store or share it securely.
+                </small>
+              </div>
+            } @else {
+              <div class="alert alert-warning mt-3 mb-0">
+                The server did not return an invitation URL. Check the response
+                from the staff onboarding endpoint.
+              </div>
+            }
+            @if (invitationResult.emailError) {
+              <div
+                class="alert alert-warning mt-3 mb-0">
+                Email delivery failed. You can still share the invitation link manually.
+              </div>
+            }
+          </div>
+        </div>
+      }
+      <!-- CUSTOMER PROFILE -->
+      @if (!isOnboardingOnly) {
+        <div class="loan-profile-card">
+          <div class="customer-avatar">
+            {{ loan?.applicantName?.charAt(0) }}
+          </div>
+          <div class="customer-details">
+            <h4>{{ loan?.applicantName }}</h4>
+            <div class="details-grid">
+              <span>
+                <i class="fa fa-id-card"></i>
+                Loan ID: {{ loan?.id }}
+              </span>
+              <span>
+                <i class="fa fa-money"></i>
+                {{ $safeNavigationMigration(loan?.amount) | currency:'KES' }}
+              </span>
+              <span>
+                <i class="fa fa-check-circle text-success"></i>
+                {{ loan?.status }}
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+      <!-- SEARCH BAR -->
+      <div class="search-wrapper">
+        <i class="fa fa-search"></i>
+        <input
+          type="text"
+          placeholder="Search by name, email, phone, role or department..."
+          [(ngModel)]="searchText">
+        </div>
+        <!-- STAFF GRID -->
+        <div class="staff-grid">
+          @for (staff of filteredStaff(); track staff) {
+            <div
+              class="staff-card"
+              (click)="!isOnboardingOnly && (selectedStaffId = staff.id)"
+              [class.selected]="!isOnboardingOnly && selectedStaffId === staff.id">
+              <div class="staff-top">
+                <div class="avatar">
+                  {{ staff.name?.charAt(0) }}
+                </div>
+                <div>
+                  <h5>{{ staff.name }}</h5>
+                  <span class="role-badge">
+                    {{ staff.role || staff.department || 'Staff Member' }}
+                  </span>
+                </div>
+              </div>
+              <div class="staff-body">
+                <p>
+                  <i class="fa fa-envelope"></i>
+                  {{ staff.email }}
+                </p>
+                <p>
+                  <i class="fa fa-phone"></i>
+                  {{ staff.phone }}
+                </p>
+                @if (staff.department) {
+                  <p>
+                    <i class="fa fa-building"></i>
+                    {{ staff.department }}
+                  </p>
+                }
+              </div>
+              <!-- ADMIN STAFF STATUS -->
+              @if (isOnboardingOnly) {
+                <div class="mt-3 d-flex flex-wrap gap-2">
+                  <span
+                    class="badge"
+                    [ngClass]="staff.registrationCompleted ? 'bg-success' : 'bg-warning text-dark'">
+                    {{ getRegistrationStatus(staff) }}
+                  </span>
+                  <span
+                    class="badge"
+                    [ngClass]="staff.status === 'APPROVED' ? 'bg-success' : 'bg-secondary'">
+                    {{ getApprovalStatus(staff) }}
+                  </span>
+                </div>
+                @if (!staff.registrationCompleted && staff.userId) {
+                  <div class="mt-3">
+                    <button
+                      type="button"
+                      class="btn btn-outline-primary btn-sm"
+                      [disabled]="isRegenerating"
+                      (click)="regenerateInvitation(staff, false); $event.stopPropagation()">
+                      <i class="fa fa-refresh me-1"></i>
+                      Regenerate Invitation
+                    </button>
+                  </div>
+                }
+              }
+              <!-- LOAN ASSIGNMENT STATUS -->
+              @if (!isOnboardingOnly) {
+                <div class="availability">
+                  <span class="online-dot"></span>
+                  Available for Assignment
+                </div>
+              }
+            </div>
+          }
+        </div>
+        <!-- EMPTY STATE -->
+        @if (staffList.length === 0) {
+          <div class="text-center py-5"
+            >
+            <i class="fa fa-users fa-3x text-muted mb-3"></i>
+            <h5>No Staff Records Found</h5>
+            <p class="text-muted">
+              Create a staff account to get started.
+            </p>
+          </div>
+        }
+        <!-- LOAN ASSIGNMENT ACTION -->
+        @if (!isOnboardingOnly) {
+          <button
+            class="assign-btn"
+            (click)="assign()"
+            [disabled]="isAssigning || !selectedStaffId">
+            <i class="fa fa-check-circle me-2"></i>
+            {{
+            isAssigning
+            ? 'Assigning Officer...'
+            : 'Assign Selected Officer'
+            }}
+          </button>
+        }
+      </div>
+    }
+
+    <!-- LOADER -->
+    @if (isLoading) {
+      <div class="loading-state">
+        <div class="spinner-border text-primary"></div>
+        <h5 class="mt-3">
+          {{ isOnboardingOnly ? 'Loading Staff Directory...' : 'Loading Staff Assignment Center...' }}
+        </h5>
+      </div>
+    }
+
+    <!-- ==========================================
+    STAFF ONBOARDING MODAL
+    =========================================== -->
+
+    <ng-template #staffModal let-modal>
+
+      <div class="modal-header premium-header">
+
+        <h5>
+          <i class="fa fa-user-plus me-2"></i>
+          Administrator Staff Onboarding
+        </h5>
+
+        <button
+          class="btn-close btn-close-white"
+          (click)="modal.dismiss()">
+        </button>
 
       </div>
 
-    </form>
+      <div class="modal-body">
 
-  </div>
+        <div class="alert alert-info">
 
-  <div class="modal-footer">
+          <i class="fa fa-info-circle me-2"></i>
 
-    <button
-      class="btn btn-light"
-      type="button"
-      (click)="modal.dismiss()">
+          Staff accounts are created by an administrator.
+          The staff member will receive an invitation to complete registration.
+          Approval is a separate administrator action.
 
-      Cancel
+        </div>
 
-    </button>
+        <form [formGroup]="staffForm">
 
-    <button
-      class="btn btn-success"
-      type="button"
-      (click)="saveStaff(modal)"
-      [disabled]="staffForm.invalid || isSavingStaff">
+          <div class="row">
 
-      <span
-        *ngIf="isSavingStaff"
-        class="spinner-border spinner-border-sm me-2">
-      </span>
+            <div class="col-md-6 mb-3">
 
-      <i
-        *ngIf="!isSavingStaff"
-        class="fa fa-user-plus me-2">
-      </i>
+              <label class="form-label">Full Name *</label>
 
-      {{ isSavingStaff ? 'Creating Invitation...' : 'Create Staff & Generate Invitation' }}
+              <input
+                class="form-control"
+                formControlName="name"
+                placeholder="Enter full name">
 
-    </button>
+                @if (staffForm.get('name')?.touched && staffForm.get('name')?.invalid) {
+                  <small class="text-danger"
+                    >
+                    Full name is required.
+                  </small>
+                }
 
-  </div>
+              </div>
 
-</ng-template>
+              <div class="col-md-6 mb-3">
+
+                <label class="form-label">Email Address *</label>
+
+                <input
+                  type="email"
+                  class="form-control"
+                  formControlName="email"
+                  placeholder="Enter email address">
+
+                  @if (staffForm.get('email')?.touched && staffForm.get('email')?.invalid) {
+                    <small class="text-danger"
+                      >
+                      Enter a valid email address.
+                    </small>
+                  }
+
+                </div>
+
+                <div class="col-md-6 mb-3">
+
+                  <label class="form-label">National ID *</label>
+
+                  <input
+                    class="form-control"
+                    formControlName="nationalId"
+                    placeholder="Enter national ID">
+
+                    @if (staffForm.get('nationalId')?.touched && staffForm.get('nationalId')?.invalid) {
+                      <small class="text-danger"
+                        >
+                        National ID is required.
+                      </small>
+                    }
+
+                  </div>
+
+                  <div class="col-md-6 mb-3">
+
+                    <label class="form-label">Phone Number *</label>
+
+                    <input
+                      type="tel"
+                      class="form-control"
+                      formControlName="phone"
+                      placeholder="Enter phone number">
+
+                      @if (staffForm.get('phone')?.touched && staffForm.get('phone')?.invalid) {
+                        <small class="text-danger"
+                          >
+                          Phone number is required.
+                        </small>
+                      }
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                      <label class="form-label">Department *</label>
+
+                      <select
+                        class="form-select"
+                        formControlName="department">
+
+                        <option value="Loans">Loans</option>
+                        <option value="Collections">Collections</option>
+                        <option value="Customer Service">Customer Service</option>
+                        <option value="Credit Risk">Credit Risk</option>
+                        <option value="Operations">Operations</option>
+                        <option value="Property Management">Property Management</option>
+                        <option value="Administration">Administration</option>
+
+                      </select>
+
+                    </div>
+
+                    <div class="col-md-6 mb-3">
+
+                      <label class="form-label">System Role *</label>
+
+                      <select
+                        class="form-select"
+                        formControlName="role">
+
+                        @for (role of staffRoles; track role) {
+                          <option
+                            [value]="role.value">
+                            {{ role.label }}
+                          </option>
+                        }
+
+                      </select>
+
+                      <small class="text-muted">
+                        The selected role determines system access.
+                      </small>
+
+                    </div>
+
+                    <div class="col-12 mb-3">
+
+                      <div class="form-check">
+
+                        <input
+                          class="form-check-input"
+                          type="checkbox"
+                          id="sendStaffEmail"
+                          formControlName="sendEmail">
+
+                          <label class="form-check-label" for="sendStaffEmail">
+                            Send invitation by email
+                          </label>
+
+                        </div>
+
+                        <small class="text-muted">
+                          If email delivery fails, the invitation link will still be
+                          generated for manual sharing.
+                        </small>
+
+                      </div>
+
+                    </div>
+
+                  </form>
+
+                </div>
+
+                <div class="modal-footer">
+
+                  <button
+                    class="btn btn-light"
+                    type="button"
+                    (click)="modal.dismiss()">
+
+                    Cancel
+
+                  </button>
+
+                  <button
+                    class="btn btn-success"
+                    type="button"
+                    (click)="saveStaff(modal)"
+                    [disabled]="staffForm.invalid || isSavingStaff">
+
+                    @if (isSavingStaff) {
+                      <span
+                        class="spinner-border spinner-border-sm me-2">
+                      </span>
+                    }
+
+                    @if (!isSavingStaff) {
+                      <i
+                        class="fa fa-user-plus me-2">
+                      </i>
+                    }
+
+                    {{ isSavingStaff ? 'Creating Invitation...' : 'Create Staff & Generate Invitation' }}
+
+                  </button>
+
+                </div>
+
+              </ng-template>

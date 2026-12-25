@@ -1,4 +1,4 @@
-import { Component, EventEmitter, Input, Output, OnInit } from '@angular/core';
+import { Component, EventEmitter, Input, Output, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { AuthService } from '../services/auth-service.service';
 import { AccountService } from '../services/account.service';
 import { DomSanitizer, SafeUrl } from '@angular/platform-browser';
@@ -16,6 +16,7 @@ interface UserDetails {
     selector: 'app-applicant-sidebar',
     templateUrl: './applicant-sidebar.component.html',
     styleUrls: ['./applicant-sidebar.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ApplicantSidebarComponent implements OnInit {

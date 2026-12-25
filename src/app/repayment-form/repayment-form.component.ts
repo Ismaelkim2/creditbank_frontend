@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { Subject, Subscription, interval, SubscriptionLike } from 'rxjs';
 import { debounceTime, distinctUntilChanged } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -11,6 +11,7 @@ import { TransactionService } from '../services/services/transaction.service';
     selector: 'app-repayment-form',
     templateUrl: './repayment-form.component.html',
     styleUrls: ['./repayment-form.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class RepaymentFormComponent implements OnInit, OnDestroy {

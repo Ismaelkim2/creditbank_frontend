@@ -1,13 +1,15 @@
 
 <!-- APPLICANT SIDEBAR -->
-<app-applicant-sidebar *ngIf="isApplicant"></app-applicant-sidebar>
+@if (isApplicant) {
+  <app-applicant-sidebar></app-applicant-sidebar>
+}
 
 <div class="enterprise-profile-page">
 
   <div class="container-fluid px-4 py-4">
 
     <!-- =====================================================
-         PROFILE HERO
+    PROFILE HERO
     ====================================================== -->
 
     <div class="enterprise-profile-banner">
@@ -31,437 +33,384 @@
                 alt="User profile photo"
                 class="profile-photo"
                 (error)="onProfileImageError($event)"
-              >
-
-              <div class="online-status"></div>
-
-              <label
-                for="profileImageUpload"
-                class="profile-photo-edit"
-                title="Change profile photo">
-
-                <i class="fas fa-camera"></i>
-
-              </label>
-
-              <input
-                type="file"
-                id="profileImageUpload"
-                accept="image/jpeg,image/png,image/webp"
-                hidden
-                (change)="onImageSelected($event)"
-              >
-
-              <div
-                class="profile-photo-uploading"
-                *ngIf="uploadProgress === 0">
-
-                <i class="fas fa-spinner fa-spin"></i>
-
-              </div>
-
-            </div>
-
-            <!-- USER DETAILS -->
-            <div class="profile-identity">
-
-              <div class="d-flex align-items-center flex-wrap mb-2">
-
-                <h2 class="employee-name mb-0">
-                  {{ displayName }}
-                </h2>
-
-                <span
-                  class="badge bg-success ms-3"
-                  *ngIf="user.accountStatus === 'ACTIVE'">
-
-                  <i class="fas fa-check-circle me-1"></i>
-                  Active
-
-                </span>
-
-                <span
-                  class="badge bg-secondary ms-3"
-                  *ngIf="user.accountStatus && user.accountStatus !== 'ACTIVE'">
-
-                  {{ user.accountStatus }}
-
-                </span>
-
-              </div>
-
-              <div class="employee-role">
-
-                <i class="fas fa-user-shield me-2"></i>
-
-                {{ roleLabel }}
-
-              </div>
-
-              <div class="employee-department mt-2"
-                   *ngIf="user.department">
-
-                <i class="fas fa-building me-2"></i>
-
-                {{ user.department }}
-
-              </div>
-
-              <div class="employee-branch mt-2"
-                   *ngIf="user.branch">
-
-                <i class="fas fa-map-marker-alt me-2"></i>
-
-                {{ user.branch }}
-
-              </div>
-
-              <!-- PROFILE TAGS -->
-              <div class="profile-tags mt-4">
-
-                <span class="enterprise-tag">
-
-                  <i class="fas fa-user-tag"></i>
-
-                  {{ roleLabel }}
-
-                </span>
-
-                <span class="enterprise-tag">
-
-                  <i class="fas fa-university"></i>
-
-                  CrediCore
-
-                </span>
-
-                <span class="enterprise-tag"
-                      *ngIf="user.nationalId">
-
-                  <i class="fas fa-id-card"></i>
-
-                  ID: {{ user.nationalId }}
-
-                </span>
-
-                <span class="enterprise-tag"
-                      *ngIf="isApplicant && user.accountNumber">
-
-                  <i class="fas fa-credit-card"></i>
-
-                  Account: {{ user.accountNumber }}
-
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- PROFILE SUMMARY -->
-        <div class="col-xl-4 col-lg-4">
-
-          <div class="enterprise-status-panel">
-
-            <div class="status-card">
-
-              <div class="status-title">
-                Account Role
-              </div>
-
-              <div class="status-value">
-                {{ roleLabel }}
-              </div>
-
-            </div>
-
-            <div class="status-card">
-
-              <div class="status-title">
-                Email Address
-              </div>
-
-              <div class="status-value">
-                {{ user.email || 'Not available' }}
-              </div>
-
-            </div>
-
-            <div class="status-card">
-
-              <div class="status-title">
-                Phone Number
-              </div>
-
-              <div class="status-value">
-                {{ user.phoneNumber || 'Not available' }}
-              </div>
-
-            </div>
-
-            <div class="status-card">
-
-              <div class="status-title">
-                Last Login
-              </div>
-
-              <div class="status-value">
-
-                <ng-container *ngIf="user.lastLogin; else noLogin">
-                  {{ user.lastLogin | date:'medium' }}
-                </ng-container>
-
-                <ng-template #noLogin>
-                  Not available
-                </ng-template>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- =====================================================
-         QUICK ACTIONS
-    ====================================================== -->
-
-    <div class="enterprise-toolbar mt-4">
-
-      <div class="row align-items-center">
-
-        <div class="col-lg-9">
-
-          <div class="toolbar-actions">
-
-            <button
-              type="button"
-              class="btn btn-enterprise-primary me-3"
-              (click)="openEditModal()">
-
-              <i class="fas fa-user-edit me-2"></i>
-              Edit Profile
-
-            </button>
-
-            <button
-              type="button"
-              class="btn btn-enterprise-light me-3"
-              *ngIf="isApplicant"
-              (click)="LoanSetting()">
-
-              <i class="fas fa-cogs me-2"></i>
-              Loan Settings
-
-            </button>
-
-            <button
-              type="button"
-              class="btn btn-enterprise-light me-3"
-              (click)="openChangePasswordModal()">
-
-              <i class="fas fa-lock me-2"></i>
-              Change Password
-
-            </button>
-
-            <button
-              type="button"
-              class="btn btn-enterprise-light"
-              (click)="goBack()">
-
-              <i class="fas fa-arrow-left me-2"></i>
-              Back to Dashboard
-
-            </button>
-
-          </div>
-
-        </div>
-
-        <div class="col-lg-3 text-lg-end mt-3 mt-lg-0">
-
-          <span class="enterprise-last-sync">
-
-            <i class="fas fa-shield-alt me-2"></i>
-
-            Authenticated Profile
-
-          </span>
-
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- =====================================================
-         PROFILE CONTENT
-    ====================================================== -->
-
-    <div class="row g-4 mt-2">
-
-      <!-- LEFT COLUMN -->
-      <div class="col-xl-8">
-
-        <!-- PERSONAL INFORMATION -->
-        <div class="enterprise-card mb-4">
-
-          <div class="card-header-enterprise">
-
-            <div>
-
-              <h4>
-                <i class="fas fa-user-circle text-primary me-2"></i>
-                Personal Information
-              </h4>
-
-              <span>
-                Your registered identity and contact details
-              </span>
-
-            </div>
-
-          </div>
-
-          <div class="row g-4 mt-2">
-
-            <div class="col-md-6">
-
-              <div class="identity-item">
-
-                <label>Full Name</label>
-
-                <span>
-                  {{ user.name || 'Not available' }}
-                </span>
-
-              </div>
-
-            </div>
-
-            <div class="col-md-6">
-
-              <div class="identity-item">
-
-                <label>Email Address</label>
-
-                <span>
-                  {{ user.email || 'Not available' }}
-                </span>
-
-              </div>
-
-            </div>
-
-            <div class="col-md-6">
-
-              <div class="identity-item">
-
-                <label>National ID</label>
-
-                <span>
-                  {{ user.nationalId || 'Not available' }}
-                </span>
-
-              </div>
-
-            </div>
-
-            <div class="col-md-6">
-
-              <div class="identity-item">
-
-                <label>Phone Number</label>
-
-                <span>
-                  {{ user.phoneNumber || 'Not available' }}
-                </span>
-
-              </div>
-
-            </div>
-
-            <div class="col-md-6">
-
-              <div class="identity-item">
-
-                <label>Branch</label>
-
-                <span>
-                  {{ user.branch || 'Not available' }}
-                </span>
-
-              </div>
-
-            </div>
-
-            <div class="col-md-6">
-
-              <div class="identity-item">
-
-                <label>Platform Role</label>
-
-                <span>
-                  {{ roleLabel }}
-                </span>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- CREDIT CUSTOMER ACCOUNT INFORMATION -->
-        <div class="enterprise-card mb-4"
-             *ngIf="isApplicant">
-
-          <div class="card-header-enterprise">
-
-            <div>
-
-              <h4>
-                <i class="fas fa-wallet text-primary me-2"></i>
-                Credit Account Information
-              </h4>
-
-              <span>
-                Account information associated with your customer profile
-              </span>
-
-            </div>
-
-          </div>
-
-          <div class="row g-3 mt-2">
-
-            <div class="col-md-6">
-
-              <div class="mini-kpi-card">
-
-                <div class="kpi-icon bg-primary">
-
-                  <i class="fas fa-credit-card"></i>
+                >
+
+                <div class="online-status"></div>
+
+                <label
+                  for="profileImageUpload"
+                  class="profile-photo-edit"
+                  title="Change profile photo">
+
+                  <i class="fas fa-camera"></i>
+
+                </label>
+
+                <input
+                  type="file"
+                  id="profileImageUpload"
+                  accept="image/jpeg,image/png,image/webp"
+                  hidden
+                  (change)="onImageSelected($event)"
+                  >
+
+                  @if (uploadProgress === 0) {
+                    <div
+                      class="profile-photo-uploading"
+                      >
+                      <i class="fas fa-spinner fa-spin"></i>
+                    </div>
+                  }
 
                 </div>
+
+                <!-- USER DETAILS -->
+                <div class="profile-identity">
+
+                  <div class="d-flex align-items-center flex-wrap mb-2">
+
+                    <h2 class="employee-name mb-0">
+                      {{ displayName }}
+                    </h2>
+
+                    @if (user.accountStatus === 'ACTIVE') {
+                      <span
+                        class="badge bg-success ms-3"
+                        >
+                        <i class="fas fa-check-circle me-1"></i>
+                        Active
+                      </span>
+                    }
+
+                    @if (user.accountStatus && user.accountStatus !== 'ACTIVE') {
+                      <span
+                        class="badge bg-secondary ms-3"
+                        >
+                        {{ user.accountStatus }}
+                      </span>
+                    }
+
+                  </div>
+
+                  <div class="employee-role">
+
+                    <i class="fas fa-user-shield me-2"></i>
+
+                    {{ roleLabel }}
+
+                  </div>
+
+                  @if (user.department) {
+                    <div class="employee-department mt-2"
+                      >
+                      <i class="fas fa-building me-2"></i>
+                      {{ user.department }}
+                    </div>
+                  }
+
+                  @if (user.branch) {
+                    <div class="employee-branch mt-2"
+                      >
+                      <i class="fas fa-map-marker-alt me-2"></i>
+                      {{ user.branch }}
+                    </div>
+                  }
+
+                  <!-- PROFILE TAGS -->
+                  <div class="profile-tags mt-4">
+
+                    <span class="enterprise-tag">
+
+                      <i class="fas fa-user-tag"></i>
+
+                      {{ roleLabel }}
+
+                    </span>
+
+                    <span class="enterprise-tag">
+
+                      <i class="fas fa-university"></i>
+
+                      CrediCore
+
+                    </span>
+
+                    @if (user.nationalId) {
+                      <span class="enterprise-tag"
+                        >
+                        <i class="fas fa-id-card"></i>
+                        ID: {{ user.nationalId }}
+                      </span>
+                    }
+
+                    @if (isApplicant && user.accountNumber) {
+                      <span class="enterprise-tag"
+                        >
+                        <i class="fas fa-credit-card"></i>
+                        Account: {{ user.accountNumber }}
+                      </span>
+                    }
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- PROFILE SUMMARY -->
+            <div class="col-xl-4 col-lg-4">
+
+              <div class="enterprise-status-panel">
+
+                <div class="status-card">
+
+                  <div class="status-title">
+                    Account Role
+                  </div>
+
+                  <div class="status-value">
+                    {{ roleLabel }}
+                  </div>
+
+                </div>
+
+                <div class="status-card">
+
+                  <div class="status-title">
+                    Email Address
+                  </div>
+
+                  <div class="status-value">
+                    {{ user.email || 'Not available' }}
+                  </div>
+
+                </div>
+
+                <div class="status-card">
+
+                  <div class="status-title">
+                    Phone Number
+                  </div>
+
+                  <div class="status-value">
+                    {{ user.phoneNumber || 'Not available' }}
+                  </div>
+
+                </div>
+
+                <div class="status-card">
+
+                  <div class="status-title">
+                    Last Login
+                  </div>
+
+                  <div class="status-value">
+
+                    @if (user.lastLogin) {
+                      {{ user.lastLogin | date:'medium' }}
+                    } @else {
+                      Not available
+                    }
+
+
+                  </div>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- =====================================================
+        QUICK ACTIONS
+        ====================================================== -->
+
+        <div class="enterprise-toolbar mt-4">
+
+          <div class="row align-items-center">
+
+            <div class="col-lg-9">
+
+              <div class="toolbar-actions">
+
+                <button
+                  type="button"
+                  class="btn btn-enterprise-primary me-3"
+                  (click)="openEditModal()">
+
+                  <i class="fas fa-user-edit me-2"></i>
+                  Edit Profile
+
+                </button>
+
+                @if (isApplicant) {
+                  <button
+                    type="button"
+                    class="btn btn-enterprise-light me-3"
+                    (click)="LoanSetting()">
+                    <i class="fas fa-cogs me-2"></i>
+                    Loan Settings
+                  </button>
+                }
+
+                <button
+                  type="button"
+                  class="btn btn-enterprise-light me-3"
+                  (click)="openChangePasswordModal()">
+
+                  <i class="fas fa-lock me-2"></i>
+                  Change Password
+
+                </button>
+
+                <button
+                  type="button"
+                  class="btn btn-enterprise-light"
+                  (click)="goBack()">
+
+                  <i class="fas fa-arrow-left me-2"></i>
+                  Back to Dashboard
+
+                </button>
+
+              </div>
+
+            </div>
+
+            <div class="col-lg-3 text-lg-end mt-3 mt-lg-0">
+
+              <span class="enterprise-last-sync">
+
+                <i class="fas fa-shield-alt me-2"></i>
+
+                Authenticated Profile
+
+              </span>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- =====================================================
+        PROFILE CONTENT
+        ====================================================== -->
+
+        <div class="row g-4 mt-2">
+
+          <!-- LEFT COLUMN -->
+          <div class="col-xl-8">
+
+            <!-- PERSONAL INFORMATION -->
+            <div class="enterprise-card mb-4">
+
+              <div class="card-header-enterprise">
 
                 <div>
 
-                  <h3>
-                    {{ user.accountNumber || 'N/A' }}
-                  </h3>
+                  <h4>
+                    <i class="fas fa-user-circle text-primary me-2"></i>
+                    Personal Information
+                  </h4>
 
-                  <small>Account Number</small>
+                  <span>
+                    Your registered identity and contact details
+                  </span>
+
+                </div>
+
+              </div>
+
+              <div class="row g-4 mt-2">
+
+                <div class="col-md-6">
+
+                  <div class="identity-item">
+
+                    <label>Full Name</label>
+
+                    <span>
+                      {{ user.name || 'Not available' }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                  <div class="identity-item">
+
+                    <label>Email Address</label>
+
+                    <span>
+                      {{ user.email || 'Not available' }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                  <div class="identity-item">
+
+                    <label>National ID</label>
+
+                    <span>
+                      {{ user.nationalId || 'Not available' }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                  <div class="identity-item">
+
+                    <label>Phone Number</label>
+
+                    <span>
+                      {{ user.phoneNumber || 'Not available' }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                  <div class="identity-item">
+
+                    <label>Branch</label>
+
+                    <span>
+                      {{ user.branch || 'Not available' }}
+                    </span>
+
+                  </div>
+
+                </div>
+
+                <div class="col-md-6">
+
+                  <div class="identity-item">
+
+                    <label>Platform Role</label>
+
+                    <span>
+                      {{ roleLabel }}
+                    </span>
+
+                  </div>
 
                 </div>
 
@@ -469,23 +418,616 @@
 
             </div>
 
-            <div class="col-md-6">
-
-              <div class="mini-kpi-card">
-
-                <div class="kpi-icon bg-success">
-
-                  <i class="fas fa-university"></i>
-
+            <!-- CREDIT CUSTOMER ACCOUNT INFORMATION -->
+            @if (isApplicant) {
+              <div class="enterprise-card mb-4"
+                >
+                <div class="card-header-enterprise">
+                  <div>
+                    <h4>
+                      <i class="fas fa-wallet text-primary me-2"></i>
+                      Credit Account Information
+                    </h4>
+                    <span>
+                      Account information associated with your customer profile
+                    </span>
+                  </div>
                 </div>
+                <div class="row g-3 mt-2">
+                  <div class="col-md-6">
+                    <div class="mini-kpi-card">
+                      <div class="kpi-icon bg-primary">
+                        <i class="fas fa-credit-card"></i>
+                      </div>
+                      <div>
+                        <h3>
+                          {{ user.accountNumber || 'N/A' }}
+                        </h3>
+                        <small>Account Number</small>
+                      </div>
+                    </div>
+                  </div>
+                  <div class="col-md-6">
+                    <div class="mini-kpi-card">
+                      <div class="kpi-icon bg-success">
+                        <i class="fas fa-university"></i>
+                      </div>
+                      <div>
+                        <h3>
+                          {{ user.branch || 'N/A' }}
+                        </h3>
+                        <small>Account Branch</small>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+                <div class="alert alert-light border mt-3 mb-0">
+                  <i class="fas fa-info-circle text-primary me-2"></i>
+                  Your credit account information is retrieved from your registered customer record.
+                </div>
+              </div>
+            }
+
+            <!-- STAFF PROFILE -->
+            @if (isStaff) {
+              <div class="enterprise-card mb-4"
+                >
+                <div class="card-header-enterprise">
+                  <div>
+                    <h4>
+                      <i class="fas fa-id-badge text-primary me-2"></i>
+                      Staff Account Information
+                    </h4>
+                    <span>
+                      Your platform access identity
+                    </span>
+                  </div>
+                </div>
+                <div class="identity-grid mt-3">
+                  <div class="identity-item">
+                    <label>Platform Role</label>
+                    <span>
+                      {{ roleLabel }}
+                    </span>
+                  </div>
+                  <div class="identity-item">
+                    <label>Department</label>
+                    <span>
+                      {{roleLabel || 'not available'}}
+                    </span>
+                  </div>
+                  <div class="identity-item">
+                    <label>Branch</label>
+                    <span>
+                      {{ user.branch || 'Not available' }}
+                    </span>
+                  </div>
+                  <div class="identity-item">
+                    <label>Account Status</label>
+                    <span>
+                      {{ user.accountStatus || 'Not available' }}
+                    </span>
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- SECURITY INFORMATION: ONLY WHEN BACKEND PROVIDES IT -->
+            @if (
+              user.mfaEnabled !== undefined ||
+              user.passwordChangedAt ||
+              user.failedAttempts !== undefined
+              ) {
+              <div class="enterprise-card mb-4"
+                >
+                <div class="card-header-enterprise">
+                  <div>
+                    <h4>
+                      <i class="fas fa-shield-alt text-success me-2"></i>
+                      Security Information
+                    </h4>
+                    <span>
+                      Security information returned by your account service
+                    </span>
+                  </div>
+                </div>
+                <div class="row g-3 mt-2">
+                  @if (user.mfaEnabled !== undefined) {
+                    <div class="col-md-4"
+                      >
+                      <div class="mini-kpi-card">
+                        <div class="kpi-icon bg-primary">
+                          <i class="fas fa-key"></i>
+                        </div>
+                        <div>
+                          <h3>
+                            {{ user.mfaEnabled ? 'Enabled' : 'Disabled' }}
+                          </h3>
+                          <small>Multi-factor Authentication</small>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  @if (user.failedAttempts !== undefined) {
+                    <div class="col-md-4"
+                      >
+                      <div class="mini-kpi-card">
+                        <div class="kpi-icon bg-warning">
+                          <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                        <div>
+                          <h3>
+                            {{ user.failedAttempts }}
+                          </h3>
+                          <small>Failed Login Attempts</small>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  @if (user.passwordChangedAt) {
+                    <div class="col-md-4"
+                      >
+                      <div class="mini-kpi-card">
+                        <div class="kpi-icon bg-success">
+                          <i class="fas fa-lock"></i>
+                        </div>
+                        <div>
+                          <h3>
+                            {{ user.passwordChangedAt | date:'mediumDate' }}
+                          </h3>
+                          <small>Password Last Changed</small>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- PERMISSIONS: ONLY ACTUAL BACKEND DATA -->
+            @if (user.permissions?.length) {
+              <div class="enterprise-card mb-4"
+                >
+                <div class="card-header-enterprise">
+                  <div>
+                    <h4>
+                      <i class="fas fa-user-shield text-primary me-2"></i>
+                      Assigned Permissions
+                    </h4>
+                    <span>
+                      Permissions supplied by the backend
+                    </span>
+                  </div>
+                </div>
+                <div class="d-flex flex-wrap gap-2 mt-3">
+                  @for (permission of user.permissions; track permission) {
+                    <span
+                      class="badge bg-light text-dark border p-2"
+                      >
+                      <i class="fas fa-check-circle text-success me-1"></i>
+                      {{ permission }}
+                    </span>
+                  }
+                </div>
+              </div>
+            }
+
+            <!-- ACTIVE SESSIONS: ONLY ACTUAL BACKEND DATA -->
+            @if (user.sessions?.length) {
+              <div class="enterprise-card mb-4"
+                >
+                <div class="card-header-enterprise">
+                  <div>
+                    <h4>
+                      <i class="fas fa-laptop text-primary me-2"></i>
+                      Active Sessions
+                    </h4>
+                    <span>
+                      Sessions returned by the backend
+                    </span>
+                  </div>
+                </div>
+                @for (session of user.sessions; track session) {
+                  <div
+                    class="d-flex justify-content-between align-items-center py-3 border-bottom"
+                    >
+                    <div>
+                      <strong>
+                        {{ session.device || 'Device' }}
+                      </strong>
+                      <div class="text-muted small">
+                        {{ session.browser || 'Browser not available' }}
+                        @if (session.location) {
+                          <span>
+                            · {{ session.location }}
+                          </span>
+                        }
+                      </div>
+                      @if (session.lastSeen) {
+                        <small class="text-muted"
+                          >
+                          Last seen: {{ session.lastSeen }}
+                        </small>
+                      }
+                    </div>
+                    <span
+                      class="badge"
+                      [ngClass]="session.current ? 'bg-success' : 'bg-secondary'">
+                      {{ session.current ? 'Current' : 'Other Session' }}
+                    </span>
+                  </div>
+                }
+              </div>
+            }
+
+            <!-- ACCOUNT ACTIVITY -->
+            <div class="enterprise-card">
+
+              <div class="card-header-enterprise">
 
                 <div>
 
-                  <h3>
-                    {{ user.branch || 'N/A' }}
-                  </h3>
+                  <h4>
+                    <i class="fas fa-history text-primary me-2"></i>
+                    Account Activity
+                  </h4>
 
-                  <small>Account Branch</small>
+                  <span>
+                    Review activity associated with your account
+                  </span>
+
+                </div>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm"
+                  (click)="fetchActivity()">
+
+                  <i class="fas fa-sync-alt me-1"></i>
+                  Refresh
+
+                </button>
+
+              </div>
+
+              <div class="mt-3">
+
+                <div class="input-group mb-3">
+
+                  <input
+                    type="text"
+                    class="form-control"
+                    placeholder="Search account activity..."
+                    [(ngModel)]="activityQ"
+                    (keyup.enter)="fetchActivity()"
+                    >
+
+                    <button
+                      type="button"
+                      class="btn btn-primary"
+                      (click)="fetchActivity()">
+
+                      <i class="fas fa-search"></i>
+
+                    </button>
+
+                  </div>
+
+                  @if (activityLoading) {
+                    <div
+                      class="text-center py-4">
+                      <i class="fas fa-spinner fa-spin text-primary"></i>
+                      <p class="text-muted mt-2 mb-0">
+                        Loading activity...
+                      </p>
+                    </div>
+                  }
+
+                  @if (!activityLoading && activities.length === 0) {
+                    <div
+                      class="text-center py-4">
+                      <i class="fas fa-history fa-2x text-muted mb-2"></i>
+                      <p class="text-muted mb-0">
+                        No account activity available.
+                      </p>
+                    </div>
+                  }
+
+                  @for (activity of activities; track activity) {
+                    <div
+                      class="d-flex align-items-start py-3 border-bottom">
+                      <div class="me-3">
+                        <i class="fas fa-circle text-primary"></i>
+                      </div>
+                      <div class="flex-grow-1">
+                        <strong>
+                          {{
+                          activity.description ||
+                          activity.action ||
+                          activity.activity ||
+                          'Account activity'
+                          }}
+                        </strong>
+                        <div class="text-muted small">
+                          {{
+                          activity.createdAt ||
+                          activity.timestamp ||
+                          activity.date
+                          | date:'medium'
+                          }}
+                        </div>
+                      </div>
+                    </div>
+                  }
+
+                  @if (activities.length > 0 && !activityEnd) {
+                    <div class="text-center mt-3"
+                      >
+                      <button
+                        type="button"
+                        class="btn btn-outline-primary btn-sm"
+                        [disabled]="activityLoading"
+                        (click)="loadMoreActivities()">
+                        <i class="fas fa-chevron-down me-1"></i>
+                        Load More
+                      </button>
+                    </div>
+                  }
+
+                </div>
+
+              </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN -->
+            <div class="col-xl-4">
+
+              <!-- CONTACT DIRECTORY -->
+              <div class="enterprise-card mb-4">
+
+                <div class="card-header-enterprise">
+
+                  <h5>
+                    <i class="fas fa-address-card text-primary me-2"></i>
+                    Contact Directory
+                  </h5>
+
+                </div>
+
+                <div class="contact-item">
+
+                  <i class="fas fa-envelope text-success me-2"></i>
+
+                  <span>
+                    {{ user.email || 'Email not available' }}
+                  </span>
+
+                </div>
+
+                <div class="contact-item">
+
+                  <i class="fas fa-phone text-primary me-2"></i>
+
+                  <span>
+                    {{ user.phoneNumber || 'Phone not available' }}
+                  </span>
+
+                </div>
+
+                @if (user.nationalId) {
+                  <div class="contact-item"
+                    >
+                    <i class="fas fa-id-card text-warning me-2"></i>
+                    <span>
+                      {{ user.nationalId }}
+                    </span>
+                  </div>
+                }
+
+                @if (isApplicant && user.accountNumber) {
+                  <div class="contact-item"
+                    >
+                    <i class="fas fa-credit-card text-info me-2"></i>
+                    <span>
+                      {{ user.accountNumber }}
+                    </span>
+                  </div>
+                }
+
+              </div>
+
+              <!-- PROFILE COMPLETENESS -->
+              <div class="enterprise-card mb-4">
+
+                <div class="card-header-enterprise">
+
+                  <h5>
+                    <i class="fas fa-user-check text-success me-2"></i>
+                    Profile Information Confirmation
+                  </h5>
+
+                </div>
+
+                <div class="insight-item">
+
+                  <i
+                    class="fas"
+                    [ngClass]="user.name ? 'fa-check-circle text-success' : 'fa-circle text-muted'">
+                  </i>
+
+                  Full name
+
+                  <span class="ms-auto text-muted small">
+                    {{ user.name ? 'Available' : 'Missing' }}
+                  </span>
+
+                </div>
+
+                <div class="insight-item">
+
+                  <i
+                    class="fas"
+                    [ngClass]="user.email ? 'fa-check-circle text-success' : 'fa-circle text-muted'">
+                  </i>
+
+                  Email address
+
+                  <span class="ms-auto text-muted small">
+                    {{ user.email ? 'Available' : 'Missing' }}
+                  </span>
+
+                </div>
+
+                <div class="insight-item">
+
+                  <i
+                    class="fas"
+                    [ngClass]="user.phoneNumber ? 'fa-check-circle text-success' : 'fa-circle text-muted'">
+                  </i>
+
+                  Phone number
+
+                  <span class="ms-auto text-muted small">
+                    {{ user.phoneNumber ? 'Available' : 'Missing' }}
+                  </span>
+
+                </div>
+
+                <div class="insight-item">
+
+                  <i
+                    class="fas"
+                    [ngClass]="user.nationalId ? 'fa-check-circle text-success' : 'fa-circle text-muted'">
+                  </i>
+
+                  National ID
+
+                  <span class="ms-auto text-muted small">
+                    {{ user.nationalId ? 'Available' : 'Missing' }}
+                  </span>
+
+                </div>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm w-100 mt-3"
+                  (click)="openEditModal()">
+
+                  <i class="fas fa-edit me-2"></i>
+                  Update Profile
+
+                </button>
+
+              </div>
+
+              <!-- ACCOUNT SECURITY -->
+              <div class="enterprise-card mb-4">
+
+                <div class="card-header-enterprise">
+
+                  <h5>
+                    <i class="fas fa-shield-alt text-warning me-2"></i>
+                    Account Security
+                  </h5>
+
+                </div>
+
+                <div class="alert alert-light border">
+
+                  <i class="fas fa-lock text-success me-2"></i>
+
+                  Keep your account secure by using a strong password
+                  and protecting your login credentials.
+
+                </div>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm w-100"
+                  (click)="openChangePasswordModal()">
+
+                  <i class="fas fa-key me-2"></i>
+                  Change Password
+
+                </button>
+
+              </div>
+
+              <!-- NOTIFICATIONS -->
+              @if (notifications.length > 0) {
+                <div class="enterprise-card mb-4"
+                  >
+                  <div class="card-header-enterprise">
+                    <h5>
+                      <i class="fas fa-bell text-danger me-2"></i>
+                      Notifications
+                    </h5>
+                  </div>
+                  <div class="row text-center mt-3">
+                    <div class="col-4">
+                      <h5 class="fw-bold text-danger">
+                        {{ notificationsCount }}
+                      </h5>
+                      <small class="text-muted">
+                        Unread
+                      </small>
+                    </div>
+                    <div class="col-4">
+                      <h5 class="fw-bold text-success">
+                        {{ notifications.length - notificationsCount }}
+                      </h5>
+                      <small class="text-muted">
+                        Read
+                      </small>
+                    </div>
+                    <div class="col-4">
+                      <h5 class="fw-bold text-primary">
+                        {{ notifications.length }}
+                      </h5>
+                      <small class="text-muted">
+                        Total
+                      </small>
+                    </div>
+                  </div>
+                </div>
+              }
+
+              <!-- PLATFORM INFORMATION -->
+              <div class="enterprise-card">
+
+                <div class="card-header-enterprise">
+
+                  <h5>
+                    <i class="fas fa-university text-primary me-2"></i>
+                    Platform Information
+                  </h5>
+
+                </div>
+
+                <div class="identity-item mb-3">
+
+                  <label>Platform</label>
+
+                  <span>CrediCore</span>
+
+                </div>
+
+                <div class="identity-item mb-3">
+
+                  <label>Account Type</label>
+
+                  <span>{{ roleLabel }}</span>
+
+                </div>
+
+                <div class="identity-item">
+
+                  <label>Account Status</label>
+
+                  <span>
+                    {{ accountStatusLabel }}
+                  </span>
 
                 </div>
 
@@ -495,958 +1037,240 @@
 
           </div>
 
-          <div class="alert alert-light border mt-3 mb-0">
-
-            <i class="fas fa-info-circle text-primary me-2"></i>
-
-            Your credit account information is retrieved from your registered customer record.
-
-          </div>
-
         </div>
 
-        <!-- STAFF PROFILE -->
-        <div class="enterprise-card mb-4"
-             *ngIf="isStaff">
 
-          <div class="card-header-enterprise">
-
-            <div>
-
-              <h4>
-                <i class="fas fa-id-badge text-primary me-2"></i>
-                Staff Account Information
-              </h4>
-
-              <span>
-                Your platform access identity
-              </span>
-
-            </div>
-
-          </div>
-
-          <div class="identity-grid mt-3">
-
-            <div class="identity-item">
-
-              <label>Platform Role</label>
-
-              <span>
-                {{ roleLabel }}
-              </span>
-
-            </div>
-
-            <div class="identity-item">
-
-              <label>Department</label>
-
-              <span>
-                 {{roleLabel || 'not available'}}
-              </span>
-
-            </div>
-
-            <div class="identity-item">
-
-              <label>Branch</label>
-
-              <span>
-                {{ user.branch || 'Not available' }}
-              </span>
-
-            </div>
-
-            <div class="identity-item">
-
-              <label>Account Status</label>
-
-              <span>
-                {{ user.accountStatus || 'Not available' }}
-              </span>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- SECURITY INFORMATION: ONLY WHEN BACKEND PROVIDES IT -->
-        <div class="enterprise-card mb-4"
-             *ngIf="
-               user.mfaEnabled !== undefined ||
-               user.passwordChangedAt ||
-               user.failedAttempts !== undefined
-             ">
-
-          <div class="card-header-enterprise">
-
-            <div>
-
-              <h4>
-                <i class="fas fa-shield-alt text-success me-2"></i>
-                Security Information
-              </h4>
-
-              <span>
-                Security information returned by your account service
-              </span>
-
-            </div>
-
-          </div>
-
-          <div class="row g-3 mt-2">
-
-            <div class="col-md-4"
-                 *ngIf="user.mfaEnabled !== undefined">
-
-              <div class="mini-kpi-card">
-
-                <div class="kpi-icon bg-primary">
-
-                  <i class="fas fa-key"></i>
-
-                </div>
-
+        <!-- =====================================================
+        EDIT PROFILE MODAL
+        ====================================================== -->
+        @if (editing) {
+          <div class="profile-modal-backdrop"
+            (click)="closeEditModal()">
+            <div class="profile-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="editProfileTitle"
+              (click)="$event.stopPropagation()">
+              <div class="profile-modal-header">
                 <div>
-
-                  <h3>
-                    {{ user.mfaEnabled ? 'Enabled' : 'Disabled' }}
-                  </h3>
-
-                  <small>Multi-factor Authentication</small>
-
+                  <h4 id="editProfileTitle">
+                    <i class="fas fa-user-edit text-primary me-2"></i>
+                    Edit Profile
+                  </h4>
+                  <p class="mb-0 text-muted">
+                    Update your personal contact information.
+                  </p>
                 </div>
-
+                <button type="button"
+                  class="profile-modal-close"
+                  aria-label="Close"
+                  [disabled]="saving"
+                  (click)="closeEditModal()">
+                  <i class="fas fa-times"></i>
+                </button>
               </div>
-
-            </div>
-
-            <div class="col-md-4"
-                 *ngIf="user.failedAttempts !== undefined">
-
-              <div class="mini-kpi-card">
-
-                <div class="kpi-icon bg-warning">
-
-                  <i class="fas fa-exclamation-triangle"></i>
-
-                </div>
-
-                <div>
-
-                  <h3>
-                    {{ user.failedAttempts }}
-                  </h3>
-
-                  <small>Failed Login Attempts</small>
-
-                </div>
-
-              </div>
-
-            </div>
-
-            <div class="col-md-4"
-                 *ngIf="user.passwordChangedAt">
-
-              <div class="mini-kpi-card">
-
-                <div class="kpi-icon bg-success">
-
-                  <i class="fas fa-lock"></i>
-
-                </div>
-
-                <div>
-
-                  <h3>
-                    {{ user.passwordChangedAt | date:'mediumDate' }}
-                  </h3>
-
-                  <small>Password Last Changed</small>
-
-                </div>
-
-              </div>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- PERMISSIONS: ONLY ACTUAL BACKEND DATA -->
-        <div class="enterprise-card mb-4"
-             *ngIf="user.permissions?.length">
-
-          <div class="card-header-enterprise">
-
-            <div>
-
-              <h4>
-                <i class="fas fa-user-shield text-primary me-2"></i>
-                Assigned Permissions
-              </h4>
-
-              <span>
-                Permissions supplied by the backend
-              </span>
-
-            </div>
-
-          </div>
-
-          <div class="d-flex flex-wrap gap-2 mt-3">
-
-            <span
-              class="badge bg-light text-dark border p-2"
-              *ngFor="let permission of user.permissions">
-
-              <i class="fas fa-check-circle text-success me-1"></i>
-
-              {{ permission }}
-
-            </span>
-
-          </div>
-
-        </div>
-
-        <!-- ACTIVE SESSIONS: ONLY ACTUAL BACKEND DATA -->
-        <div class="enterprise-card mb-4"
-             *ngIf="user.sessions?.length">
-
-          <div class="card-header-enterprise">
-
-            <div>
-
-              <h4>
-                <i class="fas fa-laptop text-primary me-2"></i>
-                Active Sessions
-              </h4>
-
-              <span>
-                Sessions returned by the backend
-              </span>
-
-            </div>
-
-          </div>
-
-          <div
-            class="d-flex justify-content-between align-items-center py-3 border-bottom"
-            *ngFor="let session of user.sessions">
-
-            <div>
-
-              <strong>
-                {{ session.device || 'Device' }}
-              </strong>
-
-              <div class="text-muted small">
-
-                {{ session.browser || 'Browser not available' }}
-
-                <span *ngIf="session.location">
-                  · {{ session.location }}
-                </span>
-
-              </div>
-
-              <small class="text-muted"
-                     *ngIf="session.lastSeen">
-
-                Last seen: {{ session.lastSeen }}
-
-              </small>
-
-            </div>
-
-            <span
-              class="badge"
-              [ngClass]="session.current ? 'bg-success' : 'bg-secondary'">
-
-              {{ session.current ? 'Current' : 'Other Session' }}
-
-            </span>
-
-          </div>
-
-        </div>
-
-        <!-- ACCOUNT ACTIVITY -->
-        <div class="enterprise-card">
-
-          <div class="card-header-enterprise">
-
-            <div>
-
-              <h4>
-                <i class="fas fa-history text-primary me-2"></i>
-                Account Activity
-              </h4>
-
-              <span>
-                Review activity associated with your account
-              </span>
-
-            </div>
-
-            <button
-              type="button"
-              class="btn btn-outline-primary btn-sm"
-              (click)="fetchActivity()">
-
-              <i class="fas fa-sync-alt me-1"></i>
-              Refresh
-
-            </button>
-
-          </div>
-
-          <div class="mt-3">
-
-            <div class="input-group mb-3">
-
-              <input
-                type="text"
-                class="form-control"
-                placeholder="Search account activity..."
-                [(ngModel)]="activityQ"
-                (keyup.enter)="fetchActivity()"
-              >
-
-              <button
-                type="button"
-                class="btn btn-primary"
-                (click)="fetchActivity()">
-
-                <i class="fas fa-search"></i>
-
-              </button>
-
-            </div>
-
-            <div *ngIf="activityLoading"
-                 class="text-center py-4">
-
-              <i class="fas fa-spinner fa-spin text-primary"></i>
-
-              <p class="text-muted mt-2 mb-0">
-                Loading activity...
-              </p>
-
-            </div>
-
-            <div *ngIf="!activityLoading && activities.length === 0"
-                 class="text-center py-4">
-
-              <i class="fas fa-history fa-2x text-muted mb-2"></i>
-
-              <p class="text-muted mb-0">
-                No account activity available.
-              </p>
-
-            </div>
-
-            <div *ngFor="let activity of activities"
-                 class="d-flex align-items-start py-3 border-bottom">
-
-              <div class="me-3">
-
-                <i class="fas fa-circle text-primary"></i>
-
-              </div>
-
-              <div class="flex-grow-1">
-
-                <strong>
-                  {{
-                    activity.description ||
-                    activity.action ||
-                    activity.activity ||
-                    'Account activity'
-                  }}
-                </strong>
-
-                <div class="text-muted small">
-
-                  {{
-                    activity.createdAt ||
-                    activity.timestamp ||
-                    activity.date
-                    | date:'medium'
-                  }}
-
-                </div>
-
-              </div>
-
-            </div>
-
-            <div class="text-center mt-3"
-                 *ngIf="activities.length > 0 && !activityEnd">
-
-              <button
-                type="button"
-                class="btn btn-outline-primary btn-sm"
-                [disabled]="activityLoading"
-                (click)="loadMoreActivities()">
-
-                <i class="fas fa-chevron-down me-1"></i>
-                Load More
-
-              </button>
-
-            </div>
-
-          </div>
-
-        </div>
-
-      </div>
-
-      <!-- RIGHT COLUMN -->
-      <div class="col-xl-4">
-
-        <!-- CONTACT DIRECTORY -->
-        <div class="enterprise-card mb-4">
-
-          <div class="card-header-enterprise">
-
-            <h5>
-              <i class="fas fa-address-card text-primary me-2"></i>
-              Contact Directory
-            </h5>
-
-          </div>
-
-          <div class="contact-item">
-
-            <i class="fas fa-envelope text-success me-2"></i>
-
-            <span>
-              {{ user.email || 'Email not available' }}
-            </span>
-
-          </div>
-
-          <div class="contact-item">
-
-            <i class="fas fa-phone text-primary me-2"></i>
-
-            <span>
-              {{ user.phoneNumber || 'Phone not available' }}
-            </span>
-
-          </div>
-
-          <div class="contact-item"
-               *ngIf="user.nationalId">
-
-            <i class="fas fa-id-card text-warning me-2"></i>
-
-            <span>
-              {{ user.nationalId }}
-            </span>
-
-          </div>
-
-          <div class="contact-item"
-               *ngIf="isApplicant && user.accountNumber">
-
-            <i class="fas fa-credit-card text-info me-2"></i>
-
-            <span>
-              {{ user.accountNumber }}
-            </span>
-
-          </div>
-
-        </div>
-
-        <!-- PROFILE COMPLETENESS -->
-        <div class="enterprise-card mb-4">
-
-          <div class="card-header-enterprise">
-
-            <h5>
-              <i class="fas fa-user-check text-success me-2"></i>
-              Profile Information Confirmation
-            </h5>
-
-          </div>
-
-          <div class="insight-item">
-
-            <i
-              class="fas"
-              [ngClass]="user.name ? 'fa-check-circle text-success' : 'fa-circle text-muted'">
-            </i>
-
-            Full name
-
-            <span class="ms-auto text-muted small">
-              {{ user.name ? 'Available' : 'Missing' }}
-            </span>
-
-          </div>
-
-          <div class="insight-item">
-
-            <i
-              class="fas"
-              [ngClass]="user.email ? 'fa-check-circle text-success' : 'fa-circle text-muted'">
-            </i>
-
-            Email address
-
-            <span class="ms-auto text-muted small">
-              {{ user.email ? 'Available' : 'Missing' }}
-            </span>
-
-          </div>
-
-          <div class="insight-item">
-
-            <i
-              class="fas"
-              [ngClass]="user.phoneNumber ? 'fa-check-circle text-success' : 'fa-circle text-muted'">
-            </i>
-
-            Phone number
-
-            <span class="ms-auto text-muted small">
-              {{ user.phoneNumber ? 'Available' : 'Missing' }}
-            </span>
-
-          </div>
-
-          <div class="insight-item">
-
-            <i
-              class="fas"
-              [ngClass]="user.nationalId ? 'fa-check-circle text-success' : 'fa-circle text-muted'">
-            </i>
-
-            National ID
-
-            <span class="ms-auto text-muted small">
-              {{ user.nationalId ? 'Available' : 'Missing' }}
-            </span>
-
-          </div>
-
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-sm w-100 mt-3"
-            (click)="openEditModal()">
-
-            <i class="fas fa-edit me-2"></i>
-            Update Profile
-
-          </button>
-
-        </div>
-
-        <!-- ACCOUNT SECURITY -->
-        <div class="enterprise-card mb-4">
-
-          <div class="card-header-enterprise">
-
-            <h5>
-              <i class="fas fa-shield-alt text-warning me-2"></i>
-              Account Security
-            </h5>
-
-          </div>
-
-          <div class="alert alert-light border">
-
-            <i class="fas fa-lock text-success me-2"></i>
-
-            Keep your account secure by using a strong password
-            and protecting your login credentials.
-
-          </div>
-
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-sm w-100"
-            (click)="openChangePasswordModal()">
-
-            <i class="fas fa-key me-2"></i>
-            Change Password
-
-          </button>
-
-        </div>
-
-        <!-- NOTIFICATIONS -->
-        <div class="enterprise-card mb-4"
-             *ngIf="notifications.length > 0">
-
-          <div class="card-header-enterprise">
-
-            <h5>
-              <i class="fas fa-bell text-danger me-2"></i>
-              Notifications
-            </h5>
-
-          </div>
-
-          <div class="row text-center mt-3">
-
-            <div class="col-4">
-
-              <h5 class="fw-bold text-danger">
-                {{ notificationsCount }}
-              </h5>
-
-              <small class="text-muted">
-                Unread
-              </small>
-
-            </div>
-
-            <div class="col-4">
-
-              <h5 class="fw-bold text-success">
-                {{ notifications.length - notificationsCount }}
-              </h5>
-
-              <small class="text-muted">
-                Read
-              </small>
-
-            </div>
-
-            <div class="col-4">
-
-              <h5 class="fw-bold text-primary">
-                {{ notifications.length }}
-              </h5>
-
-              <small class="text-muted">
-                Total
-              </small>
-
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- PLATFORM INFORMATION -->
-        <div class="enterprise-card">
-
-          <div class="card-header-enterprise">
-
-            <h5>
-              <i class="fas fa-university text-primary me-2"></i>
-              Platform Information
-            </h5>
-
-          </div>
-
-          <div class="identity-item mb-3">
-
-            <label>Platform</label>
-
-            <span>CrediCore</span>
-
-          </div>
-
-          <div class="identity-item mb-3">
-
-            <label>Account Type</label>
-
-            <span>{{ roleLabel }}</span>
-
-          </div>
-
-          <div class="identity-item">
-
-            <label>Account Status</label>
-
-            <span>
-              {{ accountStatusLabel }}
-            </span>
-
-          </div>
-
-        </div>
-
-      </div>
-
-    </div>
-
-  </div>
-
-
-<!-- =====================================================
-     EDIT PROFILE MODAL
-====================================================== -->
-<div class="profile-modal-backdrop"
-     *ngIf="editing"
-     (click)="closeEditModal()">
-
-  <div class="profile-modal"
-       role="dialog"
-       aria-modal="true"
-       aria-labelledby="editProfileTitle"
-       (click)="$event.stopPropagation()">
-
-    <div class="profile-modal-header">
-      <div>
-        <h4 id="editProfileTitle">
-          <i class="fas fa-user-edit text-primary me-2"></i>
-          Edit Profile
-        </h4>
-        <p class="mb-0 text-muted">
-          Update your personal contact information.
-        </p>
-      </div>
-
-      <button type="button"
-              class="profile-modal-close"
-              aria-label="Close"
-              [disabled]="saving"
-              (click)="closeEditModal()">
-        <i class="fas fa-times"></i>
-      </button>
-    </div>
-
-    <form [formGroup]="editForm" (ngSubmit)="saveProfile()">
-
-      <div class="profile-modal-body">
-
-        <div class="mb-3">
-          <label class="form-label">Full Name</label>
-          <input type="text"
-                 class="form-control"
-                 formControlName="name"
-                 placeholder="Enter your full name"
-                 maxlength="150">
-
-          <small class="text-danger"
-                 *ngIf="editForm.get('name')?.touched &&
-                        editForm.get('name')?.hasError('required')">
-            Full name is required.
-          </small>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Email Address</label>
-          <input type="email"
-                 class="form-control"
-                 [value]="user.email || ''"
-                 readonly>
-
-          <small class="text-muted">
-            Your registered email address cannot be changed here.
-          </small>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Phone Number</label>
-          <input type="tel"
-                 class="form-control"
-                 formControlName="phoneNumber"
-                 placeholder="Enter your phone number"
-                 maxlength="30">
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Branch</label>
-          <input type="text"
-                 class="form-control"
-                 [value]="user.branch || 'Not available'"
-                 readonly>
-
-          <small class="text-muted">
-            Branch information is managed through your account record.
-          </small>
-        </div>
-
-      </div>
-
-      <div class="profile-modal-footer">
-
-        <button type="button"
-                class="btn btn-light"
-                [disabled]="saving"
-                (click)="closeEditModal()">
-          Cancel
-        </button>
-
-        <button type="submit"
-                class="btn btn-primary"
-                [disabled]="saving || editForm.invalid">
-
-          <i class="fas fa-spinner fa-spin me-2"
-             *ngIf="saving"></i>
-
-          <i class="fas fa-save me-2"
-             *ngIf="!saving"></i>
-
-          {{ saving ? 'Saving Changes...' : 'Save Changes' }}
-
-        </button>
-
-      </div>
-
-    </form>
-
-  </div>
-</div>
-
-
-<!-- =====================================================
-     CHANGE PASSWORD MODAL
-====================================================== -->
-<div class="profile-modal-backdrop"
-     *ngIf="changingPassword"
-     (click)="closeChangePasswordModal()">
-
-  <div class="profile-modal"
-       role="dialog"
-       aria-modal="true"
-       aria-labelledby="changePasswordTitle"
-       (click)="$event.stopPropagation()">
-
-    <div class="profile-modal-header">
-      <div>
-        <h4 id="changePasswordTitle">
-          <i class="fas fa-lock text-primary me-2"></i>
-          Change Password
-        </h4>
-
-        <p class="mb-0 text-muted">
-          Enter your current password and choose a new one.
-        </p>
-      </div>
-
-      <button type="button"
-              class="profile-modal-close"
-              aria-label="Close"
-              [disabled]="changing"
-              (click)="closeChangePasswordModal()">
-        <i class="fas fa-times"></i>
-      </button>
-    </div>
-
-    <form [formGroup]="passwordForm"
-          (ngSubmit)="changePassword()">
-
-      <div class="profile-modal-body">
-
-        <div class="mb-3">
-          <label class="form-label">Current Password</label>
-
-          <input type="password"
-                 class="form-control"
-                 formControlName="currentPassword"
-                 autocomplete="current-password"
-                 placeholder="Enter current password">
-
-          <small class="text-danger"
-                 *ngIf="passwordForm.get('currentPassword')?.touched &&
-                        passwordForm.get('currentPassword')?.invalid">
-            Current password is required.
-          </small>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">New Password</label>
-
-          <input type="password"
-                 class="form-control"
-                 formControlName="newPassword"
-                 autocomplete="new-password"
-                 placeholder="Enter new password">
-
-          <small class="text-muted">
-            Minimum 8 characters, including at least one letter and one number.
-          </small>
-
-          <small class="text-danger d-block"
-                 *ngIf="passwordForm.get('newPassword')?.touched &&
-                        passwordForm.get('newPassword')?.hasError('required')">
-            New password is required.
-          </small>
-
-          <small class="text-danger d-block"
-                 *ngIf="passwordForm.get('newPassword')?.touched &&
-                        passwordForm.get('newPassword')?.hasError('minlength')">
-            Password must contain at least 8 characters.
-          </small>
-
-          <small class="text-danger d-block"
-                 *ngIf="passwordForm.get('newPassword')?.touched &&
-                        passwordForm.get('newPassword')?.hasError('pattern')">
-            Include at least one letter and one number.
-          </small>
-        </div>
-
-        <div class="mb-3">
-          <label class="form-label">Confirm New Password</label>
-
-          <input type="password"
-                 class="form-control"
-                 formControlName="confirmPassword"
-                 autocomplete="new-password"
-                 placeholder="Confirm your new password">
-
-          <small class="text-danger"
-                 *ngIf="passwordForm.get('confirmPassword')?.touched &&
-                        passwordForm.get('confirmPassword')?.invalid">
-            Please confirm your new password.
-          </small>
-
-          <small class="text-danger"
-                 *ngIf="passwordForm.get('confirmPassword')?.touched &&
-                        passwordForm.get('confirmPassword')?.value &&
-                        passwordForm.get('newPassword')?.value !==
-                        passwordForm.get('confirmPassword')?.value">
-            Passwords do not match.
-          </small>
-        </div>
-
-      </div>
-
-      <div class="profile-modal-footer">
-
-        <button type="button"
-                class="btn btn-light"
-                [disabled]="changing"
-                (click)="closeChangePasswordModal()">
-          Cancel
-        </button>
-
-        <button type="submit"
-                class="btn btn-primary"
-                [disabled]="changing || passwordForm.invalid">
-
-          <i class="fas fa-spinner fa-spin me-2"
-             *ngIf="changing"></i>
-
-          <i class="fas fa-key me-2"
-             *ngIf="!changing"></i>
-
-          {{ changing ? 'Updating Password...' : 'Update Password' }}
-
-        </button>
-
-      </div>
-
-    </form>
-
-  </div>
-</div>
-
-
-</div>
+              <form [formGroup]="editForm" (ngSubmit)="saveProfile()">
+                <div class="profile-modal-body">
+                  <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text"
+                      class="form-control"
+                      formControlName="name"
+                      placeholder="Enter your full name"
+                      maxlength="150">
+                      @if (editForm.get('name')?.touched &&
+                        editForm.get('name')?.hasError('required')) {
+                        <small class="text-danger"
+                          >
+                          Full name is required.
+                        </small>
+                      }
+                    </div>
+                    <div class="mb-3">
+                      <label class="form-label">Email Address</label>
+                      <input type="email"
+                        class="form-control"
+                        [value]="user.email || ''"
+                        readonly>
+                        <small class="text-muted">
+                          Your registered email address cannot be changed here.
+                        </small>
+                      </div>
+                      <div class="mb-3">
+                        <label class="form-label">Phone Number</label>
+                        <input type="tel"
+                          class="form-control"
+                          formControlName="phoneNumber"
+                          placeholder="Enter your phone number"
+                          maxlength="30">
+                        </div>
+                        <div class="mb-3">
+                          <label class="form-label">Branch</label>
+                          <input type="text"
+                            class="form-control"
+                            [value]="user.branch || 'Not available'"
+                            readonly>
+                            <small class="text-muted">
+                              Branch information is managed through your account record.
+                            </small>
+                          </div>
+                        </div>
+                        <div class="profile-modal-footer">
+                          <button type="button"
+                            class="btn btn-light"
+                            [disabled]="saving"
+                            (click)="closeEditModal()">
+                            Cancel
+                          </button>
+                          <button type="submit"
+                            class="btn btn-primary"
+                            [disabled]="saving || editForm.invalid">
+                            @if (saving) {
+                              <i class="fas fa-spinner fa-spin me-2"
+                              ></i>
+                            }
+                            @if (!saving) {
+                              <i class="fas fa-save me-2"
+                              ></i>
+                            }
+                            {{ saving ? 'Saving Changes...' : 'Save Changes' }}
+                          </button>
+                        </div>
+                      </form>
+                    </div>
+                  </div>
+                }
+
+
+                <!-- =====================================================
+                CHANGE PASSWORD MODAL
+                ====================================================== -->
+                @if (changingPassword) {
+                  <div class="profile-modal-backdrop"
+                    (click)="closeChangePasswordModal()">
+                    <div class="profile-modal"
+                      role="dialog"
+                      aria-modal="true"
+                      aria-labelledby="changePasswordTitle"
+                      (click)="$event.stopPropagation()">
+                      <div class="profile-modal-header">
+                        <div>
+                          <h4 id="changePasswordTitle">
+                            <i class="fas fa-lock text-primary me-2"></i>
+                            Change Password
+                          </h4>
+                          <p class="mb-0 text-muted">
+                            Enter your current password and choose a new one.
+                          </p>
+                        </div>
+                        <button type="button"
+                          class="profile-modal-close"
+                          aria-label="Close"
+                          [disabled]="changing"
+                          (click)="closeChangePasswordModal()">
+                          <i class="fas fa-times"></i>
+                        </button>
+                      </div>
+                      <form [formGroup]="passwordForm"
+                        (ngSubmit)="changePassword()">
+                        <div class="profile-modal-body">
+                          <div class="mb-3">
+                            <label class="form-label">Current Password</label>
+                            <input type="password"
+                              class="form-control"
+                              formControlName="currentPassword"
+                              autocomplete="current-password"
+                              placeholder="Enter current password">
+                              @if (passwordForm.get('currentPassword')?.touched &&
+                                passwordForm.get('currentPassword')?.invalid) {
+                                <small class="text-danger"
+                                  >
+                                  Current password is required.
+                                </small>
+                              }
+                            </div>
+                            <div class="mb-3">
+                              <label class="form-label">New Password</label>
+                              <input type="password"
+                                class="form-control"
+                                formControlName="newPassword"
+                                autocomplete="new-password"
+                                placeholder="Enter new password">
+                                <small class="text-muted">
+                                  Minimum 8 characters, including at least one letter and one number.
+                                </small>
+                                @if (passwordForm.get('newPassword')?.touched &&
+                                  passwordForm.get('newPassword')?.hasError('required')) {
+                                  <small class="text-danger d-block"
+                                    >
+                                    New password is required.
+                                  </small>
+                                }
+                                @if (passwordForm.get('newPassword')?.touched &&
+                                  passwordForm.get('newPassword')?.hasError('minlength')) {
+                                  <small class="text-danger d-block"
+                                    >
+                                    Password must contain at least 8 characters.
+                                  </small>
+                                }
+                                @if (passwordForm.get('newPassword')?.touched &&
+                                  passwordForm.get('newPassword')?.hasError('pattern')) {
+                                  <small class="text-danger d-block"
+                                    >
+                                    Include at least one letter and one number.
+                                  </small>
+                                }
+                              </div>
+                              <div class="mb-3">
+                                <label class="form-label">Confirm New Password</label>
+                                <input type="password"
+                                  class="form-control"
+                                  formControlName="confirmPassword"
+                                  autocomplete="new-password"
+                                  placeholder="Confirm your new password">
+                                  @if (passwordForm.get('confirmPassword')?.touched &&
+                                    passwordForm.get('confirmPassword')?.invalid) {
+                                    <small class="text-danger"
+                                      >
+                                      Please confirm your new password.
+                                    </small>
+                                  }
+                                  @if (passwordForm.get('confirmPassword')?.touched &&
+                                    passwordForm.get('confirmPassword')?.value &&
+                                    passwordForm.get('newPassword')?.value !==
+                                    passwordForm.get('confirmPassword')?.value) {
+                                    <small class="text-danger"
+                                      >
+                                      Passwords do not match.
+                                    </small>
+                                  }
+                                </div>
+                              </div>
+                              <div class="profile-modal-footer">
+                                <button type="button"
+                                  class="btn btn-light"
+                                  [disabled]="changing"
+                                  (click)="closeChangePasswordModal()">
+                                  Cancel
+                                </button>
+                                <button type="submit"
+                                  class="btn btn-primary"
+                                  [disabled]="changing || passwordForm.invalid">
+                                  @if (changing) {
+                                    <i class="fas fa-spinner fa-spin me-2"
+                                    ></i>
+                                  }
+                                  @if (!changing) {
+                                    <i class="fas fa-key me-2"
+                                    ></i>
+                                  }
+                                  {{ changing ? 'Updating Password...' : 'Update Password' }}
+                                </button>
+                              </div>
+                            </form>
+                          </div>
+                        </div>
+                      }
+
+
+                    </div>

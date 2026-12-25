@@ -7,18 +7,18 @@
   <!-- LEFT SECTION -->
   <div class="nav-left">
 
-  <!-- MOBILE SIDEBAR TOGGLE -->
-<button
-  type="button"
-  class="nav-control hamburger-control d-lg-none"
-  aria-controls="mainSidebar"
-  aria-label="Open navigation menu"
-  title="Open navigation menu"
-  (click)="toggleSidebarMobile()">
+    <!-- MOBILE SIDEBAR TOGGLE -->
+    <button
+      type="button"
+      class="nav-control hamburger-control d-lg-none"
+      aria-controls="mainSidebar"
+      aria-label="Open navigation menu"
+      title="Open navigation menu"
+      (click)="toggleSidebarMobile()">
 
-  <i class="fa fa-bars"></i>
+      <i class="fa fa-bars"></i>
 
-</button>
+    </button>
 
     <!-- BRAND -->
     <div class="brand-wrapper">
@@ -27,83 +27,79 @@
         <img
           src="assets/creditbank.png"
           alt="CrediCore Logo">
-      </div>
+        </div>
 
-      <div class="brand-text">
+        <div class="brand-text">
 
-        <span class="brand">
-          {{ isTenantRole
+          <span class="brand">
+            {{ isTenantRole
             ? 'CrediCore PropertyHub'
             : 'CrediCore Credit' }}
-        </span>
+          </span>
 
-        <small class="brand-subtitle">
-          {{ isTenantRole
+          <small class="brand-subtitle">
+            {{ isTenantRole
             ? 'Rental & Property Management'
             : 'Intelligent Lending Platform' }}
-        </small>
+          </small>
+
+        </div>
 
       </div>
+
+      <!-- CREDIT STATISTICS -->
+      @if (!isTenantRole) {
+        <div
+          class="micro-stats d-none d-xl-flex"
+          >
+          <div class="stat">
+            <span class="label">Portfolio</span>
+            <span class="value">
+              {{ portfolio
+              ? ('KES ' + formatToMillions(portfolio))
+              : 'Loading...' }}
+            </span>
+          </div>
+          <div class="stat">
+            <span class="label">Liquidity</span>
+            <span class="value text-success">Healthy</span>
+          </div>
+          <div class="stat">
+            <span class="label">Risk</span>
+            <span class="value text-warning">Moderate</span>
+          </div>
+        </div>
+      }
+
+      <!-- TENANT WORKSPACE -->
+      @if (isTenantRole) {
+        <div
+          class="tenant-context d-none d-xl-flex"
+          >
+          <span class="tenant-context-icon">
+            <i class="fa-solid fa-building"></i>
+          </span>
+          <div class="tenant-context-details">
+            <span class="tenant-context-label">WORKSPACE</span>
+            <span class="tenant-context-value">
+              Property Operations
+            </span>
+          </div>
+        </div>
+      }
 
     </div>
 
-    <!-- CREDIT STATISTICS -->
-    <div
-      class="micro-stats d-none d-xl-flex"
-      *ngIf="!isTenantRole">
+    <!-- RIGHT SECTION -->
+    <div class="nav-right">
 
-      <div class="stat">
-        <span class="label">Portfolio</span>
+      <!-- SEARCH -->
+      <div class="search-command d-none d-md-flex">
 
-        <span class="value">
-          {{ portfolio
-            ? ('KES ' + formatToMillions(portfolio))
-            : 'Loading...' }}
-        </span>
-      </div>
+        <i class="fa fa-search search-icon"></i>
 
-      <div class="stat">
-        <span class="label">Liquidity</span>
-        <span class="value text-success">Healthy</span>
-      </div>
-
-      <div class="stat">
-        <span class="label">Risk</span>
-        <span class="value text-warning">Moderate</span>
-      </div>
-
-    </div>
-
-    <!-- TENANT WORKSPACE -->
-    <div
-      class="tenant-context d-none d-xl-flex"
-      *ngIf="isTenantRole">
-
-      <span class="tenant-context-icon">
-        <i class="fa-solid fa-building"></i>
-      </span>
-
-      <div class="tenant-context-details">
-        <span class="tenant-context-label">WORKSPACE</span>
-        <span class="tenant-context-value">
-          Property Operations
-        </span>
-      </div>
-
-    </div>
-
-  </div>
-
-  <!-- RIGHT SECTION -->
-  <div class="nav-right">
-
-    <!-- SEARCH -->
-    <div class="search-command d-none d-md-flex">
-
-      <i class="fa fa-search search-icon"></i>
-
-      <input
-        type="text"
+        <input
+          type="text"
         [placeholder]="isTenantRole
           ? 'Search properties, units, tenants...'
           : 'Search accounts, loans, customers...'"
@@ -111,373 +107,318 @@
           ? 'Search property management'
           : 'Search credit management'">
 
-      <span class="search-shortcut d-none d-xl-inline-flex">
-        Search
-      </span>
-
-    </div>
-
-    <!-- MESSAGES -->
-    <button
-      type="button"
-      class="nav-control"
-      aria-label="Open messages"
-      title="Messages"
-      (click)="openMessages()">
-
-      <i class="fa fa-envelope"></i>
-
-      <span
-        *ngIf="unreadMessages > 0"
-        class="badge-danger">
-        {{ unreadMessages }}
-      </span>
-
-    </button>
-
-    <!-- NOTIFICATIONS -->
-    <div class="nav-icon-wrapper">
-
-      <button
-        type="button"
-        class="nav-control"
-        aria-label="Open notifications"
-        title="Notifications"
-        [attr.aria-expanded]="showNotifications"
-        (click)="openNotifications()">
-
-        <i class="fa fa-bell"></i>
-
-        <span
-          *ngIf="notificationsCount > 0"
-          class="badge-danger">
-          {{ notificationsCount }}
-        </span>
-
-      </button>
-
-      <!-- NOTIFICATION DROPDOWN -->
-      <div
-        class="dropdown-advanced notification-dropdown"
-        *ngIf="showNotifications">
-
-        <!-- HEADER -->
-        <div class="notification-header">
-
-          <div class="notification-heading">
-
-            <div class="notification-heading-icon">
-              <i class="fa fa-bell"></i>
-            </div>
-
-            <div>
-              <h6>Notifications</h6>
-
-              <small>
-                {{ notificationsCount }} unread alerts
-              </small>
-            </div>
-
-          </div>
-
-          <div class="notification-actions">
-
-            <span class="notification-badge">
-              {{ notifications.length }}
-            </span>
-
-            <button
-              type="button"
-              class="notification-action-btn"
-              title="Toggle notification sound"
-              aria-label="Toggle notification sound"
-              (click)="toggleNotificationSound()">
-
-              <i
-                class="fa"
-                [class.fa-volume-up]="soundEnabled"
-                [class.fa-volume-off]="!soundEnabled">
-              </i>
-
-            </button>
-
-            <button
-              type="button"
-              class="notification-action-btn close-action"
-              title="Close notifications"
-              aria-label="Close notifications"
-              (click)="closeNotifications()">
-
-              <i class="fa fa-times"></i>
-
-            </button>
-
-          </div>
-
-        </div>
-
-        <!-- MARK ALL READ -->
-        <div
-          class="notification-toolbar"
-          *ngIf="notificationsCount > 0">
-
-          <button
-            type="button"
-            class="mark-all-btn"
-            (click)="markAllNotificationsRead()">
-
-            <i class="fa fa-check-double"></i>
-            Mark all as read
-
-          </button>
-
-        </div>
-
-        <!-- EMPTY STATE -->
-        <div
-          *ngIf="notifications.length === 0"
-          class="empty-notifications">
-
-          <div class="empty-notification-icon">
-            <i class="fa fa-bell-slash"></i>
-          </div>
-
-          <h6>You're all caught up</h6>
-
-          <p>No notifications available right now.</p>
-
-        </div>
-
-        <!-- NOTIFICATION LIST -->
-        <div
-          class="notification-list"
-          *ngIf="notifications.length > 0">
-
-          <div
-            *ngFor="let notification of paginatedNotifications"
-            class="notification-card"
-            [class.unread]="!notification.read"
-            (click)="markNotificationAsRead(notification)">
-
-            <div class="notification-icon">
-              <i class="fa fa-bell"></i>
-            </div>
-
-            <div class="notification-content">
-
-              <div class="notification-title">
-                {{ notification.type }}
-              </div>
-
-              <div class="notification-message">
-                {{ notification.message }}
-              </div>
-
-              <div class="notification-time">
-                <i class="fa fa-clock"></i>
-
-                {{ notification.createdAt | date:'MMM d, y h:mm a' }}
-              </div>
-
-            </div>
-
-            <div
-              *ngIf="!notification.read"
-              class="unread-dot">
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- PAGINATION -->
-        <div
-          class="notification-pagination"
-          *ngIf="totalPages > 1">
-
-          <button
-            type="button"
-            class="pagination-btn"
-            (click)="previousPage()"
-            [disabled]="currentPage === 1">
-
-            <i class="fa fa-chevron-left"></i>
-            Previous
-
-          </button>
-
-          <span>
-            {{ currentPage }} / {{ totalPages }}
+          <span class="search-shortcut d-none d-xl-inline-flex">
+            Search
           </span>
 
+        </div>
+
+        <!-- MESSAGES -->
+        <button
+          type="button"
+          class="nav-control"
+          aria-label="Open messages"
+          title="Messages"
+          (click)="openMessages()">
+
+          <i class="fa fa-envelope"></i>
+
+          @if (unreadMessages > 0) {
+            <span
+              class="badge-danger">
+              {{ unreadMessages }}
+            </span>
+          }
+
+        </button>
+
+        <!-- NOTIFICATIONS -->
+        <div class="nav-icon-wrapper">
+
           <button
             type="button"
-            class="pagination-btn"
-            (click)="nextPage()"
-            [disabled]="currentPage === totalPages">
+            class="nav-control"
+            aria-label="Open notifications"
+            title="Notifications"
+            [attr.aria-expanded]="showNotifications"
+            (click)="openNotifications()">
 
-            Next
-            <i class="fa fa-chevron-right"></i>
+            <i class="fa fa-bell"></i>
+
+            @if (notificationsCount > 0) {
+              <span
+                class="badge-danger">
+                {{ notificationsCount }}
+              </span>
+            }
 
           </button>
 
+          <!-- NOTIFICATION DROPDOWN -->
+          @if (showNotifications) {
+            <div
+              class="dropdown-advanced notification-dropdown"
+              >
+              <!-- HEADER -->
+              <div class="notification-header">
+                <div class="notification-heading">
+                  <div class="notification-heading-icon">
+                    <i class="fa fa-bell"></i>
+                  </div>
+                  <div>
+                    <h6>Notifications</h6>
+                    <small>
+                      {{ notificationsCount }} unread alerts
+                    </small>
+                  </div>
+                </div>
+                <div class="notification-actions">
+                  <span class="notification-badge">
+                    {{ notifications.length }}
+                  </span>
+                  <button
+                    type="button"
+                    class="notification-action-btn"
+                    title="Toggle notification sound"
+                    aria-label="Toggle notification sound"
+                    (click)="toggleNotificationSound()">
+                    <i
+                      class="fa"
+                      [class.fa-volume-up]="soundEnabled"
+                      [class.fa-volume-off]="!soundEnabled">
+                    </i>
+                  </button>
+                  <button
+                    type="button"
+                    class="notification-action-btn close-action"
+                    title="Close notifications"
+                    aria-label="Close notifications"
+                    (click)="closeNotifications()">
+                    <i class="fa fa-times"></i>
+                  </button>
+                </div>
+              </div>
+              <!-- MARK ALL READ -->
+              @if (notificationsCount > 0) {
+                <div
+                  class="notification-toolbar"
+                  >
+                  <button
+                    type="button"
+                    class="mark-all-btn"
+                    (click)="markAllNotificationsRead()">
+                    <i class="fa fa-check-double"></i>
+                    Mark all as read
+                  </button>
+                </div>
+              }
+              <!-- EMPTY STATE -->
+              @if (notifications.length === 0) {
+                <div
+                  class="empty-notifications">
+                  <div class="empty-notification-icon">
+                    <i class="fa fa-bell-slash"></i>
+                  </div>
+                  <h6>You're all caught up</h6>
+                  <p>No notifications available right now.</p>
+                </div>
+              }
+              <!-- NOTIFICATION LIST -->
+              @if (notifications.length > 0) {
+                <div
+                  class="notification-list"
+                  >
+                  @for (notification of paginatedNotifications; track notification) {
+                    <div
+                      class="notification-card"
+                      [class.unread]="!notification.read"
+                      (click)="markNotificationAsRead(notification)">
+                      <div class="notification-icon">
+                        <i class="fa fa-bell"></i>
+                      </div>
+                      <div class="notification-content">
+                        <div class="notification-title">
+                          {{ notification.type }}
+                        </div>
+                        <div class="notification-message">
+                          {{ notification.message }}
+                        </div>
+                        <div class="notification-time">
+                          <i class="fa fa-clock"></i>
+                          {{ notification.createdAt | date:'MMM d, y h:mm a' }}
+                        </div>
+                      </div>
+                      @if (!notification.read) {
+                        <div
+                          class="unread-dot">
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+              }
+              <!-- PAGINATION -->
+              @if (totalPages > 1) {
+                <div
+                  class="notification-pagination"
+                  >
+                  <button
+                    type="button"
+                    class="pagination-btn"
+                    (click)="previousPage()"
+                    [disabled]="currentPage === 1">
+                    <i class="fa fa-chevron-left"></i>
+                    Previous
+                  </button>
+                  <span>
+                    {{ currentPage }} / {{ totalPages }}
+                  </span>
+                  <button
+                    type="button"
+                    class="pagination-btn"
+                    (click)="nextPage()"
+                    [disabled]="currentPage === totalPages">
+                    Next
+                    <i class="fa fa-chevron-right"></i>
+                  </button>
+                </div>
+              }
+              <!-- FOOTER -->
+              <div class="notification-footer">
+                <button
+                  type="button"
+                  class="notification-center-btn">
+                  View Notification Center
+                  <i class="fa fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+          }
+
         </div>
 
-        <!-- FOOTER -->
-        <div class="notification-footer">
+        <!-- NOTIFICATION TOAST -->
+        @if (showToast) {
+          <div
+            class="notification-toast"
+            >
+            <i class="fa fa-bell"></i>
+            {{ toastMessage }}
+          </div>
+        }
 
-          <button
-            type="button"
-            class="notification-center-btn">
+        <!-- DARK MODE -->
+        <button
+          type="button"
+          class="nav-control theme-control d-none d-md-flex"
+          title="Toggle appearance"
+          aria-label="Toggle dark mode"
+          (click)="toggleDarkMode()">
 
-            View Notification Center
-            <i class="fa fa-arrow-right"></i>
+          <i
+            class="bi"
+            [ngClass]="darkMode ? 'bi-sun-fill' : 'bi-moon-fill'">
+          </i>
 
-          </button>
+        </button>
 
-        </div>
-
-      </div>
-
-    </div>
-
-    <!-- NOTIFICATION TOAST -->
-    <div
-      class="notification-toast"
-      *ngIf="showToast">
-
-      <i class="fa fa-bell"></i>
-      {{ toastMessage }}
-
-    </div>
-
-    <!-- DARK MODE -->
-    <button
-      type="button"
-      class="nav-control theme-control d-none d-md-flex"
-      title="Toggle appearance"
-      aria-label="Toggle dark mode"
-      (click)="toggleDarkMode()">
-
-      <i
-        class="bi"
-        [ngClass]="darkMode ? 'bi-sun-fill' : 'bi-moon-fill'">
-      </i>
-
-    </button>
-
-    <!-- USER PROFILE -->
-    <div
-      class="user-menu profile-men"
-      (click)="$event.stopPropagation()">
-
-      <!-- PROFILE TRIGGER -->
-      <div
-        class="user-info"
-        (click)="toggleDropdown()">
-
-        <label
-          for="topNavProfileImage"
-          class="avatar-edit-trigger"
-          title="Change profile photo"
+        <!-- USER PROFILE -->
+        <div
+          class="user-menu profile-men"
           (click)="$event.stopPropagation()">
 
-          <img
-            [src]="imageUrl"
-            class="avatar"
-            alt="User profile photo">
+          <!-- PROFILE TRIGGER -->
+          <div
+            class="user-info"
+            (click)="toggleDropdown()">
 
-          <span
-            *ngIf="uploadingProfileImage"
-            class="avatar-upload-spinner">
+            <label
+              for="topNavProfileImage"
+              class="avatar-edit-trigger"
+              title="Change profile photo"
+              (click)="$event.stopPropagation()">
 
-            <i class="fas fa-spinner fa-spin"></i>
+              <img
+                [src]="imageUrl"
+                class="avatar"
+                alt="User profile photo">
 
-          </span>
+                @if (uploadingProfileImage) {
+                  <span
+                    class="avatar-upload-spinner">
+                    <i class="fas fa-spinner fa-spin"></i>
+                  </span>
+                }
 
-        </label>
+              </label>
 
-        <!-- HIDDEN IMAGE INPUT -->
-        <input
-          id="topNavProfileImage"
-          type="file"
-          hidden
-          accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-          [disabled]="uploadingProfileImage"
-          (change)="onTopNavImageSelected($event)">
+              <!-- HIDDEN IMAGE INPUT -->
+              <input
+                id="topNavProfileImage"
+                type="file"
+                hidden
+                accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                [disabled]="uploadingProfileImage"
+                (change)="onTopNavImageSelected($event)">
 
-        <div class="user-details d-none d-md-flex">
+                <div class="user-details d-none d-md-flex">
 
-          <span class="username">
-            {{ username }}
-          </span>
+                  <span class="username">
+                    {{ username }}
+                  </span>
 
-          <span class="role">
-            {{ userRole }}
-          </span>
+                  <span class="role">
+                    {{ userRole }}
+                  </span>
 
-        </div>
+                </div>
 
-        <i class="fa fa-chevron-down chevron"></i>
+                <i class="fa fa-chevron-down chevron"></i>
 
-      </div>
+              </div>
 
-      <!-- PROFILE DROPDOWN -->
-      <div
-        class="dropdown-advanced profile-dropdown"
-        *ngIf="showDropdown">
+              <!-- PROFILE DROPDOWN -->
+              @if (showDropdown) {
+                <div
+                  class="dropdown-advanced profile-dropdown"
+                  >
+                  <div class="profile-dropdown-heading">
+                    <img
+                      [src]="imageUrl"
+                      alt="Profile"
+                      class="profile-dropdown-avatar">
+                      <div>
+                        <strong>{{ username }}</strong>
+                        <small>{{ userRole }}</small>
+                      </div>
+                    </div>
+                    <div class="dropdown-divider"></div>
+                    <button
+                      type="button"
+                      class="dropdown-item"
+                      (click)="profile()">
+                      <i class="fa fa-user-edit"></i>
+                      Edit Profile
+                    </button>
+                    <button
+                      type="button"
+                      class="dropdown-item">
+                      <i class="fa fa-cog"></i>
+                      Preferences
+                    </button>
+                    <div class="dropdown-divider"></div>
+                    <button
+                      type="button"
+                      class="dropdown-item logout-item"
+                      (click)="signOut()">
+                      <i class="fa fa-sign-out-alt"></i>
+                      Sign Out
+                    </button>
+                  </div>
+                }
 
-        <div class="profile-dropdown-heading">
+              </div>
 
-          <img
-            [src]="imageUrl"
-            alt="Profile"
-            class="profile-dropdown-avatar">
+            </div>
 
-          <div>
-            <strong>{{ username }}</strong>
-            <small>{{ userRole }}</small>
           </div>
-
-        </div>
-
-        <div class="dropdown-divider"></div>
-
-        <button
-          type="button"
-          class="dropdown-item"
-          (click)="profile()">
-
-          <i class="fa fa-user-edit"></i>
-          Edit Profile
-
-        </button>
-
-        <button
-          type="button"
-          class="dropdown-item">
-
-          <i class="fa fa-cog"></i>
-          Preferences
-
-        </button>
-
-        <div class="dropdown-divider"></div>
-
-        <button
-          type="button"
-          class="dropdown-item logout-item"
-          (click)="signOut()">
-
-          <i class="fa fa-sign-out-alt"></i>
-          Sign Out
-
-        </button>
-
-      </div>
-
-    </div>
-
-  </div>
-
-</div>

@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import {
   Subject,
@@ -22,6 +22,7 @@ import {
     selector: 'app-tenant-lease-management',
     templateUrl: './tenant-lease-management.component.html',
     styleUrls: ['./tenant-lease-management.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class TenantLeaseManagementComponent implements OnInit, OnDestroy {

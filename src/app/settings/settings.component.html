@@ -49,57 +49,67 @@
         <button type="submit" class="btn btn-primary px-4">
           {{ isEditMode ? 'Update Setting' : 'Save Setting' }}
         </button>
-        <button *ngIf="isEditMode" type="button" (click)="cancelEdit()" class="btn btn-outline-secondary ms-2">
-          Cancel
-        </button>
+        @if (isEditMode) {
+          <button type="button" (click)="cancelEdit()" class="btn btn-outline-secondary ms-2">
+            Cancel
+          </button>
+        }
       </div>
 
       <div class="mt-3">
-        <div *ngIf="successMessage" class="alert alert-success">{{ successMessage }}</div>
-        <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
+        @if (successMessage) {
+          <div class="alert alert-success">{{ successMessage }}</div>
+        }
+        @if (errorMessage) {
+          <div class="alert alert-danger">{{ errorMessage }}</div>
+        }
       </div>
     </form>
 
     <!-- Existing Settings Table -->
-    <div *ngIf="loanSettings.length > 0" class="mt-5">
-      <h5 class="mb-3 text-secondary border-bottom pb-2">Existing Loan Settings</h5>
-      <div class="table-responsive">
-        <table class="table table-bordered table-hover align-middle text-center">
-          <thead class="table-light">
-            <tr>
-              <th>Loan Duration</th>
-              <th>Interest (%)</th>
-              <th>Penalty (%)</th>
-              <th>Grace Period (Days)</th>
-              <th>Max Loan</th>
-              <th>Auto-Approval</th>
-              <th>Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let s of loanSettings">
-              <td>{{ getDurationLabel(s.durationInWeeks) }}</td>
-              <td>{{ s.interestRate }}</td>
-              <td>{{ s.penaltyRate }}</td>
-              <td>{{ s.gracePeriodDays }}</td>
-              <td>{{ s.maxLoanAmount | currency:'Kes' }}</td>
-              <td>
-                <span class="badge" [ngClass]="s.autoApproval ? 'bg-success' : 'bg-secondary'">
-                  {{ s.autoApproval ? 'Yes' : 'No' }}
-                </span>
-              </td>
-              <td>
-                <button class="btn btn-sm btn-outline-primary" (click)="editSetting(s)" style="border: none;">
-                  <i class="fa fa-pen-to-square"></i>
-                </button>
-                <button class="btn btn-sm btn-outline-danger " (click)="deleteSetting(s.id)" style="border: none;">
-                  <i class="fa fa-trash"></i>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+    @if (loanSettings.length > 0) {
+      <div class="mt-5">
+        <h5 class="mb-3 text-secondary border-bottom pb-2">Existing Loan Settings</h5>
+        <div class="table-responsive">
+          <table class="table table-bordered table-hover align-middle text-center">
+            <thead class="table-light">
+              <tr>
+                <th>Loan Duration</th>
+                <th>Interest (%)</th>
+                <th>Penalty (%)</th>
+                <th>Grace Period (Days)</th>
+                <th>Max Loan</th>
+                <th>Auto-Approval</th>
+                <th>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (s of loanSettings; track s) {
+                <tr>
+                  <td>{{ getDurationLabel(s.durationInWeeks) }}</td>
+                  <td>{{ s.interestRate }}</td>
+                  <td>{{ s.penaltyRate }}</td>
+                  <td>{{ s.gracePeriodDays }}</td>
+                  <td>{{ s.maxLoanAmount | currency:'Kes' }}</td>
+                  <td>
+                    <span class="badge" [ngClass]="s.autoApproval ? 'bg-success' : 'bg-secondary'">
+                      {{ s.autoApproval ? 'Yes' : 'No' }}
+                    </span>
+                  </td>
+                  <td>
+                    <button class="btn btn-sm btn-outline-primary" (click)="editSetting(s)" style="border: none;">
+                      <i class="fa fa-pen-to-square"></i>
+                    </button>
+                    <button class="btn btn-sm btn-outline-danger " (click)="deleteSetting(s.id)" style="border: none;">
+                      <i class="fa fa-trash"></i>
+                    </button>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
       </div>
-    </div>
+    }
   </div>
 </div>

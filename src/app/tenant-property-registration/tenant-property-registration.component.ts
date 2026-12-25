@@ -1,7 +1,8 @@
 import {
   Component,
   OnDestroy,
-  OnInit
+  OnInit,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import {
@@ -34,6 +35,7 @@ import {
     selector: 'app-tenant-property-registration',
     templateUrl: './tenant-property-registration.component.html',
     styleUrls: ['./tenant-property-registration.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class TenantPropertyRegistrationComponent

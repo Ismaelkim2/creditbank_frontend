@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 
 type BillingCycle = 'monthly' | 'annual';
 
@@ -6,6 +6,7 @@ type BillingCycle = 'monthly' | 'annual';
     selector: 'app-pricing',
     templateUrl: './pricing.component.html',
     styleUrls: ['./pricing.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class PricingComponent {

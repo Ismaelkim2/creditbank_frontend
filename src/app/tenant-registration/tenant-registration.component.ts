@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -22,6 +22,7 @@ import { environment } from '../../environments/environment';
     selector: 'app-tenant-registration',
     templateUrl: './tenant-registration.component.html',
     styleUrls: ['./tenant-registration.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class TenantRegistrationComponent implements OnInit, OnDestroy {

@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ReportService } from '../services/report.service';
 import { Router } from '@angular/router';
 import { DataServiceService } from '../services/data.service';
@@ -10,6 +10,7 @@ import { RepaymentService } from '../services/repayment.service';
     selector: 'app-reports',
     templateUrl: './reports.component.html',
     styleUrls: ['./reports.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ReportsComponent implements OnInit {

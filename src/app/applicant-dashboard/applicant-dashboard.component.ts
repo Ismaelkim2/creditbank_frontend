@@ -4,7 +4,8 @@ import {
   OnInit,
   OnDestroy,
   Inject,
-  PLATFORM_ID
+  PLATFORM_ID,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { isPlatformBrowser } from '@angular/common';
@@ -49,6 +50,7 @@ interface UserDetails {
     selector: 'app-applicant-dashboard',
     templateUrl: './applicant-dashboard.component.html',
     styleUrls: ['./applicant-dashboard.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class ApplicantDashboardComponent implements OnInit, OnDestroy {

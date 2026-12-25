@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin, Observable, of } from 'rxjs';
 import { catchError, finalize, map } from 'rxjs/operators';
 import { TenantDirectoryService, TenantPropertyRecord, TenantResidentRecord, TenantUnitRecord } from '../services/tenant-directory.service';
@@ -49,6 +49,7 @@ interface ActivitySourceResult<T> {
     selector: 'app-tenant-portfolio-activity',
     templateUrl: './tenant-portfolio-activity.component.html',
     styleUrls: ['./tenant-portfolio-activity.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class TenantPortfolioActivityComponent implements OnInit {

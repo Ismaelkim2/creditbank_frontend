@@ -1,4 +1,4 @@
-import { Component, OnInit, TemplateRef, ViewChild } from '@angular/core';
+import { Component, OnInit, TemplateRef, ViewChild, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 import { AccountService } from '../services/account.service';
 import { AuthService } from '../services/auth-service.service';
@@ -30,6 +30,7 @@ interface RecentPayment {
     selector: 'app-payment-summary',
     templateUrl: './payment-summary.component.html',
     styleUrls: ['./payment-summary.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
     standalone: false
 })
 export class PaymentsComponent implements OnInit {

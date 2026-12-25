@@ -2,10 +2,11 @@
 import {
   Injectable,
   Inject,
-  PLATFORM_ID
+  PLATFORM_ID,
+  DOCUMENT
 } from '@angular/core';
 
-import { DOCUMENT, isPlatformBrowser } from '@angular/common';
+import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({

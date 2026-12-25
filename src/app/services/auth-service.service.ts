@@ -2,7 +2,7 @@
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, of,tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../environments/environment';
 
@@ -21,62 +21,77 @@ export interface AuthUser {
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
-  private baseUrl = `${environment.apiUrl}/auth`;
+  private readonly baseUrl = `${environment.apiUrl}/auth`;
 
-  private userKey = 'auth_user';
-  private tokenKey = 'auth_token';
+  private readonly userKey = 'auth_user';
+  private readonly tokenKey = 'auth_token';
 
-  private userSubject = new BehaviorSubject<AuthUser | null>(null);
-  currentUser$ = this.userSubject.asObservable();
+  private readonly userSubject =
+    new BehaviorSubject<AuthUser | null>(null);
+
+  readonly currentUser$ = this.userSubject.asObservable();
+
+  private readonly isBrowser: boolean;
 
   constructor(
-    private http: HttpClient,
-    private router: Router,
-    @Inject(PLATFORM_ID) private platformId: Object
+    private readonly http: HttpClient,
+    private readonly router: Router,
+    @Inject(PLATFORM_ID) private readonly platformId: Object
   ) {
-    if (isPlatformBrowser(this.platformId)) {
+    this.isBrowser = isPlatformBrowser(this.platformId);
+
+    if (this.isBrowser) {
       const user = this.getStoredUser();
+
       if (user) {
         this.userSubject.next(user);
       }
     }
   }
 
-  /** ================= LOGIN ================= */
+  /** LOGIN */
 
   login(credentials: any): Observable<any> {
     return this.http.post(`${this.baseUrl}/login`, credentials);
   }
 
+  /** SESSION */
+
   setSession(user: AuthUser): void {
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!this.isBrowser) return;
 
-    localStorage.setItem(this.userKey, JSON.stringify(user));
-    localStorage.setItem(this.tokenKey, user.token || '');
+    try {
+      localStorage.setItem(this.userKey, JSON.stringify(user));
+      localStorage.setItem(this.tokenKey, user.token || '');
 
-    this.userSubject.next(user);
+      this.userSubject.next(user);
+    } catch (error) {
+      console.error('Unable to store authentication session:', error);
+    }
   }
 
-  /** ================= CURRENT USER ================= */
+  /** CURRENT USER */
 
   getCurrentUser(): AuthUser | null {
-    if (!isPlatformBrowser(this.platformId)) return null;
-
-    const data = localStorage.getItem(this.userKey);
-    return data ? JSON.parse(data) : null;
+    return this.getStoredUser();
   }
 
   private getStoredUser(): AuthUser | null {
-    if (!isPlatformBrowser(this.platformId)) return null;
+    if (!this.isBrowser) return null;
 
-    const data = localStorage.getItem(this.userKey);
-    return data ? JSON.parse(data) : null;
+    try {
+      const data = localStorage.getItem(this.userKey);
+
+      return data ? JSON.parse(data) as AuthUser : null;
+    } catch (error) {
+      console.error('Unable to read stored user:', error);
+      return null;
+    }
   }
 
-  /** ================= PROFILE IMAGE UPLOAD ================= */
+  /** PROFILE IMAGE UPLOAD */
 
   uploadProfileImage(file: File): Observable<any> {
-
     const formData = new FormData();
     formData.append('image', file);
 
@@ -91,13 +106,8 @@ export class AuthService {
     );
   }
 
-  /**
-   * Updates the locally stored profile photo after a successful upload.
-   * Keeps the existing login token and other user information unchanged.
-   */
   updateProfileImage(imageUrl: string): void {
-
-    if (!isPlatformBrowser(this.platformId)) return;
+    if (!this.isBrowser) return;
 
     const currentUser = this.getCurrentUser();
 
@@ -106,43 +116,52 @@ export class AuthService {
     const updatedUser: AuthUser = {
       ...currentUser,
       userImageUrl: imageUrl,
-      imageUrl: imageUrl
+      imageUrl
     };
 
-    localStorage.setItem(
-      this.userKey,
-      JSON.stringify(updatedUser)
-    );
-
-    this.userSubject.next(updatedUser);
+    try {
+      localStorage.setItem(this.userKey, JSON.stringify(updatedUser));
+      this.userSubject.next(updatedUser);
+    } catch (error) {
+      console.error('Unable to update stored profile image:', error);
+    }
   }
 
-  /** ================= ROLE ================= */
+  /** ROLE */
 
   getRole(): string {
     return this.getCurrentUser()?.role || '';
   }
 
-  getToken(): string {
-    if (!isPlatformBrowser(this.platformId)) return '';
+  /** TOKEN */
 
-    return localStorage.getItem(this.tokenKey) || '';
+  getToken(): string {
+    if (!this.isBrowser) return '';
+
+    try {
+      return localStorage.getItem(this.tokenKey) || '';
+    } catch {
+      return '';
+    }
   }
 
   isLoggedIn(): boolean {
     return !!this.getToken();
   }
 
+  /** LOGOUT */
+
   logout(): void {
-    if (isPlatformBrowser(this.platformId)) {
-      localStorage.clear();
+    if (this.isBrowser) {
+      localStorage.removeItem(this.userKey);
+      localStorage.removeItem(this.tokenKey);
     }
 
     this.userSubject.next(null);
     this.router.navigate(['/login']);
   }
 
-  /** ================= COMPATIBILITY HELPERS ================= */
+  /** COMPATIBILITY HELPERS */
 
   getUser(): AuthUser | null {
     return this.getCurrentUser();
@@ -156,7 +175,7 @@ export class AuthService {
     return this.getCurrentUser()?.name || '';
   }
 
-  /** ================= OTP ================= */
+  /** OTP */
 
   verifyOtp(email: string, otp: string): Observable<any> {
     return this.http.post(
@@ -172,75 +191,68 @@ export class AuthService {
     );
   }
 
-  /** ================= REGISTRATION ================= */
+  /** APPLICANT REGISTRATION */
 
-/** ================= APPLICANT REGISTRATION ================= */
-
-register(payload: {
-  name: string;
-  email: string;
-  nationalId: string;
-  phoneNumber: string;
-  password: string;
-}): Observable<any> {
-
-  return this.http.post(
-    `${this.baseUrl}/register`,
-    payload
-  );
-}
-
-
-/** ================= LOGGED-IN USER ================= */
-
-getLoggedInUser(): Observable<AuthUser> {
-
-  return this.http.get<AuthUser>(
-    `${this.baseUrl}/me`,
-    {
-      headers: {
-        Authorization: `Bearer ${this.getToken()}`
-      }
-    }
-  ).pipe(
-    tap((user: AuthUser) => {
-      if (user) {
-        this.updateCurrentUser(user);
-      }
-    })
-  );
-}
-
-
-/** ================= UPDATE CURRENT USER CACHE ================= */
-
-updateCurrentUser(userData: Partial<AuthUser>): void {
-
-  if (!isPlatformBrowser(this.platformId) || !userData) {
-    return;
+  register(payload: {
+    name: string;
+    email: string;
+    nationalId: string;
+    phoneNumber: string;
+    password: string;
+  }): Observable<any> {
+    return this.http.post(
+      `${this.baseUrl}/register`,
+      payload
+    );
   }
 
-  const currentUser = this.getCurrentUser();
+  /** LOGGED-IN USER */
 
-  const updatedUser = {
-    ...(currentUser || {} as AuthUser),
-    ...userData,
-    token: currentUser?.token || this.getToken()
-  } as AuthUser;
+  getLoggedInUser(): Observable<AuthUser> {
+    return this.http.get<AuthUser>(
+      `${this.baseUrl}/me`,
+      {
+        headers: {
+          Authorization: `Bearer ${this.getToken()}`
+        }
+      }
+    ).pipe(
+      tap((user: AuthUser) => {
+        if (user) {
+          this.updateCurrentUser(user);
+        }
+      })
+    );
+  }
 
-  localStorage.setItem(
-    this.userKey,
-    JSON.stringify(updatedUser)
-  );
+  /** UPDATE CURRENT USER CACHE */
 
-  this.userSubject.next(updatedUser);
-}
+  updateCurrentUser(userData: Partial<AuthUser>): void {
+    if (!this.isBrowser || !userData) return;
 
+    const currentUser = this.getCurrentUser();
 
-  /** ================= USER RESOLUTION ================= */
+    const updatedUser: AuthUser = {
+      ...(currentUser || {} as AuthUser),
+      ...userData,
+      token: currentUser?.token || this.getToken()
+    } as AuthUser;
+
+    try {
+      localStorage.setItem(
+        this.userKey,
+        JSON.stringify(updatedUser)
+      );
+
+      this.userSubject.next(updatedUser);
+    } catch (error) {
+      console.error('Unable to update current user:', error);
+    }
+  }
+
+  /** USER RESOLUTION */
 
   resolveCurrentUser(): AuthUser | null {
-
     const cached = this.userSubject.value;
 
     if (cached) return cached;
@@ -255,7 +267,7 @@ updateCurrentUser(userData: Partial<AuthUser>): void {
     return null;
   }
 
-  /** ================= PASSWORD RESET ================= */
+  /** PASSWORD RESET */
 
   resetPassword(data: any): Observable<any> {
     return this.http.post(
@@ -264,47 +276,34 @@ updateCurrentUser(userData: Partial<AuthUser>): void {
     );
   }
 
-  /** ================= ACCOUNT VERIFICATION ================= */
+  /** ACCOUNT VERIFICATION */
 
   verifyAccount(
     email: string,
     accountNumber: string
   ): Observable<any> {
-
     return this.http.post(
       `${this.baseUrl}/verify-account`,
-      {
-        email,
-        accountNumber
-      }
+      { email, accountNumber }
     );
   }
 
+  /** STAFF INVITATION */
 
+  validateStaffInvitation(token: string): Observable<any> {
+    return this.http.get(
+      `${this.baseUrl}/invitations/validate`,
+      { params: { token } }
+    );
+  }
 
-/** ================= STAFF INVITATION ================= */
-
-validateStaffInvitation(token: string): Observable<any> {
-  return this.http.get(
-    `${this.baseUrl}/invitations/validate`,
-    {
-      params: { token }
-    }
-  );
-}
-
-completeStaffInvitation(
-  token: string,
-  password: string
-): Observable<any> {
-  return this.http.post(
-    `${this.baseUrl}/invitations/complete`,
-    {
-      token,
-      password
-    }
-  );
-}
-
-
+  completeStaffInvitation(
+    token: string,
+    password: string
+  ): Observable<any> {
+    return this.http.post(
+      `${this.baseUrl}/invitations/complete`,
+      { token, password }
+    );
+  }
 }

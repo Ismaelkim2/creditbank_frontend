@@ -61,25 +61,91 @@ import { TenantFinancialOperationsComponent } from './tenant-financial-operation
 
 const routes: Routes = [
 
-  // =====================================================
-  // PUBLIC CREDICORE WEBSITE
-  // ROOT: https://credicore.onrender.com/
-  // =====================================================
-  {
-    path: '',
-    component: HomeComponent,
-    pathMatch: 'full'
-  },
 
-  {
+// =====================================================
+// PUBLIC CREDICORE WEBSITE
+// PRIMARY DOMAIN: https://credicore.co.ke
+// =====================================================
+
+{
+  path: '',
+  component: HomeComponent,
+  pathMatch: 'full',
+  data: {
+    seo: {
+      title: 'CrediCore PropertyHub | Property Management Software in Kenya',
+      description:
+        'Discover CrediCore PropertyHub, property management software for landlords, property agents and property managers in Kenya. Manage properties, units, tenants, leases and rent operations in one platform.',
+      robots: 'index, follow'
+    }
+  }
+},
+
+{
   path: 'products',
-  component: ProductsComponent
+  component: ProductsComponent,
+  data: {
+    seo: {
+      title: 'Property Management Software | CrediCore PropertyHub',
+      description:
+        'Explore CrediCore PropertyHub, a digital property management platform for organising rental properties, units, tenants, leases and rental operations in Kenya.',
+      robots: 'index, follow'
+    }
+  }
 },
 
 {
   path: 'features',
-  component: FeaturesComponent
+  component: FeaturesComponent,
+  data: {
+    seo: {
+      title: 'Property Management Features | CrediCore PropertyHub',
+      description:
+        'Explore property management features including property records, unit occupancy, tenant onboarding, lease management, rent payments, arrears and reporting.',
+      robots: 'index, follow'
+    }
+  }
 },
+
+{
+  path: 'pricing',
+  component: PricingComponent,
+  data: {
+    seo: {
+      title: 'Property Management Software Pricing in Kenya | CrediCore',
+      description:
+        'Explore CrediCore PropertyHub subscription plans in Kenyan shillings. Start with a 30-day free trial and choose a plan that suits your rental portfolio.',
+      robots: 'index, follow'
+    }
+  }
+},
+
+{
+  path: 'about',
+  component: AboutComponent,
+  data: {
+    seo: {
+      title: 'About CrediCore Technologies | PropertyHub',
+      description:
+        'Learn about CrediCore Technologies and PropertyHub, a digital platform focused on making property and rental management more organised.',
+      robots: 'index, follow'
+    }
+  }
+},
+
+{
+  path: 'contact',
+  component: ContactComponent,
+  data: {
+    seo: {
+      title: 'Contact CrediCore | PropertyHub Support and Enquiries',
+      description:
+        'Contact CrediCore Technologies for PropertyHub product information, subscription enquiries and property management software support.',
+      robots: 'index, follow'
+    }
+  }
+},
+
 
   // =====================================================
   // PUBLIC STAFF INVITATION

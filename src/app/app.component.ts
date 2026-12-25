@@ -13,6 +13,7 @@ import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from './services/auth-service.service';
 import { IdleTimerService } from './services/idle-timer.service';
 import { ThemeService } from './services/theme-service.service';
+import { SeoService } from './services/seo.service';
 
 @Component({
   selector: 'app-root',
@@ -33,6 +34,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     private authService: AuthService,
     private router: Router,
     private idleService: IdleTimerService,
+    private readonly seoService: SeoService,
     private themeService: ThemeService,
     @Inject(PLATFORM_ID) platformId: Object
   ) {

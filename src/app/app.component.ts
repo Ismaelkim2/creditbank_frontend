@@ -4,7 +4,8 @@ import {
   OnInit,
   AfterViewInit,
   Inject,
-  PLATFORM_ID
+  PLATFORM_ID,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { Router } from '@angular/router';
@@ -13,11 +14,14 @@ import { isPlatformBrowser } from '@angular/common';
 import { AuthService } from './services/auth-service.service';
 import { IdleTimerService } from './services/idle-timer.service';
 import { ThemeService } from './services/theme-service.service';
+import { SeoService } from './services/seo.service';
 
 @Component({
-  selector: 'app-root',
-  templateUrl: './app.component.html',
-  styleUrls: ['./app.component.css']
+    selector: 'app-root',
+    templateUrl: './app.component.html',
+    styleUrls: ['./app.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class AppComponent implements OnInit, AfterViewInit {
 
@@ -33,6 +37,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     private authService: AuthService,
     private router: Router,
     private idleService: IdleTimerService,
+    private readonly seoService: SeoService,
     private themeService: ThemeService,
     @Inject(PLATFORM_ID) platformId: Object
   ) {

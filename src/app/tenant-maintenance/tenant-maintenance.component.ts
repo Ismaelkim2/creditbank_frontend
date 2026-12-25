@@ -1,5 +1,5 @@
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import {
   TenantPropertyResponse,
@@ -103,9 +103,11 @@ interface MaintenanceTenantOption {
    ============================================================ */
 
 @Component({
-  selector: 'app-maintenance',
-  templateUrl: './tenant-maintenance.component.html',
-  styleUrls: ['./tenant-maintenance.component.css']
+    selector: 'app-maintenance',
+    templateUrl: './tenant-maintenance.component.html',
+    styleUrls: ['./tenant-maintenance.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TenantMaintenanceComponent implements OnInit {
 

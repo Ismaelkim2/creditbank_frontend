@@ -1,13 +1,15 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { TransactionService, Transaction } from '../services/services/transaction.service';
 import { Subscription, of } from 'rxjs';
 import { catchError, finalize, retry } from 'rxjs/operators';
 import jsPDF from 'jspdf';
 
 @Component({
-selector: 'app-transactions',
-templateUrl: './transactions.component.html',
-styleUrls: ['./transactions.component.css']
+    selector: 'app-transactions',
+    templateUrl: './transactions.component.html',
+    styleUrls: ['./transactions.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TransactionsComponent implements OnInit, OnDestroy {
 

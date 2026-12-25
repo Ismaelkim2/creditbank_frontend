@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin, of, Subject } from 'rxjs';
 import { catchError, finalize, takeUntil } from 'rxjs/operators';
 
@@ -54,9 +54,11 @@ interface DueDateRecord {
 }
 
 @Component({
-  selector: 'app-tenant-financial-operations',
-  templateUrl: './tenant-financial-operations.component.html',
-  styleUrls: ['./tenant-financial-operations.component.css']
+    selector: 'app-tenant-financial-operations',
+    templateUrl: './tenant-financial-operations.component.html',
+    styleUrls: ['./tenant-financial-operations.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TenantFinancialOperationsComponent
   implements OnInit, OnDestroy {

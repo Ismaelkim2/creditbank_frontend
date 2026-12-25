@@ -1,5 +1,5 @@
 import { Router } from '@angular/router';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { AuthService } from '../services/auth-service.service';
 import { Loan } from '../../models/loan.model';
@@ -7,9 +7,11 @@ import { DataServiceService } from '../services/data.service';
 import { AccountService } from '../services/account.service';
 
 @Component({
-  selector: 'app-debtloans',
-  templateUrl: './debtloans.component.html',
-  styleUrls: ['./debtloans.component.css']
+    selector: 'app-debtloans',
+    templateUrl: './debtloans.component.html',
+    styleUrls: ['./debtloans.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class DebtloansComponent implements OnInit {
   loans: Loan[] = [];

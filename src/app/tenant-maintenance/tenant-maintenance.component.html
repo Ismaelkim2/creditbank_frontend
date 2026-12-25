@@ -1,114 +1,114 @@
 <div class="maintenance-page">
 
-<!-- =========================================================
-     PREMIUM MAINTENANCE PAGE HEADER
-     ========================================================= -->
-<header class="maintenance-header">
+  <!-- =========================================================
+  PREMIUM MAINTENANCE PAGE HEADER
+  ========================================================= -->
+  <header class="maintenance-header">
 
-  <div class="page-heading">
+    <div class="page-heading">
 
-    <div class="heading-icon">
-      <i class="fas fa-screwdriver-wrench" aria-hidden="true"></i>
+      <div class="heading-icon">
+        <i class="fas fa-screwdriver-wrench" aria-hidden="true"></i>
+      </div>
+
+      <div class="heading-copy">
+
+        <span class="page-eyebrow">
+          <span class="eyebrow-indicator"></span>
+          CREDICORE PROPERTYHUB
+          <span class="eyebrow-divider"></span>
+          PROPERTY OPERATIONS
+        </span>
+
+        <h1>
+          Maintenance Management
+
+          <span class="heading-count">
+            <i class="fas fa-clipboard-check" aria-hidden="true"></i>
+            {{ totalRequests }}
+            <small>Total Requests</small>
+          </span>
+        </h1>
+
+        <p>
+          <span class="heading-description-icon">
+            <i class="fas fa-chart-line" aria-hidden="true"></i>
+          </span>
+          Oversee property repairs, streamline service requests and maintain
+          operational excellence across your portfolio.
+        </p>
+
+      </div>
+
     </div>
 
-    <div class="heading-copy">
+    <!-- HEADER ACTIONS -->
+    <div class="maintenance-header-actions">
 
-      <span class="page-eyebrow">
-        <span class="eyebrow-indicator"></span>
-        CREDICORE PROPERTYHUB
-        <span class="eyebrow-divider"></span>
-        PROPERTY OPERATIONS
-      </span>
+      <!-- CALENDAR -->
+      <a
+        routerLink="/app/tenant/calendar"
+        class="header-action-btn calendar-action"
+        title="Open maintenance calendar">
 
-      <h1>
-        Maintenance Management
-
-        <span class="heading-count">
-          <i class="fas fa-clipboard-check" aria-hidden="true"></i>
-          {{ totalRequests }}
-          <small>Total Requests</small>
+        <span class="action-icon">
+          <i class="fas fa-calendar-days" aria-hidden="true"></i>
         </span>
-      </h1>
 
-      <p>
-        <span class="heading-description-icon">
-          <i class="fas fa-chart-line" aria-hidden="true"></i>
+        <span class="action-copy">
+          <strong>Calendar</strong>
+          <small>View schedules</small>
         </span>
-        Oversee property repairs, streamline service requests and maintain
-        operational excellence across your portfolio.
-      </p>
+
+        <i class="fas fa-arrow-up-right-from-square action-arrow"
+        aria-hidden="true"></i>
+
+      </a>
+
+      <!-- REMINDERS -->
+      <a
+        routerLink="/app/tenant/reminders"
+        class="header-action-btn reminders-action"
+        title="Manage property reminders">
+
+        <span class="action-icon">
+          <i class="fas fa-bell" aria-hidden="true"></i>
+        </span>
+
+        <span class="action-copy">
+          <strong>Reminders</strong>
+          <small>Manage alerts</small>
+        </span>
+
+        <i class="fas fa-arrow-up-right-from-square action-arrow"
+        aria-hidden="true"></i>
+
+      </a>
+
+      <!-- NEW REQUEST -->
+      <button
+        type="button"
+        class="primary-action"
+        (click)="openNewRequest()">
+
+        <span class="primary-action-icon">
+          <i class="fas fa-plus" aria-hidden="true"></i>
+        </span>
+
+        <span class="primary-action-copy">
+          <strong>New Request</strong>
+          <small>Report an issue</small>
+        </span>
+
+      </button>
 
     </div>
 
-  </div>
-
-  <!-- HEADER ACTIONS -->
-  <div class="maintenance-header-actions">
-
-    <!-- CALENDAR -->
-    <a
-      routerLink="/app/tenant/calendar"
-      class="header-action-btn calendar-action"
-      title="Open maintenance calendar">
-
-      <span class="action-icon">
-        <i class="fas fa-calendar-days" aria-hidden="true"></i>
-      </span>
-
-      <span class="action-copy">
-        <strong>Calendar</strong>
-        <small>View schedules</small>
-      </span>
-
-      <i class="fas fa-arrow-up-right-from-square action-arrow"
-         aria-hidden="true"></i>
-
-    </a>
-
-    <!-- REMINDERS -->
-    <a
-      routerLink="/app/tenant/reminders"
-      class="header-action-btn reminders-action"
-      title="Manage property reminders">
-
-      <span class="action-icon">
-        <i class="fas fa-bell" aria-hidden="true"></i>
-      </span>
-
-      <span class="action-copy">
-        <strong>Reminders</strong>
-        <small>Manage alerts</small>
-      </span>
-
-      <i class="fas fa-arrow-up-right-from-square action-arrow"
-         aria-hidden="true"></i>
-
-    </a>
-
-    <!-- NEW REQUEST -->
-    <button
-      type="button"
-      class="primary-action"
-      (click)="openNewRequest()">
-
-      <span class="primary-action-icon">
-        <i class="fas fa-plus" aria-hidden="true"></i>
-      </span>
-
-      <span class="primary-action-copy">
-        <strong>New Request</strong>
-        <small>Report an issue</small>
-      </span>
-
-    </button>
-
-  </div>
-
-</header>
+  </header>
 
   <!-- =========================================================
-       WORKSPACE NAVIGATION
-       ========================================================= -->
+  WORKSPACE NAVIGATION
+  ========================================================= -->
   <nav
     class="maintenance-tabs"
     role="tablist"
@@ -144,2123 +144,1969 @@
   </nav>
 
   <!-- =========================================================
-       MAINTENANCE REQUEST WORKSPACE
-       ========================================================= -->
-  <section
-    id="maintenanceRequestsPanel"
-    class="maintenance-workspace"
-    role="tabpanel"
-    aria-labelledby="maintenanceRequestsTab"
-    *ngIf="activeTab === 'requests'">
-
-    <!-- WORKSPACE HEADER -->
-    <div class="workspace-heading">
-      <div>
-        <span class="section-eyebrow">SERVICE MANAGEMENT</span>
-        <h2>Maintenance work orders</h2>
-        <p>
-          Review, track and coordinate repair activities across your portfolio.
-        </p>
+  MAINTENANCE REQUEST WORKSPACE
+  ========================================================= -->
+  @if (activeTab === 'requests') {
+    <section
+      id="maintenanceRequestsPanel"
+      class="maintenance-workspace"
+      role="tabpanel"
+      aria-labelledby="maintenanceRequestsTab"
+      >
+      <!-- WORKSPACE HEADER -->
+      <div class="workspace-heading">
+        <div>
+          <span class="section-eyebrow">SERVICE MANAGEMENT</span>
+          <h2>Maintenance work orders</h2>
+          <p>
+            Review, track and coordinate repair activities across your portfolio.
+          </p>
+        </div>
+        <button
+          type="button"
+          class="secondary-action"
+          (click)="clearFilters()">
+          <i class="fas fa-filter-circle-xmark" aria-hidden="true"></i>
+          Clear filters
+        </button>
       </div>
+      <!-- LOADING -->
+      @if (loadingRequests) {
+        <div
+          class="maintenance-loading"
+          aria-live="polite">
+          <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+          <span>Loading maintenance work orders...</span>
+        </div>
+      }
+      <!-- FILTER TOOLBAR -->
+      <div class="maintenance-filters">
+        <div class="search-field">
+          <i
+            class="fas fa-search search-icon"
+            aria-hidden="true">
+          </i>
+          <input
+            type="search"
+            name="maintenanceSearch"
+            [(ngModel)]="searchTerm"
+            placeholder="Search requests, properties, tenants or technicians..."
+            aria-label="Search maintenance requests"
+            autocomplete="off">
+          </div>
+          <select
+            name="statusFilter"
+            [(ngModel)]="statusFilter"
+            aria-label="Filter by status">
+            <option value="ALL">All statuses</option>
+            @for (status of statuses; track status) {
+              <option [value]="status">
+                {{ getStatusLabel(status) }}
+              </option>
+            }
+          </select>
+          <select
+            name="priorityFilter"
+            [(ngModel)]="priorityFilter"
+            aria-label="Filter by priority">
+            <option value="ALL">All priorities</option>
+            @for (priority of priorities; track priority) {
+              <option [value]="priority">
+                {{ getPriorityLabel(priority) }}
+              </option>
+            }
+          </select>
+          <select
+            name="categoryFilter"
+            [(ngModel)]="categoryFilter"
+            aria-label="Filter by category">
+            <option value="ALL">All categories</option>
+            @for (category of categories; track category) {
+              <option [value]="category">
+                {{ getStatusLabel(category) }}
+              </option>
+            }
+          </select>
+        </div>
+        <!-- WORK ORDER TABLE -->
+        <div class="maintenance-table-wrapper">
+          <table class="maintenance-table">
+            <thead>
+              <tr>
+                <th scope="col">REQUEST DETAILS</th>
+                <th scope="col">PROPERTY / UNIT</th>
+                <th scope="col">CATEGORY</th>
+                <th scope="col">PRIORITY</th>
+                <th scope="col">ASSIGNED TO</th>
+                <th scope="col">TARGET DATE</th>
+                <th scope="col">ESTIMATED COST</th>
+                <th scope="col">ACTUAL EXPENDITURE</th>
+                <th scope="col">STATUS</th>
+                <th scope="col">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (request of filteredRequests; track trackByRequest($index, request)) {
+                <tr
+                  >
+                  <!-- REQUEST -->
+                  <td>
+                    <div class="request-cell">
+                      <strong>{{ request.title || 'Untitled request' }}</strong>
+                      <small>
+                        <i class="fas fa-hashtag" aria-hidden="true"></i>
+                        {{ request.reference || request.id }}
+                      </small>
+                    </div>
+                  </td>
+                  <!-- PROPERTY / UNIT -->
+                  <td>
+                    <div class="property-cell">
+                      <strong>
+                        {{ request.property || 'Property not specified' }}
+                      </strong>
+                      <small>
+                        <i class="fas fa-door-open" aria-hidden="true"></i>
+                        {{ request.unit || 'Property-wide' }}
+                      </small>
+                    </div>
+                  </td>
+                  <!-- CATEGORY -->
+                  <td>
+                    <span class="category-label">
+                      {{ getStatusLabel(request.category) }}
+                    </span>
+                  </td>
+                  <!-- PRIORITY -->
+                  <td>
+                    <span
+                      class="priority-badge"
+                      [ngClass]="'priority-' + (request.priority || 'medium').toLowerCase()">
+                      {{ getPriorityLabel(request.priority) }}
+                    </span>
+                  </td>
+                  <!-- ASSIGNEE -->
+                  <td>
+                    <span class="assigned-person">
+                      <i class="fas fa-user-gear" aria-hidden="true"></i>
+                      {{ request.assignedTo || 'Unassigned' }}
+                    </span>
+                  </td>
+                  <!-- TARGET DATE -->
+                  <td>
+                    <div class="due-date-cell">
+                      <span [class.overdue-date]="isOverdue(request)">
+                        {{
+                        request.dueDate
+                        ? (request.dueDate | date:'dd MMM yyyy')
+                        : 'Not scheduled'
+                        }}
+                      </span>
+                      @if (isOverdue(request)) {
+                        <small
+                          class="overdue-caption">
+                          <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
+                          Overdue
+                        </small>
+                      }
+                    </div>
+                  </td>
+                  <!-- ESTIMATED COST -->
+                  <td>
+                    <div class="maintenance-cost-cell estimated-cost">
+                      <span class="cost-label">Estimated</span>
+                      <strong>
+                        {{ (request.estimatedCost || 0) | currency:'KES ':'symbol':'1.0-0' }}
+                      </strong>
+                    </div>
+                  </td>
+                  <!-- ACTUAL COST -->
+                  <td>
+                    <div class="maintenance-cost-cell actual-cost">
+                      <span class="cost-label">Actual</span>
+                      <strong>
+                        {{ (request.actualCost || 0) | currency:'KES ':'symbol':'1.0-0' }}
+                      </strong>
+                      @if ((request.actualCost || 0) > (request.estimatedCost || 0)) {
+                        <small
+                          class="cost-overrun">
+                          <i class="fas fa-arrow-up" aria-hidden="true"></i>
+                          Over budget
+                        </small>
+                      }
+                      @if (
+                        (request.actualCost || 0) > 0 &&
+                        (request.actualCost || 0) <= (request.estimatedCost || 0)
+                        ) {
+                        <small
+                          class="cost-within-budget">
+                          <i class="fas fa-check-circle" aria-hidden="true"></i>
+                          Within budget
+                        </small>
+                      }
+                    </div>
+                  </td>
+                  <!-- STATUS -->
+                  <td>
+                    <span
+                      class="status-badge"
+                      [ngClass]="'status-' + (request.status || 'pending').toLowerCase()">
+                      {{ getStatusLabel(request.status) }}
+                    </span>
+                  </td>
+                  <!-- ACTIONS -->
+                  <td>
+                    <div class="table-actions">
+                      <button
+                        type="button"
+                        class="action-btn action-btn-view"
+                        title="View maintenance request details"
+                        aria-label="View maintenance request details"
+                        (click)="viewDetails(request)">
+                        <i class="fas fa-eye" aria-hidden="true"></i>
+                        <span>View</span>
+                      </button>
+                      <button
+                        type="button"
+                        class="icon-action"
+                        title="Edit maintenance request"
+                        aria-label="Edit maintenance request"
+                        (click)="editRequest(request)">
+                        <i class="fas fa-pen" aria-hidden="true"></i>
+                      </button>
+                      <button
+                        type="button"
+                        class="icon-action"
+                        title="Delete maintenance request"
+                        aria-label="Delete maintenance request"
+                        (click)="deleteRequest(request)">
+                        <i class="fas fa-trash" aria-hidden="true"></i>
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+              <!-- EMPTY STATE -->
+              @if (!loadingRequests && filteredRequests.length === 0) {
+                <tr>
+                  <td colspan="10">
+                    <div class="empty-state">
+                      <div class="empty-icon">
+                        <i class="fas fa-screwdriver-wrench" aria-hidden="true"></i>
+                      </div>
+                      <h3>No maintenance requests found</h3>
+                      <p>
+                        No work orders match the current search or filters.
+                        Create a new request to start tracking maintenance.
+                      </p>
+                      <button
+                        type="button"
+                        class="primary-action"
+                        (click)="openNewRequest()">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                        Create maintenance request
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </section>
+    }
 
-      <button
-        type="button"
-        class="secondary-action"
-        (click)="clearFilters()">
-        <i class="fas fa-filter-circle-xmark" aria-hidden="true"></i>
-        Clear filters
-      </button>
-    </div>
-
-    <!-- LOADING -->
-    <div
-      class="maintenance-loading"
-      *ngIf="loadingRequests"
-      aria-live="polite">
-      <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-      <span>Loading maintenance work orders...</span>
-    </div>
-
-    <!-- FILTER TOOLBAR -->
-    <div class="maintenance-filters">
-
-      <div class="search-field">
-        <i
-          class="fas fa-search search-icon"
-          aria-hidden="true">
-        </i>
-
-        <input
-          type="search"
-          name="maintenanceSearch"
-          [(ngModel)]="searchTerm"
-          placeholder="Search requests, properties, tenants or technicians..."
-          aria-label="Search maintenance requests"
-          autocomplete="off">
-      </div>
-
-      <select
-        name="statusFilter"
-        [(ngModel)]="statusFilter"
-        aria-label="Filter by status">
-        <option value="ALL">All statuses</option>
-        <option *ngFor="let status of statuses" [value]="status">
-          {{ getStatusLabel(status) }}
-        </option>
-      </select>
-
-      <select
-        name="priorityFilter"
-        [(ngModel)]="priorityFilter"
-        aria-label="Filter by priority">
-        <option value="ALL">All priorities</option>
-        <option *ngFor="let priority of priorities" [value]="priority">
-          {{ getPriorityLabel(priority) }}
-        </option>
-      </select>
-
-      <select
-        name="categoryFilter"
-        [(ngModel)]="categoryFilter"
-        aria-label="Filter by category">
-        <option value="ALL">All categories</option>
-        <option *ngFor="let category of categories" [value]="category">
-          {{ getStatusLabel(category) }}
-        </option>
-      </select>
-    </div>
-
-    <!-- WORK ORDER TABLE -->
-    <div class="maintenance-table-wrapper">
-      <table class="maintenance-table">
-        <thead>
-          <tr>
-            <th scope="col">REQUEST DETAILS</th>
-            <th scope="col">PROPERTY / UNIT</th>
-            <th scope="col">CATEGORY</th>
-            <th scope="col">PRIORITY</th>
-            <th scope="col">ASSIGNED TO</th>
-            <th scope="col">TARGET DATE</th>
-            <th scope="col">ESTIMATED COST</th>
-            <th scope="col">ACTUAL EXPENDITURE</th>
-            <th scope="col">STATUS</th>
-            <th scope="col">ACTIONS</th>
-          </tr>
-        </thead>
-
-        <tbody>
-          <tr
-            *ngFor="let request of filteredRequests; trackBy: trackByRequest">
-
-            <!-- REQUEST -->
-            <td>
-              <div class="request-cell">
-                <strong>{{ request.title || 'Untitled request' }}</strong>
-                <small>
-                  <i class="fas fa-hashtag" aria-hidden="true"></i>
-                  {{ request.reference || request.id }}
-                </small>
+    <!-- =========================================================
+    SINGLE MAINTENANCE REQUEST DETAILS MODAL
+    Do not add another details modal elsewhere in this template.
+    ========================================================= -->
+    @if (showDetails && selectedRequest; as request) {
+      <div
+        class="maintenance-modal-backdrop"
+        (click)="closeDetails()">
+        <section
+          class="maintenance-modal details-modal"
+          role="dialog"
+          aria-modal="true"
+          aria-labelledby="maintenanceDetailsTitle"
+          (click)="$event.stopPropagation()">
+          <!-- MODAL HEADER -->
+          <header class="modal-heading">
+            <div class="maintenance-details-heading">
+              <div class="maintenance-details-icon">
+                <i class="fas fa-tools" aria-hidden="true"></i>
               </div>
-            </td>
-
-            <!-- PROPERTY / UNIT -->
-            <td>
-              <div class="property-cell">
-                <strong>
-                  {{ request.property || 'Property not specified' }}
-                </strong>
-                <small>
-                  <i class="fas fa-door-open" aria-hidden="true"></i>
-                  {{ request.unit || 'Property-wide' }}
-                </small>
-              </div>
-            </td>
-
-            <!-- CATEGORY -->
-            <td>
-              <span class="category-label">
-                {{ getStatusLabel(request.category) }}
-              </span>
-            </td>
-
-            <!-- PRIORITY -->
-            <td>
-              <span
-                class="priority-badge"
-                [ngClass]="'priority-' + (request.priority || 'medium').toLowerCase()">
-                {{ getPriorityLabel(request.priority) }}
-              </span>
-            </td>
-
-            <!-- ASSIGNEE -->
-            <td>
-              <span class="assigned-person">
-                <i class="fas fa-user-gear" aria-hidden="true"></i>
-                {{ request.assignedTo || 'Unassigned' }}
-              </span>
-            </td>
-
-            <!-- TARGET DATE -->
-            <td>
-              <div class="due-date-cell">
-                <span [class.overdue-date]="isOverdue(request)">
-                  {{
-                    request.dueDate
-                      ? (request.dueDate | date:'dd MMM yyyy')
-                      : 'Not scheduled'
-                  }}
+              <div>
+                <span class="section-eyebrow">
+                  {{ request.reference || ('REQUEST #' + request.id) }}
                 </span>
-
-                <small
-                  *ngIf="isOverdue(request)"
-                  class="overdue-caption">
-                  <i class="fas fa-exclamation-circle" aria-hidden="true"></i>
-                  Overdue
-                </small>
+                <h2 id="maintenanceDetailsTitle">
+                  Maintenance request details
+                </h2>
+                <p>
+                  Review the recorded work order and update its progress.
+                </p>
               </div>
-            </td>
-
-            <!-- ESTIMATED COST -->
-            <td>
-              <div class="maintenance-cost-cell estimated-cost">
-                <span class="cost-label">Estimated</span>
-                <strong>
-                  {{ (request.estimatedCost || 0) | currency:'KES ':'symbol':'1.0-0' }}
-                </strong>
+            </div>
+            <button
+              type="button"
+              class="modal-close"
+              aria-label="Close maintenance details"
+              (click)="closeDetails()">
+              <i class="fas fa-times" aria-hidden="true"></i>
+            </button>
+          </header>
+          <!-- MODAL CONTENT -->
+          <div class="details-content">
+            <!-- LOADING -->
+            @if (loadingRequestDetails) {
+              <div
+                class="maintenance-details-loading"
+                aria-live="polite">
+                <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                <span>Refreshing maintenance details...</span>
               </div>
-            </td>
-
-            <!-- ACTUAL COST -->
-            <td>
-              <div class="maintenance-cost-cell actual-cost">
-                <span class="cost-label">Actual</span>
-                <strong>
-                  {{ (request.actualCost || 0) | currency:'KES ':'symbol':'1.0-0' }}
-                </strong>
-
-                <small
-                  *ngIf="(request.actualCost || 0) > (request.estimatedCost || 0)"
-                  class="cost-overrun">
-                  <i class="fas fa-arrow-up" aria-hidden="true"></i>
-                  Over budget
-                </small>
-
-                <small
-                  *ngIf="
-                    (request.actualCost || 0) > 0 &&
-                    (request.actualCost || 0) <= (request.estimatedCost || 0)
-                  "
-                  class="cost-within-budget">
-                  <i class="fas fa-check-circle" aria-hidden="true"></i>
-                  Within budget
-                </small>
+            }
+            <!-- ERROR -->
+            @if (statusUpdateError) {
+              <div
+                class="alert alert-danger"
+                role="alert">
+                <i class="fas fa-circle-exclamation me-2" aria-hidden="true"></i>
+                {{ statusUpdateError }}
               </div>
-            </td>
-
-            <!-- STATUS -->
-            <td>
+            }
+            <!-- REQUEST SUMMARY -->
+            <div class="detail-title-row">
+              <div>
+                <h3>{{ request.title || 'Untitled request' }}</h3>
+                <p>
+                  {{ request.description || 'No description provided.' }}
+                </p>
+              </div>
               <span
                 class="status-badge"
                 [ngClass]="'status-' + (request.status || 'pending').toLowerCase()">
                 {{ getStatusLabel(request.status) }}
               </span>
-            </td>
-
-            <!-- ACTIONS -->
-            <td>
-              <div class="table-actions">
-              <button
-                type="button"
-                class="action-btn action-btn-view"
-                title="View maintenance request details"
-                aria-label="View maintenance request details"
-                (click)="viewDetails(request)">
-
-                <i class="fas fa-eye" aria-hidden="true"></i>
-                <span>View</span>
-              </button>
-
-                <button
-                  type="button"
-                  class="icon-action"
-                  title="Edit maintenance request"
-                  aria-label="Edit maintenance request"
-                  (click)="editRequest(request)">
-                  <i class="fas fa-pen" aria-hidden="true"></i>
-                </button>
-
-                <button
-                  type="button"
-                  class="icon-action"
-                  title="Delete maintenance request"
-                  aria-label="Delete maintenance request"
-                  (click)="deleteRequest(request)">
-                  <i class="fas fa-trash" aria-hidden="true"></i>
-                </button>
-              </div>
-            </td>
-          </tr>
-
-          <!-- EMPTY STATE -->
-          <tr *ngIf="!loadingRequests && filteredRequests.length === 0">
-            <td colspan="10">
-              <div class="empty-state">
-                <div class="empty-icon">
-                  <i class="fas fa-screwdriver-wrench" aria-hidden="true"></i>
+            </div>
+            <!-- PROPERTY INFORMATION -->
+            <section class="maintenance-detail-section">
+              <h4>
+                <i class="fas fa-building" aria-hidden="true"></i>
+                Property information
+              </h4>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <small>PROPERTY</small>
+                  <strong>{{ request.property || 'Not specified' }}</strong>
                 </div>
-
-                <h3>No maintenance requests found</h3>
-
-                <p>
-                  No work orders match the current search or filters.
-                  Create a new request to start tracking maintenance.
-                </p>
-
-                <button
-                  type="button"
-                  class="primary-action"
-                  (click)="openNewRequest()">
-                  <i class="fas fa-plus" aria-hidden="true"></i>
-                  Create maintenance request
-                </button>
-              </div>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       SINGLE MAINTENANCE REQUEST DETAILS MODAL
-       Do not add another details modal elsewhere in this template.
-       ========================================================= -->
-  <div
-    class="maintenance-modal-backdrop"
-    *ngIf="showDetails && selectedRequest as request"
-    (click)="closeDetails()">
-
-    <section
-      class="maintenance-modal details-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="maintenanceDetailsTitle"
-      (click)="$event.stopPropagation()">
-
-      <!-- MODAL HEADER -->
-      <header class="modal-heading">
-        <div class="maintenance-details-heading">
-          <div class="maintenance-details-icon">
-            <i class="fas fa-tools" aria-hidden="true"></i>
-          </div>
-
-          <div>
-            <span class="section-eyebrow">
-              {{ request.reference || ('REQUEST #' + request.id) }}
-            </span>
-
-            <h2 id="maintenanceDetailsTitle">
-              Maintenance request details
-            </h2>
-
-            <p>
-              Review the recorded work order and update its progress.
-            </p>
-          </div>
-        </div>
-
-        <button
-          type="button"
-          class="modal-close"
-          aria-label="Close maintenance details"
-          (click)="closeDetails()">
-          <i class="fas fa-times" aria-hidden="true"></i>
-        </button>
-      </header>
-
-      <!-- MODAL CONTENT -->
-      <div class="details-content">
-
-        <!-- LOADING -->
-        <div
-          class="maintenance-details-loading"
-          *ngIf="loadingRequestDetails"
-          aria-live="polite">
-          <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-          <span>Refreshing maintenance details...</span>
-        </div>
-
-        <!-- ERROR -->
-        <div
-          class="alert alert-danger"
-          *ngIf="statusUpdateError"
-          role="alert">
-          <i class="fas fa-circle-exclamation me-2" aria-hidden="true"></i>
-          {{ statusUpdateError }}
-        </div>
-
-        <!-- REQUEST SUMMARY -->
-        <div class="detail-title-row">
-          <div>
-            <h3>{{ request.title || 'Untitled request' }}</h3>
-            <p>
-              {{ request.description || 'No description provided.' }}
-            </p>
-          </div>
-
-          <span
-            class="status-badge"
-            [ngClass]="'status-' + (request.status || 'pending').toLowerCase()">
-            {{ getStatusLabel(request.status) }}
-          </span>
-        </div>
-
-        <!-- PROPERTY INFORMATION -->
-        <section class="maintenance-detail-section">
-          <h4>
-            <i class="fas fa-building" aria-hidden="true"></i>
-            Property information
-          </h4>
-
-          <div class="detail-grid">
-            <div class="detail-item">
-              <small>PROPERTY</small>
-              <strong>{{ request.property || 'Not specified' }}</strong>
-            </div>
-
-            <div class="detail-item">
-              <small>UNIT / LOCATION</small>
-              <strong>{{ request.unit || 'Property-wide' }}</strong>
-            </div>
-
-            <div class="detail-item">
-              <small>AFFECTED TENANT</small>
-              <strong>{{ request.tenant || 'Not specified' }}</strong>
-            </div>
-
-            <div class="detail-item">
-              <small>REPORTED DATE</small>
-              <strong>
-                {{
-                  request.reportedDate
+                <div class="detail-item">
+                  <small>UNIT / LOCATION</small>
+                  <strong>{{ request.unit || 'Property-wide' }}</strong>
+                </div>
+                <div class="detail-item">
+                  <small>AFFECTED TENANT</small>
+                  <strong>{{ request.tenant || 'Not specified' }}</strong>
+                </div>
+                <div class="detail-item">
+                  <small>REPORTED DATE</small>
+                  <strong>
+                    {{
+                    request.reportedDate
                     ? (request.reportedDate | date:'dd MMM yyyy')
                     : 'Not available'
-                }}
-              </strong>
-            </div>
-          </div>
-        </section>
-
-        <!-- CLASSIFICATION AND ASSIGNMENT -->
-        <section class="maintenance-detail-section">
-          <h4>
-            <i class="fas fa-clipboard-list" aria-hidden="true"></i>
-            Classification and assignment
-          </h4>
-
-          <div class="detail-grid">
-            <div class="detail-item">
-              <small>CATEGORY</small>
-              <strong>{{ getStatusLabel(request.category) }}</strong>
-            </div>
-
-            <div class="detail-item">
-              <small>PRIORITY</small>
-              <strong>{{ getPriorityLabel(request.priority) }}</strong>
-            </div>
-
-            <div class="detail-item">
-              <small>ASSIGNED TECHNICIAN</small>
-              <strong>{{ request.assignedTo || 'Unassigned' }}</strong>
-            </div>
-
-            <div class="detail-item">
-              <small>TARGET DATE</small>
-              <strong>
-                {{
-                  request.dueDate
+                    }}
+                  </strong>
+                </div>
+              </div>
+            </section>
+            <!-- CLASSIFICATION AND ASSIGNMENT -->
+            <section class="maintenance-detail-section">
+              <h4>
+                <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                Classification and assignment
+              </h4>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <small>CATEGORY</small>
+                  <strong>{{ getStatusLabel(request.category) }}</strong>
+                </div>
+                <div class="detail-item">
+                  <small>PRIORITY</small>
+                  <strong>{{ getPriorityLabel(request.priority) }}</strong>
+                </div>
+                <div class="detail-item">
+                  <small>ASSIGNED TECHNICIAN</small>
+                  <strong>{{ request.assignedTo || 'Unassigned' }}</strong>
+                </div>
+                <div class="detail-item">
+                  <small>TARGET DATE</small>
+                  <strong>
+                    {{
+                    request.dueDate
                     ? (request.dueDate | date:'dd MMM yyyy')
                     : 'Not scheduled'
-                }}
-              </strong>
-            </div>
-          </div>
-        </section>
-
-        <!-- COST INFORMATION -->
-        <section class="maintenance-detail-section">
-          <h4>
-            <i class="fas fa-coins" aria-hidden="true"></i>
-            Cost information
-          </h4>
-
-          <div class="detail-grid">
-            <div class="detail-item">
-              <small>ESTIMATED COST</small>
-              <strong>
-                {{ (request.estimatedCost || 0) | currency:'KES ':'symbol':'1.2-2' }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <small>ACTUAL COST</small>
-              <strong>
-                {{ (request.actualCost || 0) | currency:'KES ':'symbol':'1.2-2' }}
-              </strong>
-            </div>
-
-            <div class="detail-item">
-              <small>COST VARIANCE</small>
-              <strong
-                [class.text-danger]="(request.actualCost || 0) > (request.estimatedCost || 0)"
-                [class.text-success]="(request.actualCost || 0) <= (request.estimatedCost || 0)">
-                {{
-                  ((request.actualCost || 0) - (request.estimatedCost || 0))
+                    }}
+                  </strong>
+                </div>
+              </div>
+            </section>
+            <!-- COST INFORMATION -->
+            <section class="maintenance-detail-section">
+              <h4>
+                <i class="fas fa-coins" aria-hidden="true"></i>
+                Cost information
+              </h4>
+              <div class="detail-grid">
+                <div class="detail-item">
+                  <small>ESTIMATED COST</small>
+                  <strong>
+                    {{ (request.estimatedCost || 0) | currency:'KES ':'symbol':'1.2-2' }}
+                  </strong>
+                </div>
+                <div class="detail-item">
+                  <small>ACTUAL COST</small>
+                  <strong>
+                    {{ (request.actualCost || 0) | currency:'KES ':'symbol':'1.2-2' }}
+                  </strong>
+                </div>
+                <div class="detail-item">
+                  <small>COST VARIANCE</small>
+                  <strong
+                    [class.text-danger]="(request.actualCost || 0) > (request.estimatedCost || 0)"
+                    [class.text-success]="(request.actualCost || 0) <= (request.estimatedCost || 0)">
+                    {{
+                    ((request.actualCost || 0) - (request.estimatedCost || 0))
                     | currency:'KES ':'symbol':'1.2-2'
-                }}
-              </strong>
-            </div>
+                    }}
+                  </strong>
+                </div>
+              </div>
+            </section>
+            <!-- ADDITIONAL NOTES -->
+            <section class="maintenance-detail-section">
+              <h4>
+                <i class="fas fa-sticky-note" aria-hidden="true"></i>
+                Additional maintenance notes
+              </h4>
+              <p>
+                {{ request.notes || 'No additional notes recorded.' }}
+              </p>
+            </section>
+            <!-- STATUS UPDATE -->
+            <section class="status-update">
+              <div>
+                <label for="detailRequestStatus">
+                  Update work order status
+                </label>
+                <p>
+                  Changes made here update the selected maintenance work order.
+                </p>
+              </div>
+              <select
+                id="detailRequestStatus"
+                name="detailRequestStatus"
+                [ngModel]="request.status"
+                (ngModelChange)="updateStatus(request, $event)"
+                [disabled]="updatingStatus">
+                @for (status of statuses; track status) {
+                  <option
+                    [value]="status">
+                    {{ getStatusLabel(status) }}
+                  </option>
+                }
+              </select>
+              @if (updatingStatus) {
+                <small
+                  class="field-hint"
+                  aria-live="polite">
+                  <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                  Updating work order status...
+                </small>
+              }
+            </section>
           </div>
+          <!-- MODAL FOOTER -->
+          <footer class="modal-footer">
+            <button
+              type="button"
+              class="secondary-action"
+              (click)="closeDetails()">
+              Close
+            </button>
+            <button
+              type="button"
+              class="primary-action"
+              (click)="editRequest(request)">
+              <i class="fas fa-pen" aria-hidden="true"></i>
+              Edit Request
+            </button>
+          </footer>
         </section>
+      </div>
+    }
 
-        <!-- ADDITIONAL NOTES -->
-        <section class="maintenance-detail-section">
-          <h4>
-            <i class="fas fa-sticky-note" aria-hidden="true"></i>
-            Additional maintenance notes
-          </h4>
-
-          <p>
-            {{ request.notes || 'No additional notes recorded.' }}
-          </p>
-        </section>
-
-        <!-- STATUS UPDATE -->
-        <section class="status-update">
+    <!-- =========================================================
+    PREVENTIVE MAINTENANCE WORKSPACE
+    ========================================================= -->
+    @if (activeTab === 'preventive') {
+      <section
+        id="preventiveMaintenancePanel"
+        class="maintenance-workspace"
+        role="tabpanel"
+        aria-labelledby="preventiveMaintenanceTab"
+        >
+        <!-- WORKSPACE HEADER -->
+        <div class="workspace-heading">
           <div>
-            <label for="detailRequestStatus">
-              Update work order status
-            </label>
+            <span class="section-eyebrow">ASSET CARE AND PLANNING</span>
+            <h2>Preventive maintenance schedule</h2>
             <p>
-              Changes made here update the selected maintenance work order.
+              Plan inspections and recurring servicing before issues arise.
             </p>
           </div>
-
-          <select
-            id="detailRequestStatus"
-            name="detailRequestStatus"
-            [ngModel]="request.status"
-            (ngModelChange)="updateStatus(request, $event)"
-            [disabled]="updatingStatus">
-
-            <option
-              *ngFor="let status of statuses"
-              [value]="status">
-              {{ getStatusLabel(status) }}
-            </option>
-          </select>
-
-          <small
-            class="field-hint"
-            *ngIf="updatingStatus"
-            aria-live="polite">
-            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-            Updating work order status...
-          </small>
-        </section>
-      </div>
-
-      <!-- MODAL FOOTER -->
-      <footer class="modal-footer">
-        <button
-          type="button"
-          class="secondary-action"
-          (click)="closeDetails()">
-          Close
-        </button>
-
-        <button
-          type="button"
-          class="primary-action"
-          (click)="editRequest(request)">
-          <i class="fas fa-pen" aria-hidden="true"></i>
-          Edit Request
-        </button>
-      </footer>
-    </section>
-  </div>
-
-  <!-- =========================================================
-       PREVENTIVE MAINTENANCE WORKSPACE
-       ========================================================= -->
-  <section
-    id="preventiveMaintenancePanel"
-    class="maintenance-workspace"
-    role="tabpanel"
-    aria-labelledby="preventiveMaintenanceTab"
-    *ngIf="activeTab === 'preventive'">
-
-    <!-- WORKSPACE HEADER -->
-    <div class="workspace-heading">
-      <div>
-        <span class="section-eyebrow">ASSET CARE AND PLANNING</span>
-        <h2>Preventive maintenance schedule</h2>
-        <p>
-          Plan inspections and recurring servicing before issues arise.
-        </p>
-      </div>
-
-      <div class="workspace-heading-actions">
-        <button
-          type="button"
-          class="secondary-action"
-          (click)="loadPreventiveTasks()"
-          [disabled]="loadingPreventiveTasks">
-          <i
-            class="fas"
-            [ngClass]="loadingPreventiveTasks ? 'fa-spinner fa-spin' : 'fa-rotate'"
-            aria-hidden="true">
-          </i>
-          Refresh
-        </button>
-
-        <button
-          type="button"
-          class="primary-action"
-          (click)="openPreventiveTaskForm()">
-          <i class="fas fa-plus" aria-hidden="true"></i>
-          Create schedule
-        </button>
-      </div>
-    </div>
-
-    <!-- FEEDBACK -->
-    <div
-      class="alert alert-danger"
-      *ngIf="preventiveLoadError"
-      role="alert">
-      <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-      {{ preventiveLoadError }}
-    </div>
-
-    <div
-      class="alert alert-success"
-      *ngIf="preventiveSaveSuccess || preventiveReminderSuccess"
-      role="status">
-      <i class="fas fa-check-circle" aria-hidden="true"></i>
-      {{ preventiveReminderSuccess || preventiveSaveSuccess }}
-    </div>
-
-    <!-- LOADING -->
-    <div
-      class="maintenance-loading"
-      *ngIf="loadingPreventiveTasks"
-      aria-live="polite">
-      <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-      <span>Loading preventive maintenance schedules...</span>
-    </div>
-
-    <!-- SUMMARY -->
-    <div class="preventive-summary">
-      <div>
-        <span>Scheduled tasks</span>
-        <strong>{{ preventiveTasks.length }}</strong>
-      </div>
-
-      <div>
-        <span>Upcoming tasks</span>
-        <strong>{{ upcomingPreventiveTasks.length }}</strong>
-      </div>
-
-      <div>
-        <span>Overdue servicing</span>
-        <strong>{{ overduePreventiveTasks }}</strong>
-      </div>
-    </div>
-
-    <!-- =======================================================
-         CREATE / EDIT PREVENTIVE SCHEDULE MODAL
-         ======================================================= -->
-    <div
-      class="preventive-modal-backdrop"
-      *ngIf="showPreventiveTaskForm"
-      (click)="closePreventiveTaskForm()">
-
-      <section
-        class="preventive-modal"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="preventiveModalTitle"
-        (click)="$event.stopPropagation()">
-
-        <!-- MODAL HEADER -->
-        <header class="preventive-modal-header">
-          <div class="preventive-modal-heading">
-            <div class="preventive-modal-icon">
-              <i class="fas fa-calendar-plus" aria-hidden="true"></i>
-            </div>
-
-            <div>
-              <span class="section-eyebrow">ASSET CARE AND PLANNING</span>
-
-              <h3 id="preventiveModalTitle">
-                {{
-                  editingPreventiveTaskId
-                    ? 'Edit maintenance schedule'
-                    : 'Create maintenance schedule'
-                }}
-              </h3>
-
-              <p>
-                Configure recurring inspections and servicing for your property.
-              </p>
-            </div>
+          <div class="workspace-heading-actions">
+            <button
+              type="button"
+              class="secondary-action"
+              (click)="loadPreventiveTasks()"
+              [disabled]="loadingPreventiveTasks">
+              <i
+                class="fas"
+                [ngClass]="loadingPreventiveTasks ? 'fa-spinner fa-spin' : 'fa-rotate'"
+                aria-hidden="true">
+              </i>
+              Refresh
+            </button>
+            <button
+              type="button"
+              class="primary-action"
+              (click)="openPreventiveTaskForm()">
+              <i class="fas fa-plus" aria-hidden="true"></i>
+              Create schedule
+            </button>
           </div>
-
-          <button
-            type="button"
-            class="preventive-modal-close"
-            aria-label="Close schedule form"
-            (click)="closePreventiveTaskForm()"
-            [disabled]="savingPreventiveTask">
-            <i class="fas fa-times" aria-hidden="true"></i>
-          </button>
-        </header>
-
-        <!-- MODAL BODY -->
-        <div class="preventive-modal-body">
-
+        </div>
+        <!-- FEEDBACK -->
+        @if (preventiveLoadError) {
           <div
-            class="alert alert-danger preventive-modal-error"
-            *ngIf="preventiveSaveError"
+            class="alert alert-danger"
             role="alert">
             <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-            {{ preventiveSaveError }}
+            {{ preventiveLoadError }}
           </div>
-
-          <div class="row g-3">
-
-            <!-- TITLE -->
-            <div class="col-md-6">
-              <label for="preventiveTitle" class="form-label">
-                Schedule title *
-              </label>
-
-              <input
-                id="preventiveTitle"
-                type="text"
-                class="form-control"
-                name="preventiveTitle"
-                [(ngModel)]="preventiveTaskForm.title"
-                maxlength="150"
-                placeholder="e.g. Monthly plumbing inspection"
-                [disabled]="savingPreventiveTask"
-                required>
-            </div>
-
-            <!-- CATEGORY -->
-            <div class="col-md-6">
-              <label for="preventiveCategory" class="form-label">
-                Maintenance category *
-              </label>
-
-              <select
-                id="preventiveCategory"
-                class="form-select"
-                name="preventiveCategory"
-                [(ngModel)]="preventiveTaskForm.category"
-                [disabled]="savingPreventiveTask">
-                <option value="PLUMBING">Plumbing</option>
-                <option value="ELECTRICAL">Electrical</option>
-                <option value="STRUCTURAL">Structural</option>
-                <option value="SECURITY">Security</option>
-                <option value="CLEANING">Cleaning</option>
-                <option value="APPLIANCE">Appliance</option>
-                <option value="HVAC">HVAC</option>
-                <option value="OTHER">Other</option>
-              </select>
-            </div>
-
-            <!-- PROPERTY -->
-            <div class="col-md-6">
-              <label for="preventiveProperty" class="form-label">
-                Property *
-              </label>
-
-              <select
-                id="preventiveProperty"
-                class="form-select"
-                name="preventiveProperty"
-                [(ngModel)]="preventiveTaskForm.propertyId"
-                (ngModelChange)="onPreventivePropertyChange()"
-                [disabled]="savingPreventiveTask || loadingProperties">
-
-                <option value="">Select registered property</option>
-
-                <option
-                  *ngFor="let property of properties; trackBy: trackByProperty"
-                  [value]="property.id">
-                  {{ property.name }}
-                  <ng-container *ngIf="property.propertyCode">
-                    · {{ property.propertyCode }}
-                  </ng-container>
-                </option>
-              </select>
-
-              <small class="field-hint" *ngIf="loadingProperties">
-                <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                Loading properties...
-              </small>
-
-              <small
-                class="field-hint"
-                *ngIf="!loadingProperties && properties.length === 0">
-                No registered properties available.
-              </small>
-            </div>
-
-            <!-- UNIT -->
-            <div class="col-md-6">
-              <label for="preventiveUnit" class="form-label">
-                Unit / Location
-              </label>
-
-              <select
-                id="preventiveUnit"
-                class="form-select"
-                name="preventiveUnit"
-                [(ngModel)]="preventiveTaskForm.unitId"
+        }
+        @if (preventiveSaveSuccess || preventiveReminderSuccess) {
+          <div
+            class="alert alert-success"
+            role="status">
+            <i class="fas fa-check-circle" aria-hidden="true"></i>
+            {{ preventiveReminderSuccess || preventiveSaveSuccess }}
+          </div>
+        }
+        <!-- LOADING -->
+        @if (loadingPreventiveTasks) {
+          <div
+            class="maintenance-loading"
+            aria-live="polite">
+            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+            <span>Loading preventive maintenance schedules...</span>
+          </div>
+        }
+        <!-- SUMMARY -->
+        <div class="preventive-summary">
+          <div>
+            <span>Scheduled tasks</span>
+            <strong>{{ preventiveTasks.length }}</strong>
+          </div>
+          <div>
+            <span>Upcoming tasks</span>
+            <strong>{{ upcomingPreventiveTasks.length }}</strong>
+          </div>
+          <div>
+            <span>Overdue servicing</span>
+            <strong>{{ overduePreventiveTasks }}</strong>
+          </div>
+        </div>
+        <!-- =======================================================
+        CREATE / EDIT PREVENTIVE SCHEDULE MODAL
+        ======================================================= -->
+        @if (showPreventiveTaskForm) {
+          <div
+            class="preventive-modal-backdrop"
+            (click)="closePreventiveTaskForm()">
+            <section
+              class="preventive-modal"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="preventiveModalTitle"
+              (click)="$event.stopPropagation()">
+              <!-- MODAL HEADER -->
+              <header class="preventive-modal-header">
+                <div class="preventive-modal-heading">
+                  <div class="preventive-modal-icon">
+                    <i class="fas fa-calendar-plus" aria-hidden="true"></i>
+                  </div>
+                  <div>
+                    <span class="section-eyebrow">ASSET CARE AND PLANNING</span>
+                    <h3 id="preventiveModalTitle">
+                      {{
+                      editingPreventiveTaskId
+                      ? 'Edit maintenance schedule'
+                      : 'Create maintenance schedule'
+                      }}
+                    </h3>
+                    <p>
+                      Configure recurring inspections and servicing for your property.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  class="preventive-modal-close"
+                  aria-label="Close schedule form"
+                  (click)="closePreventiveTaskForm()"
+                  [disabled]="savingPreventiveTask">
+                  <i class="fas fa-times" aria-hidden="true"></i>
+                </button>
+              </header>
+              <!-- MODAL BODY -->
+              <div class="preventive-modal-body">
+                @if (preventiveSaveError) {
+                  <div
+                    class="alert alert-danger preventive-modal-error"
+                    role="alert">
+                    <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+                    {{ preventiveSaveError }}
+                  </div>
+                }
+                <div class="row g-3">
+                  <!-- TITLE -->
+                  <div class="col-md-6">
+                    <label for="preventiveTitle" class="form-label">
+                      Schedule title *
+                    </label>
+                    <input
+                      id="preventiveTitle"
+                      type="text"
+                      class="form-control"
+                      name="preventiveTitle"
+                      [(ngModel)]="preventiveTaskForm.title"
+                      maxlength="150"
+                      placeholder="e.g. Monthly plumbing inspection"
+                      [disabled]="savingPreventiveTask"
+                      required>
+                    </div>
+                    <!-- CATEGORY -->
+                    <div class="col-md-6">
+                      <label for="preventiveCategory" class="form-label">
+                        Maintenance category *
+                      </label>
+                      <select
+                        id="preventiveCategory"
+                        class="form-select"
+                        name="preventiveCategory"
+                        [(ngModel)]="preventiveTaskForm.category"
+                        [disabled]="savingPreventiveTask">
+                        <option value="PLUMBING">Plumbing</option>
+                        <option value="ELECTRICAL">Electrical</option>
+                        <option value="STRUCTURAL">Structural</option>
+                        <option value="SECURITY">Security</option>
+                        <option value="CLEANING">Cleaning</option>
+                        <option value="APPLIANCE">Appliance</option>
+                        <option value="HVAC">HVAC</option>
+                        <option value="OTHER">Other</option>
+                      </select>
+                    </div>
+                    <!-- PROPERTY -->
+                    <div class="col-md-6">
+                      <label for="preventiveProperty" class="form-label">
+                        Property *
+                      </label>
+                      <select
+                        id="preventiveProperty"
+                        class="form-select"
+                        name="preventiveProperty"
+                        [(ngModel)]="preventiveTaskForm.propertyId"
+                        (ngModelChange)="onPreventivePropertyChange()"
+                        [disabled]="savingPreventiveTask || loadingProperties">
+                        <option value="">Select registered property</option>
+                        @for (property of properties; track trackByProperty($index, property)) {
+                          <option
+                            [value]="property.id">
+                            {{ property.name }}
+                            @if (property.propertyCode) {
+                              · {{ property.propertyCode }}
+                            }
+                          </option>
+                        }
+                      </select>
+                      @if (loadingProperties) {
+                        <small class="field-hint">
+                          <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                          Loading properties...
+                        </small>
+                      }
+                      @if (!loadingProperties && properties.length === 0) {
+                        <small
+                          class="field-hint"
+                          >
+                          No registered properties available.
+                        </small>
+                      }
+                    </div>
+                    <!-- UNIT -->
+                    <div class="col-md-6">
+                      <label for="preventiveUnit" class="form-label">
+                        Unit / Location
+                      </label>
+                      <select
+                        id="preventiveUnit"
+                        class="form-select"
+                        name="preventiveUnit"
+                        [(ngModel)]="preventiveTaskForm.unitId"
                 [disabled]="
                   savingPreventiveTask ||
                   !preventiveTaskForm.propertyId ||
                   loadingPreventiveUnits
                 ">
-
-                <option value="">Property-wide maintenance</option>
-
-                <option
-                  *ngFor="let unit of preventiveUnits; trackBy: trackByUnit"
-                  [value]="unit.id">
-                  {{ unit.unitNumber }}
-                  <ng-container *ngIf="unit.unitType">
-                    · {{ unit.unitType }}
-                  </ng-container>
-                </option>
-              </select>
-
-              <small
-                class="field-hint"
-                *ngIf="loadingPreventiveUnits">
-                <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                Loading units for selected property...
-              </small>
-
-              <small
-                class="field-hint"
-                *ngIf="
-                  preventiveTaskForm.propertyId &&
-                  !loadingPreventiveUnits &&
-                  preventiveUnits.length === 0
-                ">
-                No units are registered under this property. You can schedule
-                property-wide maintenance.
-              </small>
-            </div>
-
-            <!-- FREQUENCY -->
-            <div class="col-md-6">
-              <label for="preventiveFrequency" class="form-label">
-                Maintenance frequency *
-              </label>
-
-              <select
-                id="preventiveFrequency"
-                class="form-select"
-                name="preventiveFrequency"
-                [(ngModel)]="preventiveTaskForm.frequency"
-                [disabled]="savingPreventiveTask">
-                <option value="WEEKLY">Weekly</option>
-                <option value="BIWEEKLY">Every two weeks</option>
-                <option value="MONTHLY">Monthly</option>
-                <option value="QUARTERLY">Quarterly</option>
-                <option value="SEMI_ANNUALLY">Every six months</option>
-                <option value="ANNUALLY">Annually</option>
-                <option value="CUSTOM">Custom</option>
-              </select>
-            </div>
-
-            <!-- STATUS -->
-            <div class="col-md-6">
-              <label for="preventiveStatus" class="form-label">
-                Schedule status
-              </label>
-
-              <select
-                id="preventiveStatus"
-                class="form-select"
-                name="preventiveStatus"
-                [(ngModel)]="preventiveTaskForm.status"
-                [disabled]="savingPreventiveTask">
-                <option value="SCHEDULED">Scheduled</option>
-                <option value="DUE">Due</option>
-                <option value="OVERDUE">Overdue</option>
-                <option value="INACTIVE">Inactive</option>
-                <option value="COMPLETED">Completed</option>
-              </select>
-            </div>
-
-            <!-- NEXT DUE -->
-            <div class="col-md-6">
-              <label for="preventiveNextDue" class="form-label">
-                Next service date *
-              </label>
-
-              <input
-                id="preventiveNextDue"
-                type="date"
-                class="form-control"
-                name="preventiveNextDue"
-                [(ngModel)]="preventiveTaskForm.nextDue"
-                [disabled]="savingPreventiveTask"
-                required>
-            </div>
-
-            <!-- LAST COMPLETED -->
-            <div class="col-md-6">
-              <label for="preventiveLastCompleted" class="form-label">
-                Last completed
-              </label>
-
-              <input
-                id="preventiveLastCompleted"
-                type="date"
-                class="form-control"
-                name="preventiveLastCompleted"
-                [(ngModel)]="preventiveTaskForm.lastCompleted"
-                [max]="today()"
-                [disabled]="savingPreventiveTask">
-            </div>
-
-            <!-- TECHNICIAN -->
-            <div class="col-md-6">
-              <label for="preventiveAssignedTo" class="form-label">
-                Assigned technician
-              </label>
-
-              <input
-                id="preventiveAssignedTo"
-                type="text"
-                class="form-control"
-                name="preventiveAssignedTo"
-                [(ngModel)]="preventiveTaskForm.assignedTo"
-                maxlength="150"
-                placeholder="Technician or service provider"
-                [disabled]="savingPreventiveTask">
-            </div>
-
-            <!-- DESCRIPTION -->
-            <div class="col-12">
-              <label for="preventiveDescription" class="form-label">
-                Description
-              </label>
-
-              <textarea
-                id="preventiveDescription"
-                class="form-control"
-                name="preventiveDescription"
-                rows="3"
-                maxlength="2000"
-                [(ngModel)]="preventiveTaskForm.description"
-                placeholder="Describe the maintenance work required..."
-                [disabled]="savingPreventiveTask">
-              </textarea>
-            </div>
-
-            <!-- NOTES -->
-            <div class="col-12">
-              <label for="preventiveNotes" class="form-label">
-                Additional notes
-              </label>
-
-              <textarea
-                id="preventiveNotes"
-                class="form-control"
-                name="preventiveNotes"
-                rows="2"
-                maxlength="3000"
-                [(ngModel)]="preventiveTaskForm.notes"
-                placeholder="Additional instructions or observations..."
-                [disabled]="savingPreventiveTask">
-              </textarea>
-            </div>
-
-          </div>
-        </div>
-
-        <!-- MODAL FOOTER -->
-        <footer class="preventive-modal-footer">
-          <div class="preventive-modal-footer-note">
-            <i class="fas fa-shield-alt" aria-hidden="true"></i>
-            Schedule details are saved to your maintenance records.
-          </div>
-
-          <div class="preventive-modal-footer-actions">
-            <button
-              type="button"
-              class="btn btn-light"
-              (click)="closePreventiveTaskForm()"
-              [disabled]="savingPreventiveTask">
-              Cancel
-            </button>
-
-            <button
-              type="button"
-              class="btn btn-primary"
-              (click)="submitPreventiveTask()"
+                        <option value="">Property-wide maintenance</option>
+                        @for (unit of preventiveUnits; track trackByUnit($index, unit)) {
+                          <option
+                            [value]="unit.id">
+                            {{ unit.unitNumber }}
+                            @if (unit.unitType) {
+                              · {{ unit.unitType }}
+                            }
+                          </option>
+                        }
+                      </select>
+                      @if (loadingPreventiveUnits) {
+                        <small
+                          class="field-hint"
+                          >
+                          <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                          Loading units for selected property...
+                        </small>
+                      }
+                      @if (
+                        preventiveTaskForm.propertyId &&
+                        !loadingPreventiveUnits &&
+                        preventiveUnits.length === 0
+                        ) {
+                        <small
+                          class="field-hint"
+                          >
+                          No units are registered under this property. You can schedule
+                          property-wide maintenance.
+                        </small>
+                      }
+                    </div>
+                    <!-- FREQUENCY -->
+                    <div class="col-md-6">
+                      <label for="preventiveFrequency" class="form-label">
+                        Maintenance frequency *
+                      </label>
+                      <select
+                        id="preventiveFrequency"
+                        class="form-select"
+                        name="preventiveFrequency"
+                        [(ngModel)]="preventiveTaskForm.frequency"
+                        [disabled]="savingPreventiveTask">
+                        <option value="WEEKLY">Weekly</option>
+                        <option value="BIWEEKLY">Every two weeks</option>
+                        <option value="MONTHLY">Monthly</option>
+                        <option value="QUARTERLY">Quarterly</option>
+                        <option value="SEMI_ANNUALLY">Every six months</option>
+                        <option value="ANNUALLY">Annually</option>
+                        <option value="CUSTOM">Custom</option>
+                      </select>
+                    </div>
+                    <!-- STATUS -->
+                    <div class="col-md-6">
+                      <label for="preventiveStatus" class="form-label">
+                        Schedule status
+                      </label>
+                      <select
+                        id="preventiveStatus"
+                        class="form-select"
+                        name="preventiveStatus"
+                        [(ngModel)]="preventiveTaskForm.status"
+                        [disabled]="savingPreventiveTask">
+                        <option value="SCHEDULED">Scheduled</option>
+                        <option value="DUE">Due</option>
+                        <option value="OVERDUE">Overdue</option>
+                        <option value="INACTIVE">Inactive</option>
+                        <option value="COMPLETED">Completed</option>
+                      </select>
+                    </div>
+                    <!-- NEXT DUE -->
+                    <div class="col-md-6">
+                      <label for="preventiveNextDue" class="form-label">
+                        Next service date *
+                      </label>
+                      <input
+                        id="preventiveNextDue"
+                        type="date"
+                        class="form-control"
+                        name="preventiveNextDue"
+                        [(ngModel)]="preventiveTaskForm.nextDue"
+                        [disabled]="savingPreventiveTask"
+                        required>
+                      </div>
+                      <!-- LAST COMPLETED -->
+                      <div class="col-md-6">
+                        <label for="preventiveLastCompleted" class="form-label">
+                          Last completed
+                        </label>
+                        <input
+                          id="preventiveLastCompleted"
+                          type="date"
+                          class="form-control"
+                          name="preventiveLastCompleted"
+                          [(ngModel)]="preventiveTaskForm.lastCompleted"
+                          [max]="today()"
+                          [disabled]="savingPreventiveTask">
+                        </div>
+                        <!-- TECHNICIAN -->
+                        <div class="col-md-6">
+                          <label for="preventiveAssignedTo" class="form-label">
+                            Assigned technician
+                          </label>
+                          <input
+                            id="preventiveAssignedTo"
+                            type="text"
+                            class="form-control"
+                            name="preventiveAssignedTo"
+                            [(ngModel)]="preventiveTaskForm.assignedTo"
+                            maxlength="150"
+                            placeholder="Technician or service provider"
+                            [disabled]="savingPreventiveTask">
+                          </div>
+                          <!-- DESCRIPTION -->
+                          <div class="col-12">
+                            <label for="preventiveDescription" class="form-label">
+                              Description
+                            </label>
+                            <textarea
+                              id="preventiveDescription"
+                              class="form-control"
+                              name="preventiveDescription"
+                              rows="3"
+                              maxlength="2000"
+                              [(ngModel)]="preventiveTaskForm.description"
+                              placeholder="Describe the maintenance work required..."
+                              [disabled]="savingPreventiveTask">
+                            </textarea>
+                          </div>
+                          <!-- NOTES -->
+                          <div class="col-12">
+                            <label for="preventiveNotes" class="form-label">
+                              Additional notes
+                            </label>
+                            <textarea
+                              id="preventiveNotes"
+                              class="form-control"
+                              name="preventiveNotes"
+                              rows="2"
+                              maxlength="3000"
+                              [(ngModel)]="preventiveTaskForm.notes"
+                              placeholder="Additional instructions or observations..."
+                              [disabled]="savingPreventiveTask">
+                            </textarea>
+                          </div>
+                        </div>
+                      </div>
+                      <!-- MODAL FOOTER -->
+                      <footer class="preventive-modal-footer">
+                        <div class="preventive-modal-footer-note">
+                          <i class="fas fa-shield-alt" aria-hidden="true"></i>
+                          Schedule details are saved to your maintenance records.
+                        </div>
+                        <div class="preventive-modal-footer-actions">
+                          <button
+                            type="button"
+                            class="btn btn-light"
+                            (click)="closePreventiveTaskForm()"
+                            [disabled]="savingPreventiveTask">
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-primary"
+                            (click)="submitPreventiveTask()"
               [disabled]="
                 savingPreventiveTask ||
                 loadingPreventiveUnits ||
                 loadingProperties
               ">
-              <i
-                class="fas"
-                [ngClass]="savingPreventiveTask ? 'fa-spinner fa-spin' : 'fa-save'"
-                aria-hidden="true">
-              </i>
-
-              {{
-                savingPreventiveTask
-                  ? 'Saving schedule...'
-                  : (editingPreventiveTaskId ? 'Update schedule' : 'Save schedule')
-              }}
-            </button>
-          </div>
-        </footer>
-      </section>
-    </div>
-
-    <!-- =======================================================
-         PREVENTIVE TASK LIST
-         ======================================================= -->
-    <div class="preventive-list">
-
-      <article
-        class="preventive-card"
-        *ngFor="let task of preventiveTasks; trackBy: trackByTask">
-
-        <div class="preventive-icon">
-          <i class="fas fa-calendar-check" aria-hidden="true"></i>
-        </div>
-
-        <div class="preventive-info">
-          <strong>{{ task.title }}</strong>
-
-          <span>
-            <i class="fas fa-building" aria-hidden="true"></i>
-            {{ task.property }} · {{ task.unit || 'Property-wide' }}
-          </span>
-
-          <div class="preventive-meta">
-            <span>
-              <i class="fas fa-tools" aria-hidden="true"></i>
-              {{ getStatusLabel(task.category) }}
-            </span>
-
-            <span>
-              <i class="fas fa-repeat" aria-hidden="true"></i>
-              {{ getStatusLabel(task.frequency) }}
-            </span>
-
-            <span>
-              <i class="fas fa-user-gear" aria-hidden="true"></i>
-              {{ task.assignedTo || 'Unassigned' }}
-            </span>
-          </div>
-
-          <p *ngIf="task.description">
-            {{ task.description }}
-          </p>
-        </div>
-
-        <div class="preventive-date">
-          <small>NEXT SERVICE</small>
-
-          <strong>
-            {{ task.nextDue | date:'dd MMM yyyy' }}
-          </strong>
-
-          <span
-            class="status-badge"
-            [ngClass]="'status-' + (task.status || 'scheduled').toLowerCase()">
-            {{ getStatusLabel(task.status) }}
-          </span>
-        </div>
-
-        <div class="preventive-actions">
-
-<button
-  type="button"
-  class="btn btn-outline-primary btn-sm"
-  (click)="viewPreventiveDetails(task)"
-  title="View schedule details"
-  aria-label="View preventive maintenance schedule details">
-
-  <i class="fas fa-eye me-1" aria-hidden="true"></i>
-  Details
-</button>
-
-          <button
-            type="button"
-            class="btn btn-outline-secondary btn-sm"
-            (click)="editPreventiveTask(task)"
-            [disabled]="savingPreventiveTask"
-            title="Edit maintenance schedule">
-            <i class="fas fa-pen" aria-hidden="true"></i>
-            Edit
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-outline-info btn-sm"
-            (click)="openPreventiveReminder(task)"
+                            <i
+                              class="fas"
+                              [ngClass]="savingPreventiveTask ? 'fa-spinner fa-spin' : 'fa-save'"
+                              aria-hidden="true">
+                            </i>
+                            {{
+                            savingPreventiveTask
+                            ? 'Saving schedule...'
+                            : (editingPreventiveTaskId ? 'Update schedule' : 'Save schedule')
+                            }}
+                          </button>
+                        </div>
+                      </footer>
+                    </section>
+                  </div>
+                }
+                <!-- =======================================================
+                PREVENTIVE TASK LIST
+                ======================================================= -->
+                <div class="preventive-list">
+                  @for (task of preventiveTasks; track trackByTask($index, task)) {
+                    <article
+                      class="preventive-card"
+                      >
+                      <div class="preventive-icon">
+                        <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                      </div>
+                      <div class="preventive-info">
+                        <strong>{{ task.title }}</strong>
+                        <span>
+                          <i class="fas fa-building" aria-hidden="true"></i>
+                          {{ task.property }} · {{ task.unit || 'Property-wide' }}
+                        </span>
+                        <div class="preventive-meta">
+                          <span>
+                            <i class="fas fa-tools" aria-hidden="true"></i>
+                            {{ getStatusLabel(task.category) }}
+                          </span>
+                          <span>
+                            <i class="fas fa-repeat" aria-hidden="true"></i>
+                            {{ getStatusLabel(task.frequency) }}
+                          </span>
+                          <span>
+                            <i class="fas fa-user-gear" aria-hidden="true"></i>
+                            {{ task.assignedTo || 'Unassigned' }}
+                          </span>
+                        </div>
+                        @if (task.description) {
+                          <p>
+                            {{ task.description }}
+                          </p>
+                        }
+                      </div>
+                      <div class="preventive-date">
+                        <small>NEXT SERVICE</small>
+                        <strong>
+                          {{ task.nextDue | date:'dd MMM yyyy' }}
+                        </strong>
+                        <span
+                          class="status-badge"
+                          [ngClass]="'status-' + (task.status || 'scheduled').toLowerCase()">
+                          {{ getStatusLabel(task.status) }}
+                        </span>
+                      </div>
+                      <div class="preventive-actions">
+                        <button
+                          type="button"
+                          class="btn btn-outline-primary btn-sm"
+                          (click)="viewPreventiveDetails(task)"
+                          title="View schedule details"
+                          aria-label="View preventive maintenance schedule details">
+                          <i class="fas fa-eye me-1" aria-hidden="true"></i>
+                          Details
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline-secondary btn-sm"
+                          (click)="editPreventiveTask(task)"
+                          [disabled]="savingPreventiveTask"
+                          title="Edit maintenance schedule">
+                          <i class="fas fa-pen" aria-hidden="true"></i>
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          class="btn btn-outline-info btn-sm"
+                          (click)="openPreventiveReminder(task)"
             [disabled]="
               task.status === 'COMPLETED' ||
               task.status === 'INACTIVE' ||
               savingPreventiveReminder
             "
-            title="Schedule a reminder">
-            <i class="fas fa-bell" aria-hidden="true"></i>
-            Reminder
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-outline-success btn-sm"
-            *ngIf="task.status !== 'COMPLETED'"
-            (click)="completePreventiveTask(task)"
-            [disabled]="savingPreventiveTask"
-            title="Mark maintenance as completed">
-            <i class="fas fa-check-circle" aria-hidden="true"></i>
-            Complete
-          </button>
-
-          <button
-            type="button"
-            class="btn btn-outline-danger btn-sm"
-            (click)="deletePreventiveTask(task)"
-            [disabled]="savingPreventiveTask"
-            title="Delete maintenance schedule">
-            <i class="fas fa-trash" aria-hidden="true"></i>
-            Delete
-          </button>
-
-        </div>
-      </article>
-
-      <!-- EMPTY STATE -->
-      <div
-        class="empty-state"
-        *ngIf="!loadingPreventiveTasks && preventiveTasks.length === 0">
-
-        <div class="empty-icon">
-          <i class="fas fa-calendar-check" aria-hidden="true"></i>
-        </div>
-
-        <h3>No preventive schedules yet</h3>
-
-        <p>
-          Create your first preventive maintenance schedule to start planning
-          inspections and recurring property servicing.
-        </p>
-
-        <button
-          type="button"
-          class="primary-action"
-          (click)="openPreventiveTaskForm()">
-          <i class="fas fa-plus" aria-hidden="true"></i>
-          Create first schedule
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- =========================================================
-       PREVENTIVE REMINDER MODAL
-       ========================================================= -->
-  <div
-    class="modal-backdrop-custom"
-    *ngIf="showPreventiveReminderForm"
-    (click)="closePreventiveReminder()">
-
-    <section
-      class="maintenance-modal reminder-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="preventiveReminderTitle"
-      (click)="$event.stopPropagation()">
-
-      <!-- HEADER -->
-      <header class="modal-header">
-        <div>
-          <span class="section-eyebrow">PREVENTIVE MAINTENANCE</span>
-          <h3 id="preventiveReminderTitle">Schedule reminder</h3>
-          <p>Link a reminder to the selected maintenance task.</p>
-        </div>
-
-        <button
-          type="button"
-          class="btn-close"
-          aria-label="Close reminder form"
-          [disabled]="savingPreventiveReminder"
-          (click)="closePreventiveReminder()">
-        </button>
-      </header>
-
-      <!-- BODY -->
-      <div class="modal-body">
-
-        <div
-          class="alert alert-danger"
-          *ngIf="preventiveReminderError"
-          role="alert">
-          <i class="fas fa-circle-exclamation me-2" aria-hidden="true"></i>
-          {{ preventiveReminderError }}
-        </div>
-
-        <!-- SELECTED TASK -->
-        <div
-          class="selected-maintenance-task"
-          *ngIf="reminderTask">
-
-          <strong>{{ reminderTask.title }}</strong>
-
-          <span>
-            {{ reminderTask.property }}
-            <ng-container *ngIf="reminderTask.unit">
-              · {{ reminderTask.unit }}
-            </ng-container>
-          </span>
-
-          <small>
-            Next service:
-            {{ reminderTask.nextDue | date:'dd MMM yyyy' }}
-          </small>
-        </div>
-
-        <!-- REMINDER TITLE -->
-        <div class="form-group mb-3">
-          <label for="preventiveReminderTitleInput">
-            Reminder title
-          </label>
-
-          <input
-            id="preventiveReminderTitleInput"
-            type="text"
-            class="form-control"
-            name="preventiveReminderTitle"
-            maxlength="160"
-            [(ngModel)]="preventiveReminderForm.title"
-            [disabled]="savingPreventiveReminder">
-        </div>
-
-        <!-- MESSAGE -->
-        <div class="form-group mb-3">
-          <label for="preventiveReminderMessage">
-            Reminder message
-          </label>
-
-          <textarea
-            id="preventiveReminderMessage"
-            class="form-control"
-            name="preventiveReminderMessage"
-            rows="4"
-            maxlength="2000"
-            [(ngModel)]="preventiveReminderForm.message"
-            [disabled]="savingPreventiveReminder">
-          </textarea>
-        </div>
-
-        <div class="row">
-          <!-- DUE DATE -->
-          <div class="col-md-6 mb-3">
-            <label for="preventiveReminderDueDate">
-              Reminder due date
-            </label>
-
-            <input
-              id="preventiveReminderDueDate"
-              type="date"
-              class="form-control"
-              name="preventiveReminderDueDate"
-              [(ngModel)]="preventiveReminderForm.dueDate"
-              [min]="today()"
-              [disabled]="savingPreventiveReminder">
-          </div>
-
-          <!-- CHANNEL -->
-          <div class="col-md-6 mb-3">
-            <label for="preventiveReminderChannel">
-              Delivery channel
-            </label>
-
-            <select
-              id="preventiveReminderChannel"
-              class="form-select"
-              name="preventiveReminderChannel"
-              [(ngModel)]="preventiveReminderForm.channel"
-              [disabled]="savingPreventiveReminder">
-              <option value="IN_APP">In-app notification</option>
-              <option value="SMS">SMS</option>
-              <option value="EMAIL">Email</option>
-            </select>
-          </div>
-        </div>
-
-        <!-- SCHEDULED DELIVERY -->
-        <div class="form-group mb-3">
-          <label for="preventiveReminderSchedule">
-            Schedule delivery time (optional)
-          </label>
-
-          <input
-            id="preventiveReminderSchedule"
-            type="datetime-local"
-            class="form-control"
-            name="preventiveReminderScheduledAt"
-            [(ngModel)]="preventiveReminderForm.scheduledAt"
-            [disabled]="savingPreventiveReminder">
-
-          <small class="text-muted">
-            Leave blank if the reminder should be processed without a
-            scheduled delivery time.
-          </small>
-        </div>
-      </div>
-
-      <!-- FOOTER -->
-      <footer class="modal-footer">
-        <button
-          type="button"
-          class="btn btn-light"
-          [disabled]="savingPreventiveReminder"
-          (click)="closePreventiveReminder()">
-          Cancel
-        </button>
-
-        <button
-          type="button"
-          class="btn btn-primary"
-          [disabled]="savingPreventiveReminder"
-          (click)="savePreventiveReminder()">
-
-          <i
-            class="fas"
-            [ngClass]="savingPreventiveReminder ? 'fa-spinner fa-spin' : 'fa-bell'"
-            aria-hidden="true">
-          </i>
-
-          {{
-            savingPreventiveReminder
-              ? 'Scheduling...'
-              : 'Schedule reminder'
-          }}
-        </button>
-      </footer>
-    </section>
-  </div>
-
-  <!-- =========================================================
-       CREATE / EDIT MAINTENANCE REQUEST MODAL
-       ========================================================= -->
-  <div
-    class="maintenance-modal-backdrop"
-    *ngIf="showRequestForm"
-    (click)="closeRequestForm()">
-
-    <section
-      class="maintenance-modal request-modal"
-      role="dialog"
-      aria-modal="true"
-      aria-labelledby="maintenanceFormTitle"
-      (click)="$event.stopPropagation()">
-
-      <!-- MODAL HEADER -->
-      <header class="modal-heading">
-        <div>
-          <span class="section-eyebrow">PROPERTY OPERATIONS</span>
-
-          <h2 id="maintenanceFormTitle">
-            {{
-              isEditing
-                ? 'Update maintenance request'
-                : 'New maintenance request'
-            }}
-          </h2>
-
-          <p>
-            Capture the issue, affected property and repair requirements.
-          </p>
-        </div>
-
-        <button
-          type="button"
-          class="modal-close"
-          aria-label="Close maintenance form"
-          [disabled]="savingRequest"
-          (click)="closeRequestForm()">
-          <i class="fas fa-times" aria-hidden="true"></i>
-        </button>
-      </header>
-
-      <!-- REQUEST FORM -->
-      <form
-        #maintenanceForm="ngForm"
-        (ngSubmit)="saveRequest()"
-        novalidate>
-
-        <!-- REQUEST INFORMATION -->
-        <section class="form-section">
-          <div class="form-section-heading">
-            <span class="form-section-icon">
-              <i class="fas fa-clipboard-list" aria-hidden="true"></i>
-            </span>
-
-            <div>
-              <h3>Request information</h3>
-              <p>Provide a clear description of the maintenance issue.</p>
-            </div>
-          </div>
-
-          <div class="form-grid">
-
-            <!-- TITLE -->
-            <div class="form-group full-width">
-              <label for="maintenanceTitle">
-                Maintenance title
-                <span class="required-mark">*</span>
-              </label>
-
-              <div class="live-selector maintenance-title-selector">
-                <div class="selector-input-wrap">
-                  <i
-                    class="fas fa-tools selector-leading-icon"
-                    aria-hidden="true">
-                  </i>
-
-                  <input
-                    id="maintenanceTitle"
-                    type="text"
-                    name="title"
-                    [(ngModel)]="requestForm.title"
-                    (focus)="filterMaintenanceTitles()"
-                    (input)="filterMaintenanceTitles()"
-                    (blur)="closeMaintenanceTitleOptions()"
-                    placeholder="Search or enter maintenance title..."
-                    maxlength="150"
-                    autocomplete="off"
-                    required>
-
-                  <i
-                    class="fas fa-chevron-down selector-arrow"
-                    [class.rotated]="showMaintenanceTitleOptions"
-                    aria-hidden="true">
-                  </i>
+                          title="Schedule a reminder">
+                          <i class="fas fa-bell" aria-hidden="true"></i>
+                          Reminder
+                        </button>
+                        @if (task.status !== 'COMPLETED') {
+                          <button
+                            type="button"
+                            class="btn btn-outline-success btn-sm"
+                            (click)="completePreventiveTask(task)"
+                            [disabled]="savingPreventiveTask"
+                            title="Mark maintenance as completed">
+                            <i class="fas fa-check-circle" aria-hidden="true"></i>
+                            Complete
+                          </button>
+                        }
+                        <button
+                          type="button"
+                          class="btn btn-outline-danger btn-sm"
+                          (click)="deletePreventiveTask(task)"
+                          [disabled]="savingPreventiveTask"
+                          title="Delete maintenance schedule">
+                          <i class="fas fa-trash" aria-hidden="true"></i>
+                          Delete
+                        </button>
+                      </div>
+                    </article>
+                  }
+                  <!-- EMPTY STATE -->
+                  @if (!loadingPreventiveTasks && preventiveTasks.length === 0) {
+                    <div
+                      class="empty-state"
+                      >
+                      <div class="empty-icon">
+                        <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                      </div>
+                      <h3>No preventive schedules yet</h3>
+                      <p>
+                        Create your first preventive maintenance schedule to start planning
+                        inspections and recurring property servicing.
+                      </p>
+                      <button
+                        type="button"
+                        class="primary-action"
+                        (click)="openPreventiveTaskForm()">
+                        <i class="fas fa-plus" aria-hidden="true"></i>
+                        Create first schedule
+                      </button>
+                    </div>
+                  }
                 </div>
-
-                <div
-                  class="selector-options maintenance-title-options"
-                  *ngIf="showMaintenanceTitleOptions">
-
-                  <div class="selector-options-heading">
-                    <span>MAINTENANCE CATEGORIES</span>
-                    <small>{{ filteredMaintenanceTitles.length }} options</small>
-                  </div>
-
-                  <button
-                    type="button"
-                    class="selector-option"
-                    *ngFor="let title of filteredMaintenanceTitles"
-                    (mousedown)="selectMaintenanceTitle(title)">
-
-                    <span class="option-icon">
-                      <i [class]="title.icon" aria-hidden="true"></i>
-                    </span>
-
-                    <span class="option-content">
-                      <strong>{{ title.name }}</strong>
-                      <small>{{ title.category }}</small>
-                    </span>
-
-                    <i
-                      class="fas fa-arrow-right option-arrow"
-                      aria-hidden="true">
-                    </i>
-                  </button>
-
-                  <div
-                    class="selector-empty"
-                    *ngIf="filteredMaintenanceTitles.length === 0">
-                    <i class="fas fa-search" aria-hidden="true"></i>
-                    <span>
-                      No matching titles. You can enter a custom title.
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              <small class="field-hint">
-                Choose a suggested title or enter a custom maintenance title.
-              </small>
-            </div>
-
-            <!-- DESCRIPTION -->
-            <div class="form-group full-width">
-              <label for="maintenanceDescription">
-                Description
-                <span class="required-mark">*</span>
-              </label>
-
-              <textarea
-                id="maintenanceDescription"
-                name="description"
-                rows="4"
-                [(ngModel)]="requestForm.description"
-                placeholder="Describe the fault, affected area and repair required..."
-                maxlength="2000"
-                required>
-              </textarea>
-            </div>
-          </div>
-        </section>
-
-        <!-- PROPERTY AND OCCUPANT -->
-        <section class="form-section">
-          <div class="form-section-heading">
-            <span class="form-section-icon">
-              <i class="fas fa-building" aria-hidden="true"></i>
-            </span>
-
-            <div>
-              <h3>Property and affected occupant</h3>
-              <p>
-                Select the registered property, unit and associated tenant.
-              </p>
-            </div>
-          </div>
-
-          <div class="form-grid">
-
-            <!-- PROPERTY -->
-            <div class="form-group full-width">
-              <label for="propertySearch">
-                Property
-                <span class="required-mark">*</span>
-              </label>
-
-              <div class="live-selector">
-                <div class="selector-input-wrap">
-                  <i
-                    class="fas fa-building selector-leading-icon"
-                    aria-hidden="true">
-                  </i>
-
-                  <input
-                    id="propertySearch"
-                    type="text"
-                    name="propertySearch"
-                    [(ngModel)]="propertySearch"
-                    (ngModelChange)="searchProperties()"
-                    placeholder="Search registered properties..."
-                    autocomplete="off"
-                    [disabled]="loadingProperties"
-                    aria-label="Search registered properties">
-
-                  <span
-                    class="selector-spinner"
-                    *ngIf="loadingProperties">
-                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                  </span>
-
-                  <button
-                    *ngIf="selectedPropertyId !== null"
-                    type="button"
-                    class="selector-clear"
-                    aria-label="Clear property selection"
-                    (click)="clearPropertySelection()">
-                    <i class="fas fa-times" aria-hidden="true"></i>
-                  </button>
-                </div>
-
-                <div
-                  class="selector-feedback loading"
-                  *ngIf="loadingProperties">
-                  <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                  Loading registered properties...
-                </div>
-
-                <div
-                  class="selector-feedback error"
-                  *ngIf="!loadingProperties && propertyLoadError">
-                  <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-                  <span>{{ propertyLoadError }}</span>
-                  <button type="button" (click)="loadProperties()">
-                    Retry
-                  </button>
-                </div>
-
-                <div
-                  class="selector-options"
-                  *ngIf="
-                    !loadingProperties &&
-                    !propertyLoadError &&
-                    selectedPropertyId === null &&
-                    propertySearch.trim().length > 0
-                  ">
-
-                  <button
-                    type="button"
-                    class="selector-option"
-                    *ngFor="
-                      let property of filteredProperties;
-                      trackBy: trackByProperty
-                    "
-                    (click)="selectProperty(property)">
-
-                    <span class="option-icon property-option-icon">
-                      <i class="fas fa-building" aria-hidden="true"></i>
-                    </span>
-
-                    <span class="option-content">
-                      <strong>{{ property.name }}</strong>
-                      <small>
-                        {{ property.propertyCode || 'No property code' }}
-                        <span *ngIf="property.town">· {{ property.town }}</span>
-                        <span *ngIf="property.county">· {{ property.county }}</span>
-                      </small>
-                    </span>
-
-                    <i
-                      class="fas fa-chevron-right option-arrow"
-                      aria-hidden="true">
-                    </i>
-                  </button>
-
-                  <div
-                    class="selector-empty"
-                    *ngIf="filteredProperties.length === 0">
-                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                    No matching properties found.
-                  </div>
-                </div>
-
-                <div
-                  class="selector-feedback"
-                  *ngIf="
-                    !loadingProperties &&
-                    !propertyLoadError &&
-                    properties.length === 0
-                  ">
-                  <i class="fas fa-building" aria-hidden="true"></i>
-                  No registered properties are available.
-                </div>
-
-                <div
-                  class="selected-record"
-                  *ngIf="selectedPropertyId !== null">
-                  <span class="selected-record-icon">
-                    <i class="fas fa-check" aria-hidden="true"></i>
-                  </span>
-
-                  <div>
-                    <small>SELECTED PROPERTY</small>
-                    <strong>{{ requestForm.property }}</strong>
-                  </div>
-
-                  <span class="selected-indicator">Selected</span>
-                </div>
-              </div>
-
-              <small class="field-hint">
-                Search by property name, code, town or county.
-              </small>
-            </div>
-
-            <!-- UNIT -->
-            <div class="form-group">
-              <label for="unitSearch">Unit / Location</label>
-
-              <div class="live-selector">
-                <div class="selector-input-wrap">
-                  <i
-                    class="fas fa-door-open selector-leading-icon"
-                    aria-hidden="true">
-                  </i>
-
-                  <input
-                    id="unitSearch"
-                    type="text"
-                    name="unitSearch"
-                    [(ngModel)]="unitSearch"
-                    (ngModelChange)="searchUnits()"
-                    placeholder="Search property units..."
-                    autocomplete="off"
-                    [disabled]="selectedPropertyId === null || loadingUnits"
-                    aria-label="Search property units">
-
-                  <span class="selector-spinner" *ngIf="loadingUnits">
-                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                  </span>
-
-                  <button
-                    *ngIf="selectedUnitId !== null"
-                    type="button"
-                    class="selector-clear"
-                    aria-label="Clear unit selection"
-                    (click)="clearUnitSelection()">
-                    <i class="fas fa-times" aria-hidden="true"></i>
-                  </button>
-                </div>
-
-                <div
-                  class="selector-feedback"
-                  *ngIf="selectedPropertyId === null">
-                  <i class="fas fa-info-circle" aria-hidden="true"></i>
-                  Select a property first.
-                </div>
-
-                <div
-                  class="selector-feedback loading"
-                  *ngIf="selectedPropertyId !== null && loadingUnits">
-                  <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                  Loading units...
-                </div>
-
-                <div
-                  class="selector-feedback error"
-                  *ngIf="!loadingUnits && unitLoadError">
-                  <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-                  <span>{{ unitLoadError }}</span>
-                  <button
-                    type="button"
-                    *ngIf="selectedPropertyId !== null"
-                    (click)="loadUnits(selectedPropertyId!)">
-                    Retry
-                  </button>
-                </div>
-
-                <div
-                  class="selector-options"
-                  *ngIf="
-                    selectedPropertyId !== null &&
-                    !loadingUnits &&
-                    !unitLoadError &&
-                    selectedUnitId === null &&
-                    unitSearch.trim().length > 0
-                  ">
-
-                  <button
-                    type="button"
-                    class="selector-option"
-                    *ngFor="let unit of filteredUnits; trackBy: trackByUnit"
-                    (click)="selectUnit(unit)">
-
-                    <span class="option-icon unit-option-icon">
-                      <i class="fas fa-door-open" aria-hidden="true"></i>
-                    </span>
-
-                    <span class="option-content">
-                      <strong>{{ unit.unitNumber }}</strong>
-                      <small>
-                        {{ unit.unitType || 'Unit' }}
-                        <span *ngIf="unit.floor">· {{ unit.floor }}</span>
-                        <span *ngIf="unit.status">· {{ unit.status }}</span>
-                      </small>
-                    </span>
-
-                    <i
-                      class="fas fa-chevron-right option-arrow"
-                      aria-hidden="true">
-                    </i>
-                  </button>
-
-                  <div
-                    class="selector-empty"
-                    *ngIf="filteredUnits.length === 0">
-                    <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
-                    No matching units found.
-                  </div>
-                </div>
-
-                <div
-                  class="selector-feedback"
-                  *ngIf="
-                    selectedPropertyId !== null &&
-                    !loadingUnits &&
-                    !unitLoadError &&
-                    units.length === 0
-                  ">
-                  <i class="fas fa-door-open" aria-hidden="true"></i>
-                  No units registered under this property.
-                </div>
-
-                <div
-                  class="selected-record"
-                  *ngIf="selectedUnitId !== null">
-                  <span class="selected-record-icon">
-                    <i class="fas fa-check" aria-hidden="true"></i>
-                  </span>
-
-                  <div>
-                    <small>SELECTED UNIT</small>
-                    <strong>{{ requestForm.unit }}</strong>
-                  </div>
-
-                  <span class="selected-indicator">Selected</span>
-                </div>
-              </div>
-
-              <small class="field-hint">
-                Leave blank for property-wide maintenance.
-              </small>
-            </div>
-
-            <!-- TENANT -->
-            <div class="form-group">
-              <label for="tenantSearch">Affected tenant</label>
-
-              <div class="live-selector">
-                <div class="selector-input-wrap">
-                  <i
-                    class="fas fa-user selector-leading-icon"
-                    aria-hidden="true">
-                  </i>
-
-                  <input
-                    id="tenantSearch"
-                    type="text"
-                    name="tenantSearch"
-                    [(ngModel)]="tenantSearch"
-                    (ngModelChange)="searchTenants()"
-                    placeholder="Search tenant name or phone..."
-                    autocomplete="off"
-                    [disabled]="selectedPropertyId === null || loadingTenants"
-                    aria-label="Search tenants">
-
-                  <span class="selector-spinner" *ngIf="loadingTenants">
-                    <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                  </span>
-
-                  <button
-                    *ngIf="selectedTenantId !== null"
-                    type="button"
-                    class="selector-clear"
-                    aria-label="Clear tenant selection"
-                    (click)="clearTenantSelection()">
-                    <i class="fas fa-times" aria-hidden="true"></i>
-                  </button>
-                </div>
-
-                <div
-                  class="selector-feedback"
-                  *ngIf="selectedPropertyId === null">
-                  <i class="fas fa-info-circle" aria-hidden="true"></i>
-                  Select a property first.
-                </div>
-
-                <div
-                  class="selector-feedback loading"
-                  *ngIf="selectedPropertyId !== null && loadingTenants">
-                  <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
-                  Loading registered tenants...
-                </div>
-
-                <div
-                  class="selector-feedback error"
-                  *ngIf="!loadingTenants && tenantLoadError">
-                  <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-                  <span>{{ tenantLoadError }}</span>
-                  <button type="button" (click)="loadTenants()">
-                    Retry
-                  </button>
-                </div>
-
-                <div
-                  class="selector-options"
-                  *ngIf="
-                    selectedPropertyId !== null &&
-                    !loadingTenants &&
-                    !tenantLoadError &&
-                    selectedTenantId === null &&
-                    tenantSearch.trim().length > 0
-                  ">
-
-                  <button
-                    type="button"
-                    class="selector-option"
-                    *ngFor="let tenant of filteredTenants; trackBy: trackByTenant"
-                    (click)="selectTenant(tenant)">
-
-                    <span class="option-icon tenant-option-icon">
-                      <i class="fas fa-user" aria-hidden="true"></i>
-                    </span>
-
-                    <span class="option-content">
-                      <strong>{{ tenant.fullName }}</strong>
-                      <small>
-                        {{
-                          tenant.phoneNumber ||
-                          tenant.email ||
-                          'Registered tenant'
-                        }}
-                      </small>
-                    </span>
-
-                    <i
-                      class="fas fa-chevron-right option-arrow"
-                      aria-hidden="true">
-                    </i>
-                  </button>
-
-                  <div
-                    class="selector-empty"
-                    *ngIf="filteredTenants.length === 0">
-                    <i class="fas fa-user-slash" aria-hidden="true"></i>
-                    No matching tenants found for this property or unit.
-                  </div>
-                </div>
-
-                <div
-                  class="selector-feedback"
-                  *ngIf="
-                    selectedPropertyId !== null &&
-                    !loadingTenants &&
-                    !tenantLoadError &&
-                    tenants.length === 0
-                  ">
-                  <i class="fas fa-users" aria-hidden="true"></i>
-                  No registered tenants are available.
-                </div>
-
-                <div
-                  class="selected-record"
-                  *ngIf="selectedTenantId !== null">
-                  <span class="selected-record-icon">
-                    <i class="fas fa-check" aria-hidden="true"></i>
-                  </span>
-
-                  <div>
-                    <small>SELECTED TENANT</small>
-                    <strong>{{ requestForm.tenant }}</strong>
-                  </div>
-
-                  <span class="selected-indicator">Selected</span>
-                </div>
-              </div>
-
-              <small class="field-hint">
-                Tenant options are filtered using property and unit assignments.
-              </small>
-            </div>
-          </div>
-        </section>
-
-        <!-- CLASSIFICATION AND SCHEDULING -->
-        <section class="form-section">
-          <div class="form-section-heading">
-            <span class="form-section-icon">
-              <i class="fas fa-sliders" aria-hidden="true"></i>
-            </span>
-
-            <div>
-              <h3>Classification and scheduling</h3>
-              <p>
-                Define the maintenance category, urgency and target date.
-              </p>
-            </div>
-          </div>
-
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label for="maintenanceCategory">
-                Maintenance category
-                <span class="required-mark">*</span>
-              </label>
-
-              <select
-                id="maintenanceCategory"
-                name="category"
-                [(ngModel)]="requestForm.category"
-                required>
-                <option *ngFor="let category of categories" [value]="category">
-                  {{ getStatusLabel(category) }}
-                </option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="maintenancePriority">
-                Priority
-                <span class="required-mark">*</span>
-              </label>
-
-              <select
-                id="maintenancePriority"
-                name="priority"
-                [(ngModel)]="requestForm.priority"
-                required>
-                <option *ngFor="let priority of priorities" [value]="priority">
-                  {{ getPriorityLabel(priority) }}
-                </option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="maintenanceDueDate">
-                Target completion date
-              </label>
-
-              <input
-                id="maintenanceDueDate"
-                type="date"
-                name="dueDate"
-                [(ngModel)]="requestForm.dueDate"
-                [min]="today()">
-
-              <small class="field-hint">
-                Set the expected completion date for this work order.
-              </small>
-            </div>
-          </div>
-        </section>
-
-        <!-- ASSIGNMENT AND FINANCIALS -->
-        <section class="form-section">
-          <div class="form-section-heading">
-            <span class="form-section-icon">
-              <i class="fas fa-user-gear" aria-hidden="true"></i>
-            </span>
-
-            <div>
-              <h3>Assignment and financial information</h3>
-              <p>
-                Record the responsible technician and maintenance costs.
-              </p>
-            </div>
-          </div>
-
-          <div class="form-grid">
-
-            <div class="form-group">
-              <label for="maintenanceAssignedTo">
-                Assigned technician / vendor
-              </label>
-
-              <input
-                id="maintenanceAssignedTo"
-                type="text"
-                name="assignedTo"
-                [(ngModel)]="requestForm.assignedTo"
-                placeholder="Technician or contractor name"
-                maxlength="150">
-            </div>
-
-            <div class="form-group">
-              <label for="maintenanceStatus">Work order status</label>
-
-              <select
-                id="maintenanceStatus"
-                name="status"
-                [(ngModel)]="requestForm.status">
-                <option *ngFor="let status of statuses" [value]="status">
-                  {{ getStatusLabel(status) }}
-                </option>
-              </select>
-            </div>
-
-            <div class="form-group">
-              <label for="estimatedCost">Estimated cost (KES)</label>
-
-              <div class="currency-input">
-                <span>KES</span>
-                <input
-                  id="estimatedCost"
-                  type="number"
-                  name="estimatedCost"
-                  min="0"
-                  step="0.01"
-                  [(ngModel)]="requestForm.estimatedCost"
-                  placeholder="0.00">
-              </div>
-            </div>
-
-            <div class="form-group">
-              <label for="actualCost">Actual cost (KES)</label>
-
-              <div class="currency-input">
-                <span>KES</span>
-                <input
-                  id="actualCost"
-                  type="number"
-                  name="actualCost"
-                  min="0"
-                  step="0.01"
-                  [(ngModel)]="requestForm.actualCost"
-                  placeholder="0.00">
-              </div>
-            </div>
-
-            <div class="form-group full-width">
-              <label for="maintenanceNotes">
-                Additional maintenance notes
-              </label>
-
-              <textarea
-                id="maintenanceNotes"
-                name="notes"
-                rows="3"
-                [(ngModel)]="requestForm.notes"
-                placeholder="Additional instructions, inspection findings or completion notes..."
-                maxlength="3000">
-              </textarea>
-            </div>
-          </div>
-        </section>
-
-        <!-- VALIDATION -->
-        <div
-          class="form-validation-notice"
-          *ngIf="selectedPropertyId === null"
-          role="status">
-          <i class="fas fa-circle-info" aria-hidden="true"></i>
-          <span>
-            Select a registered property before submitting this request.
-          </span>
-        </div>
-
-        <div
-          class="form-validation-notice"
-          *ngIf="maintenanceForm.submitted && maintenanceForm.invalid"
-          role="alert">
-          <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
-          <span>
-            Please complete all required fields before saving this request.
-          </span>
-        </div>
-
-        <!-- FORM FOOTER -->
-        <footer class="modal-footer request-form-footer">
-          <button
-            type="button"
-            class="secondary-action"
-            [disabled]="savingRequest"
-            (click)="closeRequestForm()">
-            Cancel
-          </button>
-
-          <button
-            type="submit"
-            class="primary-action"
+              </section>
+            }
+
+            <!-- =========================================================
+            PREVENTIVE REMINDER MODAL
+            ========================================================= -->
+            @if (showPreventiveReminderForm) {
+              <div
+                class="modal-backdrop-custom"
+                (click)="closePreventiveReminder()">
+                <section
+                  class="maintenance-modal reminder-modal"
+                  role="dialog"
+                  aria-modal="true"
+                  aria-labelledby="preventiveReminderTitle"
+                  (click)="$event.stopPropagation()">
+                  <!-- HEADER -->
+                  <header class="modal-header">
+                    <div>
+                      <span class="section-eyebrow">PREVENTIVE MAINTENANCE</span>
+                      <h3 id="preventiveReminderTitle">Schedule reminder</h3>
+                      <p>Link a reminder to the selected maintenance task.</p>
+                    </div>
+                    <button
+                      type="button"
+                      class="btn-close"
+                      aria-label="Close reminder form"
+                      [disabled]="savingPreventiveReminder"
+                      (click)="closePreventiveReminder()">
+                    </button>
+                  </header>
+                  <!-- BODY -->
+                  <div class="modal-body">
+                    @if (preventiveReminderError) {
+                      <div
+                        class="alert alert-danger"
+                        role="alert">
+                        <i class="fas fa-circle-exclamation me-2" aria-hidden="true"></i>
+                        {{ preventiveReminderError }}
+                      </div>
+                    }
+                    <!-- SELECTED TASK -->
+                    @if (reminderTask) {
+                      <div
+                        class="selected-maintenance-task"
+                        >
+                        <strong>{{ reminderTask.title }}</strong>
+                        <span>
+                          {{ reminderTask.property }}
+                          @if (reminderTask.unit) {
+                            · {{ reminderTask.unit }}
+                          }
+                        </span>
+                        <small>
+                          Next service:
+                          {{ reminderTask.nextDue | date:'dd MMM yyyy' }}
+                        </small>
+                      </div>
+                    }
+                    <!-- REMINDER TITLE -->
+                    <div class="form-group mb-3">
+                      <label for="preventiveReminderTitleInput">
+                        Reminder title
+                      </label>
+                      <input
+                        id="preventiveReminderTitleInput"
+                        type="text"
+                        class="form-control"
+                        name="preventiveReminderTitle"
+                        maxlength="160"
+                        [(ngModel)]="preventiveReminderForm.title"
+                        [disabled]="savingPreventiveReminder">
+                      </div>
+                      <!-- MESSAGE -->
+                      <div class="form-group mb-3">
+                        <label for="preventiveReminderMessage">
+                          Reminder message
+                        </label>
+                        <textarea
+                          id="preventiveReminderMessage"
+                          class="form-control"
+                          name="preventiveReminderMessage"
+                          rows="4"
+                          maxlength="2000"
+                          [(ngModel)]="preventiveReminderForm.message"
+                          [disabled]="savingPreventiveReminder">
+                        </textarea>
+                      </div>
+                      <div class="row">
+                        <!-- DUE DATE -->
+                        <div class="col-md-6 mb-3">
+                          <label for="preventiveReminderDueDate">
+                            Reminder due date
+                          </label>
+                          <input
+                            id="preventiveReminderDueDate"
+                            type="date"
+                            class="form-control"
+                            name="preventiveReminderDueDate"
+                            [(ngModel)]="preventiveReminderForm.dueDate"
+                            [min]="today()"
+                            [disabled]="savingPreventiveReminder">
+                          </div>
+                          <!-- CHANNEL -->
+                          <div class="col-md-6 mb-3">
+                            <label for="preventiveReminderChannel">
+                              Delivery channel
+                            </label>
+                            <select
+                              id="preventiveReminderChannel"
+                              class="form-select"
+                              name="preventiveReminderChannel"
+                              [(ngModel)]="preventiveReminderForm.channel"
+                              [disabled]="savingPreventiveReminder">
+                              <option value="IN_APP">In-app notification</option>
+                              <option value="SMS">SMS</option>
+                              <option value="EMAIL">Email</option>
+                            </select>
+                          </div>
+                        </div>
+                        <!-- SCHEDULED DELIVERY -->
+                        <div class="form-group mb-3">
+                          <label for="preventiveReminderSchedule">
+                            Schedule delivery time (optional)
+                          </label>
+                          <input
+                            id="preventiveReminderSchedule"
+                            type="datetime-local"
+                            class="form-control"
+                            name="preventiveReminderScheduledAt"
+                            [(ngModel)]="preventiveReminderForm.scheduledAt"
+                            [disabled]="savingPreventiveReminder">
+                            <small class="text-muted">
+                              Leave blank if the reminder should be processed without a
+                              scheduled delivery time.
+                            </small>
+                          </div>
+                        </div>
+                        <!-- FOOTER -->
+                        <footer class="modal-footer">
+                          <button
+                            type="button"
+                            class="btn btn-light"
+                            [disabled]="savingPreventiveReminder"
+                            (click)="closePreventiveReminder()">
+                            Cancel
+                          </button>
+                          <button
+                            type="button"
+                            class="btn btn-primary"
+                            [disabled]="savingPreventiveReminder"
+                            (click)="savePreventiveReminder()">
+                            <i
+                              class="fas"
+                              [ngClass]="savingPreventiveReminder ? 'fa-spinner fa-spin' : 'fa-bell'"
+                              aria-hidden="true">
+                            </i>
+                            {{
+                            savingPreventiveReminder
+                            ? 'Scheduling...'
+                            : 'Schedule reminder'
+                            }}
+                          </button>
+                        </footer>
+                      </section>
+                    </div>
+                  }
+
+                  <!-- =========================================================
+                  CREATE / EDIT MAINTENANCE REQUEST MODAL
+                  ========================================================= -->
+                  @if (showRequestForm) {
+                    <div
+                      class="maintenance-modal-backdrop"
+                      (click)="closeRequestForm()">
+                      <section
+                        class="maintenance-modal request-modal"
+                        role="dialog"
+                        aria-modal="true"
+                        aria-labelledby="maintenanceFormTitle"
+                        (click)="$event.stopPropagation()">
+                        <!-- MODAL HEADER -->
+                        <header class="modal-heading">
+                          <div>
+                            <span class="section-eyebrow">PROPERTY OPERATIONS</span>
+                            <h2 id="maintenanceFormTitle">
+                              {{
+                              isEditing
+                              ? 'Update maintenance request'
+                              : 'New maintenance request'
+                              }}
+                            </h2>
+                            <p>
+                              Capture the issue, affected property and repair requirements.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            class="modal-close"
+                            aria-label="Close maintenance form"
+                            [disabled]="savingRequest"
+                            (click)="closeRequestForm()">
+                            <i class="fas fa-times" aria-hidden="true"></i>
+                          </button>
+                        </header>
+                        <!-- REQUEST FORM -->
+                        <form
+                          #maintenanceForm="ngForm"
+                          (ngSubmit)="saveRequest()"
+                          novalidate>
+                          <!-- REQUEST INFORMATION -->
+                          <section class="form-section">
+                            <div class="form-section-heading">
+                              <span class="form-section-icon">
+                                <i class="fas fa-clipboard-list" aria-hidden="true"></i>
+                              </span>
+                              <div>
+                                <h3>Request information</h3>
+                                <p>Provide a clear description of the maintenance issue.</p>
+                              </div>
+                            </div>
+                            <div class="form-grid">
+                              <!-- TITLE -->
+                              <div class="form-group full-width">
+                                <label for="maintenanceTitle">
+                                  Maintenance title
+                                  <span class="required-mark">*</span>
+                                </label>
+                                <div class="live-selector maintenance-title-selector">
+                                  <div class="selector-input-wrap">
+                                    <i
+                                      class="fas fa-tools selector-leading-icon"
+                                      aria-hidden="true">
+                                    </i>
+                                    <input
+                                      id="maintenanceTitle"
+                                      type="text"
+                                      name="title"
+                                      [(ngModel)]="requestForm.title"
+                                      (focus)="filterMaintenanceTitles()"
+                                      (input)="filterMaintenanceTitles()"
+                                      (blur)="closeMaintenanceTitleOptions()"
+                                      placeholder="Search or enter maintenance title..."
+                                      maxlength="150"
+                                      autocomplete="off"
+                                      required>
+                                      <i
+                                        class="fas fa-chevron-down selector-arrow"
+                                        [class.rotated]="showMaintenanceTitleOptions"
+                                        aria-hidden="true">
+                                      </i>
+                                    </div>
+                                    @if (showMaintenanceTitleOptions) {
+                                      <div
+                                        class="selector-options maintenance-title-options"
+                                        >
+                                        <div class="selector-options-heading">
+                                          <span>MAINTENANCE CATEGORIES</span>
+                                          <small>{{ filteredMaintenanceTitles.length }} options</small>
+                                        </div>
+                                        @for (title of filteredMaintenanceTitles; track title) {
+                                          <button
+                                            type="button"
+                                            class="selector-option"
+                                            (mousedown)="selectMaintenanceTitle(title)">
+                                            <span class="option-icon">
+                                              <i [class]="title.icon" aria-hidden="true"></i>
+                                            </span>
+                                            <span class="option-content">
+                                              <strong>{{ title.name }}</strong>
+                                              <small>{{ title.category }}</small>
+                                            </span>
+                                            <i
+                                              class="fas fa-arrow-right option-arrow"
+                                              aria-hidden="true">
+                                            </i>
+                                          </button>
+                                        }
+                                        @if (filteredMaintenanceTitles.length === 0) {
+                                          <div
+                                            class="selector-empty"
+                                            >
+                                            <i class="fas fa-search" aria-hidden="true"></i>
+                                            <span>
+                                              No matching titles. You can enter a custom title.
+                                            </span>
+                                          </div>
+                                        }
+                                      </div>
+                                    }
+                                  </div>
+                                  <small class="field-hint">
+                                    Choose a suggested title or enter a custom maintenance title.
+                                  </small>
+                                </div>
+                                <!-- DESCRIPTION -->
+                                <div class="form-group full-width">
+                                  <label for="maintenanceDescription">
+                                    Description
+                                    <span class="required-mark">*</span>
+                                  </label>
+                                  <textarea
+                                    id="maintenanceDescription"
+                                    name="description"
+                                    rows="4"
+                                    [(ngModel)]="requestForm.description"
+                                    placeholder="Describe the fault, affected area and repair required..."
+                                    maxlength="2000"
+                                    required>
+                                  </textarea>
+                                </div>
+                              </div>
+                            </section>
+                            <!-- PROPERTY AND OCCUPANT -->
+                            <section class="form-section">
+                              <div class="form-section-heading">
+                                <span class="form-section-icon">
+                                  <i class="fas fa-building" aria-hidden="true"></i>
+                                </span>
+                                <div>
+                                  <h3>Property and affected occupant</h3>
+                                  <p>
+                                    Select the registered property, unit and associated tenant.
+                                  </p>
+                                </div>
+                              </div>
+                              <div class="form-grid">
+                                <!-- PROPERTY -->
+                                <div class="form-group full-width">
+                                  <label for="propertySearch">
+                                    Property
+                                    <span class="required-mark">*</span>
+                                  </label>
+                                  <div class="live-selector">
+                                    <div class="selector-input-wrap">
+                                      <i
+                                        class="fas fa-building selector-leading-icon"
+                                        aria-hidden="true">
+                                      </i>
+                                      <input
+                                        id="propertySearch"
+                                        type="text"
+                                        name="propertySearch"
+                                        [(ngModel)]="propertySearch"
+                                        (ngModelChange)="searchProperties()"
+                                        placeholder="Search registered properties..."
+                                        autocomplete="off"
+                                        [disabled]="loadingProperties"
+                                        aria-label="Search registered properties">
+                                        @if (loadingProperties) {
+                                          <span
+                                            class="selector-spinner"
+                                            >
+                                            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                          </span>
+                                        }
+                                        @if (selectedPropertyId !== null) {
+                                          <button
+                                            type="button"
+                                            class="selector-clear"
+                                            aria-label="Clear property selection"
+                                            (click)="clearPropertySelection()">
+                                            <i class="fas fa-times" aria-hidden="true"></i>
+                                          </button>
+                                        }
+                                      </div>
+                                      @if (loadingProperties) {
+                                        <div
+                                          class="selector-feedback loading"
+                                          >
+                                          <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                          Loading registered properties...
+                                        </div>
+                                      }
+                                      @if (!loadingProperties && propertyLoadError) {
+                                        <div
+                                          class="selector-feedback error"
+                                          >
+                                          <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+                                          <span>{{ propertyLoadError }}</span>
+                                          <button type="button" (click)="loadProperties()">
+                                            Retry
+                                          </button>
+                                        </div>
+                                      }
+                                      @if (
+                                        !loadingProperties &&
+                                        !propertyLoadError &&
+                                        selectedPropertyId === null &&
+                                        propertySearch.trim().length > 0
+                                        ) {
+                                        <div
+                                          class="selector-options"
+                                          >
+                                          @for (
+                                            property of filteredProperties; track trackByProperty($index,
+                                            property)) {
+                                            <button
+                                              type="button"
+                                              class="selector-option"
+                                              (click)="selectProperty(property)">
+                                              <span class="option-icon property-option-icon">
+                                                <i class="fas fa-building" aria-hidden="true"></i>
+                                              </span>
+                                              <span class="option-content">
+                                                <strong>{{ property.name }}</strong>
+                                                <small>
+                                                  {{ property.propertyCode || 'No property code' }}
+                                                  @if (property.town) {
+                                                    <span>· {{ property.town }}</span>
+                                                  }
+                                                  @if (property.county) {
+                                                    <span>· {{ property.county }}</span>
+                                                  }
+                                                </small>
+                                              </span>
+                                              <i
+                                                class="fas fa-chevron-right option-arrow"
+                                                aria-hidden="true">
+                                              </i>
+                                            </button>
+                                          }
+                                          @if (filteredProperties.length === 0) {
+                                            <div
+                                              class="selector-empty"
+                                              >
+                                              <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                                              No matching properties found.
+                                            </div>
+                                          }
+                                        </div>
+                                      }
+                                      @if (
+                                        !loadingProperties &&
+                                        !propertyLoadError &&
+                                        properties.length === 0
+                                        ) {
+                                        <div
+                                          class="selector-feedback"
+                                          >
+                                          <i class="fas fa-building" aria-hidden="true"></i>
+                                          No registered properties are available.
+                                        </div>
+                                      }
+                                      @if (selectedPropertyId !== null) {
+                                        <div
+                                          class="selected-record"
+                                          >
+                                          <span class="selected-record-icon">
+                                            <i class="fas fa-check" aria-hidden="true"></i>
+                                          </span>
+                                          <div>
+                                            <small>SELECTED PROPERTY</small>
+                                            <strong>{{ requestForm.property }}</strong>
+                                          </div>
+                                          <span class="selected-indicator">Selected</span>
+                                        </div>
+                                      }
+                                    </div>
+                                    <small class="field-hint">
+                                      Search by property name, code, town or county.
+                                    </small>
+                                  </div>
+                                  <!-- UNIT -->
+                                  <div class="form-group">
+                                    <label for="unitSearch">Unit / Location</label>
+                                    <div class="live-selector">
+                                      <div class="selector-input-wrap">
+                                        <i
+                                          class="fas fa-door-open selector-leading-icon"
+                                          aria-hidden="true">
+                                        </i>
+                                        <input
+                                          id="unitSearch"
+                                          type="text"
+                                          name="unitSearch"
+                                          [(ngModel)]="unitSearch"
+                                          (ngModelChange)="searchUnits()"
+                                          placeholder="Search property units..."
+                                          autocomplete="off"
+                                          [disabled]="selectedPropertyId === null || loadingUnits"
+                                          aria-label="Search property units">
+                                          @if (loadingUnits) {
+                                            <span class="selector-spinner">
+                                              <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                            </span>
+                                          }
+                                          @if (selectedUnitId !== null) {
+                                            <button
+                                              type="button"
+                                              class="selector-clear"
+                                              aria-label="Clear unit selection"
+                                              (click)="clearUnitSelection()">
+                                              <i class="fas fa-times" aria-hidden="true"></i>
+                                            </button>
+                                          }
+                                        </div>
+                                        @if (selectedPropertyId === null) {
+                                          <div
+                                            class="selector-feedback"
+                                            >
+                                            <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                            Select a property first.
+                                          </div>
+                                        }
+                                        @if (selectedPropertyId !== null && loadingUnits) {
+                                          <div
+                                            class="selector-feedback loading"
+                                            >
+                                            <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                            Loading units...
+                                          </div>
+                                        }
+                                        @if (!loadingUnits && unitLoadError) {
+                                          <div
+                                            class="selector-feedback error"
+                                            >
+                                            <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+                                            <span>{{ unitLoadError }}</span>
+                                            @if (selectedPropertyId !== null) {
+                                              <button
+                                                type="button"
+                                                (click)="loadUnits(selectedPropertyId!)">
+                                                Retry
+                                              </button>
+                                            }
+                                          </div>
+                                        }
+                                        @if (
+                                          selectedPropertyId !== null &&
+                                          !loadingUnits &&
+                                          !unitLoadError &&
+                                          selectedUnitId === null &&
+                                          unitSearch.trim().length > 0
+                                          ) {
+                                          <div
+                                            class="selector-options"
+                                            >
+                                            @for (unit of filteredUnits; track trackByUnit($index, unit)) {
+                                              <button
+                                                type="button"
+                                                class="selector-option"
+                                                (click)="selectUnit(unit)">
+                                                <span class="option-icon unit-option-icon">
+                                                  <i class="fas fa-door-open" aria-hidden="true"></i>
+                                                </span>
+                                                <span class="option-content">
+                                                  <strong>{{ unit.unitNumber }}</strong>
+                                                  <small>
+                                                    {{ unit.unitType || 'Unit' }}
+                                                    @if (unit.floor) {
+                                                      <span>· {{ unit.floor }}</span>
+                                                    }
+                                                    @if (unit.status) {
+                                                      <span>· {{ unit.status }}</span>
+                                                    }
+                                                  </small>
+                                                </span>
+                                                <i
+                                                  class="fas fa-chevron-right option-arrow"
+                                                  aria-hidden="true">
+                                                </i>
+                                              </button>
+                                            }
+                                            @if (filteredUnits.length === 0) {
+                                              <div
+                                                class="selector-empty"
+                                                >
+                                                <i class="fas fa-magnifying-glass" aria-hidden="true"></i>
+                                                No matching units found.
+                                              </div>
+                                            }
+                                          </div>
+                                        }
+                                        @if (
+                                          selectedPropertyId !== null &&
+                                          !loadingUnits &&
+                                          !unitLoadError &&
+                                          units.length === 0
+                                          ) {
+                                          <div
+                                            class="selector-feedback"
+                                            >
+                                            <i class="fas fa-door-open" aria-hidden="true"></i>
+                                            No units registered under this property.
+                                          </div>
+                                        }
+                                        @if (selectedUnitId !== null) {
+                                          <div
+                                            class="selected-record"
+                                            >
+                                            <span class="selected-record-icon">
+                                              <i class="fas fa-check" aria-hidden="true"></i>
+                                            </span>
+                                            <div>
+                                              <small>SELECTED UNIT</small>
+                                              <strong>{{ requestForm.unit }}</strong>
+                                            </div>
+                                            <span class="selected-indicator">Selected</span>
+                                          </div>
+                                        }
+                                      </div>
+                                      <small class="field-hint">
+                                        Leave blank for property-wide maintenance.
+                                      </small>
+                                    </div>
+                                    <!-- TENANT -->
+                                    <div class="form-group">
+                                      <label for="tenantSearch">Affected tenant</label>
+                                      <div class="live-selector">
+                                        <div class="selector-input-wrap">
+                                          <i
+                                            class="fas fa-user selector-leading-icon"
+                                            aria-hidden="true">
+                                          </i>
+                                          <input
+                                            id="tenantSearch"
+                                            type="text"
+                                            name="tenantSearch"
+                                            [(ngModel)]="tenantSearch"
+                                            (ngModelChange)="searchTenants()"
+                                            placeholder="Search tenant name or phone..."
+                                            autocomplete="off"
+                                            [disabled]="selectedPropertyId === null || loadingTenants"
+                                            aria-label="Search tenants">
+                                            @if (loadingTenants) {
+                                              <span class="selector-spinner">
+                                                <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                              </span>
+                                            }
+                                            @if (selectedTenantId !== null) {
+                                              <button
+                                                type="button"
+                                                class="selector-clear"
+                                                aria-label="Clear tenant selection"
+                                                (click)="clearTenantSelection()">
+                                                <i class="fas fa-times" aria-hidden="true"></i>
+                                              </button>
+                                            }
+                                          </div>
+                                          @if (selectedPropertyId === null) {
+                                            <div
+                                              class="selector-feedback"
+                                              >
+                                              <i class="fas fa-info-circle" aria-hidden="true"></i>
+                                              Select a property first.
+                                            </div>
+                                          }
+                                          @if (selectedPropertyId !== null && loadingTenants) {
+                                            <div
+                                              class="selector-feedback loading"
+                                              >
+                                              <i class="fas fa-spinner fa-spin" aria-hidden="true"></i>
+                                              Loading registered tenants...
+                                            </div>
+                                          }
+                                          @if (!loadingTenants && tenantLoadError) {
+                                            <div
+                                              class="selector-feedback error"
+                                              >
+                                              <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+                                              <span>{{ tenantLoadError }}</span>
+                                              <button type="button" (click)="loadTenants()">
+                                                Retry
+                                              </button>
+                                            </div>
+                                          }
+                                          @if (
+                                            selectedPropertyId !== null &&
+                                            !loadingTenants &&
+                                            !tenantLoadError &&
+                                            selectedTenantId === null &&
+                                            tenantSearch.trim().length > 0
+                                            ) {
+                                            <div
+                                              class="selector-options"
+                                              >
+                                              @for (tenant of filteredTenants; track trackByTenant($index, tenant)) {
+                                                <button
+                                                  type="button"
+                                                  class="selector-option"
+                                                  (click)="selectTenant(tenant)">
+                                                  <span class="option-icon tenant-option-icon">
+                                                    <i class="fas fa-user" aria-hidden="true"></i>
+                                                  </span>
+                                                  <span class="option-content">
+                                                    <strong>{{ tenant.fullName }}</strong>
+                                                    <small>
+                                                      {{
+                                                      tenant.phoneNumber ||
+                                                      tenant.email ||
+                                                      'Registered tenant'
+                                                      }}
+                                                    </small>
+                                                  </span>
+                                                  <i
+                                                    class="fas fa-chevron-right option-arrow"
+                                                    aria-hidden="true">
+                                                  </i>
+                                                </button>
+                                              }
+                                              @if (filteredTenants.length === 0) {
+                                                <div
+                                                  class="selector-empty"
+                                                  >
+                                                  <i class="fas fa-user-slash" aria-hidden="true"></i>
+                                                  No matching tenants found for this property or unit.
+                                                </div>
+                                              }
+                                            </div>
+                                          }
+                                          @if (
+                                            selectedPropertyId !== null &&
+                                            !loadingTenants &&
+                                            !tenantLoadError &&
+                                            tenants.length === 0
+                                            ) {
+                                            <div
+                                              class="selector-feedback"
+                                              >
+                                              <i class="fas fa-users" aria-hidden="true"></i>
+                                              No registered tenants are available.
+                                            </div>
+                                          }
+                                          @if (selectedTenantId !== null) {
+                                            <div
+                                              class="selected-record"
+                                              >
+                                              <span class="selected-record-icon">
+                                                <i class="fas fa-check" aria-hidden="true"></i>
+                                              </span>
+                                              <div>
+                                                <small>SELECTED TENANT</small>
+                                                <strong>{{ requestForm.tenant }}</strong>
+                                              </div>
+                                              <span class="selected-indicator">Selected</span>
+                                            </div>
+                                          }
+                                        </div>
+                                        <small class="field-hint">
+                                          Tenant options are filtered using property and unit assignments.
+                                        </small>
+                                      </div>
+                                    </div>
+                                  </section>
+                                  <!-- CLASSIFICATION AND SCHEDULING -->
+                                  <section class="form-section">
+                                    <div class="form-section-heading">
+                                      <span class="form-section-icon">
+                                        <i class="fas fa-sliders" aria-hidden="true"></i>
+                                      </span>
+                                      <div>
+                                        <h3>Classification and scheduling</h3>
+                                        <p>
+                                          Define the maintenance category, urgency and target date.
+                                        </p>
+                                      </div>
+                                    </div>
+                                    <div class="form-grid">
+                                      <div class="form-group">
+                                        <label for="maintenanceCategory">
+                                          Maintenance category
+                                          <span class="required-mark">*</span>
+                                        </label>
+                                        <select
+                                          id="maintenanceCategory"
+                                          name="category"
+                                          [(ngModel)]="requestForm.category"
+                                          required>
+                                          @for (category of categories; track category) {
+                                            <option [value]="category">
+                                              {{ getStatusLabel(category) }}
+                                            </option>
+                                          }
+                                        </select>
+                                      </div>
+                                      <div class="form-group">
+                                        <label for="maintenancePriority">
+                                          Priority
+                                          <span class="required-mark">*</span>
+                                        </label>
+                                        <select
+                                          id="maintenancePriority"
+                                          name="priority"
+                                          [(ngModel)]="requestForm.priority"
+                                          required>
+                                          @for (priority of priorities; track priority) {
+                                            <option [value]="priority">
+                                              {{ getPriorityLabel(priority) }}
+                                            </option>
+                                          }
+                                        </select>
+                                      </div>
+                                      <div class="form-group">
+                                        <label for="maintenanceDueDate">
+                                          Target completion date
+                                        </label>
+                                        <input
+                                          id="maintenanceDueDate"
+                                          type="date"
+                                          name="dueDate"
+                                          [(ngModel)]="requestForm.dueDate"
+                                          [min]="today()">
+                                          <small class="field-hint">
+                                            Set the expected completion date for this work order.
+                                          </small>
+                                        </div>
+                                      </div>
+                                    </section>
+                                    <!-- ASSIGNMENT AND FINANCIALS -->
+                                    <section class="form-section">
+                                      <div class="form-section-heading">
+                                        <span class="form-section-icon">
+                                          <i class="fas fa-user-gear" aria-hidden="true"></i>
+                                        </span>
+                                        <div>
+                                          <h3>Assignment and financial information</h3>
+                                          <p>
+                                            Record the responsible technician and maintenance costs.
+                                          </p>
+                                        </div>
+                                      </div>
+                                      <div class="form-grid">
+                                        <div class="form-group">
+                                          <label for="maintenanceAssignedTo">
+                                            Assigned technician / vendor
+                                          </label>
+                                          <input
+                                            id="maintenanceAssignedTo"
+                                            type="text"
+                                            name="assignedTo"
+                                            [(ngModel)]="requestForm.assignedTo"
+                                            placeholder="Technician or contractor name"
+                                            maxlength="150">
+                                          </div>
+                                          <div class="form-group">
+                                            <label for="maintenanceStatus">Work order status</label>
+                                            <select
+                                              id="maintenanceStatus"
+                                              name="status"
+                                              [(ngModel)]="requestForm.status">
+                                              @for (status of statuses; track status) {
+                                                <option [value]="status">
+                                                  {{ getStatusLabel(status) }}
+                                                </option>
+                                              }
+                                            </select>
+                                          </div>
+                                          <div class="form-group">
+                                            <label for="estimatedCost">Estimated cost (KES)</label>
+                                            <div class="currency-input">
+                                              <span>KES</span>
+                                              <input
+                                                id="estimatedCost"
+                                                type="number"
+                                                name="estimatedCost"
+                                                min="0"
+                                                step="0.01"
+                                                [(ngModel)]="requestForm.estimatedCost"
+                                                placeholder="0.00">
+                                              </div>
+                                            </div>
+                                            <div class="form-group">
+                                              <label for="actualCost">Actual cost (KES)</label>
+                                              <div class="currency-input">
+                                                <span>KES</span>
+                                                <input
+                                                  id="actualCost"
+                                                  type="number"
+                                                  name="actualCost"
+                                                  min="0"
+                                                  step="0.01"
+                                                  [(ngModel)]="requestForm.actualCost"
+                                                  placeholder="0.00">
+                                                </div>
+                                              </div>
+                                              <div class="form-group full-width">
+                                                <label for="maintenanceNotes">
+                                                  Additional maintenance notes
+                                                </label>
+                                                <textarea
+                                                  id="maintenanceNotes"
+                                                  name="notes"
+                                                  rows="3"
+                                                  [(ngModel)]="requestForm.notes"
+                                                  placeholder="Additional instructions, inspection findings or completion notes..."
+                                                  maxlength="3000">
+                                                </textarea>
+                                              </div>
+                                            </div>
+                                          </section>
+                                          <!-- VALIDATION -->
+                                          @if (selectedPropertyId === null) {
+                                            <div
+                                              class="form-validation-notice"
+                                              role="status">
+                                              <i class="fas fa-circle-info" aria-hidden="true"></i>
+                                              <span>
+                                                Select a registered property before submitting this request.
+                                              </span>
+                                            </div>
+                                          }
+                                          @if (maintenanceForm.submitted && maintenanceForm.invalid) {
+                                            <div
+                                              class="form-validation-notice"
+                                              role="alert">
+                                              <i class="fas fa-circle-exclamation" aria-hidden="true"></i>
+                                              <span>
+                                                Please complete all required fields before saving this request.
+                                              </span>
+                                            </div>
+                                          }
+                                          <!-- FORM FOOTER -->
+                                          <footer class="modal-footer request-form-footer">
+                                            <button
+                                              type="button"
+                                              class="secondary-action"
+                                              [disabled]="savingRequest"
+                                              (click)="closeRequestForm()">
+                                              Cancel
+                                            </button>
+                                            <button
+                                              type="submit"
+                                              class="primary-action"
             [disabled]="
               maintenanceForm.invalid ||
               selectedPropertyId === null ||
@@ -2269,264 +2115,206 @@
               loadingTenants ||
               savingRequest
             ">
-
-            <i
-              class="fas"
+                                              <i
+                                                class="fas"
               [ngClass]="
                 savingRequest
                   ? 'fa-spinner fa-spin'
                   : (isEditing ? 'fa-save' : 'fa-plus')
               "
-              aria-hidden="true">
-            </i>
-
-            <span>
-              {{
-                savingRequest
-                  ? 'Saving request...'
-                  : (isEditing ? 'Save Changes' : 'Create Request')
-              }}
-            </span>
-          </button>
-        </footer>
-      </form>
-    </section>
-  </div>
-
-
-  <!-- =========================================================
-     PREVENTIVE MAINTENANCE DETAILS MODAL
-     ========================================================= -->
-
-<div
-  class="maintenance-modal-backdrop preventive-details-backdrop"
-  *ngIf="showPreventiveDetails && selectedPreventiveTask as task"
-  role="presentation"
-  (click)="closePreventiveDetails()">
-
-  <section
-    class="maintenance-modal preventive-details-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="preventiveDetailsTitle"
-    (click)="$event.stopPropagation()">
-
-    <!-- HEADER -->
-    <div class="preventive-details-header">
-
-      <div class="preventive-details-heading">
-        <div class="preventive-details-icon">
-          <i class="fas fa-calendar-check" aria-hidden="true"></i>
-        </div>
-
-        <div>
-          <span class="preventive-details-eyebrow">
-            ASSET CARE AND PLANNING
-          </span>
-
-          <h3 id="preventiveDetailsTitle">
-            Schedule details
-          </h3>
-
-          <p>
-            Review preventive maintenance information and service history.
-          </p>
-        </div>
-      </div>
-
-      <button
-        type="button"
-        class="preventive-details-close"
-        aria-label="Close schedule details"
-        title="Close"
-        (click)="closePreventiveDetails()">
-
-        <i class="fas fa-times" aria-hidden="true"></i>
-      </button>
-
-    </div>
-
-    <!-- BODY -->
-    <div class="preventive-details-body">
-
-      <!-- LOADING -->
-      <div
-        class="preventive-details-loading"
-        *ngIf="loadingPreventiveDetails">
-
-        <span class="spinner-border spinner-border-sm text-primary"></span>
-
-        <span>Refreshing schedule information...</span>
-      </div>
-
-      <!-- ERROR -->
-      <div
-        class="preventive-details-error"
-        *ngIf="preventiveDetailsError">
-
-        <i class="fas fa-exclamation-circle"></i>
-
-        <span>{{ preventiveDetailsError }}</span>
-      </div>
-
-      <!-- SCHEDULE INFORMATION -->
-      <ng-container *ngIf="task">
-
-        <div class="preventive-details-summary">
-
-          <div>
-            <span class="detail-label">Schedule title</span>
-            <h4>{{ task.title || 'Untitled maintenance schedule' }}</h4>
-          </div>
-
-          <span
-            class="preventive-status-badge"
-            [ngClass]="'status-' + (task.status || 'SCHEDULED').toLowerCase()">
-
-            {{ getStatusLabel(task.status || 'SCHEDULED') }}
-          </span>
-
-        </div>
-
-        <!-- DESCRIPTION -->
-        <div class="preventive-detail-section">
-
-          <h5>
-            <i class="fas fa-align-left"></i>
-            Schedule description
-          </h5>
-
-          <p class="preventive-description">
-            {{ task.description || 'No description provided.' }}
-          </p>
-
-        </div>
-
-        <!-- PROPERTY INFORMATION -->
-        <div class="preventive-detail-section">
-
-          <h5>
-            <i class="fas fa-building"></i>
-            Property information
-          </h5>
-
-          <div class="preventive-details-grid">
-
-            <div class="preventive-detail-item">
-              <span class="detail-label">Property</span>
-              <strong>{{ task.property || 'Not specified' }}</strong>
-            </div>
-
-            <div class="preventive-detail-item">
-              <span class="detail-label">Property ID</span>
-              <strong>{{ task.propertyId || 'Not available' }}</strong>
-            </div>
-
-            <div class="preventive-detail-item">
-              <span class="detail-label">Unit</span>
-              <strong>{{ task.unit || 'Entire property' }}</strong>
-            </div>
-
-            <div class="preventive-detail-item">
-              <span class="detail-label">Unit ID</span>
-              <strong>{{ task.unitId || 'Not assigned' }}</strong>
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- SCHEDULE INFORMATION -->
-        <div class="preventive-detail-section">
-
-          <h5>
-            <i class="fas fa-clock"></i>
-            Service schedule
-          </h5>
-
-          <div class="preventive-details-grid">
-
-            <div class="preventive-detail-item">
-              <span class="detail-label">Maintenance category</span>
-              <strong>{{ getStatusLabel(task.category) || 'Other' }}</strong>
-            </div>
-
-            <div class="preventive-detail-item">
-              <span class="detail-label">Frequency</span>
-              <strong>{{ getStatusLabel(task.frequency) || 'Not specified' }}</strong>
-            </div>
-
-            <div class="preventive-detail-item">
-              <span class="detail-label">Next service date</span>
-              <strong>{{ task.nextDue ? (task.nextDue | date:'dd MMM yyyy') : 'Not scheduled' }}</strong>
-            </div>
-
-            <div class="preventive-detail-item">
-              <span class="detail-label">Last completed</span>
-              <strong>{{ task.lastCompleted ? (task.lastCompleted | date:'dd MMM yyyy') : 'No completion recorded' }}</strong>
-            </div>
-
-          </div>
-
-        </div>
-
-        <!-- ASSIGNMENT -->
-        <div class="preventive-detail-section">
-
-          <h5>
-            <i class="fas fa-user-cog"></i>
-            Maintenance assignment
-          </h5>
-
-          <div class="preventive-detail-item">
-            <span class="detail-label">Assigned technician</span>
-            <strong>{{ task.assignedTo || 'Not yet assigned' }}</strong>
-          </div>
-
-        </div>
-
-        <!-- NOTES -->
-        <div class="preventive-detail-section">
-
-          <h5>
-            <i class="fas fa-sticky-note"></i>
-            Additional notes
-          </h5>
-
-          <p class="preventive-description">
-            {{ task.notes || 'No additional notes recorded.' }}
-          </p>
-
-        </div>
-
-      </ng-container>
-
-    </div>
-
-    <!-- FOOTER -->
-    <div class="preventive-details-footer">
-
-      <button
-        type="button"
-        class="btn btn-light preventive-modal-secondary"
-        (click)="closePreventiveDetails()">
-
-        Close
-      </button>
-
-      <button
-        type="button"
-        class="btn btn-primary preventive-modal-primary"
-        (click)="closePreventiveDetails(); editPreventiveTask(task)">
-
-        <i class="fas fa-edit me-2"></i>
-        Edit schedule
-      </button>
-
-    </div>
-
-  </section>
-
-</div>
-
-</div>
+                                                aria-hidden="true">
+                                              </i>
+                                              <span>
+                                                {{
+                                                savingRequest
+                                                ? 'Saving request...'
+                                                : (isEditing ? 'Save Changes' : 'Create Request')
+                                                }}
+                                              </span>
+                                            </button>
+                                          </footer>
+                                        </form>
+                                      </section>
+                                    </div>
+                                  }
+
+
+                                  <!-- =========================================================
+                                  PREVENTIVE MAINTENANCE DETAILS MODAL
+                                  ========================================================= -->
+
+                                  @if (showPreventiveDetails && selectedPreventiveTask; as task) {
+                                    <div
+                                      class="maintenance-modal-backdrop preventive-details-backdrop"
+                                      role="presentation"
+                                      (click)="closePreventiveDetails()">
+                                      <section
+                                        class="maintenance-modal preventive-details-modal"
+                                        role="dialog"
+                                        aria-modal="true"
+                                        aria-labelledby="preventiveDetailsTitle"
+                                        (click)="$event.stopPropagation()">
+                                        <!-- HEADER -->
+                                        <div class="preventive-details-header">
+                                          <div class="preventive-details-heading">
+                                            <div class="preventive-details-icon">
+                                              <i class="fas fa-calendar-check" aria-hidden="true"></i>
+                                            </div>
+                                            <div>
+                                              <span class="preventive-details-eyebrow">
+                                                ASSET CARE AND PLANNING
+                                              </span>
+                                              <h3 id="preventiveDetailsTitle">
+                                                Schedule details
+                                              </h3>
+                                              <p>
+                                                Review preventive maintenance information and service history.
+                                              </p>
+                                            </div>
+                                          </div>
+                                          <button
+                                            type="button"
+                                            class="preventive-details-close"
+                                            aria-label="Close schedule details"
+                                            title="Close"
+                                            (click)="closePreventiveDetails()">
+                                            <i class="fas fa-times" aria-hidden="true"></i>
+                                          </button>
+                                        </div>
+                                        <!-- BODY -->
+                                        <div class="preventive-details-body">
+                                          <!-- LOADING -->
+                                          @if (loadingPreventiveDetails) {
+                                            <div
+                                              class="preventive-details-loading"
+                                              >
+                                              <span class="spinner-border spinner-border-sm text-primary"></span>
+                                              <span>Refreshing schedule information...</span>
+                                            </div>
+                                          }
+                                          <!-- ERROR -->
+                                          @if (preventiveDetailsError) {
+                                            <div
+                                              class="preventive-details-error"
+                                              >
+                                              <i class="fas fa-exclamation-circle"></i>
+                                              <span>{{ preventiveDetailsError }}</span>
+                                            </div>
+                                          }
+                                          <!-- SCHEDULE INFORMATION -->
+                                          @if (task) {
+                                            <div class="preventive-details-summary">
+                                              <div>
+                                                <span class="detail-label">Schedule title</span>
+                                                <h4>{{ task.title || 'Untitled maintenance schedule' }}</h4>
+                                              </div>
+                                              <span
+                                                class="preventive-status-badge"
+                                                [ngClass]="'status-' + (task.status || 'SCHEDULED').toLowerCase()">
+                                                {{ getStatusLabel(task.status || 'SCHEDULED') }}
+                                              </span>
+                                            </div>
+                                            <!-- DESCRIPTION -->
+                                            <div class="preventive-detail-section">
+                                              <h5>
+                                                <i class="fas fa-align-left"></i>
+                                                Schedule description
+                                              </h5>
+                                              <p class="preventive-description">
+                                                {{ task.description || 'No description provided.' }}
+                                              </p>
+                                            </div>
+                                            <!-- PROPERTY INFORMATION -->
+                                            <div class="preventive-detail-section">
+                                              <h5>
+                                                <i class="fas fa-building"></i>
+                                                Property information
+                                              </h5>
+                                              <div class="preventive-details-grid">
+                                                <div class="preventive-detail-item">
+                                                  <span class="detail-label">Property</span>
+                                                  <strong>{{ task.property || 'Not specified' }}</strong>
+                                                </div>
+                                                <div class="preventive-detail-item">
+                                                  <span class="detail-label">Property ID</span>
+                                                  <strong>{{ task.propertyId || 'Not available' }}</strong>
+                                                </div>
+                                                <div class="preventive-detail-item">
+                                                  <span class="detail-label">Unit</span>
+                                                  <strong>{{ task.unit || 'Entire property' }}</strong>
+                                                </div>
+                                                <div class="preventive-detail-item">
+                                                  <span class="detail-label">Unit ID</span>
+                                                  <strong>{{ task.unitId || 'Not assigned' }}</strong>
+                                                </div>
+                                              </div>
+                                            </div>
+                                            <!-- SCHEDULE INFORMATION -->
+                                            <div class="preventive-detail-section">
+                                              <h5>
+                                                <i class="fas fa-clock"></i>
+                                                Service schedule
+                                              </h5>
+                                              <div class="preventive-details-grid">
+                                                <div class="preventive-detail-item">
+                                                  <span class="detail-label">Maintenance category</span>
+                                                  <strong>{{ getStatusLabel(task.category) || 'Other' }}</strong>
+                                                </div>
+                                                <div class="preventive-detail-item">
+                                                  <span class="detail-label">Frequency</span>
+                                                  <strong>{{ getStatusLabel(task.frequency) || 'Not specified' }}</strong>
+                                                </div>
+                                                <div class="preventive-detail-item">
+                                                  <span class="detail-label">Next service date</span>
+                                                  <strong>{{ task.nextDue ? (task.nextDue | date:'dd MMM yyyy') : 'Not scheduled' }}</strong>
+                                                </div>
+                                                <div class="preventive-detail-item">
+                                                  <span class="detail-label">Last completed</span>
+                                                  <strong>{{ task.lastCompleted ? (task.lastCompleted | date:'dd MMM yyyy') : 'No completion recorded' }}</strong>
+                                                </div>
+                                              </div>
+                                            </div>
+                                            <!-- ASSIGNMENT -->
+                                            <div class="preventive-detail-section">
+                                              <h5>
+                                                <i class="fas fa-user-cog"></i>
+                                                Maintenance assignment
+                                              </h5>
+                                              <div class="preventive-detail-item">
+                                                <span class="detail-label">Assigned technician</span>
+                                                <strong>{{ task.assignedTo || 'Not yet assigned' }}</strong>
+                                              </div>
+                                            </div>
+                                            <!-- NOTES -->
+                                            <div class="preventive-detail-section">
+                                              <h5>
+                                                <i class="fas fa-sticky-note"></i>
+                                                Additional notes
+                                              </h5>
+                                              <p class="preventive-description">
+                                                {{ task.notes || 'No additional notes recorded.' }}
+                                              </p>
+                                            </div>
+                                          }
+                                        </div>
+                                        <!-- FOOTER -->
+                                        <div class="preventive-details-footer">
+                                          <button
+                                            type="button"
+                                            class="btn btn-light preventive-modal-secondary"
+                                            (click)="closePreventiveDetails()">
+                                            Close
+                                          </button>
+                                          <button
+                                            type="button"
+                                            class="btn btn-primary preventive-modal-primary"
+                                            (click)="closePreventiveDetails(); editPreventiveTask(task)">
+                                            <i class="fas fa-edit me-2"></i>
+                                            Edit schedule
+                                          </button>
+                                        </div>
+                                      </section>
+                                    </div>
+                                  }
+
+                                </div>

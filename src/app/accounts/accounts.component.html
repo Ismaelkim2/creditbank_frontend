@@ -1,383 +1,349 @@
 <link
   rel="stylesheet"
   href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css"
-/>
+  />
 
-<div class="container-fluid accounts-container py-1">
-  
-<!-- ==========================================================
-     ENTERPRISE CUSTOMER ACCOUNTS COMMAND CENTER
-=========================================================== -->
+  <div class="container-fluid accounts-container py-1">
 
-<div class="accounts-header shadow-sm">
+    <!-- ==========================================================
+    ENTERPRISE CUSTOMER ACCOUNTS COMMAND CENTER
+    =========================================================== -->
 
-    <!-- Left -->
-    <div class="header-left">
+    <div class="accounts-header shadow-sm">
+
+      <!-- Left -->
+      <div class="header-left">
 
         <div class="header-icon">
-            <i class="bi bi-bank2"></i>
+          <i class="bi bi-bank2"></i>
         </div>
 
         <div>
 
-            <div class="header-title">
-                Customer Account Management
-            </div>
+          <div class="header-title">
+            Customer Account Management
+          </div>
 
-            <div class="header-subtitle">
-                Manage customer profiles, accounts, KYC verification and banking relationships
-            </div>
+          <div class="header-subtitle">
+            Manage customer profiles, accounts, KYC verification and banking relationships
+          </div>
 
         </div>
 
-    </div>
+      </div>
 
-    <!-- Center Statistics -->
+      <!-- Center Statistics -->
 
-    <div class="header-stats">
+      <div class="header-stats">
 
-<div class="portfolio-card all"
-     (click)="filterByPortfolio('ALL')">
+        <div class="portfolio-card all"
+          (click)="filterByPortfolio('ALL')">
 
-    <i class="bi bi-people-fill"></i>
+          <i class="bi bi-people-fill"></i>
 
-    <small>All Accounts</small>
+          <small>All Accounts</small>
 
-    <h3>{{ accounts.length }}</h3>
+          <h3>{{ accounts.length }}</h3>
 
-</div>
+        </div>
 
-  <div class="portfolio-card active"
-     (click)="filterByPortfolio('ACTIVE')">
+        <div class="portfolio-card active"
+          (click)="filterByPortfolio('ACTIVE')">
 
-    <i class="bi bi-check-circle-fill"></i>
+          <i class="bi bi-check-circle-fill"></i>
 
-    <small>Active</small>
+          <small>Active</small>
 
-    <h3>{{ activeCount }}</h3>
+          <h3>{{ activeCount }}</h3>
 
-</div>
+        </div>
 
-<div class="portfolio-card dormant"
-     (click)="filterByPortfolio('DORMANT')">
+        <div class="portfolio-card dormant"
+          (click)="filterByPortfolio('DORMANT')">
 
-    <i class="bi bi-moon-stars-fill"></i>
+          <i class="bi bi-moon-stars-fill"></i>
 
-    <small>Dormant</small>
+          <small>Dormant</small>
 
-    <h3>{{ dormantCount }}</h3>
+          <h3>{{ dormantCount }}</h3>
 
-</div>
+        </div>
 
-<div class="portfolio-card closed"
-     (click)="filterByPortfolio('CLOSED')">
+        <div class="portfolio-card closed"
+          (click)="filterByPortfolio('CLOSED')">
 
-    <i class="bi bi-lock-fill"></i>
+          <i class="bi bi-lock-fill"></i>
 
-    <small>Closed</small>
+          <small>Closed</small>
 
-    <h3>{{ closedAccount }}</h3>
+          <h3>{{ closedAccount }}</h3>
 
-</div>
+        </div>
 
-    </div>
+      </div>
 
 
-    <!-- ==========================================================
-     CUSTOMER CATEGORY FILTERS
-========================================================== -->
+      <!-- ==========================================================
+      CUSTOMER CATEGORY FILTERS
+      ========================================================== -->
 
-<div class="customer-category-toolbar mt-3 mb-4">
+      <div class="customer-category-toolbar mt-3 mb-4">
 
-    <button
-        class="btn"
-        [class.btn-primary]="selectedCategory==='ALL'"
-        [class.btn-outline-primary]="selectedCategory!=='ALL'"
-        (click)="filterByCategory('ALL')">
+        <button
+          class="btn"
+          [class.btn-primary]="selectedCategory==='ALL'"
+          [class.btn-outline-primary]="selectedCategory!=='ALL'"
+          (click)="filterByCategory('ALL')">
 
-        <i class="bi bi-grid-3x3-gap-fill me-2"></i>
-        All Accounts
-    </button>
+          <i class="bi bi-grid-3x3-gap-fill me-2"></i>
+          All Accounts
+        </button>
 
-    <button
-        class="btn"
-        [class.btn-success]="selectedCategory==='INDIVIDUAL'"
-        [class.btn-outline-success]="selectedCategory!=='INDIVIDUAL'"
-        (click)="filterByCategory('INDIVIDUAL')">
+        <button
+          class="btn"
+          [class.btn-success]="selectedCategory==='INDIVIDUAL'"
+          [class.btn-outline-success]="selectedCategory!=='INDIVIDUAL'"
+          (click)="filterByCategory('INDIVIDUAL')">
 
-        <i class="bi bi-person-fill me-2"></i>
-        Individuals
-    </button>
+          <i class="bi bi-person-fill me-2"></i>
+          Individuals
+        </button>
 
-    <button
-        class="btn"
-        [class.btn-warning]="selectedCategory==='GROUP'"
-        [class.btn-outline-warning]="selectedCategory!=='GROUP'"
-        (click)="filterByCategory('GROUP')">
+        <button
+          class="btn"
+          [class.btn-warning]="selectedCategory==='GROUP'"
+          [class.btn-outline-warning]="selectedCategory!=='GROUP'"
+          (click)="filterByCategory('GROUP')">
 
-        <i class="bi bi-people-fill me-2"></i>
-        Groups
-    </button>
+          <i class="bi bi-people-fill me-2"></i>
+          Groups
+        </button>
 
-    <button
-        class="btn"
-        [class.btn-info]="selectedCategory==='COMPANY'"
-        [class.btn-outline-info]="selectedCategory!=='COMPANY'"
-        (click)="filterByCategory('COMPANY')">
+        <button
+          class="btn"
+          [class.btn-info]="selectedCategory==='COMPANY'"
+          [class.btn-outline-info]="selectedCategory!=='COMPANY'"
+          (click)="filterByCategory('COMPANY')">
 
-        <i class="bi bi-building me-2"></i>
-        Companies
-    </button>
+          <i class="bi bi-building me-2"></i>
+          Companies
+        </button>
 
-    <button
-        class="btn"
-        [class.btn-danger]="selectedCategory==='INSTITUTION'"
-        [class.btn-outline-danger]="selectedCategory!=='INSTITUTION'"
-        (click)="filterByCategory('INSTITUTION')">
+        <button
+          class="btn"
+          [class.btn-danger]="selectedCategory==='INSTITUTION'"
+          [class.btn-outline-danger]="selectedCategory!=='INSTITUTION'"
+          (click)="filterByCategory('INSTITUTION')">
 
-        <i class="bi bi-bank2 me-2"></i>
-        Institutions
-    </button>
+          <i class="bi bi-bank2 me-2"></i>
+          Institutions
+        </button>
 
-</div>
+      </div>
 
-    <!-- Right -->
+      <!-- Right -->
 
-    <div class="header-actions">
+      <div class="header-actions">
 
         <!-- Search -->
 
         <div class="search-wrapper">
 
-            <i class="bi bi-search search-icon"></i>
+          <i class="bi bi-search search-icon"></i>
 
-            <input
-                    type="text"
-                    class="form-control search-input"
-                    placeholder="Search Name, Account, National ID, Phone..."
-                    [(ngModel)]="searchTerm"
-                    (input)="filterAccounts()">
+          <input
+            type="text"
+            class="form-control search-input"
+            placeholder="Search Name, Account, National ID, Phone..."
+            [(ngModel)]="searchTerm"
+            (input)="filterAccounts()">
 
-            <i
-                    *ngIf="searchTerm"
-                    class="bi bi-x-circle-fill clear-search-btn"
-                    (click)="clearSearch()">
-            </i>
+            @if (searchTerm) {
+              <i
+                class="bi bi-x-circle-fill clear-search-btn"
+                (click)="clearSearch()">
+              </i>
+            }
 
-        </div>
+          </div>
 
-        <!-- Refresh -->
+          <!-- Refresh -->
 
-        <button class="btn btn-light btn-refresh">
+          <button class="btn btn-light btn-refresh">
 
             <i class="bi bi-arrow-clockwise"></i>
 
-        </button>
+          </button>
 
-        <!-- Export -->
+          <!-- Export -->
 
-        <button class="btn btn-outline-primary">
+          <button class="btn btn-outline-primary">
 
             <i class="bi bi-download me-2"></i>
 
             Export
 
-        </button>
+          </button>
 
-        <!-- Add -->
+          <!-- Add -->
 
-        <button
-                class="btn btn-primary add-btn"
-                (click)="goToAccountRegistration()">
+          <button
+            class="btn btn-primary add-btn"
+            (click)="goToAccountRegistration()">
 
             <i class="bi bi-person-plus-fill me-2"></i>
 
             Open Account
 
-        </button>
+          </button>
 
-    </div>
+        </div>
 
-</div>
+      </div>
 
-  <!-- LOADING STATE -->
-  <div *ngIf="loading" class="text-center py-5">
-    <div class="spinner-border text-primary"></div>
-    <p class="mt-2 text-muted">Loading accounts...</p>
-  </div>
+      <!-- LOADING STATE -->
+      @if (loading) {
+        <div class="text-center py-5">
+          <div class="spinner-border text-primary"></div>
+          <p class="mt-2 text-muted">Loading accounts...</p>
+        </div>
+      }
 
-  <!-- ERROR -->
-  <div *ngIf="error" class="alert alert-danger">
-    {{ error }}
-  </div>
+      <!-- ERROR -->
+      @if (error) {
+        <div class="alert alert-danger">
+          {{ error }}
+        </div>
+      }
 
 
-  <!-- TABLE -->
-  <div *ngIf="!loading && filteredAccounts.length > 0"
-       class="table-responsive fintech-table-wrapper">
-
-    <table class="table fintech-table align-middle shadow-sm rounded">
-<thead class="table-header">
-<tr>
-
-    <th>
-        <i class="bi bi-credit-card-2-front-fill me-2"></i>
-        Account No
-    </th>
-
-    <th>
-        <i class="bi bi-person-fill me-2"></i>
-        {{ selectedCategory === 'INDIVIDUAL' || selectedCategory === 'ALL'
-            ? 'Customer Name'
-            : 'Organization Name' }}
-    </th>
-
-    <!-- INDIVIDUAL -->
-<th>
-    ID / Registration No.
-</th>
-
-    <th *ngIf="selectedCategory === 'ALL' || selectedCategory === 'INDIVIDUAL'">
-        Phone No.
-    </th>
-
-    <!-- ORGANIZATIONS -->
-    <th *ngIf="selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL'">
-        Registration No.
-    </th>
-
-    <th *ngIf="selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL'">
-        Category
-    </th>
-
-    <th *ngIf="selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL'">
-        Officials
-    </th>
-
-    <th>
-        Mode OF OPERATION
-    </th>
-
-    <th>
-        Status
-    </th>
-
-    <th class="text-center">
-        Actions
-    </th>
-
-</tr>
-</thead>
-
-<tbody>
-
-<tr *ngFor="let acc of filteredAccounts">
-
-    <td class="fw-bold">
-        {{ acc.accountNumber }}
-    </td>
-
-    <td>
-
-        <!-- Individual -->
-        <ng-container *ngIf="acc.customerCategory==='INDIVIDUAL'; else organization">
-
-            <div class="fw-bold">
-                {{ acc.fullName }}
-            </div>
-
-            <small class="text-muted">
-                {{ acc.email }}
-            </small>
-
-        </ng-container>
-
-        <!-- Organization -->
-        <ng-template #organization>
-
-            <div class="fw-bold text-primary">
-                {{ acc.organizationName || acc.fullName }}
-            </div>
-
-            <small class="text-muted">
-                {{ acc.customerCategory }}
-            </small>
-
-        </ng-template>
-
-    </td>
-
-    <!-- INDIVIDUAL COLUMNS -->
-
-<td>
-
-    <ng-container *ngIf="acc.customerCategory === 'INDIVIDUAL'; else organizationId">
-
-        {{ acc.nationalId }}
-
-    </ng-container>
-
-    <ng-template #organizationId>
-
-        {{ acc.registrationNumber }}
-
-    </ng-template>
-
-</td>
-
-    <td *ngIf="selectedCategory === 'ALL' || selectedCategory === 'INDIVIDUAL'">
-        {{ acc.phoneNumber }}
-    </td>
-
-    <!-- ORGANIZATION COLUMNS -->
-
-    <td *ngIf="selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL'">
-        {{ acc.registrationNumber }}
-    </td>
-
-    <td *ngIf="selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL'">
-
-        <span class="badge bg-info">
-
-            {{ acc.customerCategory }}
-
-        </span>
-
-    </td>
-
-    <td *ngIf="selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL'">
-
-       <div *ngFor="let official of acc.officials">
-
-    <strong>
-        {{official.fullName}}
-    </strong>
-
-    <br>
-
-    <small>
-        {{official.designation}}
-    </small>
-
-</div>
-
-    </td>
-
-    <td>
-
-        <span class="badge bg-primary">
-
-            {{ acc.modeOfOperation }}
-
-        </span>
-
-    </td>
-
-    <td>
-
-        <span
-            class="badge"
-
+      <!-- TABLE -->
+      @if (!loading && filteredAccounts.length > 0) {
+        <div
+          class="table-responsive fintech-table-wrapper">
+          <table class="table fintech-table align-middle shadow-sm rounded">
+            <thead class="table-header">
+              <tr>
+                <th>
+                  <i class="bi bi-credit-card-2-front-fill me-2"></i>
+                  Account No
+                </th>
+                <th>
+                  <i class="bi bi-person-fill me-2"></i>
+                  {{ selectedCategory === 'INDIVIDUAL' || selectedCategory === 'ALL'
+                  ? 'Customer Name'
+                  : 'Organization Name' }}
+                </th>
+                <!-- INDIVIDUAL -->
+                <th>
+                  ID / Registration No.
+                </th>
+                @if (selectedCategory === 'ALL' || selectedCategory === 'INDIVIDUAL') {
+                  <th>
+                    Phone No.
+                  </th>
+                }
+                <!-- ORGANIZATIONS -->
+                @if (selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL') {
+                  <th>
+                    Registration No.
+                  </th>
+                }
+                @if (selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL') {
+                  <th>
+                    Category
+                  </th>
+                }
+                @if (selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL') {
+                  <th>
+                    Officials
+                  </th>
+                }
+                <th>
+                  Mode OF OPERATION
+                </th>
+                <th>
+                  Status
+                </th>
+                <th class="text-center">
+                  Actions
+                </th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (acc of filteredAccounts; track acc) {
+                <tr>
+                  <td class="fw-bold">
+                    {{ acc.accountNumber }}
+                  </td>
+                  <td>
+                    <!-- Individual -->
+                    @if (acc.customerCategory==='INDIVIDUAL') {
+                      <div class="fw-bold">
+                        {{ acc.fullName }}
+                      </div>
+                      <small class="text-muted">
+                        {{ acc.email }}
+                      </small>
+                    } @else {
+                      <div class="fw-bold text-primary">
+                        {{ acc.organizationName || acc.fullName }}
+                      </div>
+                      <small class="text-muted">
+                        {{ acc.customerCategory }}
+                      </small>
+                    }
+                    <!-- Organization -->
+                  </td>
+                  <!-- INDIVIDUAL COLUMNS -->
+                  <td>
+                    @if (acc.customerCategory === 'INDIVIDUAL') {
+                      {{ acc.nationalId }}
+                    } @else {
+                      {{ acc.registrationNumber }}
+                    }
+                  </td>
+                  @if (selectedCategory === 'ALL' || selectedCategory === 'INDIVIDUAL') {
+                    <td>
+                      {{ acc.phoneNumber }}
+                    </td>
+                  }
+                  <!-- ORGANIZATION COLUMNS -->
+                  @if (selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL') {
+                    <td>
+                      {{ acc.registrationNumber }}
+                    </td>
+                  }
+                  @if (selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL') {
+                    <td>
+                      <span class="badge bg-info">
+                        {{ acc.customerCategory }}
+                      </span>
+                    </td>
+                  }
+                  @if (selectedCategory !== 'INDIVIDUAL' && selectedCategory !== 'ALL') {
+                    <td>
+                      @for (official of acc.officials; track official) {
+                        <div>
+                          <strong>
+                            {{official.fullName}}
+                          </strong>
+                          <br>
+                            <small>
+                              {{official.designation}}
+                            </small>
+                          </div>
+                        }
+                      </td>
+                    }
+                    <td>
+                      <span class="badge bg-primary">
+                        {{ acc.modeOfOperation }}
+                      </span>
+                    </td>
+                    <td>
+                      <span
+                        class="badge"
             [ngClass]="{
 
                 'bg-success':acc.accountStatus==='ACTIVE',
@@ -387,221 +353,165 @@
                 'bg-danger':acc.accountStatus==='CLOSED'
 
             }">
-
-            {{ acc.accountStatus }}
-
-        </span>
-
-    </td>
-
-<td class="text-center">
-
-    <div class="d-flex justify-content-center gap-2">
-
-<!-- VIEW PROFILE -->
-<button
-    type="button"
-    class="btn-action view"
-    title="View Customer Profile"
-    (click)="viewDetails(acc)">
-
-    <i class="bi bi-eye-fill"></i>
-
-</button>
-
-
-        <!-- CUSTOMER CERTIFICATE -->
-        <button
-            type="button"
-            class="btn-action certificate text-warning"
-            title="Print Customer Certificate"
-            (click)="printCustomerCertificate(acc)">
-
-            <i class="bi bi-award-fill"></i>
-
-        </button>
-
-
-        <!-- CLOSE ACCOUNT -->
-        <button
-            type="button"
-            class="btn-action close-account"
-            title="Close Account"
-            (click)="closeAccount(acc)">
-
-            <i class="bi bi-lock-fill"></i>
-
-        </button>
-
-    </div>
-
-</td>
-
-</tr>
-
-</tbody>
-    </table>
-
-  </div>
+                        {{ acc.accountStatus }}
+                      </span>
+                    </td>
+                    <td class="text-center">
+                      <div class="d-flex justify-content-center gap-2">
+                        <!-- VIEW PROFILE -->
+                        <button
+                          type="button"
+                          class="btn-action view"
+                          title="View Customer Profile"
+                          (click)="viewDetails(acc)">
+                          <i class="bi bi-eye-fill"></i>
+                        </button>
+                        <!-- CUSTOMER CERTIFICATE -->
+                        <button
+                          type="button"
+                          class="btn-action certificate text-warning"
+                          title="Print Customer Certificate"
+                          (click)="printCustomerCertificate(acc)">
+                          <i class="bi bi-award-fill"></i>
+                        </button>
+                        <!-- CLOSE ACCOUNT -->
+                        <button
+                          type="button"
+                          class="btn-action close-account"
+                          title="Close Account"
+                          (click)="closeAccount(acc)">
+                          <i class="bi bi-lock-fill"></i>
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                }
+              </tbody>
+            </table>
+          </div>
+        }
 
 
-  <!-- EMPTY STATES -->
-  <div *ngIf="!loading && filteredAccounts.length === 0"
-       class="alert alert-info text-center">
-    <i class="bi bi-info-circle me-1"></i>No accounts found.
-  </div>
+        <!-- EMPTY STATES -->
+        @if (!loading && filteredAccounts.length === 0) {
+          <div
+            class="alert alert-info text-center">
+            <i class="bi bi-info-circle me-1"></i>No accounts found.
+          </div>
+        }
 
-  <div *ngIf="!loading && accounts.length === 0"
-       class="alert alert-info text-center">
-    <i class="bi bi-info-circle me-1"></i>No accounts available.
-  </div>
+        @if (!loading && accounts.length === 0) {
+          <div
+            class="alert alert-info text-center">
+            <i class="bi bi-info-circle me-1"></i>No accounts available.
+          </div>
+        }
 
-</div>
+      </div>
 
-<!-- BACKDROP -->
-<div *ngIf="showDetailsModal" class="modal-backdrop fade show"></div>
+      <!-- BACKDROP -->
+      @if (showDetailsModal) {
+        <div class="modal-backdrop fade show"></div>
+      }
 
-<!-- MODAL -->
-<!-- ========================================================= -->
-<!-- CUSTOMER PROFILE DETAILS MODAL                            -->
-<!-- ========================================================= -->
+      <!-- MODAL -->
+      <!-- ========================================================= -->
+      <!-- CUSTOMER PROFILE DETAILS MODAL                            -->
+      <!-- ========================================================= -->
 
-<div
-    *ngIf="showDetailsModal"
-    class="modal fade show d-block mt-5"
-    tabindex="-1"
-    role="dialog"
-    aria-modal="true"
-    style="background: rgba(0,0,0,.65);">
-
-    <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-
-        <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
-
-            <!-- ================================================= -->
-            <!-- MODAL HEADER                                      -->
-            <!-- ================================================= -->
-
-            <div class="modal-header details-header text-white">
-
+      @if (showDetailsModal) {
+        <div
+          class="modal fade show d-block mt-5"
+          tabindex="-1"
+          role="dialog"
+          aria-modal="true"
+          style="background: rgba(0,0,0,.65);">
+          <div class="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+            <div class="modal-content border-0 shadow-lg rounded-4 overflow-hidden">
+              <!-- ================================================= -->
+              <!-- MODAL HEADER                                      -->
+              <!-- ================================================= -->
+              <div class="modal-header details-header text-white">
                 <div class="d-flex align-items-center">
-
-                    <div class="profile-header-icon me-3">
-                        <i class="bi bi-person-vcard-fill"></i>
+                  <div class="profile-header-icon me-3">
+                    <i class="bi bi-person-vcard-fill"></i>
+                  </div>
+                  <div>
+                    <h5 class="modal-title fw-bold mb-1">
+                      {{ selectedAccount?.displayName
+                      || selectedAccount?.fullName
+                      || selectedAccount?.organizationName
+                      || 'Customer Profile' }}
+                    </h5>
+                    <div class="small opacity-75">
+                      <i class="bi bi-credit-card-2-front me-1"></i>
+                      {{ selectedAccount?.accountNumber }}
+                      <span class="mx-2">•</span>
+                      {{ selectedAccount?.customerCategory }}
                     </div>
-
-                    <div>
-
-                        <h5 class="modal-title fw-bold mb-1">
-
-                            {{ selectedAccount?.displayName
-                                || selectedAccount?.fullName
-                                || selectedAccount?.organizationName
-                                || 'Customer Profile' }}
-
-                        </h5>
-
-                        <div class="small opacity-75">
-
-                            <i class="bi bi-credit-card-2-front me-1"></i>
-
-                            {{ selectedAccount?.accountNumber }}
-
-                            <span class="mx-2">•</span>
-
-                            {{ selectedAccount?.customerCategory }}
-
-                        </div>
-
-                    </div>
-
+                  </div>
                 </div>
-
                 <button
-                    type="button"
-                    class="btn-close btn-close-white"
-                    (click)="closeDetailsModal()">
+                  type="button"
+                  class="btn-close btn-close-white"
+                  (click)="closeDetailsModal()">
                 </button>
-
-            </div>
-
-
-            <!-- ================================================= -->
-            <!-- BODY                                               -->
-            <!-- ================================================= -->
-
-            <div class="modal-body bg-light p-4">
-
-
+              </div>
+              <!-- ================================================= -->
+              <!-- BODY                                               -->
+              <!-- ================================================= -->
+              <div class="modal-body bg-light p-4">
                 <!-- ================================================= -->
                 <!-- PROFILE HERO CARD                                 -->
                 <!-- ================================================= -->
-
                 <div class="card border-0 shadow-sm rounded-4 mb-4">
-
-                    <div class="card-body p-4">
-
-                        <div class="row align-items-center">
-
-
-                            <!-- PROFILE IMAGE -->
-                            <div class="col-lg-3 text-center">
-
-<div class="profile-photo-wrapper">
-
-    <img
-        *ngIf="
-            selectedAccount?.imageUrl ||
-            selectedAccount?.organizationImageUrl
-        "
+                  <div class="card-body p-4">
+                    <div class="row align-items-center">
+                      <!-- PROFILE IMAGE -->
+                      <div class="col-lg-3 text-center">
+                        <div class="profile-photo-wrapper">
+                          @if (
+                            selectedAccount?.imageUrl ||
+                            selectedAccount?.organizationImageUrl
+                            ) {
+                            <img
         [src]="
             selectedAccount?.imageUrl ||
             selectedAccount?.organizationImageUrl
         "
-        class="customer-img"
-        alt="Customer Photo"
-        (error)="onImageError($event)"
-    >
-
-    <div
-        *ngIf="
-            !selectedAccount?.imageUrl &&
-            !selectedAccount?.organizationImageUrl
-        "
-        class="profile-placeholder"
-    >
-
-        <i
-            class="bi"
+                              class="customer-img"
+                              alt="Customer Photo"
+                              (error)="onImageError($event)"
+                              >
+                          }
+                          @if (
+                            !selectedAccount?.imageUrl &&
+                            !selectedAccount?.organizationImageUrl
+                            ) {
+                            <div
+                              class="profile-placeholder"
+                              >
+                              <i
+                                class="bi"
             [ngClass]="
                 selectedAccount?.customerCategory === 'INDIVIDUAL'
                     ? 'bi-person-fill'
                     : 'bi-building-fill'
             ">
-        </i>
-
-    </div>
-
-</div>
-
-
-                                <!-- NAME -->
-
-                                <h5 class="fw-bold mt-3 mb-1">
-
-                                    {{ selectedAccount?.displayName
-                                        || selectedAccount?.fullName
-                                        || selectedAccount?.organizationName }}
-
-                                </h5>
-
-
-                                <!-- CATEGORY -->
-
-                                <span class="badge bg-primary rounded-pill px-3">
-
-                                    <i
-                                        class="bi"
+                              </i>
+                            </div>
+                          }
+                        </div>
+                        <!-- NAME -->
+                        <h5 class="fw-bold mt-3 mb-1">
+                          {{ selectedAccount?.displayName
+                          || selectedAccount?.fullName
+                          || selectedAccount?.organizationName }}
+                        </h5>
+                        <!-- CATEGORY -->
+                        <span class="badge bg-primary rounded-pill px-3">
+                          <i
+                            class="bi"
                                         [ngClass]="{
                                             'bi-person-fill':
                                                 selectedAccount?.customerCategory === 'INDIVIDUAL',
@@ -615,1813 +525,1187 @@
                                             'bi-bank2':
                                                 selectedAccount?.customerCategory === 'INSTITUTION'
                                         }">
-                                    </i>
-
-                                    {{ selectedAccount?.customerCategory }}
-
-                                </span>
-
+                          </i>
+                          {{ selectedAccount?.customerCategory }}
+                        </span>
+                      </div>
+                      <!-- ACCOUNT SUMMARY -->
+                      <div class="col-lg-9 mt-4 mt-lg-0">
+                        <div class="row g-3">
+                          <!-- ACCOUNT NUMBER -->
+                          <div class="col-md-4">
+                            <div class="summary-box">
+                              <small class="text-muted">
+                                Account Number
+                              </small>
+                              <div class="fw-bold">
+                                {{ selectedAccount?.accountNumber }}
+                              </div>
                             </div>
-
-
-                            <!-- ACCOUNT SUMMARY -->
-
-                            <div class="col-lg-9 mt-4 mt-lg-0">
-
-                                <div class="row g-3">
-
-
-                                    <!-- ACCOUNT NUMBER -->
-
-                                    <div class="col-md-4">
-
-                                        <div class="summary-box">
-
-                                            <small class="text-muted">
-                                                Account Number
-                                            </small>
-
-                                            <div class="fw-bold">
-
-                                                {{ selectedAccount?.accountNumber }}
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-
-                                    <!-- BALANCE -->
-
-                                    <div class="col-md-4">
-
-                                        <div class="summary-box">
-
-                                            <small class="text-muted">
-                                                Available Balance
-                                            </small>
-
-                                            <div class="fw-bold text-success fs-5">
-
-                                                {{ selectedAccount?.balance || 0
-                                                   | currency:'KES ' }}
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-
-                                    <!-- BORROWED -->
-
-                                    <div class="col-md-4">
-
-                                        <div class="summary-box">
-
-                                            <small class="text-muted">
-                                                Outstanding Loans
-                                            </small>
-
-                                            <div class="fw-bold text-danger fs-5">
-
-                                                {{ selectedAccount?.borrowedAmount || 0
-                                                   | currency:'KES ' }}
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-
-                                    <!-- NET -->
-
-                                    <div class="col-md-4">
-
-                                        <div class="summary-box">
-
-                                            <small class="text-muted">
-                                                Net Position
-                                            </small>
-
-                                            <div class="fw-bold text-primary fs-5">
-
-                                                {{ selectedAccount?.netBalance || 0
-                                                   | currency:'KES ' }}
-
-                                            </div>
-
-                                        </div>
-
-                                    </div>
-
-
-                                    <!-- STATUS -->
-
-                                    <div class="col-md-4">
-
-                                        <div class="summary-box">
-
-                                            <small class="text-muted d-block mb-1">
-                                                Account Status
-                                            </small>
-
-                                            <span
-                                                class="badge px-3 py-2"
+                          </div>
+                          <!-- BALANCE -->
+                          <div class="col-md-4">
+                            <div class="summary-box">
+                              <small class="text-muted">
+                                Available Balance
+                              </small>
+                              <div class="fw-bold text-success fs-5">
+                                {{ selectedAccount?.balance || 0
+                                | currency:'KES ' }}
+                              </div>
+                            </div>
+                          </div>
+                          <!-- BORROWED -->
+                          <div class="col-md-4">
+                            <div class="summary-box">
+                              <small class="text-muted">
+                                Outstanding Loans
+                              </small>
+                              <div class="fw-bold text-danger fs-5">
+                                {{ selectedAccount?.borrowedAmount || 0
+                                | currency:'KES ' }}
+                              </div>
+                            </div>
+                          </div>
+                          <!-- NET -->
+                          <div class="col-md-4">
+                            <div class="summary-box">
+                              <small class="text-muted">
+                                Net Position
+                              </small>
+                              <div class="fw-bold text-primary fs-5">
+                                {{ selectedAccount?.netBalance || 0
+                                | currency:'KES ' }}
+                              </div>
+                            </div>
+                          </div>
+                          <!-- STATUS -->
+                          <div class="col-md-4">
+                            <div class="summary-box">
+                              <small class="text-muted d-block mb-1">
+                                Account Status
+                              </small>
+                              <span
+                                class="badge px-3 py-2"
                                                 [ngClass]="getAccountStatusClass(
-                                                    selectedAccount?.accountStatus
+                                                    $safeNavigationMigration(selectedAccount?.accountStatus)
                                                 )">
-
-                                                <i
-                                                    class="bi me-1"
+                                <i
+                                  class="bi me-1"
                                                     [ngClass]="getAccountStatusIcon(
-                                                        selectedAccount?.accountStatus
+                                                        $safeNavigationMigration(selectedAccount?.accountStatus)
                                                     )">
-                                                </i>
-
-                                                {{ selectedAccount?.accountStatus }}
-
-                                            </span>
-
-                                        </div>
-
-                                    </div>
-
-
-                                    <!-- APPROVAL -->
-
-                                    <div class="col-md-4">
-
-                                        <div class="summary-box">
-
-                                            <small class="text-muted d-block mb-1">
-                                                Approval Status
-                                            </small>
-
-                                            <span
-                                                class="badge px-3 py-2"
-                                                [ngClass]="getApprovalStatusClass(
-                                                    selectedAccount?.approvalStatus
-                                                )">
-
-                                                {{ selectedAccount?.approvalStatus || 'N/A' }}
-
-                                            </span>
-
-                                        </div>
-
-                                    </div>
-
-                                </div>
-
+                                </i>
+                                {{ selectedAccount?.accountStatus }}
+                              </span>
                             </div>
-
+                          </div>
+                          <!-- APPROVAL -->
+                          <div class="col-md-4">
+                            <div class="summary-box">
+                              <small class="text-muted d-block mb-1">
+                                Approval Status
+                              </small>
+                              <span
+                                class="badge px-3 py-2"
+                                                [ngClass]="getApprovalStatusClass(
+                                                    $safeNavigationMigration(selectedAccount?.approvalStatus)
+                                                )">
+                                {{ selectedAccount?.approvalStatus || 'N/A' }}
+                              </span>
+                            </div>
+                          </div>
                         </div>
-
+                      </div>
                     </div>
-
+                  </div>
                 </div>
-
-
-   <!-- ================================================= -->
-<!-- ACCOUNT INFORMATION                              -->
-<!-- ================================================= -->
-
-<div class="card border-0 shadow-sm rounded-4 mb-4">
-
-    <div class="card-header bg-white border-0 pt-4 px-4">
-
-        <h6 class="fw-bold text-primary mb-0">
-
-            <i class="bi bi-person-lines-fill me-2"></i>
-
-            Account Information
-
-        </h6>
-
-    </div>
-
-
-    <div class="card-body px-4 pb-4">
-
-        <div class="row g-3">
-
-
-            <!-- ================================================= -->
-            <!-- INDIVIDUAL ONLY                                   -->
-            <!-- ================================================= -->
-
-
-            <!-- CUSTOMER NAME -->
-
-            <div
-                class="col-md-4"
-                *ngIf="
-                    selectedAccount?.customerCategory === 'INDIVIDUAL'
-                "
-            >
-
-                <label class="info-label">
-                    Customer Name
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-person-fill text-primary me-2"></i>
-
-                    {{ selectedAccount?.fullName || 'N/A' }}
-
-                </div>
-
-            </div>
-
-
-            <!-- PHONE NUMBER -->
-
-            <div
-                class="col-md-4"
-                *ngIf="
-                    selectedAccount?.customerCategory === 'INDIVIDUAL'
-                "
-            >
-
-                <label class="info-label">
-                    Phone Number
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-telephone-fill text-success me-2"></i>
-
-                    {{ selectedAccount?.phoneNumber || 'N/A' }}
-
-                </div>
-
-            </div>
-
-
-            <!-- EMAIL -->
-
-            <div
-                class="col-md-4"
-                *ngIf="
-                    selectedAccount?.customerCategory === 'INDIVIDUAL'
-                "
-            >
-
-                <label class="info-label">
-                    Email Address
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-envelope-fill text-primary me-2"></i>
-
-                    {{ selectedAccount?.email || 'N/A' }}
-
-                </div>
-
-            </div>
-
-
-            <!-- NATIONAL ID -->
-
-            <div
-                class="col-md-4"
-                *ngIf="
-                    selectedAccount?.customerCategory === 'INDIVIDUAL'
-                "
-            >
-
-                <label class="info-label">
-                    National ID
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-person-vcard-fill text-dark me-2"></i>
-
-                    {{ selectedAccount?.nationalId || 'N/A' }}
-
-                </div>
-
-            </div>
-
-
-            <!-- DATE OF BIRTH -->
-
-            <div
-                class="col-md-4"
-                *ngIf="
-                    selectedAccount?.customerCategory === 'INDIVIDUAL'
-                "
-            >
-
-                <label class="info-label">
-                    Date of Birth
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-calendar3 text-info me-2"></i>
-
-                    {{
-                        selectedAccount?.dateOfBirth
+                <!-- ================================================= -->
+                <!-- ACCOUNT INFORMATION                              -->
+                <!-- ================================================= -->
+                <div class="card border-0 shadow-sm rounded-4 mb-4">
+                  <div class="card-header bg-white border-0 pt-4 px-4">
+                    <h6 class="fw-bold text-primary mb-0">
+                      <i class="bi bi-person-lines-fill me-2"></i>
+                      Account Information
+                    </h6>
+                  </div>
+                  <div class="card-body px-4 pb-4">
+                    <div class="row g-3">
+                      <!-- ================================================= -->
+                      <!-- INDIVIDUAL ONLY                                   -->
+                      <!-- ================================================= -->
+                      <!-- CUSTOMER NAME -->
+                      @if (
+                        selectedAccount?.customerCategory === 'INDIVIDUAL'
+                        ) {
+                        <div
+                          class="col-md-4"
+                          >
+                          <label class="info-label">
+                            Customer Name
+                          </label>
+                          <div class="info-value">
+                            <i class="bi bi-person-fill text-primary me-2"></i>
+                            {{ selectedAccount?.fullName || 'N/A' }}
+                          </div>
+                        </div>
+                      }
+                      <!-- PHONE NUMBER -->
+                      @if (
+                        selectedAccount?.customerCategory === 'INDIVIDUAL'
+                        ) {
+                        <div
+                          class="col-md-4"
+                          >
+                          <label class="info-label">
+                            Phone Number
+                          </label>
+                          <div class="info-value">
+                            <i class="bi bi-telephone-fill text-success me-2"></i>
+                            {{ selectedAccount?.phoneNumber || 'N/A' }}
+                          </div>
+                        </div>
+                      }
+                      <!-- EMAIL -->
+                      @if (
+                        selectedAccount?.customerCategory === 'INDIVIDUAL'
+                        ) {
+                        <div
+                          class="col-md-4"
+                          >
+                          <label class="info-label">
+                            Email Address
+                          </label>
+                          <div class="info-value">
+                            <i class="bi bi-envelope-fill text-primary me-2"></i>
+                            {{ selectedAccount?.email || 'N/A' }}
+                          </div>
+                        </div>
+                      }
+                      <!-- NATIONAL ID -->
+                      @if (
+                        selectedAccount?.customerCategory === 'INDIVIDUAL'
+                        ) {
+                        <div
+                          class="col-md-4"
+                          >
+                          <label class="info-label">
+                            National ID
+                          </label>
+                          <div class="info-value">
+                            <i class="bi bi-person-vcard-fill text-dark me-2"></i>
+                            {{ selectedAccount?.nationalId || 'N/A' }}
+                          </div>
+                        </div>
+                      }
+                      <!-- DATE OF BIRTH -->
+                      @if (
+                        selectedAccount?.customerCategory === 'INDIVIDUAL'
+                        ) {
+                        <div
+                          class="col-md-4"
+                          >
+                          <label class="info-label">
+                            Date of Birth
+                          </label>
+                          <div class="info-value">
+                            <i class="bi bi-calendar3 text-info me-2"></i>
+                            {{
+                            selectedAccount?.dateOfBirth
                             ? (
-                                selectedAccount.dateOfBirth
-                                | date:'dd MMM yyyy'
+                            selectedAccount.dateOfBirth
+                            | date:'dd MMM yyyy'
                             )
                             : 'N/A'
-                    }}
-
-                </div>
-
-            </div>
-
-
-            <!-- CITY / TOWN -->
-
-            <div
-                class="col-md-4"
-                *ngIf="
-                    selectedAccount?.customerCategory === 'INDIVIDUAL'
-                "
-            >
-
-                <label class="info-label">
-                    City / Town
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-buildings-fill text-secondary me-2"></i>
-
-                    {{ selectedAccount?.city || 'N/A' }}
-
-                </div>
-
-            </div>
-
-
-
-            <!-- ================================================= -->
-            <!-- ORGANIZATION ONLY                                 -->
-            <!-- ================================================= -->
-
-
-            <!-- ORGANIZATION NAME -->
-
-            <div
-                class="col-md-4"
-                *ngIf="
-                    selectedAccount?.customerCategory !== 'INDIVIDUAL'
-                "
-            >
-
-                <label class="info-label">
-                    Organization Name
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-building-fill text-primary me-2"></i>
-
-                    {{
-                        selectedAccount?.organizationName || 'N/A'
-                    }}
-
-                </div>
-
-            </div>
-
-
-            <!-- ORGANIZATION TYPE -->
-
-            <div
-                class="col-md-4"
-                *ngIf="
-                    selectedAccount?.customerCategory !== 'INDIVIDUAL'
-                "
-            >
-
-                <label class="info-label">
-                    Customer Category
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-diagram-3-fill text-primary me-2"></i>
-
-                    {{
-                        selectedAccount?.customerCategory
+                            }}
+                          </div>
+                        </div>
+                      }
+                      <!-- CITY / TOWN -->
+                      @if (
+                        selectedAccount?.customerCategory === 'INDIVIDUAL'
+                        ) {
+                        <div
+                          class="col-md-4"
+                          >
+                          <label class="info-label">
+                            City / Town
+                          </label>
+                          <div class="info-value">
+                            <i class="bi bi-buildings-fill text-secondary me-2"></i>
+                            {{ selectedAccount?.city || 'N/A' }}
+                          </div>
+                        </div>
+                      }
+                      <!-- ================================================= -->
+                      <!-- ORGANIZATION ONLY                                 -->
+                      <!-- ================================================= -->
+                      <!-- ORGANIZATION NAME -->
+                      @if (
+                        selectedAccount?.customerCategory !== 'INDIVIDUAL'
+                        ) {
+                        <div
+                          class="col-md-4"
+                          >
+                          <label class="info-label">
+                            Organization Name
+                          </label>
+                          <div class="info-value">
+                            <i class="bi bi-building-fill text-primary me-2"></i>
+                            {{
+                            selectedAccount?.organizationName || 'N/A'
+                            }}
+                          </div>
+                        </div>
+                      }
+                      <!-- ORGANIZATION TYPE -->
+                      @if (
+                        selectedAccount?.customerCategory !== 'INDIVIDUAL'
+                        ) {
+                        <div
+                          class="col-md-4"
+                          >
+                          <label class="info-label">
+                            Customer Category
+                          </label>
+                          <div class="info-value">
+                            <i class="bi bi-diagram-3-fill text-primary me-2"></i>
+                            {{
+                            selectedAccount?.customerCategory
                             ? formatDocumentType(
-                                selectedAccount.customerCategory
-                              )
+                            selectedAccount.customerCategory
+                            )
                             : 'N/A'
-                    }}
-
+                            }}
+                          </div>
+                        </div>
+                      }
+                      <!-- REGISTRATION NUMBER -->
+                      @if (
+                        selectedAccount?.customerCategory !== 'INDIVIDUAL'
+                        ) {
+                        <div
+                          class="col-md-4"
+                          >
+                          <label class="info-label">
+                            Registration Number
+                          </label>
+                          <div class="info-value">
+                            <i class="bi bi-file-earmark-text-fill text-success me-2"></i>
+                            {{
+                            selectedAccount?.registrationNumber || 'N/A'
+                            }}
+                          </div>
+                        </div>
+                      }
+                      <!-- KRA PIN -->
+                      @if (
+                        selectedAccount?.customerCategory !== 'INDIVIDUAL'
+                        ) {
+                        <div
+                          class="col-md-4"
+                          >
+                          <label class="info-label">
+                            KRA PIN
+                          </label>
+                          <div class="info-value">
+                            <i class="bi bi-receipt-cutoff text-warning me-2"></i>
+                            {{ selectedAccount?.kraPin || 'N/A' }}
+                          </div>
+                        </div>
+                      }
+                      <!-- ================================================= -->
+                      <!-- COMMON ACCOUNT INFORMATION                        -->
+                      <!-- ================================================= -->
+                      <!-- CIF NUMBER -->
+                      <div class="col-md-4">
+                        <label class="info-label">
+                          CIF Number
+                        </label>
+                        <div class="info-value">
+                          <i class="bi bi-fingerprint text-primary me-2"></i>
+                          {{ selectedAccount?.cifNumber || 'N/A' }}
+                        </div>
+                      </div>
+                      <!-- ACCOUNT NUMBER -->
+                      <div class="col-md-4">
+                        <label class="info-label">
+                          Account Number
+                        </label>
+                        <div class="info-value">
+                          <i class="bi bi-credit-card-2-front-fill text-primary me-2"></i>
+                          {{ selectedAccount?.accountNumber || 'N/A' }}
+                        </div>
+                      </div>
+                      <!-- COUNTY -->
+                      <div class="col-md-4">
+                        <label class="info-label">
+                          County
+                        </label>
+                        <div class="info-value">
+                          <i class="bi bi-geo-alt-fill text-danger me-2"></i>
+                          {{ selectedAccount?.county || 'N/A' }}
+                        </div>
+                      </div>
+                      <!-- CURRENCY -->
+                      <div class="col-md-4">
+                        <label class="info-label">
+                          Currency
+                        </label>
+                        <div class="info-value">
+                          <i class="bi bi-currency-exchange text-success me-2"></i>
+                          {{ selectedAccount?.currency || 'KES' }}
+                        </div>
+                      </div>
+                      <!-- ACCOUNT OPENED -->
+                      <div class="col-md-4">
+                        <label class="info-label">
+                          Account Opened
+                        </label>
+                        <div class="info-value">
+                          <i class="bi bi-calendar-check-fill text-primary me-2"></i>
+                          {{
+                          selectedAccount?.createdAt
+                          ? (
+                          selectedAccount.createdAt
+                          | date:'dd MMM yyyy HH:mm'
+                          )
+                          : 'N/A'
+                          }}
+                        </div>
+                      </div>
+                      <!-- LAST TRANSACTION -->
+                      <div class="col-md-4">
+                        <label class="info-label">
+                          Last Transaction
+                        </label>
+                        <div class="info-value">
+                          <i class="bi bi-arrow-left-right text-info me-2"></i>
+                          {{
+                          selectedAccount?.lastTransactionDate
+                          ? (
+                          selectedAccount.lastTransactionDate
+                          | date:'dd MMM yyyy HH:mm'
+                          )
+                          : 'No transactions'
+                          }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
                 </div>
-
-            </div>
-
-
-            <!-- REGISTRATION NUMBER -->
-
-            <div
-                class="col-md-4"
-                *ngIf="
-                    selectedAccount?.customerCategory !== 'INDIVIDUAL'
-                "
-            >
-
-                <label class="info-label">
-                    Registration Number
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-file-earmark-text-fill text-success me-2"></i>
-
-                    {{
-                        selectedAccount?.registrationNumber || 'N/A'
-                    }}
-
-                </div>
-
-            </div>
-
-
-            <!-- KRA PIN -->
-
-            <div
-                class="col-md-4"
-                *ngIf="
-                    selectedAccount?.customerCategory !== 'INDIVIDUAL'
-                "
-            >
-
-                <label class="info-label">
-                    KRA PIN
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-receipt-cutoff text-warning me-2"></i>
-
-                    {{ selectedAccount?.kraPin || 'N/A' }}
-
-                </div>
-
-            </div>
-
-
-            <!-- ================================================= -->
-            <!-- COMMON ACCOUNT INFORMATION                        -->
-            <!-- ================================================= -->
-
-
-            <!-- CIF NUMBER -->
-
-            <div class="col-md-4">
-
-                <label class="info-label">
-                    CIF Number
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-fingerprint text-primary me-2"></i>
-
-                    {{ selectedAccount?.cifNumber || 'N/A' }}
-
-                </div>
-
-            </div>
-
-
-            <!-- ACCOUNT NUMBER -->
-
-            <div class="col-md-4">
-
-                <label class="info-label">
-                    Account Number
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-credit-card-2-front-fill text-primary me-2"></i>
-
-                    {{ selectedAccount?.accountNumber || 'N/A' }}
-
-                </div>
-
-            </div>
-
-
-            <!-- COUNTY -->
-
-            <div class="col-md-4">
-
-                <label class="info-label">
-                    County
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-geo-alt-fill text-danger me-2"></i>
-
-                    {{ selectedAccount?.county || 'N/A' }}
-
-                </div>
-
-            </div>
-
-
-            <!-- CURRENCY -->
-
-            <div class="col-md-4">
-
-                <label class="info-label">
-                    Currency
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-currency-exchange text-success me-2"></i>
-
-                    {{ selectedAccount?.currency || 'KES' }}
-
-                </div>
-
-            </div>
-
-
-            <!-- ACCOUNT OPENED -->
-
-            <div class="col-md-4">
-
-                <label class="info-label">
-                    Account Opened
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-calendar-check-fill text-primary me-2"></i>
-
-                    {{
-                        selectedAccount?.createdAt
-                            ? (
-                                selectedAccount.createdAt
-                                | date:'dd MMM yyyy HH:mm'
-                              )
-                            : 'N/A'
-                    }}
-
-                </div>
-
-            </div>
-
-
-            <!-- LAST TRANSACTION -->
-
-            <div class="col-md-4">
-
-                <label class="info-label">
-                    Last Transaction
-                </label>
-
-                <div class="info-value">
-
-                    <i class="bi bi-arrow-left-right text-info me-2"></i>
-
-                    {{
-                        selectedAccount?.lastTransactionDate
-                            ? (
-                                selectedAccount.lastTransactionDate
-                                | date:'dd MMM yyyy HH:mm'
-                              )
-                            : 'No transactions'
-                    }}
-
-                </div>
-
-            </div>
-
-
-        </div>
-
-    </div>
-
-</div>
-
-
                 <!-- ================================================= -->
                 <!-- ORGANIZATION PEOPLE                               -->
                 <!-- ================================================= -->
-
-                <div
-                    *ngIf="
-                        selectedAccount?.customerCategory !== 'INDIVIDUAL' &&
-                        selectedAccount?.officials?.length
-                    "
+                @if (
+                  selectedAccount?.customerCategory !== 'INDIVIDUAL' &&
+                  selectedAccount?.officials?.length
+                  ) {
+                  <div
                     class="card border-0 shadow-sm rounded-4 mb-4">
-
                     <div class="card-header bg-white border-0 pt-4 px-4">
-
-                        <div class="d-flex justify-content-between">
-
-                            <h6 class="fw-bold text-primary mb-0">
-
-                                <i class="bi bi-people-fill me-2"></i>
-
-                                Officials & Signatories
-
-                            </h6>
-
-                                                        <!-- MODE -->
-
-                            <div class="col-md-4">
-
-                                <label class="info-label">
-                                    Mode of Operation
-                                </label>
-
-                                <div>
-
-                                    <span class="badge bg-primary px-3 py-2">
-
-                                        <i class="bi bi-shield-check me-1"></i>
-
-                                        {{ selectedAccount?.modeOfOperation || 'N/A' }}
-
-                                    </span>
-
-                                </div>
-
-                            </div>
-
-                            <span class="badge bg-primary">
-
-                                {{ selectedAccount?.officials?.length || 0 }}
-                                Officials
-
+                      <div class="d-flex justify-content-between">
+                        <h6 class="fw-bold text-primary mb-0">
+                          <i class="bi bi-people-fill me-2"></i>
+                          Officials & Signatories
+                        </h6>
+                        <!-- MODE -->
+                        <div class="col-md-4">
+                          <label class="info-label">
+                            Mode of Operation
+                          </label>
+                          <div>
+                            <span class="badge bg-primary px-3 py-2">
+                              <i class="bi bi-shield-check me-1"></i>
+                              {{ selectedAccount?.modeOfOperation || 'N/A' }}
                             </span>
-
+                          </div>
                         </div>
-
+                        <span class="badge bg-primary">
+                          {{ selectedAccount?.officials?.length || 0 }}
+                          Officials
+                        </span>
+                      </div>
                     </div>
-
-
                     <div class="card-body px-4 pb-4">
-
-                        <div class="table-responsive">
-
-                            <table class="table table-hover align-middle mb-0">
-
-                                <thead class="table-light">
-
-                                    <tr>
-
-                                        <th>#</th>
-                                        <th>Name</th>
-                                        <th>Designation</th>
-                                        <th>Phone</th>
-                                        <th>Email</th>
-                                        <th>Roles</th>
-                                        <th>Signing Limit</th>
-
-                                    </tr>
-
-                                </thead>
-
-
-                                <tbody>
-
-                                    <tr
-                                        *ngFor="
-                                            let official of selectedAccount?.officials;
-                                            let i = index
-                                        ">
-
-                                        <td>{{ i + 1 }}</td>
-
-                                        <td class="fw-bold">
-
-                                            {{ official.fullName }}
-
-                                        </td>
-
-                                        <td>
-
-                                            {{ official.designation || official.position || 'N/A' }}
-
-                                        </td>
-
-                                        <td>
-
-                                            {{ official.phone || 'N/A' }}
-
-                                        </td>
-
-                                        <td>
-
-                                            {{ official.email || 'N/A' }}
-
-                                        </td>
-
-                                        <td>
-
-                                            <span
-                                                *ngIf="official.isOfficial"
-                                                class="badge bg-secondary me-1">
-                                                Official
-                                            </span>
-
-                                            <span
-                                                *ngIf="official.isDirector"
-                                                class="badge bg-info me-1">
-                                                Director
-                                            </span>
-
-                                            <span
-                                                *ngIf="official.isTrustee"
-                                                class="badge bg-warning text-dark me-1">
-                                                Trustee
-                                            </span>
-
-                                            <span
-                                                *ngIf="official.isBeneficialOwner"
-                                                class="badge bg-dark me-1">
-                                                Beneficial Owner
-                                            </span>
-
-                                            <span
-                                                *ngIf="official.isSignatory"
-                                                class="badge bg-success">
-                                                Signatory
-                                            </span>
-
-                                        </td>
-
-                                        <td>
-
-                                            {{ official.signingLimit
-                                                ? (official.signingLimit | currency:'KES ')
-                                                : 'N/A' }}
-
-                                        </td>
-
-                                    </tr>
-
-                                </tbody>
-
-                            </table>
-
-                        </div>
-
+                      <div class="table-responsive">
+                        <table class="table table-hover align-middle mb-0">
+                          <thead class="table-light">
+                            <tr>
+                              <th>#</th>
+                              <th>Name</th>
+                              <th>Designation</th>
+                              <th>Phone</th>
+                              <th>Email</th>
+                              <th>Roles</th>
+                              <th>Signing Limit</th>
+                            </tr>
+                          </thead>
+                          <tbody>
+                            @for (
+                              official of selectedAccount?.officials; track
+                              official; let i = $index) {
+                              <tr
+                                >
+                                <td>{{ i + 1 }}</td>
+                                <td class="fw-bold">
+                                  {{ official.fullName }}
+                                </td>
+                                <td>
+                                  {{ official.designation || official.position || 'N/A' }}
+                                </td>
+                                <td>
+                                  {{ official.phone || 'N/A' }}
+                                </td>
+                                <td>
+                                  {{ official.email || 'N/A' }}
+                                </td>
+                                <td>
+                                  @if (official.isOfficial) {
+                                    <span
+                                      class="badge bg-secondary me-1">
+                                      Official
+                                    </span>
+                                  }
+                                  @if (official.isDirector) {
+                                    <span
+                                      class="badge bg-info me-1">
+                                      Director
+                                    </span>
+                                  }
+                                  @if (official.isTrustee) {
+                                    <span
+                                      class="badge bg-warning text-dark me-1">
+                                      Trustee
+                                    </span>
+                                  }
+                                  @if (official.isBeneficialOwner) {
+                                    <span
+                                      class="badge bg-dark me-1">
+                                      Beneficial Owner
+                                    </span>
+                                  }
+                                  @if (official.isSignatory) {
+                                    <span
+                                      class="badge bg-success">
+                                      Signatory
+                                    </span>
+                                  }
+                                </td>
+                                <td>
+                                  {{ official.signingLimit
+                                  ? (official.signingLimit | currency:'KES ')
+                                  : 'N/A' }}
+                                </td>
+                              </tr>
+                            }
+                          </tbody>
+                        </table>
+                      </div>
                     </div>
-
-                </div>
-
-
-<!-- ============================================================
-     ENTERPRISE CUSTOMER DOCUMENT VAULT
-     ============================================================ -->
-
-<section class="document-vault">
-
-    <!-- ========================================================
-         HEADER
-         ======================================================== -->
-
-    <div class="document-vault-header">
-
-        <div class="document-vault-heading">
-
-            <div class="document-vault-icon">
-                <i class="bi bi-shield-check"></i>
-            </div>
-
-            <div>
-
-                <div class="document-eyebrow">
-                    KYC • COMPLIANCE • VERIFICATION
-                </div>
-
-                <h4 class="document-vault-title">
-                    Customer Document Vault
-                </h4>
-
-                <p class="document-vault-subtitle">
-                    Official customer documents, registration records
-                    and supporting compliance evidence
-                </p>
-
-            </div>
-
-        </div>
-
-
-        <!-- DOCUMENT COUNT -->
-
-        <div class="document-count">
-
-            <span class="document-count-number">
-                {{ selectedAccount?.documents?.length || 0 }}
-            </span>
-
-            <span class="document-count-label">
-                {{
-                    (selectedAccount?.documents?.length || 0) === 1
-                    ? 'Document'
-                    : 'Documents'
-                }}
-            </span>
-
-        </div>
-
-    </div>
-
-
-    <!-- ========================================================
-         DOCUMENT SUMMARY STRIP
-         ======================================================== -->
-
-    <div
-        *ngIf="selectedAccount?.documents?.length"
-        class="document-summary"
-    >
-
-        <!-- TOTAL -->
-
-        <div class="document-summary-item">
-
-            <div class="summary-icon total">
-                <i class="bi bi-folder2-open"></i>
-            </div>
-
-            <div>
-
-                <span class="summary-label">
-                    Total Documents
-                </span>
-
-                <strong>
-                    {{ selectedAccount?.documents?.length || 0 }}
-                </strong>
-
-            </div>
-
-        </div>
-
-
-        <!-- VERIFIED -->
-
-        <div class="document-summary-item">
-
-            <div class="summary-icon verified">
-                <i class="bi bi-patch-check-fill"></i>
-            </div>
-
-            <div>
-
-                <span class="summary-label">
-                    Verified
-                </span>
-
-                <strong>
-                    {{ getVerifiedDocumentsCount() }}
-                </strong>
-
-            </div>
-
-        </div>
-
-
-        <!-- PENDING -->
-
-        <div class="document-summary-item">
-
-            <div class="summary-icon pending">
-                <i class="bi bi-clock-history"></i>
-            </div>
-
-            <div>
-
-                <span class="summary-label">
-                    Pending Review
-                </span>
-
-                <strong>
-                    {{ getPendingDocumentsCount() }}
-                </strong>
-
-            </div>
-
-        </div>
-
-
-        <!-- COMPLIANCE -->
-
-        <div class="document-summary-item">
-
-            <div class="summary-icon compliance">
-                <i class="bi bi-shield-check"></i>
-            </div>
-
-            <div>
-
-                <span class="summary-label">
-                    Compliance
-                </span>
-
-                <strong>
-                    {{ getDocumentCompliancePercentage() }}%
-                </strong>
-
-            </div>
-
-        </div>
-
-    </div>
-
-
-    <!-- ========================================================
-         DOCUMENT CONTENT
-         ======================================================== -->
-
-    <div class="document-vault-body">
-
-
-        <!-- ====================================================
-             NO DOCUMENTS
-             ==================================================== -->
-
-        <div
-            *ngIf="!selectedAccount?.documents?.length"
-            class="document-empty-state"
-        >
-
-            <div class="empty-document-icon">
-
-                <i class="bi bi-folder2-open"></i>
-
-            </div>
-
-            <h5>
-                No Customer Documents
-            </h5>
-
-            <p>
-                No KYC, registration or supporting documents
-                have been uploaded for this customer yet.
-            </p>
-
-        </div>
-
-
-        <!-- ====================================================
-             DOCUMENT GRID
-             ==================================================== -->
-
-        <div
-            *ngIf="selectedAccount?.documents?.length"
-            class="document-grid"
-        >
-
-            <article
-                class="enterprise-document-card"
-                *ngFor="
-                    let document of selectedAccount?.documents;
-                    let i = index
-                "
-            >
-
-                <!-- =================================================
-                     TOP DOCUMENT BAR
-                     ================================================= -->
-
-                <div class="document-card-top">
-
-                    <span class="document-number">
-                        DOC {{ (i + 1).toString().padStart(2, '0') }}
-                    </span>
-
-                    <span
-                        class="document-status"
+                  </div>
+                }
+                <!-- ============================================================
+                ENTERPRISE CUSTOMER DOCUMENT VAULT
+                ============================================================ -->
+                <section class="document-vault">
+                  <!-- ========================================================
+                  HEADER
+                  ======================================================== -->
+                  <div class="document-vault-header">
+                    <div class="document-vault-heading">
+                      <div class="document-vault-icon">
+                        <i class="bi bi-shield-check"></i>
+                      </div>
+                      <div>
+                        <div class="document-eyebrow">
+                          KYC • COMPLIANCE • VERIFICATION
+                        </div>
+                        <h4 class="document-vault-title">
+                          Customer Document Vault
+                        </h4>
+                        <p class="document-vault-subtitle">
+                          Official customer documents, registration records
+                          and supporting compliance evidence
+                        </p>
+                      </div>
+                    </div>
+                    <!-- DOCUMENT COUNT -->
+                    <div class="document-count">
+                      <span class="document-count-number">
+                        {{ selectedAccount?.documents?.length || 0 }}
+                      </span>
+                      <span class="document-count-label">
+                        {{
+                        (selectedAccount?.documents?.length || 0) === 1
+                        ? 'Document'
+                        : 'Documents'
+                        }}
+                      </span>
+                    </div>
+                  </div>
+                  <!-- ========================================================
+                  DOCUMENT SUMMARY STRIP
+                  ======================================================== -->
+                  @if (selectedAccount?.documents?.length) {
+                    <div
+                      class="document-summary"
+                      >
+                      <!-- TOTAL -->
+                      <div class="document-summary-item">
+                        <div class="summary-icon total">
+                          <i class="bi bi-folder2-open"></i>
+                        </div>
+                        <div>
+                          <span class="summary-label">
+                            Total Documents
+                          </span>
+                          <strong>
+                            {{ selectedAccount?.documents?.length || 0 }}
+                          </strong>
+                        </div>
+                      </div>
+                      <!-- VERIFIED -->
+                      <div class="document-summary-item">
+                        <div class="summary-icon verified">
+                          <i class="bi bi-patch-check-fill"></i>
+                        </div>
+                        <div>
+                          <span class="summary-label">
+                            Verified
+                          </span>
+                          <strong>
+                            {{ getVerifiedDocumentsCount() }}
+                          </strong>
+                        </div>
+                      </div>
+                      <!-- PENDING -->
+                      <div class="document-summary-item">
+                        <div class="summary-icon pending">
+                          <i class="bi bi-clock-history"></i>
+                        </div>
+                        <div>
+                          <span class="summary-label">
+                            Pending Review
+                          </span>
+                          <strong>
+                            {{ getPendingDocumentsCount() }}
+                          </strong>
+                        </div>
+                      </div>
+                      <!-- COMPLIANCE -->
+                      <div class="document-summary-item">
+                        <div class="summary-icon compliance">
+                          <i class="bi bi-shield-check"></i>
+                        </div>
+                        <div>
+                          <span class="summary-label">
+                            Compliance
+                          </span>
+                          <strong>
+                            {{ getDocumentCompliancePercentage() }}%
+                          </strong>
+                        </div>
+                      </div>
+                    </div>
+                  }
+                  <!-- ========================================================
+                  DOCUMENT CONTENT
+                  ======================================================== -->
+                  <div class="document-vault-body">
+                    <!-- ====================================================
+                    NO DOCUMENTS
+                    ==================================================== -->
+                    @if (!selectedAccount?.documents?.length) {
+                      <div
+                        class="document-empty-state"
+                        >
+                        <div class="empty-document-icon">
+                          <i class="bi bi-folder2-open"></i>
+                        </div>
+                        <h5>
+                          No Customer Documents
+                        </h5>
+                        <p>
+                          No KYC, registration or supporting documents
+                          have been uploaded for this customer yet.
+                        </p>
+                      </div>
+                    }
+                    <!-- ====================================================
+                    DOCUMENT GRID
+                    ==================================================== -->
+                    @if (selectedAccount?.documents?.length) {
+                      <div
+                        class="document-grid"
+                        >
+                        @for (
+                          document of selectedAccount?.documents; track
+                          document; let i = $index) {
+                          <article
+                            class="enterprise-document-card"
+                            >
+                            <!-- =================================================
+                            TOP DOCUMENT BAR
+                            ================================================= -->
+                            <div class="document-card-top">
+                              <span class="document-number">
+                                DOC {{ (i + 1).toString().padStart(2, '0') }}
+                              </span>
+                              <span
+                                class="document-status"
                         [ngClass]="
                             document.verified
                             ? 'status-verified'
                             : 'status-pending'
                         "
-                    >
-
-                        <i
-                            class="bi"
+                                >
+                                <i
+                                  class="bi"
                             [ngClass]="
                                 document.verified
                                 ? 'bi-check-circle-fill'
                                 : 'bi-clock-fill'
                             "
-                        ></i>
-
-                        {{
-                            document.verified
-                            ? 'Verified'
-                            : 'Pending Review'
-                        }}
-
-                    </span>
-
-                </div>
-
-
-                <!-- =================================================
-                     DOCUMENT VISUAL
-                     ================================================= -->
-<!-- =================================================
-     DOCUMENT VISUAL / LIVE PREVIEW
-     ================================================= -->
-
-<div
-    class="document-preview"
-    [ngClass]="getDocumentPreviewClass(document)"
->
-
-    <!-- =================================================
-         REAL IMAGE PREVIEW
-         ================================================= -->
-
-    <ng-container
-        *ngIf="
-            isImageDocument(document)
-            && getDocumentPreviewUrl(document);
-            else standardDocumentPreview
-        "
-    >
-
-        <div
-            class="document-image-preview"
-            (click)="viewDocument(document)"
-            title="Click to inspect document"
-        >
-
-            <img
-                [src]="getDocumentPreviewUrl(document)"
+                                ></i>
+                                {{
+                                document.verified
+                                ? 'Verified'
+                                : 'Pending Review'
+                                }}
+                              </span>
+                            </div>
+                            <!-- =================================================
+                            DOCUMENT VISUAL
+                            ================================================= -->
+                            <!-- =================================================
+                            DOCUMENT VISUAL / LIVE PREVIEW
+                            ================================================= -->
+                            <div
+                              class="document-preview"
+                              [ngClass]="getDocumentPreviewClass(document)"
+                              >
+                              <!-- =================================================
+                              REAL IMAGE PREVIEW
+                              ================================================= -->
+                              @if (
+                                isImageDocument(document)
+                                && getDocumentPreviewUrl(document)) {
+                                <div
+                                  class="document-image-preview"
+                                  (click)="viewDocument(document)"
+                                  title="Click to inspect document"
+                                  >
+                                  <img
+                                    [src]="getDocumentPreviewUrl(document)"
                 [alt]="
                     formatDocumentType(
                         document.documentType
                     )
                 "
-                class="document-preview-image"
-                loading="lazy"
-                (error)="onDocumentImageError($event)"
-            >
-
-            <!-- FALLBACK IF IMAGE FAILS -->
-
-            <div
-                class="document-image-fallback"
-                style="display:none;"
-            >
-
-                <i
+                                    class="document-preview-image"
+                                    loading="lazy"
+                                    (error)="onDocumentImageError($event)"
+                                    >
+                                    <!-- FALLBACK IF IMAGE FAILS -->
+                                    <div
+                                      class="document-image-fallback"
+                                      style="display:none;"
+                                      >
+                                      <i
                     [class]="
                         getDocumentIcon(
                             document.documentType
                         )
                     "
-                ></i>
-
-                <span>
-                    Preview unavailable
-                </span>
-
-            </div>
-
-
-            <!-- IMAGE HOVER OVERLAY -->
-
-            <div class="document-image-overlay">
-
-                <div class="image-preview-action">
-
-                    <span class="image-preview-action-icon">
-
-                        <i class="bi bi-eye-fill"></i>
-
-                    </span>
-
-                    <span>
-                        Inspect Document
-                    </span>
-
-                </div>
-
-            </div>
-
-
-            <!-- IMAGE TYPE BADGE -->
-
-            <span class="document-image-type">
-
-                {{ getDocumentFileType(document) }}
-
-            </span>
-
-        </div>
-
-    </ng-container>
-
-
-    <!-- =================================================
-         STANDARD DOCUMENT PREVIEW
-         PDF / WORD / EXCEL / OTHER
-         ================================================= -->
-
-    <ng-template #standardDocumentPreview>
-
-        <div class="document-preview-glow"></div>
-
-        <i
+                                      ></i>
+                                      <span>
+                                        Preview unavailable
+                                      </span>
+                                    </div>
+                                    <!-- IMAGE HOVER OVERLAY -->
+                                    <div class="document-image-overlay">
+                                      <div class="image-preview-action">
+                                        <span class="image-preview-action-icon">
+                                          <i class="bi bi-eye-fill"></i>
+                                        </span>
+                                        <span>
+                                          Inspect Document
+                                        </span>
+                                      </div>
+                                    </div>
+                                    <!-- IMAGE TYPE BADGE -->
+                                    <span class="document-image-type">
+                                      {{ getDocumentFileType(document) }}
+                                    </span>
+                                  </div>
+                                } @else {
+                                  <div class="document-preview-glow"></div>
+                                  <i
             [class]="
                 getDocumentIcon(
                     document.documentType
                 )
             "
-            class="document-main-icon"
-        ></i>
-
-        <span class="document-file-type">
-
-            {{
-                getDocumentFileType(document)
-            }}
-
-        </span>
-
-    </ng-template>
-
-</div>
-
-
-                <!-- =================================================
-                     DOCUMENT INFORMATION
-                     ================================================= -->
-
-                <div class="document-information">
-
-                    <!-- OFFICIAL DOCUMENT NAME -->
-
-                    <div class="document-type-label">
-                        {{ formatDocumentType(document.documentType) }}
-                    </div>
-
-
-                    <!-- FILE NAME -->
-
-                    <h5
-                        class="document-name"
+                                    class="document-main-icon"
+                                  ></i>
+                                  <span class="document-file-type">
+                                    {{
+                                    getDocumentFileType(document)
+                                    }}
+                                  </span>
+                                }
+                                <!-- =================================================
+                                STANDARD DOCUMENT PREVIEW
+                                PDF / WORD / EXCEL / OTHER
+                                ================================================= -->
+                              </div>
+                              <!-- =================================================
+                              DOCUMENT INFORMATION
+                              ================================================= -->
+                              <div class="document-information">
+                                <!-- OFFICIAL DOCUMENT NAME -->
+                                <div class="document-type-label">
+                                  {{ formatDocumentType(document.documentType) }}
+                                </div>
+                                <!-- FILE NAME -->
+                                <h5
+                                  class="document-name"
                         [title]="
                             document.originalName ||
                             document.originalFileName ||
                             document.fileName ||
                             document.storedName
                         "
-                    >
-
-                        {{
-                            document.originalName ||
-                            document.originalFileName ||
-                            document.fileName ||
-                            document.storedName ||
-                            'Document file'
-                        }}
-
-                    </h5>
-
-
-                    <!-- METADATA -->
-
-                    <div class="document-meta">
-
-                        <span>
-
-                            <i class="bi bi-hdd"></i>
-
-                            {{
-                                formatFileSize(
+                                  >
+                                  {{
+                                  document.originalName ||
+                                  document.originalFileName ||
+                                  document.fileName ||
+                                  document.storedName ||
+                                  'Document file'
+                                  }}
+                                </h5>
+                                <!-- METADATA -->
+                                <div class="document-meta">
+                                  <span>
+                                    <i class="bi bi-hdd"></i>
+                                    {{
+                                    formatFileSize(
                                     document.fileSize
-                                )
-                            }}
-
-                        </span>
-
-                        <span>
-
-                            <i class="bi bi-calendar3"></i>
-
-                            {{
-                                document.uploadedAt
-                                | date:'dd MMM yyyy'
-                            }}
-
-                        </span>
-
-                    </div>
-
-                </div>
-
-
-                <!-- =================================================
-                     ACTION AREA
-                     ================================================= -->
-
-                <div class="document-actions">
-
-                    <!-- PRIMARY VIEW BUTTON -->
-
-                    <button
-                        type="button"
-                        class="document-view-button"
-                        (click)="viewDocument(document)"
-                    >
-
-                        <span class="view-button-icon">
-
-                            <i class="bi bi-eye-fill"></i>
-
-                        </span>
-
-                        <span class="view-button-content">
-
-                            <strong>
-                                View Document
-                            </strong>
-
-                            <small>
-                                Open & inspect file
-                            </small>
-
-                        </span>
-
-                        <i class="bi bi-arrow-up-right view-arrow"></i>
-
-                    </button>
-
-
-                    <!-- SECONDARY DOWNLOAD -->
-
-                    <button
-                        type="button"
-                        class="document-download-button"
-                        title="Download document"
-                        (click)="downloadDocument(document)"
-                    >
-
-                        <i class="bi bi-download"></i>
-
-                    </button>
-
-                </div>
-
-            </article>
-
-        </div>
-
-    </div>
-
-</section>
-
-                <!-- ================================================= -->
-                <!-- CLOSURE INFORMATION                                -->
-                <!-- ================================================= -->
-
-                <div
-                    *ngIf="selectedAccount?.accountStatus === 'CLOSED'"
-                    class="alert alert-danger border-0 rounded-4">
-
-                    <div class="d-flex">
-
-                        <i class="bi bi-lock-fill fs-4 me-3"></i>
-
-                        <div>
-
-                            <strong>Account Closed</strong>
-
-                            <div class="small mt-1">
-
-                                <strong>Reason:</strong>
-
-                                {{ selectedAccount?.closureReason
-                                    || 'No closure reason provided.' }}
-
-                            </div>
-
-                            <div
-                                *ngIf="selectedAccount?.closedAt"
-                                class="small">
-
-                                <strong>Closed:</strong>
-
-                                {{ selectedAccount.closedAt
-                                    | date:'dd MMM yyyy HH:mm' }}
-
-                            </div>
-
+                                    )
+                                    }}
+                                  </span>
+                                  <span>
+                                    <i class="bi bi-calendar3"></i>
+                                    {{
+                                    document.uploadedAt
+                                    | date:'dd MMM yyyy'
+                                    }}
+                                  </span>
+                                </div>
+                              </div>
+                              <!-- =================================================
+                              ACTION AREA
+                              ================================================= -->
+                              <div class="document-actions">
+                                <!-- PRIMARY VIEW BUTTON -->
+                                <button
+                                  type="button"
+                                  class="document-view-button"
+                                  (click)="viewDocument(document)"
+                                  >
+                                  <span class="view-button-icon">
+                                    <i class="bi bi-eye-fill"></i>
+                                  </span>
+                                  <span class="view-button-content">
+                                    <strong>
+                                      View Document
+                                    </strong>
+                                    <small>
+                                      Open & inspect file
+                                    </small>
+                                  </span>
+                                  <i class="bi bi-arrow-up-right view-arrow"></i>
+                                </button>
+                                <!-- SECONDARY DOWNLOAD -->
+                                <button
+                                  type="button"
+                                  class="document-download-button"
+                                  title="Download document"
+                                  (click)="downloadDocument(document)"
+                                  >
+                                  <i class="bi bi-download"></i>
+                                </button>
+                              </div>
+                            </article>
+                          }
                         </div>
-
+                      }
                     </div>
-
+                  </section>
+                  <!-- ================================================= -->
+                  <!-- CLOSURE INFORMATION                                -->
+                  <!-- ================================================= -->
+                  @if (selectedAccount?.accountStatus === 'CLOSED') {
+                    <div
+                      class="alert alert-danger border-0 rounded-4">
+                      <div class="d-flex">
+                        <i class="bi bi-lock-fill fs-4 me-3"></i>
+                        <div>
+                          <strong>Account Closed</strong>
+                          <div class="small mt-1">
+                            <strong>Reason:</strong>
+                            {{ selectedAccount?.closureReason
+                            || 'No closure reason provided.' }}
+                          </div>
+                          @if (selectedAccount?.closedAt) {
+                            <div
+                              class="small">
+                              <strong>Closed:</strong>
+                              {{ selectedAccount.closedAt
+                              | date:'dd MMM yyyy HH:mm' }}
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  }
                 </div>
-
-            </div>
-
-
-            <!-- ================================================= -->
-            <!-- FOOTER                                             -->
-            <!-- ================================================= -->
-
-            <div class="modal-footer bg-white border-0 px-4 py-3">
-
-                <button
+                <!-- ================================================= -->
+                <!-- FOOTER                                             -->
+                <!-- ================================================= -->
+                <div class="modal-footer bg-white border-0 px-4 py-3">
+                  <button
                     type="button"
                     class="btn btn-secondary rounded-pill px-4"
                     (click)="closeDetailsModal()">
-
                     <i class="bi bi-x-circle me-2"></i>
-
                     Close
-
-                </button>
-
-            </div>
-
-        </div>
-
-    </div>
-
-</div>
-
-
-
-
-<div
-    *ngIf="showCertificate"
-    class="certificate-modal">
-
-    <!-- BACKDROP -->
-    <div
-        class="certificate-backdrop"
-        (click)="closeCertificate()">
-    </div>
-
-    <!-- DIALOG -->
-    <div
-        class="certificate-dialog"
-        role="dialog"
-        aria-modal="true"
-        aria-labelledby="certificateDialogTitle">
-
-        <!-- =====================================================
-             MODAL HEADER
-        ====================================================== -->
-        <div class="certificate-modal-header">
-
-            <div class="certificate-modal-heading">
-
-                <div class="certificate-modal-icon">
-                    <i class="bi bi-award-fill"></i>
+                  </button>
                 </div>
-
-                <div>
-                    <div
-                        id="certificateDialogTitle"
-                        class="certificate-modal-title">
-                        Customer Account Certificate
-                    </div>
-
-                    <div class="certificate-modal-subtitle">
-                        Official account verification document
-                    </div>
-                </div>
-
+              </div>
             </div>
-
-            <button
-                type="button"
-                class="certificate-close-btn"
-                title="Close certificate"
-                (click)="closeCertificate()">
-
-                <i class="bi bi-x-lg"></i>
-
-            </button>
-
-        </div>
+          </div>
+        }
 
 
-        <!-- =====================================================
-             PREVIEW
-        ====================================================== -->
-        <div class="certificate-preview-area">
 
+
+        @if (showCertificate) {
+          <div
+            class="certificate-modal">
+            <!-- BACKDROP -->
             <div
-                id="customerCertificate"
-                class="customer-certificate">
-
-                <!-- DECORATIVE ELEMENTS -->
-                <div class="certificate-accent-top"></div>
-
-                <div class="certificate-watermark">
-                    CREDIBANK
+              class="certificate-backdrop"
+              (click)="closeCertificate()">
+            </div>
+            <!-- DIALOG -->
+            <div
+              class="certificate-dialog"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="certificateDialogTitle">
+              <!-- =====================================================
+              MODAL HEADER
+              ====================================================== -->
+              <div class="certificate-modal-header">
+                <div class="certificate-modal-heading">
+                  <div class="certificate-modal-icon">
+                    <i class="bi bi-award-fill"></i>
+                  </div>
+                  <div>
+                    <div
+                      id="certificateDialogTitle"
+                      class="certificate-modal-title">
+                      Customer Account Certificate
+                    </div>
+                    <div class="certificate-modal-subtitle">
+                      Official account verification document
+                    </div>
+                  </div>
                 </div>
-
-
-                <!-- =================================================
-                     HEADER
-                ================================================== -->
-                <header class="certificate-header">
-
+                <button
+                  type="button"
+                  class="certificate-close-btn"
+                  title="Close certificate"
+                  (click)="closeCertificate()">
+                  <i class="bi bi-x-lg"></i>
+                </button>
+              </div>
+              <!-- =====================================================
+              PREVIEW
+              ====================================================== -->
+              <div class="certificate-preview-area">
+                <div
+                  id="customerCertificate"
+                  class="customer-certificate">
+                  <!-- DECORATIVE ELEMENTS -->
+                  <div class="certificate-accent-top"></div>
+                  <div class="certificate-watermark">
+                    CREDIBANK
+                  </div>
+                  <!-- =================================================
+                  HEADER
+                  ================================================== -->
+                  <header class="certificate-header">
                     <div class="certificate-brand">
-
-                        <div class="certificate-logo">
-                            <i class="bi bi-bank2"></i>
+                      <div class="certificate-logo">
+                        <i class="bi bi-bank2"></i>
+                      </div>
+                      <div>
+                        <div class="certificate-bank-name">
+                          CREDIBANK
                         </div>
-
-                        <div>
-                            <div class="certificate-bank-name">
-                                CREDIBANK
-                            </div>
-
-                            <div class="certificate-bank-subtitle">
-                                TRUSTED FINANCIAL SERVICES
-                            </div>
+                        <div class="certificate-bank-subtitle">
+                          TRUSTED FINANCIAL SERVICES
                         </div>
-
+                      </div>
                     </div>
-
-
                     <div class="certificate-reference">
-
-                        <span>
-                            ACCOUNT NUMBER
-                        </span>
-
-                        <strong>
-                            {{ certificateAccount?.accountNumber || 'N/A' }}
-                        </strong>
-
+                      <span>
+                        ACCOUNT NUMBER
+                      </span>
+                      <strong>
+                        {{ certificateAccount?.accountNumber || 'N/A' }}
+                      </strong>
                     </div>
-
-                </header>
-
-
-                <!-- =================================================
-                     TITLE
-                ================================================== -->
-                <section class="certificate-title-section">
-
+                  </header>
+                  <!-- =================================================
+                  TITLE
+                  ================================================== -->
+                  <section class="certificate-title-section">
                     <div class="certificate-eyebrow">
-                        OFFICIAL BANKING DOCUMENT
+                      OFFICIAL BANKING DOCUMENT
                     </div>
-
                     <h1>
-                        CUSTOMER ACCOUNT
-                        <span>CERTIFICATE</span>
+                      CUSTOMER ACCOUNT
+                      <span>CERTIFICATE</span>
                     </h1>
-
                     <div class="certificate-title-line"></div>
-
                     <p>
-                        Official confirmation of customer account
-                        registration and status
+                      Official confirmation of customer account
+                      registration and status
                     </p>
-
-                </section>
-
-
-                <!-- =================================================
-                     CUSTOMER
-                ================================================== -->
-                <section class="certificate-customer">
-
+                  </section>
+                  <!-- =================================================
+                  CUSTOMER
+                  ================================================== -->
+                  <section class="certificate-customer">
                     <div class="certificate-customer-seal">
-                        <i class="bi bi-person-check-fill"></i>
+                      <i class="bi bi-person-check-fill"></i>
                     </div>
-
                     <div class="certificate-customer-content">
-
-                        <div class="certificate-customer-label">
-                            ACCOUNT HOLDER
-                        </div>
-
-                        <div class="certificate-customer-name">
-                            {{ getCertificateCustomerName(certificateAccount) }}
-                        </div>
-
-                        <div class="certificate-category">
-                            <i class="bi bi-shield-check"></i>
-
-                            {{
-                                certificateAccount?.customerCategory
-                                || 'CUSTOMER'
-                            }}
-                        </div>
-
+                      <div class="certificate-customer-label">
+                        ACCOUNT HOLDER
+                      </div>
+                      <div class="certificate-customer-name">
+                        {{ getCertificateCustomerName(certificateAccount) }}
+                      </div>
+                      <div class="certificate-category">
+                        <i class="bi bi-shield-check"></i>
+                        {{
+                        certificateAccount?.customerCategory
+                        || 'CUSTOMER'
+                        }}
+                      </div>
                     </div>
-
                     <div class="certificate-verified">
-                        <i class="bi bi-patch-check-fill"></i>
-
-                        <span>
-                            VERIFIED
-                        </span>
+                      <i class="bi bi-patch-check-fill"></i>
+                      <span>
+                        VERIFIED
+                      </span>
                     </div>
-
-                </section>
-
-
-                <!-- =================================================
-                     ACCOUNT INFORMATION
-                ================================================== -->
-                <section class="certificate-information-section">
-
+                  </section>
+                  <!-- =================================================
+                  ACCOUNT INFORMATION
+                  ================================================== -->
+                  <section class="certificate-information-section">
                     <div class="certificate-section-heading">
-
-                        <span></span>
-
-                        <strong>
-                            ACCOUNT INFORMATION
-                        </strong>
-
-                        <span></span>
-
+                      <span></span>
+                      <strong>
+                        ACCOUNT INFORMATION
+                      </strong>
+                      <span></span>
                     </div>
-
-
                     <div class="certificate-information">
-
-                        <!-- ACCOUNT -->
-                        <div class="certificate-information-item">
-
-                            <div class="certificate-information-icon">
-                                <i class="bi bi-credit-card-2-front-fill"></i>
-                            </div>
-
-                            <div>
-                                <label>
-                                    Account Number
-                                </label>
-
-                                <strong>
-                                    {{
-                                        certificateAccount?.accountNumber
-                                        || 'N/A'
-                                    }}
-                                </strong>
-                            </div>
-
+                      <!-- ACCOUNT -->
+                      <div class="certificate-information-item">
+                        <div class="certificate-information-icon">
+                          <i class="bi bi-credit-card-2-front-fill"></i>
                         </div>
-
-
-                        <!-- CATEGORY -->
-                        <div class="certificate-information-item">
-
-                            <div class="certificate-information-icon">
-                                <i class="bi bi-people-fill"></i>
-                            </div>
-
-                            <div>
-                                <label>
-                                    Customer Category
-                                </label>
-
-                                <strong>
-                                    {{
-                                        certificateAccount?.customerCategory
-                                        || 'N/A'
-                                    }}
-                                </strong>
-                            </div>
-
+                        <div>
+                          <label>
+                            Account Number
+                          </label>
+                          <strong>
+                            {{
+                            certificateAccount?.accountNumber
+                            || 'N/A'
+                            }}
+                          </strong>
                         </div>
-
-
-                        <!-- STATUS -->
-                        <div class="certificate-information-item">
-
-                            <div class="certificate-information-icon">
-                                <i class="bi bi-activity"></i>
-                            </div>
-
-                            <div>
-                                <label>
-                                    Account Status
-                                </label>
-
-                                <strong>
-
-                                    <span
-                                        class="certificate-status"
+                      </div>
+                      <!-- CATEGORY -->
+                      <div class="certificate-information-item">
+                        <div class="certificate-information-icon">
+                          <i class="bi bi-people-fill"></i>
+                        </div>
+                        <div>
+                          <label>
+                            Customer Category
+                          </label>
+                          <strong>
+                            {{
+                            certificateAccount?.customerCategory
+                            || 'N/A'
+                            }}
+                          </strong>
+                        </div>
+                      </div>
+                      <!-- STATUS -->
+                      <div class="certificate-information-item">
+                        <div class="certificate-information-icon">
+                          <i class="bi bi-activity"></i>
+                        </div>
+                        <div>
+                          <label>
+                            Account Status
+                          </label>
+                          <strong>
+                            <span
+                              class="certificate-status"
                                         [ngClass]="
                                             getCertificateStatusClass(
-                                                certificateAccount?.accountStatus
+                                                $safeNavigationMigration(certificateAccount?.accountStatus)
                                             )
                                         ">
-
-                                        <span class="status-dot"></span>
-
-                                        {{
-                                            certificateAccount?.accountStatus
-                                            || 'N/A'
-                                        }}
-
-                                    </span>
-
-                                </strong>
-
-                            </div>
-
+                              <span class="status-dot"></span>
+                              {{
+                              certificateAccount?.accountStatus
+                              || 'N/A'
+                              }}
+                            </span>
+                          </strong>
                         </div>
-
-
-                        <!-- DATE -->
-                        <div class="certificate-information-item">
-
-                            <div class="certificate-information-icon">
-                                <i class="bi bi-calendar-check-fill"></i>
-                            </div>
-
-                            <div>
-                                <label>
-                                    Date Issued
-                                </label>
-
-                                <strong>
-                                    {{ currentDate | date:'dd MMMM yyyy' }}
-                                </strong>
-                            </div>
-
+                      </div>
+                      <!-- DATE -->
+                      <div class="certificate-information-item">
+                        <div class="certificate-information-icon">
+                          <i class="bi bi-calendar-check-fill"></i>
                         </div>
-
+                        <div>
+                          <label>
+                            Date Issued
+                          </label>
+                          <strong>
+                            {{ currentDate | date:'dd MMMM yyyy' }}
+                          </strong>
+                        </div>
+                      </div>
                     </div>
-
-                </section>
-
-
-                <!-- =================================================
-                     OFFICIAL CONFIRMATION
-                ================================================== -->
-                <section class="certificate-declaration">
-
+                  </section>
+                  <!-- =================================================
+                  OFFICIAL CONFIRMATION
+                  ================================================== -->
+                  <section class="certificate-declaration">
                     <div class="certificate-declaration-icon">
-                        <i class="bi bi-patch-check-fill"></i>
+                      <i class="bi bi-patch-check-fill"></i>
                     </div>
-
                     <div>
-
-                        <strong>
-                            OFFICIAL CONFIRMATION
-                        </strong>
-
-                        <p>
-                            This certificate confirms that the
-                            above-mentioned customer maintains an account
-                            with CrediBank. The information contained herein
-                            is based on the institution's official customer
-                            records and is issued for legitimate business,
-                            verification and compliance purposes.
-                        </p>
-
+                      <strong>
+                        OFFICIAL CONFIRMATION
+                      </strong>
+                      <p>
+                        This certificate confirms that the
+                        above-mentioned customer maintains an account
+                        with CrediBank. The information contained herein
+                        is based on the institution's official customer
+                        records and is issued for legitimate business,
+                        verification and compliance purposes.
+                      </p>
                     </div>
-
-                </section>
-
-
-                <!-- =================================================
-                     SIGNATURE / SECURITY
-                ================================================== -->
-                <footer class="certificate-footer">
-
+                  </section>
+                  <!-- =================================================
+                  SIGNATURE / SECURITY
+                  ================================================== -->
+                  <footer class="certificate-footer">
                     <div class="certificate-signature">
-
-                        <div class="signature-line"></div>
-
-                        <strong>
-                            AUTHORIZED OFFICER
-                        </strong>
-
-                        <span>
-                            CrediBank
-                        </span>
-
+                      <div class="signature-line"></div>
+                      <strong>
+                        AUTHORIZED OFFICER
+                      </strong>
+                      <span>
+                        CrediBank
+                      </span>
                     </div>
-
-
                     <div class="certificate-seal">
-
-                        <div class="seal-inner">
-
-                            <i class="bi bi-shield-check"></i>
-
-                            <strong>
-                                CREDIBANK
-                            </strong>
-
-                            <small>
-                                AUTHENTIC
-                            </small>
-
-                        </div>
-
+                      <div class="seal-inner">
+                        <i class="bi bi-shield-check"></i>
+                        <strong>
+                          CREDIBANK
+                        </strong>
+                        <small>
+                          AUTHENTIC
+                        </small>
+                      </div>
                     </div>
-
-
                     <div class="certificate-issued">
-
-                        <div>
-                            <span>ISSUED</span>
-                            <strong>
-                                {{ currentDate | date:'dd MMM yyyy, HH:mm' }}
-                            </strong>
-                        </div>
-
-                        <div>
-                            <span>ACCOUNT</span>
-                            <strong>
-                                {{ certificateAccount?.accountNumber || 'N/A' }}
-                            </strong>
-                        </div>
-
+                      <div>
+                        <span>ISSUED</span>
+                        <strong>
+                          {{ currentDate | date:'dd MMM yyyy, HH:mm' }}
+                        </strong>
+                      </div>
+                      <div>
+                        <span>ACCOUNT</span>
+                        <strong>
+                          {{ certificateAccount?.accountNumber || 'N/A' }}
+                        </strong>
+                      </div>
                     </div>
-
-                </footer>
-
-
-                <!-- SECURITY FOOTER -->
-                <div class="certificate-security-line">
-
+                  </footer>
+                  <!-- SECURITY FOOTER -->
+                  <div class="certificate-security-line">
                     <span>
-                        CREDIBANK • CUSTOMER ACCOUNT CERTIFICATE
+                      CREDIBANK • CUSTOMER ACCOUNT CERTIFICATE
                     </span>
-
                     <span>
-                        OFFICIAL • CONFIDENTIAL
+                      OFFICIAL • CONFIDENTIAL
                     </span>
-
+                  </div>
                 </div>
-
-            </div>
-
-        </div>
-
-
-        <!-- =====================================================
-             ACTION BAR
-        ====================================================== -->
-        <div class="certificate-actions no-print">
-
-            <div class="certificate-action-info">
-
-                <i class="bi bi-info-circle-fill"></i>
-
-                <span>
+              </div>
+              <!-- =====================================================
+              ACTION BAR
+              ====================================================== -->
+              <div class="certificate-actions no-print">
+                <div class="certificate-action-info">
+                  <i class="bi bi-info-circle-fill"></i>
+                  <span>
                     Official certificate ready for printing or PDF export
-                </span>
-
-            </div>
-
-            <div class="certificate-action-buttons">
-
-                <button
+                  </span>
+                </div>
+                <div class="certificate-action-buttons">
+                  <button
                     type="button"
                     class="certificate-btn certificate-btn-secondary"
                     (click)="closeCertificate()">
-
                     <i class="bi bi-x-lg"></i>
                     Close
-
-                </button>
-
-                <button
+                  </button>
+                  <button
                     type="button"
                     class="certificate-btn certificate-btn-primary"
                     (click)="printCertificate()">
-
                     <i class="bi bi-printer-fill"></i>
                     Print / Save PDF
-
-                </button>
-
+                  </button>
+                </div>
+              </div>
             </div>
-
-        </div>
-
-    </div>
-
-</div>
+          </div>
+        }
 
 

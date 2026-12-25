@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject, of } from 'rxjs';
 import {
@@ -50,9 +50,11 @@ interface CalendarEditor {
 }
 
 @Component({
-  selector: 'app-tenant-calendar',
-  templateUrl: './tenant-calendar.component.html',
-  styleUrls: ['./tenant-calendar.component.css']
+    selector: 'app-tenant-calendar',
+    templateUrl: './tenant-calendar.component.html',
+    styleUrls: ['./tenant-calendar.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TenantCalendarComponent implements OnInit, OnDestroy {
 

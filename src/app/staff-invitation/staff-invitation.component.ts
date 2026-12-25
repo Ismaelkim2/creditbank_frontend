@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   AbstractControl,
   FormBuilder,
@@ -10,9 +10,11 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { LoanService } from '../services/loan.service';
 
 @Component({
-  selector: 'app-staff-invitation',
-  templateUrl: './staff-invitation.component.html',
-  styleUrls: ['./staff-invitation.component.css']
+    selector: 'app-staff-invitation',
+    templateUrl: './staff-invitation.component.html',
+    styleUrls: ['./staff-invitation.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class StaffInvitationComponent implements OnInit {
 

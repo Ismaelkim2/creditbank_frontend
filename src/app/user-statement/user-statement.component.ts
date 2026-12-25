@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { AccountService } from '../services/account.service';
 import { AuthService } from '../services/auth-service.service';
@@ -23,9 +23,11 @@ interface UserDetails {
 }
 
 @Component({
-  selector: 'app-user-statement',
-  templateUrl: './user-statement.component.html',
-  styleUrls: ['./user-statement.component.css']
+    selector: 'app-user-statement',
+    templateUrl: './user-statement.component.html',
+    styleUrls: ['./user-statement.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class UserStatementComponent implements OnInit {
   user: UserDetails = {

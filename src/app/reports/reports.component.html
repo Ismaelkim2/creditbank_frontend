@@ -19,21 +19,23 @@
 
     <!-- KPI Cards -->
     <div class="row g-3 mb-4">
-      <div class="col-md-3 col-sm-6" *ngFor="let kpi of kpis">
-        <div class="card shadow-sm rounded-3 p-3 kpi-card"
+      @for (kpi of kpis; track kpi) {
+        <div class="col-md-3 col-sm-6">
+          <div class="card shadow-sm rounded-3 p-3 kpi-card"
              [ngClass]="{'border-danger': kpi.label==='Overdue Loans',
                          'border-success': kpi.label==='Repayments',
                          'border-primary': kpi.label==='Revenue',
                          'border-warning': kpi.label==='Total Loans'}">
-          <div class="d-flex justify-content-between align-items-center">
-            <div>
-              <h6 class="text-muted mb-1">{{ kpi.label }}</h6>
-              <h3 class="fw-bold mb-0">KSh {{ kpi.value | number:'1.0-0' }}</h3>
+            <div class="d-flex justify-content-between align-items-center">
+              <div>
+                <h6 class="text-muted mb-1">{{ kpi.label }}</h6>
+                <h3 class="fw-bold mb-0">KSh {{ kpi.value | number:'1.0-0' }}</h3>
+              </div>
+              <i [class]="kpi.icon + ' fa-2x text-primary'"></i>
             </div>
-            <i [class]="kpi.icon + ' fa-2x text-primary'"></i>
           </div>
         </div>
-      </div>
+      }
     </div>
 
     <!-- Filters -->
@@ -65,37 +67,50 @@
     </div>
 
     <!-- Loading Spinner -->
-    <div *ngIf="isLoading" class="text-center my-5">
-      <div class="spinner-border text-primary" role="status">
-        <span class="visually-hidden">Loading...</span>
+    @if (isLoading) {
+      <div class="text-center my-5">
+        <div class="spinner-border text-primary" role="status">
+          <span class="visually-hidden">Loading...</span>
+        </div>
       </div>
-    </div>
+    }
 
     <!-- No Data -->
-    <div *ngIf="!isLoading && !reportData.length" class="text-center text-muted mt-5">
-      <i class="fas fa-info-circle me-2"></i> No data available for the selected report.
-    </div>
+    @if (!isLoading && !reportData.length) {
+      <div class="text-center text-muted mt-5">
+        <i class="fas fa-info-circle me-2"></i> No data available for the selected report.
+      </div>
+    }
 
     <!-- Table -->
-   <div *ngIf="!isLoading && reportData.length" class="table-responsive shadow-sm rounded-3">
-  <table class="table table-striped table-hover table-bordered mb-0 align-middle">
-    <thead class="table-light sticky-top">
-      <tr>
-        <th *ngFor="let entry of reportData[0] | keyvalue">{{ entry.key | titlecase }}</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr *ngFor="let row of reportData">
-        <td *ngFor="let entry of row | keyvalue">
-          <ng-container *ngIf="['totalRepayableAmount','amount','overdueAmount','repaymentAmount','revenue'].includes(entry.key); else defaultCell">
-            {{ toNumber(entry.value) | currency:'KES':'symbol':'1.2-2' }}
-          </ng-container>
-          <ng-template #defaultCell>{{ entry.value }}</ng-template>
-        </td>
-      </tr>
-    </tbody>
-  </table>
-</div>
+    @if (!isLoading && reportData.length) {
+      <div class="table-responsive shadow-sm rounded-3">
+        <table class="table table-striped table-hover table-bordered mb-0 align-middle">
+          <thead class="table-light sticky-top">
+            <tr>
+              @for (entry of reportData[0] | keyvalue; track entry) {
+                <th>{{ entry.key | titlecase }}</th>
+              }
+            </tr>
+          </thead>
+          <tbody>
+            @for (row of reportData; track row) {
+              <tr>
+                @for (entry of row | keyvalue; track entry) {
+                  <td>
+                    @if (['totalRepayableAmount','amount','overdueAmount','repaymentAmount','revenue'].includes(entry.key)) {
+                      {{ toNumber(entry.value) | currency:'KES':'symbol':'1.2-2' }}
+                    } @else {
+                      {{ entry.value }}
+                    }
+                  </td>
+                }
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
 
   </div>
 </div>

@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { HttpErrorResponse } from '@angular/common/http';
 import { Subject, forkJoin, of } from 'rxjs';
 import {
@@ -18,9 +18,11 @@ import {
 } from '../services/tenant-reminders.service';
 
 @Component({
-  selector: 'app-tenant-reminders',
-  templateUrl: './tenant-reminders.component.html',
-  styleUrls: ['./tenant-reminders.component.css']
+    selector: 'app-tenant-reminders',
+    templateUrl: './tenant-reminders.component.html',
+    styleUrls: ['./tenant-reminders.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TenantRemindersComponent implements OnInit, OnDestroy {
 

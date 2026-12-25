@@ -1,4 +1,12 @@
-import { Injectable } from '@angular/core';
+
+import {
+  Injectable,
+  Inject,
+  PLATFORM_ID,
+  DOCUMENT
+} from '@angular/core';
+
+import { isPlatformBrowser } from '@angular/common';
 import { BehaviorSubject } from 'rxjs';
 
 @Injectable({
@@ -6,33 +14,43 @@ import { BehaviorSubject } from 'rxjs';
 })
 export class ThemeService {
 
-  private darkModeSubject = new BehaviorSubject<boolean>(false);
+  private readonly darkModeSubject =
+    new BehaviorSubject<boolean>(false);
 
-  darkMode$ = this.darkModeSubject.asObservable();
+  readonly darkMode$ =
+    this.darkModeSubject.asObservable();
 
-  constructor() {
+  private readonly isBrowser: boolean;
 
-    const saved =
-      localStorage.getItem('darkMode');
+  constructor(
+    @Inject(PLATFORM_ID) platformId: Object,
+    @Inject(DOCUMENT) private readonly document: Document
+  ) {
 
-    const isDark =
-      saved === 'true';
+    this.isBrowser = isPlatformBrowser(platformId);
+
+    if (!this.isBrowser) {
+      return;
+    }
+
+    const saved = localStorage.getItem('darkMode');
+
+    const isDark = saved === 'true';
 
     this.darkModeSubject.next(isDark);
 
     this.applyTheme(isDark);
-
   }
 
   toggleTheme(): void {
 
-    const value =
-      !this.darkModeSubject.value;
+    if (!this.isBrowser) return;
+
+    const value = !this.darkModeSubject.value;
 
     this.darkModeSubject.next(value);
 
     this.applyTheme(value);
-
   }
 
   isDarkMode(): boolean {
@@ -41,17 +59,17 @@ export class ThemeService {
 
   private applyTheme(isDark: boolean): void {
 
+    if (!this.isBrowser) return;
+
     if (isDark) {
-      document.body.classList.add('dark-mode');
+      this.document.body.classList.add('dark-mode');
     } else {
-      document.body.classList.remove('dark-mode');
+      this.document.body.classList.remove('dark-mode');
     }
 
     localStorage.setItem(
       'darkMode',
       String(isDark)
     );
-
   }
-
 }

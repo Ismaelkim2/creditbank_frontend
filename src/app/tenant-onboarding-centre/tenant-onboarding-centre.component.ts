@@ -2,7 +2,8 @@
 import {
   Component,
   OnDestroy,
-  OnInit
+  OnInit,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { Router } from '@angular/router';
@@ -27,9 +28,11 @@ import {
 
 
 @Component({
-  selector: 'app-tenant-onboarding-centre',
-  templateUrl: './tenant-onboarding-centre.component.html',
-  styleUrls: ['./tenant-onboarding-centre.component.css']
+    selector: 'app-tenant-onboarding-centre',
+    templateUrl: './tenant-onboarding-centre.component.html',
+    styleUrls: ['./tenant-onboarding-centre.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TenantOnboardingCentreComponent
   implements OnInit, OnDestroy {

@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import {
@@ -13,9 +13,11 @@ import {
 } from '../services/tenant-resident-request.service';
 
 @Component({
-  selector: 'app-tenant-onboarding',
-  templateUrl: './tenant-onboarding.component.html',
-  styleUrls: ['./tenant-onboarding.component.css']
+    selector: 'app-tenant-onboarding',
+    templateUrl: './tenant-onboarding.component.html',
+    styleUrls: ['./tenant-onboarding.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TenantOnboardingComponent implements OnInit {
 

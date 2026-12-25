@@ -1,5 +1,5 @@
 
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { Subject, finalize, takeUntil } from 'rxjs';
 
@@ -15,9 +15,11 @@ import { environment } from '../../environments/environment';
 import { ActivatedRoute } from '@angular/router';
 
 @Component({
-  selector: 'app-tenant-unit-management',
-  templateUrl: './tenant-unit-management.component.html',
-  styleUrls: ['./tenant-unit-management.component.css']
+    selector: 'app-tenant-unit-management',
+    templateUrl: './tenant-unit-management.component.html',
+    styleUrls: ['./tenant-unit-management.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TenantUnitManagementComponent implements OnInit, OnDestroy {
 

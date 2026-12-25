@@ -1,5 +1,5 @@
 
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import {
   FormBuilder,
   FormGroup,
@@ -10,9 +10,11 @@ import { Router } from '@angular/router';
 import { AuthService } from '../services/auth-service.service';
 
 @Component({
-  selector: 'app-register',
-  templateUrl: './registration.component.html',
-  styleUrls: ['./registration.component.css']
+    selector: 'app-register',
+    templateUrl: './registration.component.html',
+    styleUrls: ['./registration.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class RegistrationComponent {
 

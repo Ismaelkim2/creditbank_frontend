@@ -1,5 +1,5 @@
 
-import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { Component, HostListener, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { HttpErrorResponse } from '@angular/common/http';
 import {interval,Subject,takeUntil,forkJoin,of,catchError,Subscription} from 'rxjs';
@@ -29,9 +29,11 @@ interface StatusOption {
 }
 
 @Component({
-  selector: 'app-tenant-directory',
-  templateUrl: './tenant-directory.component.html',
-  styleUrls: ['./tenant-directory.component.css']
+    selector: 'app-tenant-directory',
+    templateUrl: './tenant-directory.component.html',
+    styleUrls: ['./tenant-directory.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TenantDirectoryComponent implements OnInit, OnDestroy {
 

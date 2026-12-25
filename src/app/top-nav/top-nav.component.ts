@@ -1,4 +1,4 @@
-import { Component, EventEmitter, OnInit, OnDestroy, Output, HostListener } from '@angular/core';
+import { Component, EventEmitter, OnInit, OnDestroy, Output, HostListener, ChangeDetectionStrategy } from '@angular/core';
 import { NavigationStart, Router } from '@angular/router';
 import { filter, Subscription } from 'rxjs';
 
@@ -12,9 +12,11 @@ import { LoanService } from '../services/loan.service';
 import { ThemeService } from '../services/theme-service.service';
 
 @Component({
-  selector: 'app-top-nav',
-  templateUrl: './top-nav.component.html',
-  styleUrls: ['./top-nav.component.css']
+    selector: 'app-top-nav',
+    templateUrl: './top-nav.component.html',
+    styleUrls: ['./top-nav.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TopNavComponent implements OnInit, OnDestroy {
 

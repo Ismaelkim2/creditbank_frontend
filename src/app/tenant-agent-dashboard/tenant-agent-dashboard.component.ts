@@ -3,7 +3,8 @@ import {
   Component,
   HostListener,
   OnDestroy,
-  OnInit
+  OnInit,
+  ChangeDetectionStrategy
 } from '@angular/core';
 
 import { HttpErrorResponse } from '@angular/common/http';
@@ -103,9 +104,11 @@ interface TenantCommunicationResult {
 // =========================================================
 
 @Component({
-  selector: 'app-tenant-agent-dashboard',
-  templateUrl: './tenant-agent-dashboard.component.html',
-  styleUrls: ['./tenant-agent-dashboard.component.css']
+    selector: 'app-tenant-agent-dashboard',
+    templateUrl: './tenant-agent-dashboard.component.html',
+    styleUrls: ['./tenant-agent-dashboard.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class TenantAgentDashboardComponent
   implements OnInit, OnDestroy {

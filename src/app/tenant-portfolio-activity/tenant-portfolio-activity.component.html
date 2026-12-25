@@ -2,7 +2,7 @@
 <div class="portfolio-activity-page">
 
   <!-- =====================================================
-       PAGE HEADER
+  PAGE HEADER
   ====================================================== -->
   <header class="portfolio-page-header">
 
@@ -57,56 +57,54 @@
 
 
   <!-- =====================================================
-       PARTIAL DATA WARNING
+  PARTIAL DATA WARNING
   ====================================================== -->
-  <div
-    class="portfolio-alert portfolio-warning"
-    *ngIf="sourceWarnings.length">
-
-    <div class="portfolio-alert-icon">
-      <i class="fa-solid fa-triangle-exclamation"></i>
+  @if (sourceWarnings.length) {
+    <div
+      class="portfolio-alert portfolio-warning"
+      >
+      <div class="portfolio-alert-icon">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
+      <div class="portfolio-alert-content">
+        <strong>Some information could not be synchronised</strong>
+        @for (warning of sourceWarnings; track warning) {
+          <span>
+            {{ warning }}
+          </span>
+        }
+      </div>
     </div>
-
-    <div class="portfolio-alert-content">
-      <strong>Some information could not be synchronised</strong>
-
-      <span *ngFor="let warning of sourceWarnings">
-        {{ warning }}
-      </span>
-    </div>
-
-  </div>
+  }
 
 
   <!-- =====================================================
-       ERROR MESSAGE
+  ERROR MESSAGE
   ====================================================== -->
-  <div
-    class="portfolio-alert portfolio-error"
-    *ngIf="errorMessage">
-
-    <div class="portfolio-alert-icon">
-      <i class="fa-solid fa-circle-exclamation"></i>
+  @if (errorMessage) {
+    <div
+      class="portfolio-alert portfolio-error"
+      >
+      <div class="portfolio-alert-icon">
+        <i class="fa-solid fa-circle-exclamation"></i>
+      </div>
+      <div class="portfolio-alert-content">
+        <strong>Unable to complete the request</strong>
+        <span>{{ errorMessage }}</span>
+      </div>
+      <button
+        type="button"
+        class="portfolio-alert-retry"
+        (click)="loadPortfolioActivity()">
+        <i class="fa-solid fa-rotate-right"></i>
+        Try again
+      </button>
     </div>
-
-    <div class="portfolio-alert-content">
-      <strong>Unable to complete the request</strong>
-      <span>{{ errorMessage }}</span>
-    </div>
-
-    <button
-      type="button"
-      class="portfolio-alert-retry"
-      (click)="loadPortfolioActivity()">
-      <i class="fa-solid fa-rotate-right"></i>
-      Try again
-    </button>
-
-  </div>
+  }
 
 
   <!-- =====================================================
-       PORTFOLIO SNAPSHOT
+  PORTFOLIO SNAPSHOT
   ====================================================== -->
   <section class="portfolio-section">
 
@@ -275,7 +273,7 @@
 
 
   <!-- =====================================================
-       FINANCIAL INTELLIGENCE
+  FINANCIAL INTELLIGENCE
   ====================================================== -->
   <section class="portfolio-section">
 
@@ -398,7 +396,7 @@
 
 
   <!-- =====================================================
-       ACTIVITY TIMELINE
+  ACTIVITY TIMELINE
   ====================================================== -->
   <section class="portfolio-activity-section">
 
@@ -480,359 +478,318 @@
               [value]="searchTerm"
               (input)="onSearchChange($any($event.target).value)"
               placeholder="Tenant, property, reference...">
+            </div>
+
           </div>
 
-        </div>
 
+          <div class="portfolio-filter-field">
 
-        <div class="portfolio-filter-field">
+            <label for="activityCategory">Activity category</label>
 
-          <label for="activityCategory">Activity category</label>
+            <select
+              id="activityCategory"
+              [value]="selectedCategory"
+              (change)="onCategoryChange($any($event.target).value)">
 
-          <select
-            id="activityCategory"
-            [value]="selectedCategory"
-            (change)="onCategoryChange($any($event.target).value)">
+              <option value="ALL">All activities</option>
+              <option value="PROPERTY">Properties</option>
+              <option value="UNIT">Units</option>
+              <option value="TENANT">Tenants</option>
+              <option value="LEASE">Leases</option>
+              <option value="RENT">Rent charges</option>
+              <option value="PAYMENT">Payments</option>
 
-            <option value="ALL">All activities</option>
-            <option value="PROPERTY">Properties</option>
-            <option value="UNIT">Units</option>
-            <option value="TENANT">Tenants</option>
-            <option value="LEASE">Leases</option>
-            <option value="RENT">Rent charges</option>
-            <option value="PAYMENT">Payments</option>
+            </select>
 
-          </select>
+          </div>
 
-        </div>
 
+          <div class="portfolio-filter-field">
 
-        <div class="portfolio-filter-field">
+            <label for="activityProperty">Property</label>
 
-          <label for="activityProperty">Property</label>
+            <select
+              id="activityProperty"
+              [value]="selectedProperty"
+              (change)="onPropertyChange($any($event.target).value)">
 
-          <select
-            id="activityProperty"
-            [value]="selectedProperty"
-            (change)="onPropertyChange($any($event.target).value)">
+              <option value="ALL">All properties</option>
 
-            <option value="ALL">All properties</option>
+              @for (property of properties; track property) {
+                <option
+                  [value]="property.id">
+                  {{ property.name }}
+                </option>
+              }
 
-            <option
-              *ngFor="let property of properties"
-              [value]="property.id">
-              {{ property.name }}
-            </option>
+            </select>
 
-          </select>
+          </div>
 
-        </div>
 
+          <div class="portfolio-filter-field">
 
-        <div class="portfolio-filter-field">
+            <label for="activityFrom">From date</label>
 
-          <label for="activityFrom">From date</label>
-
-          <input
-            id="activityFrom"
-            type="date"
-            [value]="dateFrom"
-            [max]="dateTo"
-            (change)="dateFrom = $any($event.target).value">
-
-        </div>
-
-
-        <div class="portfolio-filter-field">
-
-          <label for="activityTo">To date</label>
-
-          <input
-            id="activityTo"
-            type="date"
-            [value]="dateTo"
-            [min]="dateFrom"
-            (change)="dateTo = $any($event.target).value">
-
-        </div>
-
-
-        <div class="portfolio-filter-buttons">
-
-          <button
-            type="button"
-            class="portfolio-apply-btn"
-            (click)="applyDateFilter()">
-
-            <i class="fa-solid fa-filter"></i>
-            Apply dates
-
-          </button>
-
-        </div>
-
-      </div>
-
-    </div>
-
-
-    <!-- TIMELINE TOOLBAR -->
-    <div class="portfolio-timeline-toolbar">
-
-      <div class="timeline-result-label">
-        <strong>Activity records</strong>
-
-        <span>
-          {{ filteredActivities.length | number }} matching records
-        </span>
-      </div>
-
-      <div class="portfolio-export-actions">
-
-        <button
-          type="button"
-          class="portfolio-export-btn"
-          (click)="exportCsv()"
-          [disabled]="!filteredActivities.length">
-
-          <i class="fa-solid fa-file-csv"></i>
-          Export CSV
-
-        </button>
-
-        <button
-          type="button"
-          class="portfolio-export-btn"
-          (click)="printReport()"
-          [disabled]="!filteredActivities.length">
-
-          <i class="fa-solid fa-print"></i>
-          Print report
-
-        </button>
-
-      </div>
-
-    </div>
-
-
-    <!-- LOADING -->
-    <div
-      class="portfolio-loading-panel"
-      *ngIf="loading">
-
-      <div class="portfolio-spinner"></div>
-
-      <strong>Synchronising portfolio activity</strong>
-
-      <span>
-        Gathering property, tenant, lease and financial records...
-      </span>
-
-    </div>
-
-
-   <!-- ACTIVITY FEED -->
-<div
-  class="portfolio-timeline"
-  *ngIf="!loading && filteredActivities.length">
-
-  <article
-    class="portfolio-timeline-item"
-    *ngFor="
-      let activity of filteredActivities
-        | slice:0:visibleActivityLimit;
-      trackBy: trackByActivity
-    ">
-
-    <div class="timeline-visual">
-
-      <div
-        class="timeline-icon"
-        [ngClass]="getSeverityClass(activity.severity)">
-
-        <i class="fa-solid" [ngClass]="activity.icon"></i>
-
-      </div>
-
-      <div class="timeline-connector"></div>
-
-    </div>
-
-    <div class="timeline-content">
-
-      <article class="timeline-card">
-
-        <div class="timeline-card-main">
-
-          <div class="timeline-card-heading">
-
-            <div class="timeline-title-group">
-
-              <h4>{{ activity.title }}</h4>
-
-              <span
-                class="activity-category-badge"
-                [ngClass]="getSeverityClass(activity.severity)">
-                {{ getCategoryLabel(activity.category) }}
-              </span>
+            <input
+              id="activityFrom"
+              type="date"
+              [value]="dateFrom"
+              [max]="dateTo"
+              (change)="dateFrom = $any($event.target).value">
 
             </div>
 
-            <time>
-              <i class="fa-regular fa-clock"></i>
-              {{ activity.dateLabel }}
-            </time>
+
+            <div class="portfolio-filter-field">
+
+              <label for="activityTo">To date</label>
+
+              <input
+                id="activityTo"
+                type="date"
+                [value]="dateTo"
+                [min]="dateFrom"
+                (change)="dateTo = $any($event.target).value">
+
+              </div>
+
+
+              <div class="portfolio-filter-buttons">
+
+                <button
+                  type="button"
+                  class="portfolio-apply-btn"
+                  (click)="applyDateFilter()">
+
+                  <i class="fa-solid fa-filter"></i>
+                  Apply dates
+
+                </button>
+
+              </div>
+
+            </div>
 
           </div>
 
-          <p class="timeline-description">
-            {{ activity.description }}
-          </p>
 
-          <div class="timeline-meta">
+          <!-- TIMELINE TOOLBAR -->
+          <div class="portfolio-timeline-toolbar">
 
-            <span>
-              <i class="fa-solid fa-building"></i>
-              {{ activity.propertyName }}
-            </span>
+            <div class="timeline-result-label">
+              <strong>Activity records</strong>
 
-            <span>
-              <i class="fa-solid fa-hashtag"></i>
-              {{ activity.reference }}
-            </span>
+              <span>
+                {{ filteredActivities.length | number }} matching records
+              </span>
+            </div>
 
-            <span *ngIf="activity.amount !== null">
-              <i class="fa-solid fa-coins"></i>
-              {{ formatCurrency(activity.amount) }}
-            </span>
+            <div class="portfolio-export-actions">
+
+              <button
+                type="button"
+                class="portfolio-export-btn"
+                (click)="exportCsv()"
+                [disabled]="!filteredActivities.length">
+
+                <i class="fa-solid fa-file-csv"></i>
+                Export CSV
+
+              </button>
+
+              <button
+                type="button"
+                class="portfolio-export-btn"
+                (click)="printReport()"
+                [disabled]="!filteredActivities.length">
+
+                <i class="fa-solid fa-print"></i>
+                Print report
+
+              </button>
+
+            </div>
 
           </div>
 
-        </div>
 
-        <div class="timeline-card-side">
+          <!-- LOADING -->
+          @if (loading) {
+            <div
+              class="portfolio-loading-panel"
+              >
+              <div class="portfolio-spinner"></div>
+              <strong>Synchronising portfolio activity</strong>
+              <span>
+                Gathering property, tenant, lease and financial records...
+              </span>
+            </div>
+          }
 
-          <span
-            class="timeline-source-indicator"
-            [ngClass]="getSeverityClass(activity.severity)">
+
+          <!-- ACTIVITY FEED -->
+          @if (!loading && filteredActivities.length) {
+            <div
+              class="portfolio-timeline"
+              >
+              @for (
+                activity of filteredActivities
+                | slice:0:visibleActivityLimit; track trackByActivity($index,
+                activity)) {
+                <article
+                  class="portfolio-timeline-item"
+                  >
+                  <div class="timeline-visual">
+                    <div
+                      class="timeline-icon"
+                      [ngClass]="getSeverityClass(activity.severity)">
+                      <i class="fa-solid" [ngClass]="activity.icon"></i>
+                    </div>
+                    <div class="timeline-connector"></div>
+                  </div>
+                  <div class="timeline-content">
+                    <article class="timeline-card">
+                      <div class="timeline-card-main">
+                        <div class="timeline-card-heading">
+                          <div class="timeline-title-group">
+                            <h4>{{ activity.title }}</h4>
+                            <span
+                              class="activity-category-badge"
+                              [ngClass]="getSeverityClass(activity.severity)">
+                              {{ getCategoryLabel(activity.category) }}
+                            </span>
+                          </div>
+                          <time>
+                            <i class="fa-regular fa-clock"></i>
+                            {{ activity.dateLabel }}
+                          </time>
+                        </div>
+                        <p class="timeline-description">
+                          {{ activity.description }}
+                        </p>
+                        <div class="timeline-meta">
+                          <span>
+                            <i class="fa-solid fa-building"></i>
+                            {{ activity.propertyName }}
+                          </span>
+                          <span>
+                            <i class="fa-solid fa-hashtag"></i>
+                            {{ activity.reference }}
+                          </span>
+                          @if (activity.amount !== null) {
+                            <span>
+                              <i class="fa-solid fa-coins"></i>
+                              {{ formatCurrency(activity.amount) }}
+                            </span>
+                          }
+                        </div>
+                      </div>
+                      <div class="timeline-card-side">
+                        <span
+                          class="timeline-source-indicator"
+                          [ngClass]="getSeverityClass(activity.severity)">
+                        </span>
+                        <small>{{ activity.source }}</small>
+                      </div>
+                    </article>
+                  </div>
+                </article>
+              }
+            </div>
+          }
+
+
+          <!-- VIEW MORE ACTIVITIES -->
+          @if (
+            !loading &&
+            filteredActivities.length > visibleActivityLimit
+            ) {
+            <div
+              class="portfolio-view-more"
+              >
+              <button
+                type="button"
+                class="portfolio-view-more-btn"
+                (click)="viewMoreActivities()">
+                <i class="fa-solid fa-arrow-down-wide-short"></i>
+                <span>View More Activities</span>
+                <span class="portfolio-remaining-count">
+                  {{ filteredActivities.length - visibleActivityLimit }}
+                </span>
+              </button>
+              <small class="portfolio-view-more-hint">
+                Showing {{ visibleActivityLimit }} of
+                {{ filteredActivities.length }} activities
+              </small>
+            </div>
+          }
+
+
+          <!-- ALL ACTIVITIES DISPLAYED -->
+          @if (
+            !loading &&
+            filteredActivities.length > 5 &&
+            visibleActivityLimit >= filteredActivities.length
+            ) {
+            <div
+              class="portfolio-view-more"
+              >
+              <button
+                type="button"
+                class="portfolio-view-more-btn portfolio-show-less-btn"
+                (click)="showLessActivities()">
+                <i class="fa-solid fa-arrow-up"></i>
+                Show Less Activities
+              </button>
+              <small class="portfolio-view-more-hint">
+                All {{ filteredActivities.length }} activities displayed
+              </small>
+            </div>
+          }
+
+
+          <!-- EMPTY STATE -->
+          @if (!loading && !filteredActivities.length) {
+            <div
+              class="portfolio-empty-state"
+              >
+              <div class="portfolio-empty-icon">
+                <i class="fa-solid fa-calendar-xmark"></i>
+              </div>
+              <h4>No matching activity</h4>
+              <p>
+                There are no recorded activities matching your current filters.
+                Try a different date range, property or search term.
+              </p>
+              <button
+                type="button"
+                class="portfolio-apply-btn"
+                (click)="clearFilters()">
+                <i class="fa-solid fa-rotate-left"></i>
+                Reset filters
+              </button>
+            </div>
+          }
+
+        </section>
+
+
+        <!-- =====================================================
+        FOOTER
+        ====================================================== -->
+        <footer class="portfolio-activity-footer">
+
+          <div class="footer-brand">
+            <i class="fa-solid fa-shield-halved"></i>
+            <strong>Portfolio Intelligence</strong>
+          </div>
+
+          <span>
+            Activity is compiled from available property management records.
           </span>
 
-          <small>{{ activity.source }}</small>
+        </footer>
 
-        </div>
-
-      </article>
-
-    </div>
-
-  </article>
-
-</div>
-
-
-<!-- VIEW MORE ACTIVITIES -->
-<div
-  class="portfolio-view-more"
-  *ngIf="
-    !loading &&
-    filteredActivities.length > visibleActivityLimit
-  ">
-
-  <button
-    type="button"
-    class="portfolio-view-more-btn"
-    (click)="viewMoreActivities()">
-
-    <i class="fa-solid fa-arrow-down-wide-short"></i>
-
-    <span>View More Activities</span>
-
-    <span class="portfolio-remaining-count">
-      {{ filteredActivities.length - visibleActivityLimit }}
-    </span>
-
-  </button>
-
-  <small class="portfolio-view-more-hint">
-    Showing {{ visibleActivityLimit }} of
-    {{ filteredActivities.length }} activities
-  </small>
-
-</div>
-
-
-<!-- ALL ACTIVITIES DISPLAYED -->
-<div
-  class="portfolio-view-more"
-  *ngIf="
-    !loading &&
-    filteredActivities.length > 5 &&
-    visibleActivityLimit >= filteredActivities.length
-  ">
-
-  <button
-    type="button"
-    class="portfolio-view-more-btn portfolio-show-less-btn"
-    (click)="showLessActivities()">
-
-    <i class="fa-solid fa-arrow-up"></i>
-    Show Less Activities
-
-  </button>
-
-  <small class="portfolio-view-more-hint">
-    All {{ filteredActivities.length }} activities displayed
-  </small>
-
-</div>
-
-
-    <!-- EMPTY STATE -->
-    <div
-      class="portfolio-empty-state"
-      *ngIf="!loading && !filteredActivities.length">
-
-      <div class="portfolio-empty-icon">
-        <i class="fa-solid fa-calendar-xmark"></i>
       </div>
-
-      <h4>No matching activity</h4>
-
-      <p>
-        There are no recorded activities matching your current filters.
-        Try a different date range, property or search term.
-      </p>
-
-      <button
-        type="button"
-        class="portfolio-apply-btn"
-        (click)="clearFilters()">
-
-        <i class="fa-solid fa-rotate-left"></i>
-        Reset filters
-
-      </button>
-
-    </div>
-
-  </section>
-
-
-  <!-- =====================================================
-       FOOTER
-  ====================================================== -->
-  <footer class="portfolio-activity-footer">
-
-    <div class="footer-brand">
-      <i class="fa-solid fa-shield-halved"></i>
-      <strong>Portfolio Intelligence</strong>
-    </div>
-
-    <span>
-      Activity is compiled from available property management records.
-    </span>
-
-  </footer>
-
-</div>

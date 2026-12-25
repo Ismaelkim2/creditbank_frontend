@@ -2,7 +2,7 @@
 <div class="user-management-page">
 
   <!-- ==========================================
-       PREMIUM DASHBOARD HEADER
+  PREMIUM DASHBOARD HEADER
   =========================================== -->
   <section class="dashboard-hero">
 
@@ -69,7 +69,7 @@
 
 
   <!-- ==========================================
-       DASHBOARD OVERVIEW
+  DASHBOARD OVERVIEW
   =========================================== -->
   <section class="overview-section">
 
@@ -206,7 +206,7 @@
 
 
   <!-- ==========================================
-       SEARCH AND CONTROL BAR
+  SEARCH AND CONTROL BAR
   =========================================== -->
   <section class="management-toolbar">
 
@@ -231,769 +231,690 @@
         placeholder="Search by name, email, role or status..."
         (input)="onSearch($event)">
 
-      <span class="search-shortcut">
-        <i class="fa fa-search"></i>
-      </span>
-
-    </div>
-
-  </section>
-
-
-  <!-- ==========================================
-       GLOBAL NOTIFICATION
-  =========================================== -->
-  <div
-    *ngIf="approvalMessage"
-    class="premium-alert"
-    role="alert">
-
-    <div class="alert-icon">
-      <i class="fa fa-info-circle"></i>
-    </div>
-
-    <div class="alert-message">
-      {{ approvalMessage }}
-    </div>
-
-    <button
-      type="button"
-      class="alert-close"
-      aria-label="Close"
-      (click)="approvalMessage = ''">
-
-      <i class="fa fa-times"></i>
-
-    </button>
-
-  </div>
-
-
-  <!-- ==========================================
-       STAFF MANAGEMENT
-  =========================================== -->
-  <section class="management-card">
-
-    <div class="management-card-header">
-
-      <div class="table-heading">
-
-        <div class="table-heading-icon staff-heading-icon">
-          <i class="fa fa-user-shield"></i>
-        </div>
-
-        <div>
-          <h3>Staff Management</h3>
-          <p>Manage employee accounts and platform permissions.</p>
-        </div>
-
-      </div>
-
-      <div class="table-header-right">
-
-        <span class="record-counter">
-          {{ filteredStaff.length }} Staff
-        </span>
-
-        <span class="section-status">
-          <span class="live-dot"></span>
-          Staff directory
+        <span class="search-shortcut">
+          <i class="fa fa-search"></i>
         </span>
 
       </div>
 
-    </div>
+    </section>
 
 
-    <div class="table-responsive">
-
-      <table class="premium-table">
-
-        <thead>
-          <tr>
-            <th>STAFF MEMBER</th>
-            <th>EMAIL ADDRESS</th>
-            <th>ACCESS ROLE</th>
-            <th>ACCOUNT STATUS</th>
-            <th class="text-center">ACTIONS</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          <tr *ngFor="let staff of filteredStaff">
-
-            <td>
-              <div class="user-cell">
-
-                <div class="user-avatar staff-avatar">
-                  {{ (staff.name || 'S').charAt(0).toUpperCase() }}
-                </div>
-
-                <div class="user-information">
-                  <strong>{{ staff.name }}</strong>
-                  <small>Staff account</small>
-                </div>
-
-              </div>
-            </td>
-
-            <td>
-              <span class="email-text">{{ staff.email }}</span>
-            </td>
-
-            <td>
-              <span class="role-pill">
-                <i class="fa fa-shield-alt"></i>
-                {{ staff.role }}
-              </span>
-            </td>
-
-            <td>
-              <span
-                class="status-pill"
-                [ngClass]="getStatusClass(staff.status)">
-
-                <span class="status-dot"></span>
-                {{ staff.status }}
-
-              </span>
-            </td>
-
-            <td>
-              <div class="table-actions">
-
-                <button
-                  *ngIf="staff.status === 'APPROVED'"
-                  type="button"
-                  class="icon-action suspend-action"
-                  [disabled]="processingUserId === staff.id"
-                  (click)="suspendUser(staff)"
-                  title="Suspend staff">
-
-                  <i class="fa fa-ban"></i>
-
-                </button>
-
-                <button
-                  *ngIf="staff.status === 'SUSPENDED'"
-                  type="button"
-                  class="icon-action activate-action"
-                  [disabled]="processingUserId === staff.id"
-                  (click)="reactivateUser(staff)"
-                  title="Reactivate staff">
-
-                  <i class="fa fa-unlock"></i>
-
-                </button>
-
-                <button
-                  type="button"
-                  class="icon-action delete-action"
-                  [disabled]="processingUserId === staff.id"
-                  (click)="deleteUser(staff)"
-                  title="Permanently delete staff">
-
-                  <i class="fa fa-trash-alt"></i>
-
-                </button>
-
-                <span
-                  *ngIf="processingUserId === staff.id"
-                  class="action-spinner">
-
-                  <i class="fa fa-spinner fa-spin"></i>
-
-                </span>
-
-              </div>
-            </td>
-
-          </tr>
-
-
-          <tr *ngIf="!isLoading && filteredStaff.length === 0">
-
-            <td colspan="5">
-              <div class="empty-state">
-                <div class="empty-icon">
-                  <i class="fa fa-users"></i>
-                </div>
-
-                <strong>No staff members found</strong>
-                <p>Staff accounts matching your search will appear here.</p>
-              </div>
-            </td>
-
-          </tr>
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-    <div class="card-footer-note">
-      <i class="fa fa-lock"></i>
-      Staff account actions are restricted to authorized administrators.
-    </div>
-
-  </section>
-
-
-  <!-- ==========================================
-       PENDING APPROVALS
-  =========================================== -->
-  <section class="management-card pending-card">
-
-    <div class="management-card-header">
-
-      <div class="table-heading">
-
-        <div class="table-heading-icon pending-heading-icon">
-          <i class="fa fa-clipboard-check"></i>
+    <!-- ==========================================
+    GLOBAL NOTIFICATION
+    =========================================== -->
+    @if (approvalMessage) {
+      <div
+        class="premium-alert"
+        role="alert">
+        <div class="alert-icon">
+          <i class="fa fa-info-circle"></i>
         </div>
-
-        <div>
-          <h3>Pending Approvals</h3>
-          <p>Review and authorize newly registered accounts.</p>
+        <div class="alert-message">
+          {{ approvalMessage }}
         </div>
-
-      </div>
-
-      <div class="table-header-right">
-
-        <span class="record-counter pending-counter">
-          {{ filteredPending.length }} Awaiting Review
-        </span>
-
-      </div>
-
-    </div>
-
-
-    <div *ngIf="isLoading" class="premium-loading">
-
-      <div class="loading-spinner"></div>
-
-      <strong>Loading approval records...</strong>
-      <span>Please wait while account information is retrieved.</span>
-
-    </div>
-
-
-    <div class="table-responsive" *ngIf="!isLoading">
-
-      <table class="premium-table">
-
-        <thead>
-          <tr>
-            <th>APPLICANT</th>
-            <th>EMAIL ADDRESS</th>
-            <th>REQUESTED ROLE</th>
-            <th>ACCOUNT STATUS</th>
-            <th class="text-center">ACTIONS</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          <tr *ngFor="let user of filteredPending">
-
-            <td>
-              <div class="user-cell">
-
-                <div class="user-avatar pending-avatar">
-                  {{ (user.name || 'U').charAt(0).toUpperCase() }}
-                </div>
-
-                <div class="user-information">
-                  <strong>{{ user.name }}</strong>
-                  <small>Registration request</small>
-                </div>
-
-              </div>
-            </td>
-
-            <td>
-              <span class="email-text">{{ user.email }}</span>
-            </td>
-
-            <td>
-              <span class="role-pill">
-                {{ user.role }}
-              </span>
-            </td>
-
-            <td>
-              <span
-                class="status-pill"
-                [ngClass]="getStatusClass(user.status)">
-
-                <span class="status-dot"></span>
-                {{ user.status }}
-
-              </span>
-            </td>
-
-            <td>
-              <div class="table-actions approval-actions">
-
-                <button
-                  type="button"
-                  class="approve-btn"
-                  [disabled]="processingUserId === user.id"
-                  (click)="approveUser(user)">
-
-                  <i class="fa fa-check-circle"></i>
-                  Approve
-
-                </button>
-
-                <button
-                  type="button"
-                  class="icon-action delete-action"
-                  [disabled]="processingUserId === user.id"
-                  (click)="deleteUser(user)"
-                  title="Delete request">
-
-                  <i class="fa fa-trash-alt"></i>
-
-                </button>
-
-                <span
-                  *ngIf="processingUserId === user.id"
-                  class="action-spinner">
-
-                  <i class="fa fa-spinner fa-spin"></i>
-
-                </span>
-
-              </div>
-            </td>
-
-          </tr>
-
-
-          <tr *ngIf="filteredPending.length === 0">
-
-            <td colspan="5">
-
-              <div class="empty-state success-empty">
-
-                <div class="empty-icon">
-                  <i class="fa fa-check-circle"></i>
-                </div>
-
-                <strong>All caught up!</strong>
-                <p>There are currently no pending account approvals.</p>
-
-              </div>
-
-            </td>
-
-          </tr>
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-    <div class="card-footer-note">
-      <i class="fa fa-info-circle"></i>
-      Approval grants account access according to the assigned role and account status.
-    </div>
-
-  </section>
-
-
-  <!-- ==========================================
-       CUSTOMER ACCOUNTS
-  =========================================== -->
-  <section class="management-card customer-card">
-
-    <div class="management-card-header">
-
-      <div class="table-heading">
-
-        <div class="table-heading-icon customer-heading-icon">
-          <i class="fa fa-user-friends"></i>
-        </div>
-
-        <div>
-          <h3>Customer Accounts</h3>
-          <p>Manage customer profiles and account access.</p>
-        </div>
-
-      </div>
-
-      <div class="table-header-right">
-
-        <span class="record-counter">
-          {{ filteredCustomers.length }} Customers
-        </span>
-
-      </div>
-
-    </div>
-
-
-    <div class="table-responsive">
-
-      <table class="premium-table">
-
-        <thead>
-          <tr>
-            <th>CUSTOMER</th>
-            <th>EMAIL ADDRESS</th>
-            <th>ACCOUNT TYPE</th>
-            <th>ACCOUNT STATUS</th>
-            <th class="text-center">ACTIONS</th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          <tr *ngFor="let user of filteredCustomers">
-
-            <td>
-              <div class="user-cell">
-
-                <div class="user-avatar customer-avatar">
-                  {{ (user.name || 'C').charAt(0).toUpperCase() }}
-                </div>
-
-                <div class="user-information">
-                  <strong>{{ user.name }}</strong>
-                  <small>Customer profile</small>
-                </div>
-
-              </div>
-            </td>
-
-            <td>
-              <span class="email-text">{{ user.email }}</span>
-            </td>
-
-            <td>
-              <span class="role-pill customer-role">
-                <i class="fa fa-user"></i>
-                {{ user.role }}
-              </span>
-            </td>
-
-            <td>
-              <span
-                class="status-pill"
-                [ngClass]="getStatusClass(user.status)">
-
-                <span class="status-dot"></span>
-                {{ user.status }}
-
-              </span>
-            </td>
-
-            <td>
-              <div class="table-actions">
-
-                <button
-                  type="button"
-                  class="icon-action edit-action"
-                  [disabled]="processingUserId === user.id"
-                  (click)="openEditModal(user, editUserModal)"
-                  title="Edit customer">
-
-                  <i class="fa fa-pen"></i>
-
-                </button>
-
-                <button
-                  *ngIf="user.status === 'APPROVED'"
-                  type="button"
-                  class="icon-action suspend-action"
-                  [disabled]="processingUserId === user.id"
-                  (click)="suspendUser(user)"
-                  title="Suspend customer">
-
-                  <i class="fa fa-ban"></i>
-
-                </button>
-
-                <button
-                  *ngIf="user.status === 'SUSPENDED'"
-                  type="button"
-                  class="icon-action activate-action"
-                  [disabled]="processingUserId === user.id"
-                  (click)="reactivateUser(user)"
-                  title="Reactivate customer">
-
-                  <i class="fa fa-unlock"></i>
-
-                </button>
-
-                <button
-                  type="button"
-                  class="icon-action delete-action"
-                  [disabled]="processingUserId === user.id"
-                  (click)="deleteUser(user)"
-                  title="Permanently delete customer">
-
-                  <i class="fa fa-trash-alt"></i>
-
-                </button>
-
-                <span
-                  *ngIf="processingUserId === user.id"
-                  class="action-spinner">
-
-                  <i class="fa fa-spinner fa-spin"></i>
-
-                </span>
-
-              </div>
-            </td>
-
-          </tr>
-
-
-          <tr *ngIf="filteredCustomers.length === 0">
-
-            <td colspan="5">
-
-              <div class="empty-state">
-
-                <div class="empty-icon">
-                  <i class="fa fa-user-friends"></i>
-                </div>
-
-                <strong>No customer accounts found</strong>
-                <p>Registered customer accounts will appear here.</p>
-
-              </div>
-
-            </td>
-
-          </tr>
-
-        </tbody>
-
-      </table>
-
-    </div>
-
-    <div class="card-footer-note">
-      <i class="fa fa-shield-alt"></i>
-      Customer access and profile changes are recorded through authorized administration.
-    </div>
-
-  </section>
-
-
-  <!-- ==========================================
-       EDIT USER MODAL
-  =========================================== -->
-  <ng-template #editUserModal let-modal>
-
-    <div class="premium-modal">
-
-      <div class="premium-modal-header">
-
-        <div class="modal-heading-icon">
-          <i class="fa fa-user-edit"></i>
-        </div>
-
-        <div>
-          <h4>Edit User Profile</h4>
-          <p>Update account information and access settings.</p>
-        </div>
-
         <button
           type="button"
-          class="modal-close-btn"
+          class="alert-close"
           aria-label="Close"
-          (click)="modal.dismiss()">
-
+          (click)="approvalMessage = ''">
           <i class="fa fa-times"></i>
-
         </button>
+      </div>
+    }
+
+
+    <!-- ==========================================
+    STAFF MANAGEMENT
+    =========================================== -->
+    <section class="management-card">
+
+      <div class="management-card-header">
+
+        <div class="table-heading">
+
+          <div class="table-heading-icon staff-heading-icon">
+            <i class="fa fa-user-shield"></i>
+          </div>
+
+          <div>
+            <h3>Staff Management</h3>
+            <p>Manage employee accounts and platform permissions.</p>
+          </div>
+
+        </div>
+
+        <div class="table-header-right">
+
+          <span class="record-counter">
+            {{ filteredStaff.length }} Staff
+          </span>
+
+          <span class="section-status">
+            <span class="live-dot"></span>
+            Staff directory
+          </span>
+
+        </div>
 
       </div>
 
 
-      <div class="premium-modal-body">
+      <div class="table-responsive">
 
-        <form
-          [formGroup]="editUserForm"
-          (ngSubmit)="saveUser(modal)">
+        <table class="premium-table">
 
-          <div class="form-section-title">
-            <i class="fa fa-id-card"></i>
-            Personal Information
-          </div>
+          <thead>
+            <tr>
+              <th>STAFF MEMBER</th>
+              <th>EMAIL ADDRESS</th>
+              <th>ACCESS ROLE</th>
+              <th>ACCOUNT STATUS</th>
+              <th class="text-center">ACTIONS</th>
+            </tr>
+          </thead>
 
-          <div class="row g-3">
+          <tbody>
 
-            <div class="col-md-6">
-
-              <label class="premium-label">
-                Full Name <span>*</span>
-              </label>
-
-              <input
-                type="text"
-                class="premium-input"
-                formControlName="name"
-                placeholder="Enter full name">
-
-              <small
-                class="field-error"
-                *ngIf="editUserForm.get('name')?.touched &&
-                       editUserForm.get('name')?.hasError('required')">
-
-                Full name is required.
-
-              </small>
-
-            </div>
-
-
-            <div class="col-md-6">
-
-              <label class="premium-label">
-                Email Address <span>*</span>
-              </label>
-
-              <input
-                type="email"
-                class="premium-input"
-                formControlName="email"
-                placeholder="Enter email address">
-
-              <small
-                class="field-error"
-                *ngIf="editUserForm.get('email')?.touched &&
-                       editUserForm.get('email')?.invalid">
-
-                Enter a valid email address.
-
-              </small>
-
-            </div>
-
-          </div>
-
-
-          <div class="form-section-title access-section-title">
-            <i class="fa fa-shield-alt"></i>
-            Access & Permissions
-          </div>
-
-
-          <div class="row g-3">
-
-            <div class="col-md-6">
-
-              <label class="premium-label">
-                User Role <span>*</span>
-              </label>
-
-              <select
-                class="premium-input"
-                formControlName="role">
-
-                <option value="ADMIN">Administrator</option>
-                <option value="DATA_MANAGER">Credit Manager</option>
-                <option value="TENANT_AGENT">Tenant Agent</option>
-                <option value="APPLICANT">Applicant / Customer</option>
-
-              </select>
-
-            </div>
+            @for (staff of filteredStaff; track staff) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <div class="user-avatar staff-avatar">
+                      {{ (staff.name || 'S').charAt(0).toUpperCase() }}
+                    </div>
+                    <div class="user-information">
+                      <strong>{{ staff.name }}</strong>
+                      <small>Staff account</small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="email-text">{{ staff.email }}</span>
+                </td>
+                <td>
+                  <span class="role-pill">
+                    <i class="fa fa-shield-alt"></i>
+                    {{ staff.role }}
+                  </span>
+                </td>
+                <td>
+                  <span
+                    class="status-pill"
+                    [ngClass]="getStatusClass(staff.status)">
+                    <span class="status-dot"></span>
+                    {{ staff.status }}
+                  </span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    @if (staff.status === 'APPROVED') {
+                      <button
+                        type="button"
+                        class="icon-action suspend-action"
+                        [disabled]="processingUserId === staff.id"
+                        (click)="suspendUser(staff)"
+                        title="Suspend staff">
+                        <i class="fa fa-ban"></i>
+                      </button>
+                    }
+                    @if (staff.status === 'SUSPENDED') {
+                      <button
+                        type="button"
+                        class="icon-action activate-action"
+                        [disabled]="processingUserId === staff.id"
+                        (click)="reactivateUser(staff)"
+                        title="Reactivate staff">
+                        <i class="fa fa-unlock"></i>
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="icon-action delete-action"
+                      [disabled]="processingUserId === staff.id"
+                      (click)="deleteUser(staff)"
+                      title="Permanently delete staff">
+                      <i class="fa fa-trash-alt"></i>
+                    </button>
+                    @if (processingUserId === staff.id) {
+                      <span
+                        class="action-spinner">
+                        <i class="fa fa-spinner fa-spin"></i>
+                      </span>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
 
 
-            <div class="col-md-6">
+            @if (!isLoading && filteredStaff.length === 0) {
+              <tr>
+                <td colspan="5">
+                  <div class="empty-state">
+                    <div class="empty-icon">
+                      <i class="fa fa-users"></i>
+                    </div>
+                    <strong>No staff members found</strong>
+                    <p>Staff accounts matching your search will appear here.</p>
+                  </div>
+                </td>
+              </tr>
+            }
 
-              <label class="premium-label">
-                Account Status <span>*</span>
-              </label>
+          </tbody>
 
-              <select
-                class="premium-input"
-                formControlName="status">
-
-                <option value="APPROVED">Approved / Active</option>
-                <option value="PENDING">Pending</option>
-                <option value="SUSPENDED">Suspended</option>
-                <option value="REJECTED">Rejected</option>
-
-              </select>
-
-            </div>
-
-          </div>
-
-
-          <div class="modal-security-note">
-
-            <i class="fa fa-exclamation-circle"></i>
-
-            <div>
-              <strong>Security notice</strong>
-              <p>
-                Role and status changes directly affect platform permissions
-                and login eligibility. Ensure the selected values are correct.
-              </p>
-            </div>
-
-          </div>
-
-
-          <div *ngIf="successMessage" class="modal-feedback success-feedback">
-            <i class="fa fa-check-circle"></i>
-            {{ successMessage }}
-          </div>
-
-          <div *ngIf="errorMessage" class="modal-feedback error-feedback">
-            <i class="fa fa-exclamation-circle"></i>
-            {{ errorMessage }}
-          </div>
-
-
-          <div class="premium-modal-footer">
-
-            <button
-              type="button"
-              class="modal-cancel-btn"
-              [disabled]="isSavingUser"
-              (click)="modal.dismiss()">
-
-              Cancel
-
-            </button>
-
-            <button
-              type="submit"
-              class="modal-save-btn"
-              [disabled]="editUserForm.invalid || isSavingUser">
-
-              <i
-                class="fa"
-                [ngClass]="isSavingUser ? 'fa-spinner fa-spin' : 'fa-save'">
-              </i>
-
-              {{ isSavingUser ? 'Saving Changes...' : 'Save Changes' }}
-
-            </button>
-
-          </div>
-
-        </form>
+        </table>
 
       </div>
 
-    </div>
+      <div class="card-footer-note">
+        <i class="fa fa-lock"></i>
+        Staff account actions are restricted to authorized administrators.
+      </div>
 
-  </ng-template>
+    </section>
 
-</div>
+
+    <!-- ==========================================
+    PENDING APPROVALS
+    =========================================== -->
+    <section class="management-card pending-card">
+
+      <div class="management-card-header">
+
+        <div class="table-heading">
+
+          <div class="table-heading-icon pending-heading-icon">
+            <i class="fa fa-clipboard-check"></i>
+          </div>
+
+          <div>
+            <h3>Pending Approvals</h3>
+            <p>Review and authorize newly registered accounts.</p>
+          </div>
+
+        </div>
+
+        <div class="table-header-right">
+
+          <span class="record-counter pending-counter">
+            {{ filteredPending.length }} Awaiting Review
+          </span>
+
+        </div>
+
+      </div>
+
+
+      @if (isLoading) {
+        <div class="premium-loading">
+          <div class="loading-spinner"></div>
+          <strong>Loading approval records...</strong>
+          <span>Please wait while account information is retrieved.</span>
+        </div>
+      }
+
+
+      @if (!isLoading) {
+        <div class="table-responsive">
+          <table class="premium-table">
+            <thead>
+              <tr>
+                <th>APPLICANT</th>
+                <th>EMAIL ADDRESS</th>
+                <th>REQUESTED ROLE</th>
+                <th>ACCOUNT STATUS</th>
+                <th class="text-center">ACTIONS</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (user of filteredPending; track user) {
+                <tr>
+                  <td>
+                    <div class="user-cell">
+                      <div class="user-avatar pending-avatar">
+                        {{ (user.name || 'U').charAt(0).toUpperCase() }}
+                      </div>
+                      <div class="user-information">
+                        <strong>{{ user.name }}</strong>
+                        <small>Registration request</small>
+                      </div>
+                    </div>
+                  </td>
+                  <td>
+                    <span class="email-text">{{ user.email }}</span>
+                  </td>
+                  <td>
+                    <span class="role-pill">
+                      {{ user.role }}
+                    </span>
+                  </td>
+                  <td>
+                    <span
+                      class="status-pill"
+                      [ngClass]="getStatusClass(user.status)">
+                      <span class="status-dot"></span>
+                      {{ user.status }}
+                    </span>
+                  </td>
+                  <td>
+                    <div class="table-actions approval-actions">
+                      <button
+                        type="button"
+                        class="approve-btn"
+                        [disabled]="processingUserId === user.id"
+                        (click)="approveUser(user)">
+                        <i class="fa fa-check-circle"></i>
+                        Approve
+                      </button>
+                      <button
+                        type="button"
+                        class="icon-action delete-action"
+                        [disabled]="processingUserId === user.id"
+                        (click)="deleteUser(user)"
+                        title="Delete request">
+                        <i class="fa fa-trash-alt"></i>
+                      </button>
+                      @if (processingUserId === user.id) {
+                        <span
+                          class="action-spinner">
+                          <i class="fa fa-spinner fa-spin"></i>
+                        </span>
+                      }
+                    </div>
+                  </td>
+                </tr>
+              }
+              @if (filteredPending.length === 0) {
+                <tr>
+                  <td colspan="5">
+                    <div class="empty-state success-empty">
+                      <div class="empty-icon">
+                        <i class="fa fa-check-circle"></i>
+                      </div>
+                      <strong>All caught up!</strong>
+                      <p>There are currently no pending account approvals.</p>
+                    </div>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      }
+
+      <div class="card-footer-note">
+        <i class="fa fa-info-circle"></i>
+        Approval grants account access according to the assigned role and account status.
+      </div>
+
+    </section>
+
+
+    <!-- ==========================================
+    CUSTOMER ACCOUNTS
+    =========================================== -->
+    <section class="management-card customer-card">
+
+      <div class="management-card-header">
+
+        <div class="table-heading">
+
+          <div class="table-heading-icon customer-heading-icon">
+            <i class="fa fa-user-friends"></i>
+          </div>
+
+          <div>
+            <h3>Customer Accounts</h3>
+            <p>Manage customer profiles and account access.</p>
+          </div>
+
+        </div>
+
+        <div class="table-header-right">
+
+          <span class="record-counter">
+            {{ filteredCustomers.length }} Customers
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <div class="table-responsive">
+
+        <table class="premium-table">
+
+          <thead>
+            <tr>
+              <th>CUSTOMER</th>
+              <th>EMAIL ADDRESS</th>
+              <th>ACCOUNT TYPE</th>
+              <th>ACCOUNT STATUS</th>
+              <th class="text-center">ACTIONS</th>
+            </tr>
+          </thead>
+
+          <tbody>
+
+            @for (user of filteredCustomers; track user) {
+              <tr>
+                <td>
+                  <div class="user-cell">
+                    <div class="user-avatar customer-avatar">
+                      {{ (user.name || 'C').charAt(0).toUpperCase() }}
+                    </div>
+                    <div class="user-information">
+                      <strong>{{ user.name }}</strong>
+                      <small>Customer profile</small>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <span class="email-text">{{ user.email }}</span>
+                </td>
+                <td>
+                  <span class="role-pill customer-role">
+                    <i class="fa fa-user"></i>
+                    {{ user.role }}
+                  </span>
+                </td>
+                <td>
+                  <span
+                    class="status-pill"
+                    [ngClass]="getStatusClass(user.status)">
+                    <span class="status-dot"></span>
+                    {{ user.status }}
+                  </span>
+                </td>
+                <td>
+                  <div class="table-actions">
+                    <button
+                      type="button"
+                      class="icon-action edit-action"
+                      [disabled]="processingUserId === user.id"
+                      (click)="openEditModal(user, editUserModal)"
+                      title="Edit customer">
+                      <i class="fa fa-pen"></i>
+                    </button>
+                    @if (user.status === 'APPROVED') {
+                      <button
+                        type="button"
+                        class="icon-action suspend-action"
+                        [disabled]="processingUserId === user.id"
+                        (click)="suspendUser(user)"
+                        title="Suspend customer">
+                        <i class="fa fa-ban"></i>
+                      </button>
+                    }
+                    @if (user.status === 'SUSPENDED') {
+                      <button
+                        type="button"
+                        class="icon-action activate-action"
+                        [disabled]="processingUserId === user.id"
+                        (click)="reactivateUser(user)"
+                        title="Reactivate customer">
+                        <i class="fa fa-unlock"></i>
+                      </button>
+                    }
+                    <button
+                      type="button"
+                      class="icon-action delete-action"
+                      [disabled]="processingUserId === user.id"
+                      (click)="deleteUser(user)"
+                      title="Permanently delete customer">
+                      <i class="fa fa-trash-alt"></i>
+                    </button>
+                    @if (processingUserId === user.id) {
+                      <span
+                        class="action-spinner">
+                        <i class="fa fa-spinner fa-spin"></i>
+                      </span>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+
+
+            @if (filteredCustomers.length === 0) {
+              <tr>
+                <td colspan="5">
+                  <div class="empty-state">
+                    <div class="empty-icon">
+                      <i class="fa fa-user-friends"></i>
+                    </div>
+                    <strong>No customer accounts found</strong>
+                    <p>Registered customer accounts will appear here.</p>
+                  </div>
+                </td>
+              </tr>
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+      <div class="card-footer-note">
+        <i class="fa fa-shield-alt"></i>
+        Customer access and profile changes are recorded through authorized administration.
+      </div>
+
+    </section>
+
+
+    <!-- ==========================================
+    EDIT USER MODAL
+    =========================================== -->
+    <ng-template #editUserModal let-modal>
+
+      <div class="premium-modal">
+
+        <div class="premium-modal-header">
+
+          <div class="modal-heading-icon">
+            <i class="fa fa-user-edit"></i>
+          </div>
+
+          <div>
+            <h4>Edit User Profile</h4>
+            <p>Update account information and access settings.</p>
+          </div>
+
+          <button
+            type="button"
+            class="modal-close-btn"
+            aria-label="Close"
+            (click)="modal.dismiss()">
+
+            <i class="fa fa-times"></i>
+
+          </button>
+
+        </div>
+
+
+        <div class="premium-modal-body">
+
+          <form
+            [formGroup]="editUserForm"
+            (ngSubmit)="saveUser(modal)">
+
+            <div class="form-section-title">
+              <i class="fa fa-id-card"></i>
+              Personal Information
+            </div>
+
+            <div class="row g-3">
+
+              <div class="col-md-6">
+
+                <label class="premium-label">
+                  Full Name <span>*</span>
+                </label>
+
+                <input
+                  type="text"
+                  class="premium-input"
+                  formControlName="name"
+                  placeholder="Enter full name">
+
+                  @if (editUserForm.get('name')?.touched &&
+                    editUserForm.get('name')?.hasError('required')) {
+                    <small
+                      class="field-error"
+                      >
+                      Full name is required.
+                    </small>
+                  }
+
+                </div>
+
+
+                <div class="col-md-6">
+
+                  <label class="premium-label">
+                    Email Address <span>*</span>
+                  </label>
+
+                  <input
+                    type="email"
+                    class="premium-input"
+                    formControlName="email"
+                    placeholder="Enter email address">
+
+                    @if (editUserForm.get('email')?.touched &&
+                      editUserForm.get('email')?.invalid) {
+                      <small
+                        class="field-error"
+                        >
+                        Enter a valid email address.
+                      </small>
+                    }
+
+                  </div>
+
+                </div>
+
+
+                <div class="form-section-title access-section-title">
+                  <i class="fa fa-shield-alt"></i>
+                  Access & Permissions
+                </div>
+
+
+                <div class="row g-3">
+
+                  <div class="col-md-6">
+
+                    <label class="premium-label">
+                      User Role <span>*</span>
+                    </label>
+
+                    <select
+                      class="premium-input"
+                      formControlName="role">
+
+                      <option value="ADMIN">Administrator</option>
+                      <option value="DATA_MANAGER">Credit Manager</option>
+                      <option value="TENANT_AGENT">Tenant Agent</option>
+                      <option value="APPLICANT">Applicant / Customer</option>
+
+                    </select>
+
+                  </div>
+
+
+                  <div class="col-md-6">
+
+                    <label class="premium-label">
+                      Account Status <span>*</span>
+                    </label>
+
+                    <select
+                      class="premium-input"
+                      formControlName="status">
+
+                      <option value="APPROVED">Approved / Active</option>
+                      <option value="PENDING">Pending</option>
+                      <option value="SUSPENDED">Suspended</option>
+                      <option value="REJECTED">Rejected</option>
+
+                    </select>
+
+                  </div>
+
+                </div>
+
+
+                <div class="modal-security-note">
+
+                  <i class="fa fa-exclamation-circle"></i>
+
+                  <div>
+                    <strong>Security notice</strong>
+                    <p>
+                      Role and status changes directly affect platform permissions
+                      and login eligibility. Ensure the selected values are correct.
+                    </p>
+                  </div>
+
+                </div>
+
+
+                @if (successMessage) {
+                  <div class="modal-feedback success-feedback">
+                    <i class="fa fa-check-circle"></i>
+                    {{ successMessage }}
+                  </div>
+                }
+
+                @if (errorMessage) {
+                  <div class="modal-feedback error-feedback">
+                    <i class="fa fa-exclamation-circle"></i>
+                    {{ errorMessage }}
+                  </div>
+                }
+
+
+                <div class="premium-modal-footer">
+
+                  <button
+                    type="button"
+                    class="modal-cancel-btn"
+                    [disabled]="isSavingUser"
+                    (click)="modal.dismiss()">
+
+                    Cancel
+
+                  </button>
+
+                  <button
+                    type="submit"
+                    class="modal-save-btn"
+                    [disabled]="editUserForm.invalid || isSavingUser">
+
+                    <i
+                      class="fa"
+                      [ngClass]="isSavingUser ? 'fa-spinner fa-spin' : 'fa-save'">
+                    </i>
+
+                    {{ isSavingUser ? 'Saving Changes...' : 'Save Changes' }}
+
+                  </button>
+
+                </div>
+
+              </form>
+
+            </div>
+
+          </div>
+
+        </ng-template>
+
+      </div>

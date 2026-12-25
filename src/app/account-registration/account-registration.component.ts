@@ -1,5 +1,5 @@
 import { forkJoin, Observable, of } from 'rxjs';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import {
   AbstractControl,
   FormArray,
@@ -46,9 +46,11 @@ export enum ModeOfOperation {
 }
 
 @Component({
-  selector: 'app-account-registration',
-  templateUrl: './account-registration.component.html',
-  styleUrls: ['./account-registration.component.css']
+    selector: 'app-account-registration',
+    templateUrl: './account-registration.component.html',
+    styleUrls: ['./account-registration.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
 })
 export class AccountRegistrationComponent implements OnInit {
 

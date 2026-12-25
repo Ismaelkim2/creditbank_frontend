@@ -1,5 +1,5 @@
 import { TransactionService } from './../services/services/transaction.service';
-import { Component, Input, OnInit } from '@angular/core';
+import { Component, Input, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { timer } from 'rxjs';
@@ -15,10 +15,12 @@ import { interval } from 'rxjs';
         declare var bootstrap: any;
 
         @Component({
-        selector: 'app-loan-list',
-        templateUrl: './loan-list.component.html',
-        styleUrls: ['./loan-list.component.css']
-        })
+    selector: 'app-loan-list',
+    templateUrl: './loan-list.component.html',
+    styleUrls: ['./loan-list.component.css'],
+    changeDetection: ChangeDetectionStrategy.Eager,
+    standalone: false
+})
         export class LoanListComponent implements OnInit {
         processingLoanId: number | null = null;
         @Input() loans: Loan[] = [];

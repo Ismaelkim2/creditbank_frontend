@@ -136,6 +136,16 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
   reportFrom = '';
   reportTo = '';
 
+  /**
+ * Prevent overlapping automatic report refresh requests.
+ */
+private reportRequestInFlight = false;
+
+/**
+ * Indicates that the reports are being refreshed in the background.
+ */
+reportRefreshing = false;
+
   // =====================================================
   // REMINDER DETAILS
   // =====================================================
@@ -229,29 +239,21 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  // =====================================================
-  // AUTOMATIC DELIVERY REPORT REFRESH
-  // =====================================================
 
-  private startAutomaticReportRefresh(): void {
+private startAutomaticReportRefresh(): void {
 
-    interval(this.reportAutoRefreshIntervalMs)
-      .pipe(
-        takeUntil(this.destroy$)
-      )
-      .subscribe(() => {
+  interval(this.reportAutoRefreshIntervalMs)
+    .pipe(
+      takeUntil(this.destroy$)
+    )
+    .subscribe(() => {
 
-        /**
-         * Avoid overlapping periodic report requests.
-         * User-triggered refreshes and action-triggered
-         * refreshes are still allowed immediately.
-         */
-        if (!this.reportLoading) {
-          this.loadDeliveryReports();
-        }
+      if (!this.reportRequestInFlight) {
+        this.loadDeliveryReports(true);
+      }
 
-      });
-  }
+    });
+}
 
   // =====================================================
   // REFRESH REPORTS AFTER AN ACTION
@@ -801,129 +803,166 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
     );
   }
 
-  // =====================================================
-  // LOAD DELIVERY REPORTS
-  // =====================================================
+loadDeliveryReports(autoRefresh = false): void {
 
-  loadDeliveryReports(): void {
+  if (autoRefresh && this.reportRequestInFlight) {
+    return;
+  }
 
-    const requestVersion =
-      ++this.reportRequestVersion;
+  const requestVersion = ++this.reportRequestVersion;
 
-    this.reportLoading = true;
+  this.reportRequestInFlight = true;
 
-    const filters: TenantReminderDeliveryReportFilters = {
+  /**
+   * Only show the blocking loading state when there are
+   * no existing records to display.
+   *
+   * Background refreshes must never hide the table.
+   */
+  this.reportLoading =
+    this.reports.length === 0 && !autoRefresh;
 
-      status: this.reportStatus || null,
+  this.reportRefreshing = autoRefresh;
 
-      channel: this.reportChannel || null,
+  const filters: TenantReminderDeliveryReportFilters = {
 
-      type: this.reportType || null,
+    status: this.reportStatus || null,
+
+    channel: this.reportChannel || null,
+
+    type: this.reportType || null,
+
+    tenantId: this.reportTenantId,
+
+    from: this.reportFrom || null,
+
+    to: this.reportTo || null,
+
+    page: this.reportPage,
+
+    size: this.reportPageSize
+
+  };
+
+  forkJoin({
+
+    reports: this.remindersService.getDeliveryReports(filters),
+
+    summary: this.remindersService.getDeliveryReportSummary({
 
       tenantId: this.reportTenantId,
 
       from: this.reportFrom || null,
 
-      to: this.reportTo || null,
-
-      page: this.reportPage,
-
-      size: this.reportPageSize
-
-    };
-
-    forkJoin({
-
-      reports: this.remindersService.getDeliveryReports(
-        filters
-      ),
-
-      summary: this.remindersService.getDeliveryReportSummary({
-
-        tenantId: this.reportTenantId,
-
-        from: this.reportFrom || null,
-
-        to: this.reportTo || null
-
-      })
+      to: this.reportTo || null
 
     })
-      .pipe(
 
-        takeUntil(this.destroy$),
+  })
+    .pipe(
 
-        finalize(() => {
+      takeUntil(this.destroy$),
 
-          if (
-            requestVersion === this.reportRequestVersion
-          ) {
-            this.reportLoading = false;
-          }
+      finalize(() => {
 
-        })
+        if (requestVersion === this.reportRequestVersion) {
 
-      )
-      .subscribe({
+          this.reportRequestInFlight = false;
 
-        next: ({ reports, summary }) => {
+          this.reportLoading = false;
 
-          /**
-           * Ignore an older response if a newer request
-           * has already been started.
-           */
-          if (
-            requestVersion !== this.reportRequestVersion
-          ) {
-            return;
-          }
-
-          /**
-           * Update the report table and pagination.
-           */
-          this.reports = reports?.content ?? [];
-
-          this.reportTotalElements =
-            reports?.totalElements ?? 0;
-
-          this.reportTotalPages =
-            reports?.totalPages ?? 0;
-
-          /**
-           * Update the report summary in the same response
-           * cycle as the report table.
-           */
-          this.reportSummary = summary ?? {
-            total: 0,
-            pending: 0,
-            scheduled: 0,
-            processing: 0,
-            sent: 0,
-            delivered: 0,
-            failed: 0,
-            cancelled: 0,
-            followedUp: 0
-          };
-
-        },
-
-        error: error => {
-
-          if (
-            requestVersion !== this.reportRequestVersion
-          ) {
-            return;
-          }
-
-          this.errorMessage = this.messageOf(
-            error,
-            'Unable to load delivery reports.'
-          );
+          this.reportRefreshing = false;
 
         }
 
-      });
-  }
+      })
+
+    )
+    .subscribe({
+
+      next: ({ reports, summary }) => {
+
+        if (requestVersion !== this.reportRequestVersion) {
+          return;
+        }
+
+        const incomingReports =
+          reports?.content ?? [];
+
+        /**
+         * Automatic refresh:
+         * Update existing records without removing records
+         * simply because a background response temporarily
+         * returns an incomplete or empty page.
+         */
+        if (autoRefresh) {
+
+          const existingById = new Map<number, TenantReminderDeliveryReport>(
+            this.reports.map(report => [report.id, report])
+          );
+
+          const updatedReports = incomingReports.map(report => ({
+            ...existingById.get(report.id),
+            ...report
+          }));
+
+          const incomingIds = new Set(
+            incomingReports.map(report => report.id)
+          );
+
+          const recordsNotReturned = this.reports.filter(
+            report => !incomingIds.has(report.id)
+          );
+
+          this.reports = [
+            ...updatedReports,
+            ...recordsNotReturned
+          ].slice(0, this.reportPageSize);
+
+        } else {
+
+          /**
+           * Manual refresh, pagination or filter change:
+           * Use the server response as the authoritative result.
+           */
+          this.reports = incomingReports;
+
+        }
+
+        this.reportTotalElements =
+          reports?.totalElements ?? this.reportTotalElements;
+
+        this.reportTotalPages =
+          reports?.totalPages ?? this.reportTotalPages;
+
+        /**
+         * Update summary independently of the table.
+         */
+        if (summary) {
+          this.reportSummary = summary;
+        }
+
+      },
+
+      error: error => {
+
+        if (requestVersion !== this.reportRequestVersion) {
+          return;
+        }
+
+        /**
+         * Keep the previously displayed records.
+         * A failed background refresh must not clear the table.
+         */
+        this.errorMessage = this.messageOf(
+          error,
+          'Unable to refresh delivery reports. Existing records are still displayed.'
+        );
+
+      }
+
+    });
+}
 
   // =====================================================
   // APPLY DELIVERY REPORT FILTERS

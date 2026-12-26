@@ -257,7 +257,7 @@ toggleSidebarMobile(): void {
   }
 
   openMessages() {
-    this.unreadMessages = 0;
+    this.router.navigate(["/app/tenant/reminders"])
   }
 
   openRiskAlerts() {

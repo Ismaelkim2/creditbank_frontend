@@ -38,237 +38,413 @@
 
   <section class="content-card delivery-intelligence-card">
 
-    <!-- =================================================
-         DELIVERY REPORT FILTERS
-    ================================================== -->
+ 
+<!-- =========================================================
+     CREDICORE PROPERTYHUB
+     PREMIUM TENANT REMINDERS & DELIVERY FILTERS
+========================================================= -->
 
-    <div class="delivery-filter-panel">
+<section class="delivery-filter-panel">
 
-      <div class="delivery-filter-heading">
+  <!-- PANEL HEADER -->
+  <div class="delivery-filter-top">
 
-        <div>
+    <div class="delivery-filter-heading">
+
+      <div class="delivery-filter-icon">
+        <i class="bi bi-broadcast-pin" aria-hidden="true"></i>
+      </div>
+
+      <div class="delivery-filter-heading-copy">
+
+        <div class="delivery-filter-eyebrow">
+          <span class="filter-eyebrow-dot"></span>
+          CREDICORE PROPERTYHUB
+          <span class="filter-eyebrow-divider">/</span>
+          COMMUNICATION CENTRE
+        </div>
+
         <h1 class="reminders-page-title">
           Tenant Reminders
 
           <span class="reminders-title-indicator">
-            <i class="bi bi-broadcast-pin" aria-hidden="true"></i>
+            <i class="bi bi-lightning-charge-fill" aria-hidden="true"></i>
             Smart Notifications
           </span>
         </h1>
 
-          <p>
-            Narrow down communication records using delivery criteria.
-          </p>
-        </div>
+        <p class="delivery-filter-description">
+          Monitor tenant communications, track delivery outcomes and
+          refine reminder records using your preferred criteria.
+        </p>
 
-          <div class="automation-header-tag">
-        <i class="bi bi-lightning-charge-fill"></i>
-        SMART AUTOMATION
       </div>
 
-          <div class="reminders-header-actions">
+    </div>
 
-      <a
-        routerLink="/app/tenant/maintenance"
-        class="reminders-nav-action maintenance-nav-action"
-        title="Open maintenance management">
-
-        <span class="reminders-nav-icon">
-          <i class="bi bi-tools" aria-hidden="true"></i>
-        </span>
-
-        <span class="reminders-nav-copy">
-          <strong>Maintenance</strong>
-          <small>Manage repairs</small>
-        </span>
-
-        <i class="bi bi-arrow-up-right nav-action-arrow"></i>
-      </a>
-
-      <a
-        routerLink="/app/tenant/calendar"
-        class="reminders-nav-action calendar-nav-action"
-        title="Open smart calendar">
-
-        <span class="reminders-nav-icon">
-          <i class="bi bi-calendar2-week-fill" aria-hidden="true"></i>
-        </span>
-
-        <span class="reminders-nav-copy">
-          <strong>Smart Calendar</strong>
-          <small>View schedules</small>
-        </span>
-
-        <i class="bi bi-arrow-up-right nav-action-arrow"></i>
-      </a>
+    <!-- HEADER ACTIONS -->
+    <div class="reminders-header-actions">
 
       <button
         type="button"
         class="reminders-refresh-action"
-        [disabled]="loading || previewLoading || generating || reportLoading"
+        [disabled]="loading || generating || reportLoading || reportRefreshing"
         (click)="refresh()">
 
         <span class="refresh-action-icon">
           <i
             class="bi bi-arrow-clockwise"
-            [class.spin-icon]="loading || previewLoading || reportLoading">
+            [class.spin-icon]="loading || reportLoading || reportRefreshing">
           </i>
         </span>
 
         <span class="refresh-action-copy">
-          <strong>Refresh</strong>
-          <small>Update activity</small>
+          <strong>Refresh records</strong>
+          <small>Update latest activity</small>
         </span>
+
       </button>
 
     </div>
 
-        <button
-          type="button"
-          class="btn btn-link btn-sm clear-report-filters"
-          (click)="clearReportFilters()">
+  </div>
 
-          <i class="bi bi-arrow-counterclockwise me-1"></i>
-          Clear filters
-        </button>
+  <!-- FILTER PANEL CONTENT -->
+  <div class="delivery-filter-content">
+
+    <div class="delivery-filter-section-heading">
+
+      <div class="filter-section-title-group">
+
+        <span class="filter-section-icon">
+          <i class="bi bi-sliders2" aria-hidden="true"></i>
+        </span>
+
+        <div>
+          <h2>Refine communication records</h2>
+          <p>Apply one or more filters to narrow down your results.</p>
+        </div>
 
       </div>
 
-      <div class="row g-3">
+      <button
+        type="button"
+        class="clear-report-filters"
+        [disabled]="reportLoading"
+        (click)="clearReportFilters()">
 
-        <!-- STATUS -->
-        <div class="col-12 col-sm-6 col-xl-2">
+        <i class="bi bi-arrow-counterclockwise" aria-hidden="true"></i>
+        <span>Reset filters</span>
+
+      </button>
+
+    </div>
+
+    <!-- FILTER CONTROLS -->
+    <div class="row g-3 delivery-filter-grid">
+
+      <!-- STATUS -->
+      <div class="col-12 col-sm-6 col-xl-2">
+
+        <div class="delivery-filter-field">
 
           <label for="reportStatus" class="form-label">
+            <i class="bi bi-check-circle" aria-hidden="true"></i>
             Delivery status
           </label>
 
-          <select
-            id="reportStatus"
-            class="form-select"
-            [(ngModel)]="reportStatus"
-            (ngModelChange)="onReportFiltersChange()">
+          <div class="delivery-filter-input-wrap">
 
-            <option value="">All statuses</option>
-            <option value="PENDING">Pending</option>
-            <option value="SCHEDULED">Scheduled</option>
-            <option value="PROCESSING">Processing</option>
-            <option value="SENT">Sent</option>
-            <option value="DELIVERED">Delivered</option>
-            <option value="FAILED">Failed</option>
-            <option value="CANCELLED">Cancelled</option>
-            <option value="FOLLOWED_UP">Followed up</option>
+            <select
+              id="reportStatus"
+              name="reportStatus"
+              class="form-select"
+              [(ngModel)]="reportStatus"
+              (ngModelChange)="onReportFiltersChange()">
 
-          </select>
+              <option value="">All statuses</option>
+              <option value="PENDING">Pending</option>
+              <option value="SCHEDULED">Scheduled</option>
+              <option value="PROCESSING">Processing</option>
+              <option value="SENT">Sent</option>
+              <option value="DELIVERED">Delivered</option>
+              <option value="FAILED">Failed</option>
+              <option value="CANCELLED">Cancelled</option>
+              <option value="FOLLOWED_UP">Followed up</option>
+
+            </select>
+
+          </div>
 
         </div>
 
+      </div>
 
-        <!-- CHANNEL -->
-        <div class="col-12 col-sm-6 col-xl-2">
+      <!-- CHANNEL -->
+      <div class="col-12 col-sm-6 col-xl-2">
+
+        <div class="delivery-filter-field">
 
           <label for="reportChannel" class="form-label">
-            Channel
+            <i class="bi bi-send" aria-hidden="true"></i>
+            Communication channel
           </label>
 
-          <select
-            id="reportChannel"
-            class="form-select"
-            [(ngModel)]="reportChannel"
-            (ngModelChange)="onReportFiltersChange()">
+          <div class="delivery-filter-input-wrap">
 
-            <option value="">All channels</option>
-            <option value="IN_APP">In-app</option>
-            <option value="SMS">SMS</option>
-            <option value="EMAIL">Email</option>
+            <select
+              id="reportChannel"
+              name="reportChannel"
+              class="form-select"
+              [(ngModel)]="reportChannel"
+              (ngModelChange)="onReportFiltersChange()">
 
-          </select>
+              <option value="">All channels</option>
+              <option value="IN_APP">In-app notification</option>
+              <option value="SMS">SMS</option>
+              <option value="EMAIL">Email</option>
+
+            </select>
+
+          </div>
 
         </div>
 
+      </div>
 
-        <!-- TYPE -->
-        <div class="col-12 col-sm-6 col-xl-2">
+      <!-- REMINDER TYPE -->
+      <div class="col-12 col-sm-6 col-xl-2">
+
+        <div class="delivery-filter-field">
 
           <label for="reportType" class="form-label">
-            Reminder type
+            <i class="bi bi-tags" aria-hidden="true"></i>
+            Reminder category
           </label>
 
-          <select
-            id="reportType"
-            class="form-select"
-            [(ngModel)]="reportType"
-            (ngModelChange)="onReportFiltersChange()">
+          <div class="delivery-filter-input-wrap">
 
-            <option value="">All types</option>
-            <option value="RENT_DUE">Rent due</option>
-            <option value="RENT_OVERDUE">Rent overdue</option>
-            <option value="LEASE_EXPIRY">Lease expiry</option>
-            <option value="MAINTENANCE">Maintenance</option>
-            <option value="DOCUMENT">Document</option>
-            <option value="FOLLOW_UP">Follow-up</option>
-            <option value="CALENDAR">Calendar</option>
+            <select
+              id="reportType"
+              name="reportType"
+              class="form-select"
+              [(ngModel)]="reportType"
+              (ngModelChange)="onReportFiltersChange()">
 
-          </select>
+              <option value="">All categories</option>
+              <option value="RENT_DUE">Rent due</option>
+              <option value="RENT_OVERDUE">Rent overdue</option>
+              <option value="LEASE_EXPIRY">Lease expiry</option>
+              <option value="MAINTENANCE">Maintenance</option>
+              <option value="DOCUMENT">Document</option>
+              <option value="FOLLOW_UP">Follow-up</option>
+              <option value="CALENDAR">Calendar</option>
+
+            </select>
+
+          </div>
 
         </div>
 
+      </div>
 
-        <!-- TENANT ID -->
-        <div class="col-12 col-sm-6 col-xl-2">
+      <!-- TENANT ID -->
+      <div class="col-12 col-sm-6 col-xl-2">
+
+        <div class="delivery-filter-field">
 
           <label for="reportTenantId" class="form-label">
-            Tenant ID
+            <i class="bi bi-person-badge" aria-hidden="true"></i>
+            Tenant reference
           </label>
 
-          <input
-            id="reportTenantId"
-            type="number"
-            min="1"
-            class="form-control"
-            placeholder="Tenant ID"
-            [(ngModel)]="reportTenantId"
-            (ngModelChange)="onReportFiltersChange()">
+          <div class="delivery-filter-input-wrap">
+
+            <input
+              id="reportTenantId"
+              name="reportTenantId"
+              type="number"
+              min="1"
+              step="1"
+              class="form-control"
+              placeholder="Enter tenant ID"
+              [(ngModel)]="reportTenantId"
+              (ngModelChange)="onReportFiltersChange()">
+
+          </div>
 
         </div>
 
+      </div>
 
-        <!-- FROM DATE -->
-        <div class="col-12 col-sm-6 col-xl-2">
+      <!-- FROM DATE -->
+      <div class="col-12 col-sm-6 col-xl-2">
+
+        <div class="delivery-filter-field">
 
           <label for="reportFrom" class="form-label">
-            From date
+            <i class="bi bi-calendar-event" aria-hidden="true"></i>
+            Start date
           </label>
 
-          <input
-            id="reportFrom"
-            type="date"
-            class="form-control"
-            [(ngModel)]="reportFrom"
-            (ngModelChange)="onReportFiltersChange()">
+          <div class="delivery-filter-input-wrap">
+
+            <input
+              id="reportFrom"
+              name="reportFrom"
+              type="date"
+              class="form-control"
+              [(ngModel)]="reportFrom"
+              [max]="reportTo || null"
+              (ngModelChange)="onReportFiltersChange()">
+
+          </div>
 
         </div>
 
+      </div>
 
-        <!-- TO DATE -->
-        <div class="col-12 col-sm-6 col-xl-2">
+      <!-- TO DATE -->
+      <div class="col-12 col-sm-6 col-xl-2">
+
+        <div class="delivery-filter-field">
 
           <label for="reportTo" class="form-label">
-            To date
+            <i class="bi bi-calendar-check" aria-hidden="true"></i>
+            End date
           </label>
 
-          <input
-            id="reportTo"
-            type="date"
-            class="form-control"
-            [(ngModel)]="reportTo"
-            (ngModelChange)="onReportFiltersChange()">
+          <div class="delivery-filter-input-wrap">
+
+            <input
+              id="reportTo"
+              name="reportTo"
+              type="date"
+              class="form-control"
+              [(ngModel)]="reportTo"
+              [min]="reportFrom || null"
+              (ngModelChange)="onReportFiltersChange()">
+
+          </div>
 
         </div>
 
       </div>
 
     </div>
+
+    <!-- ACTIVE FILTER SUMMARY -->
+    @if (
+      reportStatus ||
+      reportChannel ||
+      reportType ||
+      reportTenantId ||
+      reportFrom ||
+      reportTo
+    ) {
+
+      <div class="active-filter-summary">
+
+        <div class="active-filter-label">
+          <i class="bi bi-funnel-fill" aria-hidden="true"></i>
+          <strong>Active criteria</strong>
+        </div>
+
+        <div class="active-filter-tags">
+
+          @if (reportStatus) {
+            <span class="active-filter-tag">
+              <i class="bi bi-check-circle"></i>
+              Status: {{ reportStatus }}
+            </span>
+          }
+
+          @if (reportChannel) {
+            <span class="active-filter-tag">
+              <i class="bi bi-send"></i>
+              Channel: {{ reportChannel }}
+            </span>
+          }
+
+          @if (reportType) {
+            <span class="active-filter-tag">
+              <i class="bi bi-tag"></i>
+              Type: {{ reportType }}
+            </span>
+          }
+
+          @if (reportTenantId) {
+            <span class="active-filter-tag">
+              <i class="bi bi-person"></i>
+              Tenant ID: {{ reportTenantId }}
+            </span>
+          }
+
+          @if (reportFrom) {
+            <span class="active-filter-tag">
+              <i class="bi bi-calendar-event"></i>
+              From: {{ reportFrom }}
+            </span>
+          }
+
+          @if (reportTo) {
+            <span class="active-filter-tag">
+              <i class="bi bi-calendar-check"></i>
+              To: {{ reportTo }}
+            </span>
+          }
+
+        </div>
+
+      </div>
+
+    } @else {
+
+      <div class="filter-default-hint">
+        <i class="bi bi-info-circle" aria-hidden="true"></i>
+        <span>
+          Showing communication records across all statuses,
+          channels, reminder categories and dates.
+        </span>
+      </div>
+
+    }
+
+  </div>
+
+  <!-- FILTER FOOTER -->
+  <div class="delivery-filter-footer">
+
+    <div class="filter-footer-info">
+      <span class="filter-footer-icon">
+        <i class="bi bi-shield-check" aria-hidden="true"></i>
+      </span>
+
+      <span>
+        <strong>Smart filtering</strong>
+        <small>Results update automatically when criteria change.</small>
+      </span>
+    </div>
+
+    <div class="filter-footer-status">
+
+      @if (reportRefreshing || reportLoading) {
+        <span class="filter-loading-indicator">
+          <span class="filter-loading-dot"></span>
+          Updating records...
+        </span>
+      } @else {
+        <span class="filter-ready-indicator">
+          <i class="bi bi-check-circle-fill" aria-hidden="true"></i>
+          Filters ready
+        </span>
+      }
+
+    </div>
+
+  </div>
+
+</section>
 
 
     <!-- =================================================
@@ -358,11 +534,6 @@
         }
 
       </button>
-
-          <span>
-            <strong>{{ reports.length }}</strong>
-            records on this page
-          </span>
 
           <span class="summary-separator">|</span>
 

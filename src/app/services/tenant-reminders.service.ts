@@ -7,7 +7,7 @@ import {
 } from '@angular/common/http';
 
 import { Observable, throwError } from 'rxjs';
-import { catchError, map } from 'rxjs/operators';
+import { catchError } from 'rxjs/operators';
 
 import { environment } from '../../environments/environment.prod';
 
@@ -103,6 +103,7 @@ export interface TenantReminder {
   tenantId?: number | null;
   tenantName?: string | null;
   tenantPhone?: string | null;
+  tenantImageUrl?: string | null;
 
   propertyId?: number | null;
   propertyName?: string | null;
@@ -248,6 +249,9 @@ export interface TenantReminderDeliveryReport {
 
   tenantId?: number | null;
   tenantName?: string | null;
+
+  // Tenant profile image URL returned by the backend.
+  tenantImageUrl?: string | null;
 
   recipientEmail?: string | null;
   recipientPhone?: string | null;

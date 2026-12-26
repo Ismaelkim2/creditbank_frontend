@@ -38,6 +38,10 @@ import {
   TenantReminderDeliveryReportFilters
 } from '../services/tenant-reminders.service';
 
+type ReminderRecord =
+  | TenantReminder
+  | TenantReminderDeliveryReport;
+
 @Component({
   selector: 'app-tenant-reminders',
   templateUrl: './tenant-reminders.component.html',
@@ -51,30 +55,38 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
 
+  private destroyed = false;
+
   /**
-   * Request versions prevent older HTTP responses from
-   * overwriting data returned by newer requests.
+   * Request versions prevent stale HTTP responses from
+   * overwriting newer data.
    */
   private dashboardRequestVersion = 0;
   private previewRequestVersion = 0;
   private reportRequestVersion = 0;
 
   /**
-   * Delivery reports automatically refresh while this
-   * component is open.
+   * Automatic delivery report refresh interval.
    */
   private readonly reportAutoRefreshIntervalMs = 10000;
+
+  /**
+   * Prevent overlapping automatic refresh requests.
+   */
+  private reportRequestInFlight = false;
 
   // =====================================================
   // REMINDER DATA
   // =====================================================
 
   reminders: TenantReminder[] = [];
+
   candidates: RentReminderCandidate[] = [];
 
   loading = false;
   previewLoading = false;
   generating = false;
+
   actionId: number | null = null;
 
   errorMessage = '';
@@ -85,7 +97,9 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
   // =====================================================
 
   category: RentReminderCategory = 'ALL';
+
   daysAhead = 7;
+
   channel: ReminderChannel = 'IN_APP';
 
   // =====================================================
@@ -93,13 +107,17 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
   // =====================================================
 
   searchTerm = '';
+
   statusFilter: ReminderStatus | 'ALL' = 'ALL';
 
   page = 0;
+
   pageSize = 10;
 
   totalElements = 0;
+
   totalPages = 0;
+
   eligibleCount = 0;
 
   // =====================================================
@@ -122,29 +140,27 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
 
   reportLoading = false;
 
+  reportRefreshing = false;
+
   reportPage = 0;
+
   reportPageSize = 20;
 
   reportTotalElements = 0;
+
   reportTotalPages = 0;
 
   reportStatus: ReminderStatus | '' = '';
+
   reportChannel: ReminderChannel | '' = '';
+
   reportType: ReminderType | '' = '';
 
   reportTenantId: number | null = null;
+
   reportFrom = '';
+
   reportTo = '';
-
-  /**
- * Prevent overlapping automatic report refresh requests.
- */
-private reportRequestInFlight = false;
-
-/**
- * Indicates that the reports are being refreshed in the background.
- */
-reportRefreshing = false;
 
   // =====================================================
   // REMINDER DETAILS
@@ -187,9 +203,18 @@ reportRefreshing = false;
     value: ReminderChannel;
     label: string;
   }[] = [
-    { value: 'IN_APP', label: 'In-app notification' },
-    { value: 'EMAIL', label: 'Email' },
-    { value: 'SMS', label: 'SMS' }
+    {
+      value: 'IN_APP',
+      label: 'In-app notification'
+    },
+    {
+      value: 'EMAIL',
+      label: 'Email'
+    },
+    {
+      value: 'SMS',
+      label: 'SMS'
+    }
   ];
 
   readonly reminderStatuses: ReminderStatus[] = [
@@ -234,42 +259,47 @@ reportRefreshing = false;
 
   ngOnDestroy(): void {
 
+    this.destroyed = true;
+
     this.destroy$.next();
 
     this.destroy$.complete();
   }
 
+  // =====================================================
+  // AUTOMATIC DELIVERY REPORT REFRESH
+  // =====================================================
 
-private startAutomaticReportRefresh(): void {
+  private startAutomaticReportRefresh(): void {
 
-  interval(this.reportAutoRefreshIntervalMs)
-    .pipe(
-      takeUntil(this.destroy$)
-    )
-    .subscribe(() => {
+    interval(this.reportAutoRefreshIntervalMs)
+      .pipe(
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
 
-      if (!this.reportRequestInFlight) {
+        if (
+          this.destroyed ||
+          this.reportRequestInFlight
+        ) {
+          return;
+        }
+
         this.loadDeliveryReports(true);
-      }
 
-    });
-}
+      });
+  }
 
   // =====================================================
-  // REFRESH REPORTS AFTER AN ACTION
+  // REFRESH AFTER REMINDER ACTION
   // =====================================================
 
   private refreshAfterReminderAction(): void {
 
-    /**
-     * Reset report pagination so newly created reminders
-     * are visible on the first page.
-     */
+    this.page = 0;
+
     this.reportPage = 0;
 
-    /**
-     * Start both requests immediately.
-     */
     this.loadDashboard();
 
     this.loadDeliveryReports();
@@ -304,6 +334,7 @@ private startAutomaticReportRefresh(): void {
 
       return matchesStatus &&
         (!term || searchable.includes(term));
+
     });
   }
 
@@ -313,38 +344,38 @@ private startAutomaticReportRefresh(): void {
 
   get pendingCount(): number {
 
-    return this.reminders.filter(r =>
-      r.status === 'PENDING' ||
-      r.status === 'SCHEDULED'
+    return this.reminders.filter(reminder =>
+      reminder.status === 'PENDING' ||
+      reminder.status === 'SCHEDULED'
     ).length;
   }
 
   get processingCount(): number {
 
-    return this.reminders.filter(r =>
-      r.status === 'PROCESSING'
+    return this.reminders.filter(reminder =>
+      reminder.status === 'PROCESSING'
     ).length;
   }
 
   get sentCount(): number {
 
-    return this.reminders.filter(r =>
-      r.status === 'SENT' ||
-      r.status === 'DELIVERED'
+    return this.reminders.filter(reminder =>
+      reminder.status === 'SENT' ||
+      reminder.status === 'DELIVERED'
     ).length;
   }
 
   get failedCount(): number {
 
-    return this.reminders.filter(r =>
-      r.status === 'FAILED'
+    return this.reminders.filter(reminder =>
+      reminder.status === 'FAILED'
     ).length;
   }
 
   get overdueCandidatesCount(): number {
 
-    return this.candidates.filter(c =>
-      c.category === 'OVERDUE'
+    return this.candidates.filter(candidate =>
+      candidate.category === 'OVERDUE'
     ).length;
   }
 
@@ -403,6 +434,7 @@ private startAutomaticReportRefresh(): void {
 
     })
       .pipe(
+
         takeUntil(this.destroy$),
 
         finalize(() => {
@@ -414,6 +446,7 @@ private startAutomaticReportRefresh(): void {
           }
 
         })
+
       )
       .subscribe({
 
@@ -428,6 +461,7 @@ private startAutomaticReportRefresh(): void {
           this.applyPage(reminders);
 
           this.eligibleCount = count?.count ?? 0;
+
         },
 
         error: error => {
@@ -509,7 +543,7 @@ private startAutomaticReportRefresh(): void {
           this.candidates = candidates ?? [];
 
           this.eligibleCount = new Set(
-            this.candidates.map(c => c.tenantId)
+            this.candidates.map(candidate => candidate.tenantId)
           ).size;
 
         },
@@ -732,9 +766,10 @@ private startAutomaticReportRefresh(): void {
 
   // =====================================================
   // CANCEL REMINDER
+  // Accepts normal reminders and delivery reports.
   // =====================================================
 
-  cancelReminder(reminder: TenantReminder): void {
+  cancelReminder(reminder: ReminderRecord): void {
 
     if (this.actionId !== null) {
       return;
@@ -757,7 +792,7 @@ private startAutomaticReportRefresh(): void {
   // MARK REMINDER AS FOLLOWED UP
   // =====================================================
 
-  markFollowedUp(reminder: TenantReminder): void {
+  markFollowedUp(reminder: ReminderRecord): void {
 
     if (this.actionId !== null) {
       return;
@@ -774,7 +809,7 @@ private startAutomaticReportRefresh(): void {
   // RETRY FAILED REMINDER
   // =====================================================
 
-  retryReminder(reminder: TenantReminder): void {
+  retryReminder(reminder: ReminderRecord): void {
 
     if (this.actionId !== null) {
       return;
@@ -803,166 +838,195 @@ private startAutomaticReportRefresh(): void {
     );
   }
 
-loadDeliveryReports(autoRefresh = false): void {
+  // =====================================================
+  // LOAD DELIVERY REPORTS
+  // =====================================================
 
-  if (autoRefresh && this.reportRequestInFlight) {
-    return;
-  }
+  loadDeliveryReports(autoRefresh = false): void {
 
-  const requestVersion = ++this.reportRequestVersion;
+    if (this.destroyed) {
+      return;
+    }
 
-  this.reportRequestInFlight = true;
+    /**
+     * Do not start another automatic request while one
+     * is already running.
+     */
+    if (
+      autoRefresh &&
+      this.reportRequestInFlight
+    ) {
+      return;
+    }
 
-  /**
-   * Only show the blocking loading state when there are
-   * no existing records to display.
-   *
-   * Background refreshes must never hide the table.
-   */
-  this.reportLoading =
-    this.reports.length === 0 && !autoRefresh;
+    const requestVersion =
+      ++this.reportRequestVersion;
 
-  this.reportRefreshing = autoRefresh;
+    this.reportRequestInFlight = true;
 
-  const filters: TenantReminderDeliveryReportFilters = {
+    /**
+     * Never hide existing records during background refresh.
+     */
+    this.reportLoading =
+      this.reports.length === 0 && !autoRefresh;
 
-    status: this.reportStatus || null,
+    this.reportRefreshing = autoRefresh;
 
-    channel: this.reportChannel || null,
+    const filters: TenantReminderDeliveryReportFilters = {
 
-    type: this.reportType || null,
+      status: this.reportStatus || null,
 
-    tenantId: this.reportTenantId,
+      channel: this.reportChannel || null,
 
-    from: this.reportFrom || null,
-
-    to: this.reportTo || null,
-
-    page: this.reportPage,
-
-    size: this.reportPageSize
-
-  };
-
-  forkJoin({
-
-    reports: this.remindersService.getDeliveryReports(filters),
-
-    summary: this.remindersService.getDeliveryReportSummary({
+      type: this.reportType || null,
 
       tenantId: this.reportTenantId,
 
       from: this.reportFrom || null,
 
-      to: this.reportTo || null
+      to: this.reportTo || null,
 
-    })
+      page: this.reportPage,
 
-  })
-    .pipe(
+      size: this.reportPageSize
 
-      takeUntil(this.destroy$),
+    };
 
-      finalize(() => {
+    forkJoin({
 
-        if (requestVersion === this.reportRequestVersion) {
+      reports: this.remindersService.getDeliveryReports(filters),
 
-          this.reportRequestInFlight = false;
+      summary: this.remindersService.getDeliveryReportSummary({
 
-          this.reportLoading = false;
+        tenantId: this.reportTenantId,
 
-          this.reportRefreshing = false;
+        from: this.reportFrom || null,
 
-        }
+        to: this.reportTo || null
 
       })
 
-    )
-    .subscribe({
+    })
+      .pipe(
 
-      next: ({ reports, summary }) => {
+        takeUntil(this.destroy$),
 
-        if (requestVersion !== this.reportRequestVersion) {
-          return;
-        }
+        finalize(() => {
 
-        const incomingReports =
-          reports?.content ?? [];
+          if (
+            requestVersion === this.reportRequestVersion
+          ) {
 
-        /**
-         * Automatic refresh:
-         * Update existing records without removing records
-         * simply because a background response temporarily
-         * returns an incomplete or empty page.
-         */
-        if (autoRefresh) {
+            this.reportRequestInFlight = false;
 
-          const existingById = new Map<number, TenantReminderDeliveryReport>(
-            this.reports.map(report => [report.id, report])
-          );
+            this.reportLoading = false;
 
-          const updatedReports = incomingReports.map(report => ({
-            ...existingById.get(report.id),
-            ...report
-          }));
+            this.reportRefreshing = false;
 
-          const incomingIds = new Set(
-            incomingReports.map(report => report.id)
-          );
+          }
 
-          const recordsNotReturned = this.reports.filter(
-            report => !incomingIds.has(report.id)
-          );
+        })
 
-          this.reports = [
-            ...updatedReports,
-            ...recordsNotReturned
-          ].slice(0, this.reportPageSize);
+      )
+      .subscribe({
 
-        } else {
+        next: ({ reports, summary }) => {
+
+          if (
+            requestVersion !== this.reportRequestVersion
+          ) {
+            return;
+          }
+
+          const incomingReports =
+            reports?.content ?? [];
+
+          if (autoRefresh) {
+
+            /**
+             * Preserve existing records while updating
+             * matching records with the newest server data.
+             */
+            const existingById = new Map<
+              number,
+              TenantReminderDeliveryReport
+            >(
+              this.reports.map(report => [
+                report.id,
+                report
+              ])
+            );
+
+            const updatedReports = incomingReports.map(report => ({
+              ...existingById.get(report.id),
+              ...report
+            }));
+
+            const incomingIds = new Set(
+              incomingReports.map(report => report.id)
+            );
+
+            const recordsNotReturned = this.reports.filter(
+              report => !incomingIds.has(report.id)
+            );
+
+            /**
+             * Keep the newest response records first,
+             * followed by previously displayed records.
+             */
+            this.reports = [
+              ...updatedReports,
+              ...recordsNotReturned
+            ].slice(0, this.reportPageSize);
+
+          } else {
+
+            /**
+             * Manual refresh, filters and pagination use
+             * the server response as the authoritative page.
+             */
+            this.reports = incomingReports;
+
+          }
+
+          this.reportTotalElements =
+            reports?.totalElements ?? 0;
+
+          this.reportTotalPages =
+            reports?.totalPages ?? 0;
+
+          if (summary) {
+            this.reportSummary = summary;
+          }
+
+        },
+
+        error: error => {
+
+          if (
+            requestVersion !== this.reportRequestVersion
+          ) {
+            return;
+          }
 
           /**
-           * Manual refresh, pagination or filter change:
-           * Use the server response as the authoritative result.
+           * Do not clear existing reports on an error.
+           * Also avoid showing repeated error messages
+           * for silent background refresh failures.
            */
-          this.reports = incomingReports;
+          if (!autoRefresh) {
+
+            this.errorMessage = this.messageOf(
+              error,
+              'Unable to load delivery reports. Existing records are still displayed.'
+            );
+
+          }
 
         }
 
-        this.reportTotalElements =
-          reports?.totalElements ?? this.reportTotalElements;
-
-        this.reportTotalPages =
-          reports?.totalPages ?? this.reportTotalPages;
-
-        /**
-         * Update summary independently of the table.
-         */
-        if (summary) {
-          this.reportSummary = summary;
-        }
-
-      },
-
-      error: error => {
-
-        if (requestVersion !== this.reportRequestVersion) {
-          return;
-        }
-
-        /**
-         * Keep the previously displayed records.
-         * A failed background refresh must not clear the table.
-         */
-        this.errorMessage = this.messageOf(
-          error,
-          'Unable to refresh delivery reports. Existing records are still displayed.'
-        );
-
-      }
-
-    });
-}
+      });
+  }
 
   // =====================================================
   // APPLY DELIVERY REPORT FILTERS
@@ -1085,44 +1149,11 @@ loadDeliveryReports(autoRefresh = false): void {
       return;
     }
 
-    this.actionId = report.id;
-
-    this.errorMessage = '';
-
-    this.successMessage = '';
-
-    this.remindersService
-      .retry(report.id)
-      .pipe(
-
-        takeUntil(this.destroy$),
-
-        finalize(() => {
-          this.actionId = null;
-        })
-
-      )
-      .subscribe({
-
-        next: () => {
-
-          this.successMessage =
-            'Delivery retry requested successfully.';
-
-          this.refreshAfterReminderAction();
-
-        },
-
-        error: error => {
-
-          this.errorMessage = this.messageOf(
-            error,
-            'Unable to retry the failed delivery.'
-          );
-
-        }
-
-      });
+    this.runAction(
+      report.id,
+      () => this.remindersService.retry(report.id),
+      'Delivery retry requested successfully.'
+    );
   }
 
   // =====================================================
@@ -1187,6 +1218,7 @@ loadDeliveryReports(autoRefresh = false): void {
 
       default:
         return 'status-warning';
+
     }
   }
 
@@ -1209,6 +1241,7 @@ loadDeliveryReports(autoRefresh = false): void {
 
       default:
         return '';
+
     }
   }
 
@@ -1316,9 +1349,65 @@ loadDeliveryReports(autoRefresh = false): void {
 
   // =====================================================
   // VIEW REMINDER DETAILS
+  // Supports both normal reminders and report rows.
   // =====================================================
 
-  viewReminderDetails(reminder: TenantReminder): void {
+  viewReminderDetails(reminder: ReminderRecord): void {
+
+    if ('recipientPhone' in reminder) {
+
+      this.selectedReminder = {
+
+        id: reminder.id,
+
+        title: reminder.title,
+
+        message: reminder.message,
+
+        type: reminder.type,
+
+        status: reminder.status,
+
+        channel: reminder.channel,
+
+        tenantId: reminder.tenantId,
+
+        tenantName: reminder.tenantName,
+
+        tenantPhone: reminder.recipientPhone,
+
+        tenantImageUrl: reminder.tenantImageUrl,
+
+        propertyId: reminder.propertyId,
+
+        unitId: reminder.unitId,
+
+        amount: reminder.amount,
+
+        dueDate: reminder.dueDate,
+
+        scheduledAt: reminder.scheduledAt,
+
+        attemptCount: reminder.attemptCount,
+
+        lastAttemptAt: reminder.lastAttemptAt,
+
+        nextAttemptAt: reminder.nextAttemptAt,
+
+        lastError: reminder.lastError,
+
+        createdBy: reminder.createdBy,
+
+        assignedTo: reminder.assignedTo,
+
+        createdAt: reminder.createdAt,
+
+        updatedAt: reminder.updatedAt
+
+      };
+
+      return;
+    }
 
     this.selectedReminder = reminder;
   }
@@ -1358,6 +1447,10 @@ loadDeliveryReports(autoRefresh = false): void {
     action: () => Observable<TenantReminder>,
     success: string
   ): void {
+
+    if (this.actionId !== null) {
+      return;
+    }
 
     this.actionId = id;
 
@@ -1416,7 +1509,10 @@ loadDeliveryReports(autoRefresh = false): void {
       );
     }
 
-    if (error instanceof Error && error.message) {
+    if (
+      error instanceof Error &&
+      error.message
+    ) {
       return error.message;
     }
 

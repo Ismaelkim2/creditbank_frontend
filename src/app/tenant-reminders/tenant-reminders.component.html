@@ -768,8 +768,8 @@
 
           <thead>
             <tr>
-              <th>Communication</th>
               <th>Recipient</th>
+              <th>Communication</th>
               <th>Due date</th>
               <th>Channel</th>
               <th>Status</th>
@@ -788,63 +788,114 @@
 
               <tr>
 
-                <!-- COMMUNICATION DETAILS -->
-                <td class="reminder-cell">
+                <!-- RECIPIENT / TENANT IDENTITY -->
+<td class="recipient-identity-cell">
 
-                  <div class="tenant-name">
-                    {{ report.title }}
-                  </div>
+  <div class="recipient-identity">
 
-                  <div class="table-subtext">
-                    {{ report.type.replace('_', ' ') }}
-                    · #{{ report.id }}
-                  </div>
+    <!-- TENANT AVATAR -->
+    <div class="recipient-avatar">
+@if (report.tenantImageUrl) {
+  <img
+    [src]="report.tenantImageUrl"
+    [alt]="report.tenantName || 'Tenant profile'"
+    class="recipient-avatar-image">
+} @else {
+  <span class="recipient-avatar-initials">
+    {{ (report.tenantName || 'T').substring(0, 1).toUpperCase() }}
+  </span>
+}
+      <span class="recipient-avatar-indicator"></span>
 
-                  @if (report.amount != null) {
-                    <div class="table-subtext amount-cell">
-                      {{ formatMoney(report.amount) }}
-                    </div>
-                  }
+    </div>
 
-                  @if (report.lastError) {
-                    <div class="error-hint" [title]="report.lastError">
-                      <i class="bi bi-exclamation-circle"></i>
-                      Delivery error recorded
-                    </div>
-                  }
+    <!-- TENANT INFORMATION -->
+    <div class="recipient-information">
 
-                </td>
+      <div class="recipient-name">
+        {{ report.tenantName || ('Tenant #' + (report.tenantId ?? '—')) }}
+      </div>
 
+      <div class="recipient-id">
+        <i class="bi bi-person-vcard"></i>
+        Tenant ID: {{ report.tenantId ?? '—' }}
+      </div>
 
-                <!-- RECIPIENT -->
-                <td>
-                  <div class="tenant-name">
-                    {{ report.tenantName || ('Tenant #' + (report.tenantId ?? '—')) }}
-                  </div>
+      <div class="recipient-contact">
 
-                  <div class="table-subtext">
-                    @if (report.recipientPhone) {
-                      <span>
-                        <i class="bi bi-telephone me-1"></i>
-                        {{ report.recipientPhone }}
-                      </span>
-                    } @else {
-                      <span>Phone unavailable</span>
-                    }
-                  </div>
+        @if (report.recipientPhone) {
+          <div class="recipient-contact-item">
+            <i class="bi bi-telephone"></i>
+            <span>{{ report.recipientPhone }}</span>
+          </div>
+        } @else {
+          <div class="recipient-contact-item unavailable">
+            <i class="bi bi-telephone-x"></i>
+            <span>Phone unavailable</span>
+          </div>
+        }
 
-                  <div class="table-subtext">
-                    @if (report.recipientEmail) {
-                      <span>
-                        <i class="bi bi-envelope me-1"></i>
-                        {{ report.recipientEmail }}
-                      </span>
-                    } @else {
-                      <span>Email unavailable</span>
-                    }
-                  </div>
-                </td>
+        @if (report.recipientEmail) {
+          <div class="recipient-contact-item">
+            <i class="bi bi-envelope"></i>
+            <span [title]="report.recipientEmail">
+              {{ report.recipientEmail }}
+            </span>
+          </div>
+        } @else {
+          <div class="recipient-contact-item unavailable">
+            <i class="bi bi-envelope"></i>
+            <span>Email unavailable</span>
+          </div>
+        }
 
+      </div>
+
+    </div>
+
+  </div>
+
+</td>
+
+<!-- COMMUNICATION DETAILS -->
+<td class="reminder-cell communication-content-cell">
+
+  <div class="communication-title">
+    <i class="bi bi-chat-square-text"></i>
+    <span>{{ report.title || 'Untitled communication' }}</span>
+  </div>
+
+  <div class="communication-message">
+    {{ report.message || 'No message content available.' }}
+  </div>
+
+  <div class="communication-meta">
+
+    <span class="communication-type">
+      {{ report.type.replace('_', ' ') }}
+    </span>
+
+    <span class="communication-reference">
+      #{{ report.id }}
+    </span>
+
+  </div>
+
+  @if (report.amount != null) {
+    <div class="communication-amount">
+      <i class="bi bi-cash-stack"></i>
+      {{ formatMoney(report.amount) }}
+    </div>
+  }
+
+  @if (report.lastError) {
+    <div class="error-hint" [title]="report.lastError">
+      <i class="bi bi-exclamation-circle"></i>
+      Delivery error recorded
+    </div>
+  }
+
+</td>
 
                 <!-- DUE DATE -->
                 <td>

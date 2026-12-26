@@ -25,7 +25,7 @@ export class SeoService {
   private readonly domain = 'https://credicore.co.ke';
 
   private readonly defaultImage =
-    `${this.domain}/assets/creditbank.png`;
+    `${this.domain}/assets/credicorelogo.png`;
 
   constructor(
     private readonly router: Router,

@@ -92,6 +92,9 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
   errorMessage = '';
   successMessage = '';
 
+
+  showAutomationPreview = false;
+
   // =====================================================
   // REMINDER GENERATION SETTINGS
   // =====================================================
@@ -246,16 +249,14 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
   // LIFECYCLE
   // =====================================================
 
-  ngOnInit(): void {
+ngOnInit(): void {
 
-    this.loadDashboard();
+  this.loadDashboard();
 
-    this.previewEligible();
+  this.loadDeliveryReports();
 
-    this.loadDeliveryReports();
-
-    this.startAutomaticReportRefresh();
-  }
+  this.startAutomaticReportRefresh();
+}
 
   ngOnDestroy(): void {
 
@@ -482,23 +483,20 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
       });
   }
 
-  // =====================================================
-  // REFRESH ALL DASHBOARD DATA
-  // =====================================================
+refresh(): void {
 
-  refresh(): void {
+  this.errorMessage = '';
+  this.successMessage = '';
 
-    this.errorMessage = '';
+  this.loadDashboard();
 
-    this.successMessage = '';
+  this.loadDeliveryReports();
 
-    this.loadDashboard();
-
+  // Refresh candidates only when the preview modal is open.
+  if (this.showAutomationPreview) {
     this.previewEligible();
-
-    this.loadDeliveryReports();
   }
-
+}
   // =====================================================
   // LOAD ELIGIBLE TENANTS
   // =====================================================
@@ -565,6 +563,40 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
 
       });
   }
+
+
+  // =====================================================
+// OPEN AUTOMATION PREVIEW MODAL
+// =====================================================
+
+openAutomationPreview(): void {
+
+  if (this.generating) {
+    return;
+  }
+
+  this.showAutomationPreview = true;
+
+  this.errorMessage = '';
+  this.successMessage = '';
+
+  // Load eligible rent charges only when Preview is clicked.
+  this.previewEligible();
+}
+
+// =====================================================
+// CLOSE AUTOMATION PREVIEW MODAL
+// =====================================================
+
+closeAutomationPreview(): void {
+
+  // Prevent closing while reminders are being generated.
+  if (this.generating) {
+    return;
+  }
+
+  this.showAutomationPreview = false;
+}
 
   // =====================================================
   // CHANGE REMINDER GENERATION CRITERIA

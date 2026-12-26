@@ -126,269 +126,1390 @@
     </div>
   }
 
- 
-<!-- =====================================================
-     RENT REMINDER CONFIGURATION — MODAL ENTRY
-====================================================== -->
 
-<section class="automation-card mb-4">
+  <!-- =====================================================
+       AUTOMATED RENT REMINDERS — LAUNCHER
+       Configuration and eligible charges are hidden
+       until the user opens Preview.
+  ====================================================== -->
+  <section class="automation-card automation-launch-card mb-4">
 
-  <div class="automation-header">
+    <div class="automation-header">
 
-    <div class="automation-heading-main">
+      <div class="automation-heading-main">
 
-      <div class="automation-icon">
-        <i class="bi bi-magic"></i>
-      </div>
-
-      <div class="automation-heading-text">
-
-        <div class="automation-title-row">
-          <h2>Automated rent reminders</h2>
-
-          <span class="automation-status">
-            <i class="bi bi-check-circle-fill"></i>
-            Ready to configure
-          </span>
+        <div class="automation-icon">
+          <i class="bi bi-magic"></i>
         </div>
 
-        <p>
-          Preview qualifying rent charges, configure notification
-          criteria and generate tenant reminders from one workspace.
-        </p>
+        <div class="automation-heading-text">
 
+          <div class="automation-title-row">
+            <h2>Automated rent reminders</h2>
+
+            <span class="automation-status">
+              <i class="bi bi-check-circle-fill"></i>
+              Ready to configure
+            </span>
+          </div>
+
+          <p>
+            Identify qualifying rent charges, review eligible tenants
+            and generate individual or bulk rent reminders using
+            your selected notification channel.
+          </p>
+
+        </div>
+      </div>
+
+      <div class="automation-header-tag">
+        <i class="bi bi-lightning-charge-fill"></i>
+        SMART AUTOMATION
       </div>
 
     </div>
 
-    <div class="automation-header-tag">
-      <i class="bi bi-lightning-charge-fill"></i>
-      SMART AUTOMATION
-    </div>
+    <div class="automation-launch-footer">
 
-  </div>
+      <div class="automation-launch-information">
+        <i class="bi bi-info-circle-fill"></i>
 
-  <div class="automation-body">
-
-    <div class="automation-preview-summary">
-
-      <div class="automation-preview-copy">
-        <span class="automation-section-label">
-          <i class="bi bi-sliders2"></i>
-          REMINDER CONFIGURATION
+        <span>
+          Configure your reminder criteria and review eligible rent
+          charges before sending notifications.
         </span>
-
-        <h3>Configure and preview rent reminders</h3>
-
-        <p>
-          Select your rent criteria, review eligible charges and
-          generate reminders after confirming the recipients.
-        </p>
       </div>
 
-      <a
-        href="#eligiblePreviewModal"
-        class="btn btn-primary preview-btn"
-        [class.disabled]="previewLoading || generating"
-        [attr.aria-disabled]="previewLoading || generating"
-        (click)="previewEligible()">
+      <button
+        type="button"
+        class="btn btn-primary automation-preview-launch-btn"
+        [disabled]="previewLoading || generating"
+        (click)="openAutomationPreview()">
 
-        <i class="bi bi-eye me-2"></i>
-        Preview and configure
+        @if (previewLoading) {
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          Loading preview...
+        } @else {
+          <i class="bi bi-eye me-2"></i>
+          Preview reminders
+        }
 
-        <i class="bi bi-arrow-right ms-2"></i>
-
-      </a>
+      </button>
 
     </div>
 
-    <div class="automation-note">
-
-      <i class="bi bi-info-circle-fill"></i>
-
-      <div>
-        <strong>How automation works</strong>
-
-        <p>
-          Eligibility is calculated using outstanding rent and
-          available posted-payment credit. Generation is idempotent
-          per charge and category, so existing reminders may be
-          skipped instead of duplicated.
-        </p>
-      </div>
-
-    </div>
-
-  </div>
-
-</section>
+  </section>
 
 
-<!-- =====================================================
-     ELIGIBLE RENT CHARGES AND CONFIGURATION MODAL
-====================================================== -->
+  <!-- =====================================================
+       DELIVERY INTELLIGENCE — SINGLE COMMUNICATION WORKSPACE
+  ====================================================== -->
 
-<div
-  id="eligiblePreviewModal"
-  class="communication-modal-backdrop eligible-preview-backdrop">
+  <section class="content-card delivery-intelligence-card">
 
-  <div
-    class="communication-details-modal eligible-preview-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="eligiblePreviewTitle">
+    <!-- =================================================
+         DELIVERY REPORT FILTERS
+    ================================================== -->
 
-    <!-- MODAL HEADER -->
+    <div class="delivery-filter-panel">
 
-    <div class="communication-modal-header">
+      <div class="delivery-filter-heading">
 
-      <div>
+        <div>
+          <h3>
+            <i class="bi bi-funnel"></i>
+            Report filters
+          </h3>
 
-        <div class="section-eyebrow">
-          SMART RENT AUTOMATION
+          <p>
+            Narrow down communication records using delivery criteria.
+          </p>
         </div>
 
-        <h3 id="eligiblePreviewTitle">
-          Reminder configuration and preview
-        </h3>
+        <button
+          type="button"
+          class="btn btn-link btn-sm clear-report-filters"
+          (click)="clearReportFilters()">
 
-        <p class="mb-0">
-          Configure your criteria and review eligible rent charges.
-        </p>
+          <i class="bi bi-arrow-counterclockwise me-1"></i>
+          Clear filters
+        </button>
 
       </div>
 
-      <a
-        href="#"
-        class="modal-close-btn"
-        aria-label="Close reminder configuration">
+      <div class="row g-3">
 
-        <i class="bi bi-x-lg"></i>
+        <!-- STATUS -->
+        <div class="col-12 col-sm-6 col-xl-2">
 
-      </a>
+          <label for="reportStatus" class="form-label">
+            Delivery status
+          </label>
+
+          <select
+            id="reportStatus"
+            class="form-select"
+            [(ngModel)]="reportStatus"
+            (ngModelChange)="onReportFiltersChange()">
+
+            <option value="">All statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="SCHEDULED">Scheduled</option>
+            <option value="PROCESSING">Processing</option>
+            <option value="SENT">Sent</option>
+            <option value="DELIVERED">Delivered</option>
+            <option value="FAILED">Failed</option>
+            <option value="CANCELLED">Cancelled</option>
+            <option value="FOLLOWED_UP">Followed up</option>
+
+          </select>
+
+        </div>
+
+
+        <!-- CHANNEL -->
+        <div class="col-12 col-sm-6 col-xl-2">
+
+          <label for="reportChannel" class="form-label">
+            Channel
+          </label>
+
+          <select
+            id="reportChannel"
+            class="form-select"
+            [(ngModel)]="reportChannel"
+            (ngModelChange)="onReportFiltersChange()">
+
+            <option value="">All channels</option>
+            <option value="IN_APP">In-app</option>
+            <option value="SMS">SMS</option>
+            <option value="EMAIL">Email</option>
+
+          </select>
+
+        </div>
+
+
+        <!-- TYPE -->
+        <div class="col-12 col-sm-6 col-xl-2">
+
+          <label for="reportType" class="form-label">
+            Reminder type
+          </label>
+
+          <select
+            id="reportType"
+            class="form-select"
+            [(ngModel)]="reportType"
+            (ngModelChange)="onReportFiltersChange()">
+
+            <option value="">All types</option>
+            <option value="RENT_DUE">Rent due</option>
+            <option value="RENT_OVERDUE">Rent overdue</option>
+            <option value="LEASE_EXPIRY">Lease expiry</option>
+            <option value="MAINTENANCE">Maintenance</option>
+            <option value="DOCUMENT">Document</option>
+            <option value="FOLLOW_UP">Follow-up</option>
+            <option value="CALENDAR">Calendar</option>
+
+          </select>
+
+        </div>
+
+
+        <!-- TENANT ID -->
+        <div class="col-12 col-sm-6 col-xl-2">
+
+          <label for="reportTenantId" class="form-label">
+            Tenant ID
+          </label>
+
+          <input
+            id="reportTenantId"
+            type="number"
+            min="1"
+            class="form-control"
+            placeholder="Tenant ID"
+            [(ngModel)]="reportTenantId"
+            (ngModelChange)="onReportFiltersChange()">
+
+        </div>
+
+
+        <!-- FROM DATE -->
+        <div class="col-12 col-sm-6 col-xl-2">
+
+          <label for="reportFrom" class="form-label">
+            From date
+          </label>
+
+          <input
+            id="reportFrom"
+            type="date"
+            class="form-control"
+            [(ngModel)]="reportFrom"
+            (ngModelChange)="onReportFiltersChange()">
+
+        </div>
+
+
+        <!-- TO DATE -->
+        <div class="col-12 col-sm-6 col-xl-2">
+
+          <label for="reportTo" class="form-label">
+            To date
+          </label>
+
+          <input
+            id="reportTo"
+            type="date"
+            class="form-control"
+            [(ngModel)]="reportTo"
+            (ngModelChange)="onReportFiltersChange()">
+
+        </div>
+
+      </div>
 
     </div>
 
 
-    <!-- MODAL BODY -->
+    <!-- =================================================
+         DELIVERY REPORT LOADING
+    ================================================== -->
 
-    <div class="communication-modal-body">
+    @if (reportLoading) {
+      <div class="loading-state">
+        <span class="spinner-border spinner-border-sm text-primary"></span>
+        <span>Loading delivery intelligence...</span>
+      </div>
+    }
 
-      <!-- REMINDER CONFIGURATION -->
 
-      <div class="delivery-detail-section">
+    <!-- =================================================
+         EMPTY STATE
+    ================================================== -->
 
-        <div class="delivery-detail-section-heading">
-          <i class="bi bi-sliders2"></i>
-          Reminder configuration
+    @if (!reportLoading && reports.length === 0) {
+
+      <div class="empty-state">
+
+        <div class="empty-state-icon">
+          <i class="bi bi-send"></i>
         </div>
 
-        <div class="row g-3">
+        <h3>No delivery records found</h3>
 
-          <!-- RENT CATEGORY -->
+        <p>
+          No communication records match the selected filters.
+          Try adjusting your filters or generate new reminders.
+        </p>
 
-          <div class="col-12 col-md-6">
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          (click)="clearReportFilters()">
 
-            <label for="category" class="form-label">
-              Rent category
-            </label>
+          <i class="bi bi-arrow-counterclockwise me-2"></i>
+          Reset report filters
 
-            <select
-              id="category"
-              class="form-select"
-              [(ngModel)]="category"
-              (ngModelChange)="onCriteriaChange()">
+        </button>
 
-              @for (item of categories; track item.value) {
-                <option [ngValue]="item.value">
-                  {{ item.label }}
-                </option>
-              }
+      </div>
 
-            </select>
+    }
 
-            <small class="field-hint">
-              {{
-                category === 'ALL'
-                  ? 'All qualifying rent categories.'
-                  : category === 'DUE_SOON'
-                    ? 'Upcoming rent due dates.'
-                    : category === 'DUE_TODAY'
-                      ? 'Rent charges due today.'
-                      : 'Outstanding rent past its due date.'
-              }}
-            </small>
+
+    <!-- =================================================
+         DELIVERY REPORT TABLE
+    ================================================== -->
+
+    @if (!reportLoading && reports.length > 0) {
+
+      <div class="delivery-table-heading">
+
+        <div>
+
+          <h3>
+            <i class="bi bi-list-ul"></i>
+            Communication records
+          </h3>
+
+          <p>
+            Review communication subjects, messages and delivery outcomes.
+            Select View report to inspect the complete delivery record.
+          </p>
+
+        </div>
+
+
+        <!-- MULTI-INFORMATION RECORD SUMMARY -->
+        <div class="result-count delivery-record-summary">
+
+          <span>
+            <strong>{{ reports.length }}</strong>
+            records on this page
+          </span>
+
+          <span class="summary-separator">|</span>
+
+          <span>
+            <strong>{{ reportTotalElements }}</strong>
+            total records
+          </span>
+
+          <span class="summary-separator">|</span>
+
+          <span>
+            Page
+            <strong>{{ reportPage + 1 }}</strong>
+            of
+            <strong>{{ reportTotalPages }}</strong>
+          </span>
+
+        </div>
+
+      </div>
+
+
+      <div class="table-responsive delivery-table-wrapper">
+
+        <table class="table enterprise-table align-middle mb-0">
+
+          <thead>
+            <tr>
+              <th>Recipient</th>
+              <th>Subject</th>
+              <th>Communication</th>
+              <th>Due date</th>
+              <th>Channel</th>
+              <th>Status</th>
+              <th>Attempts</th>
+              <th>Last attempt</th>
+              <th class="text-end communication-actions-heading">
+                Actions
+              </th>
+            </tr>
+          </thead>
+
+
+          <tbody>
+
+            @for (
+              report of reports;
+              track trackByReportId($index, report)
+            ) {
+
+              <tr>
+
+                <!-- =====================================
+                     RECIPIENT / TENANT IDENTITY
+                ====================================== -->
+
+                <td class="recipient-identity-cell">
+
+                  <div class="recipient-identity">
+
+                    <!-- TENANT AVATAR -->
+                    <div class="recipient-avatar">
+
+                      @if (report.tenantImageUrl) {
+
+                        <img
+                          [src]="report.tenantImageUrl"
+                          [alt]="report.tenantName || 'Tenant profile'"
+                          class="recipient-avatar-image">
+
+                      } @else {
+
+                        <span class="recipient-avatar-initials">
+                          {{ (report.tenantName || 'T').substring(0, 1).toUpperCase() }}
+                        </span>
+
+                      }
+
+                      <span class="recipient-avatar-indicator"></span>
+
+                    </div>
+
+
+                    <!-- TENANT INFORMATION -->
+                    <div class="recipient-information">
+
+                      <div class="recipient-name">
+                        {{ report.tenantName || ('Tenant #' + (report.tenantId ?? '—')) }}
+                      </div>
+
+                      <div class="recipient-id">
+                        <i class="bi bi-person-vcard"></i>
+                        Tenant ID: {{ report.tenantId ?? '—' }}
+                      </div>
+
+
+                      <div class="recipient-contact">
+
+                        @if (report.recipientPhone) {
+
+                          <div class="recipient-contact-item">
+                            <i class="bi bi-telephone"></i>
+                            <span>{{ report.recipientPhone }}</span>
+                          </div>
+
+                        } @else {
+
+                          <div class="recipient-contact-item unavailable">
+                            <i class="bi bi-telephone-x"></i>
+                            <span>Phone unavailable</span>
+                          </div>
+
+                        }
+
+
+                        @if (report.recipientEmail) {
+
+                          <div class="recipient-contact-item">
+                            <i class="bi bi-envelope"></i>
+                            <span [title]="report.recipientEmail">
+                              {{ report.recipientEmail }}
+                            </span>
+                          </div>
+
+                        } @else {
+
+                          <div class="recipient-contact-item unavailable">
+                            <i class="bi bi-envelope"></i>
+                            <span>Email unavailable</span>
+                          </div>
+
+                        }
+
+                      </div>
+
+                    </div>
+
+                  </div>
+
+                </td>
+
+
+                <!-- =====================================
+                     SUBJECT
+                     TITLE + REFERENCE + AMOUNT
+                ====================================== -->
+
+                <td class="subject-cell">
+
+                  <div class="subject-content">
+
+                    <div class="subject-title">
+                      {{ report.title || 'Untitled communication' }}
+                    </div>
+
+                    <div class="subject-reference">
+
+                      <i class="bi bi-tag"></i>
+
+                      <span>
+                        {{ report.type.replace('_', ' ') }}
+                      </span>
+
+                      <span class="subject-reference-id">
+                        #{{ report.id }}
+                      </span>
+
+                    </div>
+
+                    @if (report.amount != null) {
+
+                      <div class="subject-amount">
+                        <i class="bi bi-cash-stack"></i>
+                        <span>{{ formatMoney(report.amount) }}</span>
+                      </div>
+
+                    }
+
+                  </div>
+
+                </td>
+
+
+                <!-- =====================================
+                     COMMUNICATION MESSAGE
+                ====================================== -->
+
+                <td class="communication-message-cell">
+
+                  <div class="communication-message-content">
+
+                    <div class="communication-message-text">
+                      {{ report.message || 'No message content available.' }}
+                    </div>
+
+                    @if (report.lastError) {
+
+                      <div
+                        class="error-hint"
+                        [title]="report.lastError">
+
+                        <i class="bi bi-exclamation-circle"></i>
+                        Delivery error recorded
+
+                      </div>
+
+                    }
+
+                  </div>
+
+                </td>
+
+
+                <!-- =====================================
+                     DUE DATE
+                ====================================== -->
+
+                <td>
+                  <span class="date-cell">
+                    <i class="bi bi-calendar3"></i>
+                    {{ formatDate(report.dueDate) }}
+                  </span>
+                </td>
+
+
+                <!-- =====================================
+                     CHANNEL
+                ====================================== -->
+
+                <td>
+
+                  <span class="channel-chip">
+
+                    <i
+                      class="bi"
+                      [ngClass]="{
+                        'bi-app-indicator': report.channel === 'IN_APP',
+                        'bi-chat-dots': report.channel === 'SMS',
+                        'bi-envelope': report.channel === 'EMAIL'
+                      }">
+                    </i>
+
+                    {{ report.channel }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- =====================================
+                     STATUS
+                ====================================== -->
+
+                <td>
+
+                  <span
+                    class="status-chip"
+                    [ngClass]="statusClass(report.status)">
+
+                    <span class="status-dot"></span>
+                    {{ report.status.replace('_', ' ') }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- =====================================
+                     ATTEMPTS
+                ====================================== -->
+
+                <td>
+                  <span class="attempt-count">
+                    {{ report.attemptCount }}
+                  </span>
+                </td>
+
+
+                <!-- =====================================
+                     LAST ATTEMPT
+                ====================================== -->
+
+                <td>
+
+                  <span class="date-cell">
+
+                    @if (report.lastAttemptAt) {
+
+                      <i class="bi bi-clock"></i>
+                      {{ formatDateTime(report.lastAttemptAt) }}
+
+                    } @else {
+
+                      <span class="table-subtext">
+                        Not attempted
+                      </span>
+
+                    }
+
+                  </span>
+
+                </td>
+
+
+                <!-- =====================================
+                     ACTIONS
+                ====================================== -->
+
+                <td class="text-end communication-action-cell">
+
+                  <div class="communication-action-group">
+
+                    <!-- VIEW EXPANDED REPORT -->
+                    <button
+                      type="button"
+                      class="communication-action-btn action-view"
+                      title="View expanded delivery report"
+                      aria-label="View expanded delivery report"
+                      (click)="viewReminderDetails(report)">
+
+                      <i class="bi bi-eye"></i>
+
+                    </button>
+
+
+                    <!-- RETRY FAILED DELIVERY -->
+                    @if (report.status === 'FAILED') {
+
+                      <button
+                        type="button"
+                        class="communication-action-btn action-retry"
+                        title="Retry failed delivery"
+                        aria-label="Retry failed delivery"
+                        [disabled]="actionId !== null"
+                        (click)="retryFailedReport(report)">
+
+                        <i class="bi bi-arrow-repeat"></i>
+
+                      </button>
+
+                    }
+
+
+                    <!-- MARK AS FOLLOWED UP -->
+                    @if (
+                      report.status === 'SENT' ||
+                      report.status === 'DELIVERED' ||
+                      report.status === 'FAILED'
+                    ) {
+
+                      <button
+                        type="button"
+                        class="communication-action-btn action-followup"
+                        title="Mark as followed up"
+                        aria-label="Mark as followed up"
+                        [disabled]="actionId !== null"
+                        (click)="markFollowedUp(report)">
+
+                        <i class="bi bi-person-check"></i>
+
+                      </button>
+
+                    }
+
+
+                    <!-- CANCEL PENDING / SCHEDULED -->
+                    @if (
+                      report.status === 'PENDING' ||
+                      report.status === 'SCHEDULED'
+                    ) {
+
+                      <button
+                        type="button"
+                        class="communication-action-btn action-cancel"
+                        title="Cancel scheduled reminder"
+                        aria-label="Cancel scheduled reminder"
+                        [disabled]="actionId !== null"
+                        (click)="cancelReminder(report)">
+
+                        <i class="bi bi-x-circle"></i>
+
+                      </button>
+
+                    }
+
+
+                    <!-- CALENDAR -->
+                    <a
+                      routerLink="/app/tenant/calendar"
+                      class="communication-action-btn action-calendar"
+                      title="Open smart calendar"
+                      aria-label="Open smart calendar">
+
+                      <i class="bi bi-calendar-event"></i>
+
+                    </a>
+
+
+                    <!-- ACTION LOADING -->
+                    @if (actionId === report.id) {
+
+                      <span
+                        class="spinner-border spinner-border-sm text-primary"
+                        role="status">
+                      </span>
+
+                    }
+
+                  </div>
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+    }
+
+
+    <!-- =================================================
+         DELIVERY REPORT PAGINATION
+    ================================================== -->
+
+    @if (!reportLoading && reportTotalElements > 0) {
+
+      <div class="pagination-bar delivery-pagination">
+
+        <div class="pagination-info">
+
+          Showing
+
+          <strong>
+            {{ reportPage * reportPageSize + 1 }}–{{
+              Math.min(
+                (reportPage + 1) * reportPageSize,
+                reportTotalElements
+              )
+            }}
+          </strong>
+
+          of {{ reportTotalElements }} delivery records
+
+        </div>
+
+
+        <div class="pagination-controls">
+
+          <select
+            class="form-select form-select-sm page-size-select"
+            [ngModel]="reportPageSize"
+            (ngModelChange)="changeReportPageSize(+$event)"
+            aria-label="Select report page size">
+
+            <option [ngValue]="10">10 per page</option>
+            <option [ngValue]="20">20 per page</option>
+            <option [ngValue]="50">50 per page</option>
+            <option [ngValue]="100">100 per page</option>
+
+          </select>
+
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm pagination-btn"
+            [disabled]="reportPage <= 0 || reportLoading"
+            (click)="changeReportPage(reportPage - 1)"
+            aria-label="Previous report page">
+
+            <i class="bi bi-chevron-left"></i>
+
+          </button>
+
+
+          <span class="page-number">
+            {{ reportTotalPages === 0 ? 0 : reportPage + 1 }}
+            <span>/</span>
+            {{ reportTotalPages }}
+          </span>
+
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm pagination-btn"
+            [disabled]="reportPage + 1 >= reportTotalPages || reportLoading"
+            (click)="changeReportPage(reportPage + 1)"
+            aria-label="Next report page">
+
+            <i class="bi bi-chevron-right"></i>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </section>
+
+
+  <!-- =====================================================
+       AUTOMATED RENT REMINDERS — CONFIGURATION MODAL
+
+       Only displayed after clicking Preview reminders.
+       Contains configuration, eligible charges and Generate.
+  ====================================================== -->
+
+  @if (showAutomationPreview) {
+
+    <div
+      class="communication-modal-backdrop automation-preview-backdrop"
+      (click)="closeAutomationPreview()">
+
+      <div
+        class="communication-details-modal automation-preview-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="automationPreviewTitle"
+        (click)="$event.stopPropagation()">
+
+
+        <!-- MODAL HEADER -->
+        <div class="automation-modal-header">
+
+          <div class="automation-heading-main">
+
+            <div class="automation-icon">
+              <i class="bi bi-magic"></i>
+            </div>
+
+            <div class="automation-heading-text">
+
+              <div class="automation-title-row">
+
+                <h2 id="automationPreviewTitle">
+                  Automated rent reminders
+                </h2>
+
+                <span class="automation-status">
+                  <i class="bi bi-check-circle-fill"></i>
+                  Configuration workspace
+                </span>
+
+              </div>
+
+              <p>
+                Configure reminder criteria, review eligible rent charges
+                and generate tenant notifications.
+              </p>
+
+            </div>
 
           </div>
 
 
-          <!-- DAYS AHEAD -->
+          <button
+            type="button"
+            class="modal-close-btn"
+            aria-label="Close automation preview"
+            [disabled]="generating"
+            (click)="closeAutomationPreview()">
 
-          <div class="col-12 col-md-6">
+            <i class="bi bi-x-lg"></i>
 
-            <label for="daysAhead" class="form-label">
-              Days ahead
-            </label>
+          </button>
 
-            <input
-              id="daysAhead"
-              type="number"
-              class="form-control"
-              min="0"
-              max="365"
-              [(ngModel)]="daysAhead"
-              (ngModelChange)="onCriteriaChange()"
-              [disabled]="category === 'DUE_TODAY' || category === 'OVERDUE'">
+        </div>
 
-            <small class="field-hint">
-              Configure the date window.
-            </small>
+
+        <!-- MODAL BODY -->
+        <div class="automation-modal-body">
+
+
+          <!-- =============================================
+               REMINDER CONFIGURATION
+          ============================================== -->
+
+          <section class="automation-card automation-modal-config-card mb-4">
+
+            <div class="automation-body">
+
+              <div class="automation-section-label">
+                <i class="bi bi-sliders2"></i>
+                REMINDER CONFIGURATION
+              </div>
+
+
+              <div class="row g-3 align-items-end">
+
+
+                <!-- RENT CATEGORY -->
+                <div class="col-12 col-md-6 col-xl-4">
+
+                  <label for="category" class="form-label">
+                    Rent category
+                  </label>
+
+                  <select
+                    id="category"
+                    class="form-select"
+                    [(ngModel)]="category"
+                    (ngModelChange)="onCriteriaChange()">
+
+                    @for (item of categories; track item.value) {
+
+                      <option [ngValue]="item.value">
+                        {{ item.label }}
+                      </option>
+
+                    }
+
+                  </select>
+
+                  <small class="field-hint">
+                    {{
+                      category === 'ALL'
+                        ? 'All qualifying rent categories.'
+                        : category === 'DUE_SOON'
+                          ? 'Upcoming rent due dates.'
+                          : category === 'DUE_TODAY'
+                            ? 'Rent charges due today.'
+                            : 'Outstanding rent past its due date.'
+                    }}
+                  </small>
+
+                </div>
+
+
+                <!-- DAYS AHEAD -->
+                <div class="col-12 col-md-6 col-xl-2">
+
+                  <label for="daysAhead" class="form-label">
+                    Days ahead
+                  </label>
+
+                  <input
+                    id="daysAhead"
+                    type="number"
+                    class="form-control"
+                    min="0"
+                    max="365"
+                    [(ngModel)]="daysAhead"
+                    (ngModelChange)="onCriteriaChange()"
+                    [disabled]="category === 'DUE_TODAY' || category === 'OVERDUE'">
+
+                  <small class="field-hint">
+                    Configure the date window
+                  </small>
+
+                </div>
+
+
+                <!-- CHANNEL -->
+                <div class="col-12 col-md-6 col-xl-3">
+
+                  <label for="channel" class="form-label">
+                    Reminder channel
+                  </label>
+
+                  <select
+                    id="channel"
+                    class="form-select"
+                    [(ngModel)]="channel">
+
+                    <option value="IN_APP">
+                      In-app notification
+                    </option>
+
+                    <option value="SMS">
+                      SMS
+                    </option>
+
+                    <option value="EMAIL">
+                      Email
+                    </option>
+
+                  </select>
+
+                  <small class="field-hint">
+                    Select the channel for generated reminders.
+                  </small>
+
+                </div>
+
+
+                <!-- REFRESH PREVIEW -->
+                <div class="col-12 col-md-6 col-xl-3">
+
+                  <label class="form-label automation-action-label">
+                    Preview actions
+                  </label>
+
+                  <button
+                    type="button"
+                    class="btn btn-outline-primary preview-btn w-100"
+                    [disabled]="previewLoading || generating"
+                    (click)="previewEligible()">
+
+                    @if (previewLoading) {
+
+                      <span class="spinner-border spinner-border-sm me-2"></span>
+                      Checking charges...
+
+                    } @else {
+
+                      <i class="bi bi-arrow-clockwise me-2"></i>
+                      Refresh preview
+
+                    }
+
+                  </button>
+
+                </div>
+
+              </div>
+
+
+              <!-- AUTOMATION EXPLANATION -->
+              <div class="automation-note">
+
+                <i class="bi bi-info-circle-fill"></i>
+
+                <div>
+
+                  <strong>How automation works</strong>
+
+                  <p>
+                    Eligibility is calculated using outstanding rent and
+                    available posted-payment credit. Generation is idempotent
+                    per charge and category, so existing reminders may be
+                    skipped instead of duplicated.
+                  </p>
+
+                </div>
+
+              </div>
+
+            </div>
+
+          </section>
+
+
+          <!-- =============================================
+               ELIGIBLE RENT CHARGES
+          ============================================== -->
+
+          <section class="content-card automation-eligible-card mb-4">
+
+            <div class="section-heading">
+
+              <div>
+
+                <div class="section-eyebrow">
+                  AUTOMATION PREVIEW
+                </div>
+
+                <h2>
+                  <i class="bi bi-people-fill"></i>
+                  Eligible rent charges
+                </h2>
+
+                <p>
+                  Review qualifying rent charges and tenant contact
+                  information before generating reminders.
+                </p>
+
+              </div>
+
+
+              <div class="section-heading-meta">
+
+                <span class="result-count">
+                  <i class="bi bi-list-check"></i>
+
+                  {{ candidates.length }}
+
+                  charge{{ candidates.length === 1 ? '' : 's' }}
+
+                </span>
+
+              </div>
+
+            </div>
+
+
+            <!-- LOADING STATE -->
+            @if (previewLoading) {
+
+              <div class="loading-state">
+
+                <span class="spinner-border spinner-border-sm text-primary"></span>
+
+                <span>
+                  Checking eligible rent charges...
+                </span>
+
+              </div>
+
+            }
+
+
+            <!-- EMPTY STATE -->
+            @if (!previewLoading && candidates.length === 0) {
+
+              <div class="empty-state">
+
+                <div class="empty-state-icon">
+                  <i class="bi bi-check2-circle"></i>
+                </div>
+
+                <h3>No eligible charges found</h3>
+
+                <p>
+                  There are currently no qualifying rent charges for the
+                  selected category and date window.
+                </p>
+
+                <button
+                  type="button"
+                  class="btn btn-outline-primary btn-sm"
+                  (click)="previewEligible()"
+                  [disabled]="previewLoading || generating">
+
+                  <i class="bi bi-arrow-clockwise me-2"></i>
+                  Refresh preview
+
+                </button>
+
+              </div>
+
+            }
+
+
+            <!-- ELIGIBLE CHARGES TABLE -->
+            @if (!previewLoading && candidates.length > 0) {
+
+              <div class="table-responsive automation-candidates-table-wrapper">
+
+                <table class="table enterprise-table align-middle mb-0">
+
+                  <thead>
+                    <tr>
+                      <th>Tenant / Lease</th>
+                      <th>Contact details</th>
+                      <th>Due date</th>
+                      <th>Category</th>
+                      <th class="text-end">Outstanding</th>
+                    </tr>
+                  </thead>
+
+
+                  <tbody>
+
+                    @for (
+                      candidate of candidates;
+                      track candidate.tenantId + '-' + candidate.chargeId
+                    ) {
+
+                      <tr>
+
+                        <!-- TENANT / LEASE -->
+                        <td>
+
+                          <div class="tenant-name">
+                            {{ candidate.tenantName || ('Tenant #' + candidate.tenantId) }}
+                          </div>
+
+                          <div class="table-subtext">
+                            Lease #{{ candidate.leaseId }}
+
+                            @if (candidate.chargeId) {
+                              <span> · Charge #{{ candidate.chargeId }}</span>
+                            }
+
+                          </div>
+
+                        </td>
+
+
+                        <!-- CONTACT DETAILS -->
+                        <td>
+
+                          <div class="contact-primary">
+                            <i class="bi bi-telephone"></i>
+                            {{ candidate.phoneNumber || 'No phone recorded' }}
+                          </div>
+
+                          <div class="table-subtext">
+                            {{ candidate.email || 'No email recorded' }}
+                          </div>
+
+                        </td>
+
+
+                        <!-- DUE DATE -->
+                        <td>
+
+                          <span class="date-cell">
+                            <i class="bi bi-calendar3"></i>
+                            {{ formatDate(candidate.dueDate) }}
+                          </span>
+
+                        </td>
+
+
+                        <!-- CATEGORY -->
+                        <td>
+
+                          <span
+                            class="category-chip"
+                            [class.category-overdue]="candidate.category === 'OVERDUE'">
+
+                            {{ candidate.category.replace('_', ' ') }}
+
+                          </span>
+
+                        </td>
+
+
+                        <!-- OUTSTANDING -->
+                        <td class="text-end amount-cell">
+                          {{ formatMoney(candidate.outstandingAmount) }}
+                        </td>
+
+                      </tr>
+
+                    }
+
+                  </tbody>
+
+
+                  <!-- TOTAL -->
+                  <tfoot>
+
+                    <tr>
+
+                      <td colspan="4" class="text-end">
+                        Previewed outstanding total
+                      </td>
+
+                      <td class="text-end amount-cell">
+                        {{ formatMoney(candidateOutstandingTotal) }}
+                      </td>
+
+                    </tr>
+
+                  </tfoot>
+
+                </table>
+
+              </div>
+
+            }
+
+          </section>
+
+
+          <!-- =============================================
+               GENERATION INFORMATION
+          ============================================== -->
+
+          <div class="automation-generation-note">
+
+            <div class="automation-generation-note-icon">
+              <i class="bi bi-shield-check"></i>
+            </div>
+
+            <div>
+
+              <strong>
+                Review before generating
+              </strong>
+
+              <p>
+                Only the eligible charges returned by the preview
+                will be submitted for reminder generation. Existing
+                reminders may be skipped to prevent duplication.
+              </p>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- =============================================
+             MODAL FOOTER
+        ============================================== -->
+
+        <div class="automation-modal-footer">
+
+          <div class="automation-footer-summary">
+
+            <div class="automation-footer-stat">
+
+              <span class="footer-summary-label">
+                Eligible charges
+              </span>
+
+              <strong>
+                {{ candidates.length }}
+              </strong>
+
+            </div>
+
+
+            <span class="footer-summary-divider">|</span>
+
+
+            <div class="automation-footer-stat">
+
+              <span class="footer-summary-label">
+                Outstanding total
+              </span>
+
+              <strong>
+                {{ formatMoney(candidateOutstandingTotal) }}
+              </strong>
+
+            </div>
 
           </div>
 
 
-          <!-- CHANNEL -->
-
-          <div class="col-12 col-md-6">
-
-            <label for="channel" class="form-label">
-              Reminder channel
-            </label>
-
-            <select
-              id="channel"
-              class="form-select"
-              [(ngModel)]="channel">
-
-              <option value="IN_APP">In-app notification</option>
-              <option value="SMS">SMS</option>
-              <option value="EMAIL">Email</option>
-
-            </select>
-
-            <small class="field-hint">
-              Select the delivery channel for generated reminders.
-            </small>
-
-          </div>
-
-
-          <!-- PREVIEW REFRESH -->
-
-          <div class="col-12 col-md-6 d-flex align-items-end">
+          <div class="automation-footer-actions">
 
             <button
               type="button"
-              class="btn btn-outline-primary w-100"
-              [disabled]="previewLoading || generating"
-              (click)="previewEligible()">
+              class="btn btn-light"
+              [disabled]="generating"
+              (click)="closeAutomationPreview()">
 
-              @if (previewLoading) {
+              Cancel
+
+            </button>
+
+
+            <button
+              type="button"
+              class="btn btn-primary generate-btn"
+              [disabled]="generating || previewLoading || eligibleCount === 0"
+              (click)="generateAutomatically()">
+
+              @if (generating) {
+
                 <span class="spinner-border spinner-border-sm me-2"></span>
-                Checking eligibility...
+                Generating reminders...
+
               } @else {
-                <i class="bi bi-arrow-clockwise me-2"></i>
-                Refresh eligible charges
+
+                <i class="bi bi-lightning-charge-fill me-2"></i>
+                Generate reminders
+
               }
 
             </button>
@@ -399,1050 +1520,15 @@
 
       </div>
 
-
-      <!-- ELIGIBLE RENT CHARGES -->
-
-      <div class="delivery-detail-section">
-
-        <div class="delivery-detail-section-heading eligible-preview-heading">
-
-          <div>
-            <i class="bi bi-people-fill"></i>
-            Eligible rent charges
-          </div>
-
-          <span class="result-count">
-            <i class="bi bi-list-check"></i>
-            {{ candidates.length }}
-            charge{{ candidates.length === 1 ? '' : 's' }}
-          </span>
-
-        </div>
-
-
-        <!-- LOADING -->
-
-        @if (previewLoading) {
-
-          <div class="loading-state">
-            <span class="spinner-border spinner-border-sm text-primary"></span>
-            <span>Checking eligible rent charges...</span>
-          </div>
-
-        }
-
-
-        <!-- EMPTY STATE -->
-
-        @if (!previewLoading && candidates.length === 0) {
-
-          <div class="empty-state">
-
-            <div class="empty-state-icon">
-              <i class="bi bi-check2-circle"></i>
-            </div>
-
-            <h3>No eligible charges found</h3>
-
-            <p>
-              There are currently no qualifying rent charges for the
-              selected category and date window.
-            </p>
-
-          </div>
-
-        }
-
-
-        <!-- ELIGIBLE CHARGES TABLE -->
-
-        @if (!previewLoading && candidates.length > 0) {
-
-          <div class="table-responsive eligible-preview-table">
-
-            <table class="table enterprise-table align-middle mb-0">
-
-              <thead>
-                <tr>
-                  <th>Tenant / Lease</th>
-                  <th>Contact details</th>
-                  <th>Due date</th>
-                  <th>Category</th>
-                  <th class="text-end">Outstanding</th>
-                </tr>
-              </thead>
-
-              <tbody>
-
-                @for (
-                  candidate of candidates;
-                  track candidate.tenantId + '-' + candidate.chargeId
-                ) {
-
-                  <tr>
-
-                    <td>
-
-                      <div class="tenant-name">
-                        {{ candidate.tenantName || ('Tenant #' + candidate.tenantId) }}
-                      </div>
-
-                      <div class="table-subtext">
-                        Lease #{{ candidate.leaseId }}
-
-                        @if (candidate.chargeId) {
-                          <span> · Charge #{{ candidate.chargeId }}</span>
-                        }
-
-                      </div>
-
-                    </td>
-
-
-                    <td>
-
-                      <div class="contact-primary">
-                        <i class="bi bi-telephone"></i>
-                        {{ candidate.phoneNumber || 'No phone recorded' }}
-                      </div>
-
-                      <div class="table-subtext">
-                        {{ candidate.email || 'No email recorded' }}
-                      </div>
-
-                    </td>
-
-
-                    <td>
-
-                      <span class="date-cell">
-                        <i class="bi bi-calendar3"></i>
-                        {{ formatDate(candidate.dueDate) }}
-                      </span>
-
-                    </td>
-
-
-                    <td>
-
-                      <span
-                        class="category-chip"
-                        [class.category-overdue]="candidate.category === 'OVERDUE'">
-
-                        {{ candidate.category.replace('_', ' ') }}
-
-                      </span>
-
-                    </td>
-
-
-                    <td class="text-end amount-cell">
-                      {{ formatMoney(candidate.outstandingAmount) }}
-                    </td>
-
-                  </tr>
-
-                }
-
-              </tbody>
-
-
-              <tfoot>
-
-                <tr>
-
-                  <td colspan="4" class="text-end">
-                    Previewed outstanding total
-                  </td>
-
-                  <td class="text-end amount-cell">
-                    {{ formatMoney(candidateOutstandingTotal) }}
-                  </td>
-
-                </tr>
-
-              </tfoot>
-
-            </table>
-
-          </div>
-
-        }
-
-      </div>
-
-
-      <!-- AUTOMATION EXPLANATION -->
-
-      <div class="automation-note">
-
-        <i class="bi bi-info-circle-fill"></i>
-
-        <div>
-
-          <strong>Before generating reminders</strong>
-
-          <p>
-            Review the eligible tenants, outstanding amounts,
-            due dates and selected delivery channel. Existing
-            reminders may be skipped to prevent duplication.
-          </p>
-
-        </div>
-
-      </div>
-
     </div>
 
-
-    <!-- MODAL FOOTER -->
-
-    <div class="communication-modal-footer">
-
-      <a
-        href="#"
-        class="btn btn-outline-secondary btn-sm">
-
-        Close
-
-      </a>
-
-
-      <button
-        type="button"
-        class="btn btn-primary btn-sm"
-        [disabled]="generating || previewLoading || eligibleCount === 0 || candidates.length === 0"
-        (click)="generateAutomatically()">
-
-        @if (generating) {
-
-          <span class="spinner-border spinner-border-sm me-2"></span>
-          Generating...
-
-        } @else {
-
-          <i class="bi bi-lightning-charge-fill me-2"></i>
-          Generate reminders ({{ eligibleCount }})
-
-        }
-
-      </button>
-
-    </div>
-
-  </div>
-
-</div>
-
-
-
-  <!-- =====================================================
-       ELIGIBLE RENT CHARGES
-  ====================================================== -->
-  <section class="content-card mb-4">
-
-    <div class="section-heading">
-
-      <div>
-        <div class="section-eyebrow">AUTOMATION PREVIEW</div>
-
-        <h2>
-          <i class="bi bi-people-fill"></i>
-          Eligible rent charges
-        </h2>
-
-        <p>
-          Review qualifying rent charges before generating reminders.
-        </p>
-      </div>
-
-      <div class="section-heading-meta">
-        <span class="result-count">
-          <i class="bi bi-list-check"></i>
-          {{ candidates.length }}
-          charge{{ candidates.length === 1 ? '' : 's' }}
-        </span>
-      </div>
-
-    </div>
-
-
-    @if (previewLoading) {
-      <div class="loading-state">
-        <span class="spinner-border spinner-border-sm text-primary"></span>
-        <span>Checking eligible rent charges...</span>
-      </div>
-    }
-
-
-    @if (!previewLoading && candidates.length === 0) {
-      <div class="empty-state">
-        <div class="empty-state-icon">
-          <i class="bi bi-check2-circle"></i>
-        </div>
-
-        <h3>No eligible charges found</h3>
-
-        <p>
-          There are currently no qualifying rent charges for the selected
-          category and date window.
-        </p>
-
-        <button
-          type="button"
-          class="btn btn-outline-primary btn-sm"
-          (click)="previewEligible()"
-          [disabled]="previewLoading">
-
-          <i class="bi bi-arrow-clockwise me-2"></i>
-          Refresh preview
-        </button>
-      </div>
-    }
-
-
-    @if (!previewLoading && candidates.length > 0) {
-      <div class="table-responsive">
-        <table class="table enterprise-table align-middle mb-0">
-
-          <thead>
-            <tr>
-              <th>Tenant / Lease</th>
-              <th>Contact details</th>
-              <th>Due date</th>
-              <th>Category</th>
-              <th class="text-end">Outstanding</th>
-            </tr>
-          </thead>
-
-          <tbody>
-            @for (candidate of candidates; track candidate.tenantId + '-' + candidate.chargeId) {
-              <tr>
-
-                <td>
-                  <div class="tenant-name">
-                    {{ candidate.tenantName || ('Tenant #' + candidate.tenantId) }}
-                  </div>
-
-                  <div class="table-subtext">
-                    Lease #{{ candidate.leaseId }}
-
-                    @if (candidate.chargeId) {
-                      <span> · Charge #{{ candidate.chargeId }}</span>
-                    }
-                  </div>
-                </td>
-
-                <td>
-                  <div class="contact-primary">
-                    <i class="bi bi-telephone"></i>
-                    {{ candidate.phoneNumber || 'No phone recorded' }}
-                  </div>
-
-                  <div class="table-subtext">
-                    {{ candidate.email || 'No email recorded' }}
-                  </div>
-                </td>
-
-                <td>
-                  <span class="date-cell">
-                    <i class="bi bi-calendar3"></i>
-                    {{ formatDate(candidate.dueDate) }}
-                  </span>
-                </td>
-
-                <td>
-                  <span
-                    class="category-chip"
-                    [class.category-overdue]="candidate.category === 'OVERDUE'">
-
-                    {{ candidate.category.replace('_', ' ') }}
-                  </span>
-                </td>
-
-                <td class="text-end amount-cell">
-                  {{ formatMoney(candidate.outstandingAmount) }}
-                </td>
-
-              </tr>
-            }
-          </tbody>
-
-          <tfoot>
-            <tr>
-              <td colspan="4" class="text-end">
-                Previewed outstanding total
-              </td>
-
-              <td class="text-end amount-cell">
-                {{ formatMoney(candidateOutstandingTotal) }}
-              </td>
-            </tr>
-          </tfoot>
-
-        </table>
-      </div>
-    }
-
-  </section>
-
-
-
-<!-- =====================================================
-     DELIVERY INTELLIGENCE — SINGLE COMMUNICATION WORKSPACE
-====================================================== -->
-
-<section class="content-card delivery-intelligence-card">
-
-  <!-- =================================================
-       DELIVERY REPORT FILTERS
-  ================================================== -->
-
-  <div class="delivery-filter-panel">
-
-    <div class="delivery-filter-heading">
-      <div>
-        <h3>
-          <i class="bi bi-funnel"></i>
-          Report filters
-        </h3>
-
-        <p>
-          Narrow down communication records using delivery criteria.
-        </p>
-      </div>
-
-      <button
-        type="button"
-        class="btn btn-link btn-sm clear-report-filters"
-        (click)="clearReportFilters()">
-
-        <i class="bi bi-arrow-counterclockwise me-1"></i>
-        Clear filters
-      </button>
-    </div>
-
-    <div class="row g-3">
-
-      <!-- STATUS -->
-      <div class="col-12 col-sm-6 col-xl-2">
-        <label for="reportStatus" class="form-label">
-          Delivery status
-        </label>
-
-        <select
-          id="reportStatus"
-          class="form-select"
-          [(ngModel)]="reportStatus"
-          (ngModelChange)="onReportFiltersChange()">
-
-          <option value="">All statuses</option>
-          <option value="PENDING">Pending</option>
-          <option value="SCHEDULED">Scheduled</option>
-          <option value="PROCESSING">Processing</option>
-          <option value="SENT">Sent</option>
-          <option value="DELIVERED">Delivered</option>
-          <option value="FAILED">Failed</option>
-          <option value="CANCELLED">Cancelled</option>
-          <option value="FOLLOWED_UP">Followed up</option>
-        </select>
-      </div>
-
-      <!-- CHANNEL -->
-      <div class="col-12 col-sm-6 col-xl-2">
-        <label for="reportChannel" class="form-label">
-          Channel
-        </label>
-
-        <select
-          id="reportChannel"
-          class="form-select"
-          [(ngModel)]="reportChannel"
-          (ngModelChange)="onReportFiltersChange()">
-
-          <option value="">All channels</option>
-          <option value="IN_APP">In-app</option>
-          <option value="SMS">SMS</option>
-          <option value="EMAIL">Email</option>
-        </select>
-      </div>
-
-      <!-- TYPE -->
-      <div class="col-12 col-sm-6 col-xl-2">
-        <label for="reportType" class="form-label">
-          Reminder type
-        </label>
-
-        <select
-          id="reportType"
-          class="form-select"
-          [(ngModel)]="reportType"
-          (ngModelChange)="onReportFiltersChange()">
-
-          <option value="">All types</option>
-          <option value="RENT_DUE">Rent due</option>
-          <option value="RENT_OVERDUE">Rent overdue</option>
-          <option value="LEASE_EXPIRY">Lease expiry</option>
-          <option value="MAINTENANCE">Maintenance</option>
-          <option value="DOCUMENT">Document</option>
-          <option value="FOLLOW_UP">Follow-up</option>
-          <option value="CALENDAR">Calendar</option>
-        </select>
-      </div>
-
-      <!-- TENANT ID -->
-      <div class="col-12 col-sm-6 col-xl-2">
-        <label for="reportTenantId" class="form-label">
-          Tenant ID
-        </label>
-
-        <input
-          id="reportTenantId"
-          type="number"
-          min="1"
-          class="form-control"
-          placeholder="Tenant ID"
-          [(ngModel)]="reportTenantId"
-          (ngModelChange)="onReportFiltersChange()">
-      </div>
-
-      <!-- FROM DATE -->
-      <div class="col-12 col-sm-6 col-xl-2">
-        <label for="reportFrom" class="form-label">
-          From date
-        </label>
-
-        <input
-          id="reportFrom"
-          type="date"
-          class="form-control"
-          [(ngModel)]="reportFrom"
-          (ngModelChange)="onReportFiltersChange()">
-      </div>
-
-      <!-- TO DATE -->
-      <div class="col-12 col-sm-6 col-xl-2">
-        <label for="reportTo" class="form-label">
-          To date
-        </label>
-
-        <input
-          id="reportTo"
-          type="date"
-          class="form-control"
-          [(ngModel)]="reportTo"
-          (ngModelChange)="onReportFiltersChange()">
-      </div>
-
-    </div>
-  </div>
-
-  <!-- =================================================
-       DELIVERY REPORT LOADING
-  ================================================== -->
-
-  @if (reportLoading) {
-    <div class="loading-state">
-      <span class="spinner-border spinner-border-sm text-primary"></span>
-      <span>Loading delivery intelligence...</span>
-    </div>
   }
-
-  <!-- =================================================
-       EMPTY STATE
-  ================================================== -->
-
-  @if (!reportLoading && reports.length === 0) {
-    <div class="empty-state">
-
-      <div class="empty-state-icon">
-        <i class="bi bi-send"></i>
-      </div>
-
-      <h3>No delivery records found</h3>
-
-      <p>
-        No communication records match the selected filters.
-        Try adjusting your filters or generate new reminders.
-      </p>
-
-      <button
-        type="button"
-        class="btn btn-outline-primary btn-sm"
-        (click)="clearReportFilters()">
-
-        <i class="bi bi-arrow-counterclockwise me-2"></i>
-        Reset report filters
-      </button>
-
-    </div>
-  }
-
-  <!-- =================================================
-       DELIVERY REPORT TABLE
-  ================================================== -->
-
-  @if (!reportLoading && reports.length > 0) {
-
-   
-<div class="delivery-table-heading">
-
-  <div>
-
-    <h3>
-      <i class="bi bi-list-ul"></i>
-      Communication records
-    </h3>
-
-    <p>
-      Review communication subjects, messages and delivery outcomes.
-      Select View report to inspect the complete delivery record.
-    </p>
-
-  </div>
-
-  <div class="delivery-record-summary">
-
-    <span>
-      <i class="bi bi-list-check"></i>
-      <strong>{{ reports.length }}</strong> on this page
-    </span>
-
-    <span class="record-summary-divider">|</span>
-
-    <span>
-      <strong>{{ reportTotalElements }}</strong> total records
-    </span>
-
-    <span class="record-summary-divider">|</span>
-
-    <span>
-      Page <strong>{{ reportTotalPages === 0 ? 0 : reportPage + 1 }}</strong>
-      of <strong>{{ reportTotalPages }}</strong>
-    </span>
-
-  </div>
-
-</div>
-
-
-    <div class="table-responsive delivery-table-wrapper">
-
-      <table class="table enterprise-table align-middle mb-0">
-
-        <thead>
-          <tr>
-            <th>Recipient</th>
-            <th>Subject</th>
-            <th>Communication</th>
-            <th>Due date</th>
-            <th>Channel</th>
-            <th>Status</th>
-            <th>Attempts</th>
-            <th>Last attempt</th>
-            <th class="text-end communication-actions-heading">
-              Actions
-            </th>
-          </tr>
-        </thead>
-
-        <tbody>
-
-          @for (report of reports; track trackByReportId($index, report)) {
-
-            <tr>
-
-              <!-- =====================================
-                   RECIPIENT / TENANT IDENTITY
-              ====================================== -->
-
-              <td class="recipient-identity-cell">
-
-                <div class="recipient-identity">
-
-                  <!-- TENANT AVATAR -->
-                  <div class="recipient-avatar">
-
-                    @if (report.tenantImageUrl) {
-                      <img
-                        [src]="report.tenantImageUrl"
-                        [alt]="report.tenantName || 'Tenant profile'"
-                        class="recipient-avatar-image">
-                    } @else {
-                      <span class="recipient-avatar-initials">
-                        {{ (report.tenantName || 'T').substring(0, 1).toUpperCase() }}
-                      </span>
-                    }
-
-                    <span class="recipient-avatar-indicator"></span>
-
-                  </div>
-
-                  <!-- TENANT INFORMATION -->
-                  <div class="recipient-information">
-
-                    <div class="recipient-name">
-                      {{ report.tenantName || ('Tenant #' + (report.tenantId ?? '—')) }}
-                    </div>
-
-                    <div class="recipient-id">
-                      <i class="bi bi-person-vcard"></i>
-                      Tenant ID: {{ report.tenantId ?? '—' }}
-                    </div>
-
-                    <div class="recipient-contact">
-
-                      @if (report.recipientPhone) {
-                        <div class="recipient-contact-item">
-                          <i class="bi bi-telephone"></i>
-                          <span>{{ report.recipientPhone }}</span>
-                        </div>
-                      } @else {
-                        <div class="recipient-contact-item unavailable">
-                          <i class="bi bi-telephone-x"></i>
-                          <span>Phone unavailable</span>
-                        </div>
-                      }
-
-                      @if (report.recipientEmail) {
-                        <div class="recipient-contact-item">
-                          <i class="bi bi-envelope"></i>
-                          <span [title]="report.recipientEmail">
-                            {{ report.recipientEmail }}
-                          </span>
-                        </div>
-                      } @else {
-                        <div class="recipient-contact-item unavailable">
-                          <i class="bi bi-envelope"></i>
-                          <span>Email unavailable</span>
-                        </div>
-                      }
-
-                    </div>
-
-                  </div>
-
-                </div>
-
-              </td>
-
-              <!-- =====================================
-                   SUBJECT
-                   TITLE + REFERENCE + AMOUNT
-              ====================================== -->
-
-              <td class="subject-cell">
-
-                <div class="subject-content">
-
-                  <div class="subject-title">
-                    {{ report.title || 'Untitled communication' }}
-                  </div>
-
-                  <div class="subject-reference">
-
-                    <i class="bi bi-tag"></i>
-
-                    <span>
-                      {{ report.type.replace('_', ' ') }}
-                    </span>
-
-                    <span class="subject-reference-id">
-                      #{{ report.id }}
-                    </span>
-
-                  </div>
-
-                  @if (report.amount != null) {
-                    <div class="subject-amount">
-                      <i class="bi bi-cash-stack"></i>
-                      <span>{{ formatMoney(report.amount) }}</span>
-                    </div>
-                  }
-
-                </div>
-
-              </td>
-
-              <!-- =====================================
-                   COMMUNICATION MESSAGE
-                   FULL MESSAGE REMAINS VISIBLE
-              ====================================== -->
-
-              <td class="communication-message-cell">
-
-                <div class="communication-message-content">
-
-                  <div class="communication-message-text">
-                    {{ report.message || 'No message content available.' }}
-                  </div>
-
-                  @if (report.lastError) {
-                    <div
-                      class="error-hint"
-                      [title]="report.lastError">
-
-                      <i class="bi bi-exclamation-circle"></i>
-                      Delivery error recorded
-                    </div>
-                  }
-
-                </div>
-
-              </td>
-
-              <!-- =====================================
-                   DUE DATE
-              ====================================== -->
-
-              <td>
-                <span class="date-cell">
-                  <i class="bi bi-calendar3"></i>
-                  {{ formatDate(report.dueDate) }}
-                </span>
-              </td>
-
-              <!-- =====================================
-                   CHANNEL
-              ====================================== -->
-
-              <td>
-                <span class="channel-chip">
-
-                  <i
-                    class="bi"
-                    [ngClass]="{
-                      'bi-app-indicator': report.channel === 'IN_APP',
-                      'bi-chat-dots': report.channel === 'SMS',
-                      'bi-envelope': report.channel === 'EMAIL'
-                    }">
-                  </i>
-
-                  {{ report.channel }}
-
-                </span>
-              </td>
-
-              <!-- =====================================
-                   STATUS
-              ====================================== -->
-
-              <td>
-                <span
-                  class="status-chip"
-                  [ngClass]="statusClass(report.status)">
-
-                  <span class="status-dot"></span>
-                  {{ report.status.replace('_', ' ') }}
-
-                </span>
-              </td>
-
-              <!-- =====================================
-                   ATTEMPTS
-              ====================================== -->
-
-              <td>
-                <span class="attempt-count">
-                  {{ report.attemptCount }}
-                </span>
-              </td>
-
-              <!-- =====================================
-                   LAST ATTEMPT
-              ====================================== -->
-
-              <td>
-                <span class="date-cell">
-
-                  @if (report.lastAttemptAt) {
-                    <i class="bi bi-clock"></i>
-                    {{ formatDateTime(report.lastAttemptAt) }}
-                  } @else {
-                    <span class="table-subtext">
-                      Not attempted
-                    </span>
-                  }
-
-                </span>
-              </td>
-
-              <!-- =====================================
-                   ACTIONS
-              ====================================== -->
-
-              <td class="text-end communication-action-cell">
-
-                <div class="communication-action-group">
-
-                  <!-- VIEW EXPANDED REPORT -->
-                  <button
-                    type="button"
-                    class="communication-action-btn action-view"
-                    title="View expanded delivery report"
-                    aria-label="View expanded delivery report"
-                    (click)="viewReminderDetails(report)">
-
-                    <i class="bi bi-eye"></i>
-                  </button>
-
-                  <!-- RETRY FAILED DELIVERY -->
-                  @if (report.status === 'FAILED') {
-                    <button
-                      type="button"
-                      class="communication-action-btn action-retry"
-                      title="Retry failed delivery"
-                      aria-label="Retry failed delivery"
-                      [disabled]="actionId !== null"
-                      (click)="retryFailedReport(report)">
-
-                      <i class="bi bi-arrow-repeat"></i>
-                    </button>
-                  }
-
-                  <!-- MARK AS FOLLOWED UP -->
-                  @if (
-                    report.status === 'SENT' ||
-                    report.status === 'DELIVERED' ||
-                    report.status === 'FAILED'
-                  ) {
-                    <button
-                      type="button"
-                      class="communication-action-btn action-followup"
-                      title="Mark as followed up"
-                      aria-label="Mark as followed up"
-                      [disabled]="actionId !== null"
-                      (click)="markFollowedUp(report)">
-
-                      <i class="bi bi-person-check"></i>
-                    </button>
-                  }
-
-                  <!-- CANCEL PENDING / SCHEDULED -->
-                  @if (
-                    report.status === 'PENDING' ||
-                    report.status === 'SCHEDULED'
-                  ) {
-                    <button
-                      type="button"
-                      class="communication-action-btn action-cancel"
-                      title="Cancel scheduled reminder"
-                      aria-label="Cancel scheduled reminder"
-                      [disabled]="actionId !== null"
-                      (click)="cancelReminder(report)">
-
-                      <i class="bi bi-x-circle"></i>
-                    </button>
-                  }
-
-                  <!-- CALENDAR -->
-                  <a
-                    routerLink="/app/tenant/calendar"
-                    class="communication-action-btn action-calendar"
-                    title="Open smart calendar"
-                    aria-label="Open smart calendar">
-
-                    <i class="bi bi-calendar-event"></i>
-                  </a>
-
-                  <!-- ACTION LOADING -->
-                  @if (actionId === report.id) {
-                    <span
-                      class="spinner-border spinner-border-sm text-primary"
-                      role="status">
-                    </span>
-                  }
-
-                </div>
-
-              </td>
-
-            </tr>
-
-          }
-
-        </tbody>
-
-      </table>
-
-    </div>
-  }
-
-  <!-- =================================================
-       DELIVERY REPORT PAGINATION
-  ================================================== -->
-
-  @if (!reportLoading && reportTotalElements > 0) {
-
-    <div class="pagination-bar delivery-pagination">
-
-      <div class="pagination-info">
-        Showing
-
-        <strong>
-          {{ reportPage * reportPageSize + 1 }}–{{
-            Math.min(
-              (reportPage + 1) * reportPageSize,
-              reportTotalElements
-            )
-          }}
-        </strong>
-
-        of {{ reportTotalElements }} delivery records
-      </div>
-
-      <div class="pagination-controls">
-
-        <select
-          class="form-select form-select-sm page-size-select"
-          [ngModel]="reportPageSize"
-          (ngModelChange)="changeReportPageSize(+$event)"
-          aria-label="Select report page size">
-
-          <option [ngValue]="10">10 per page</option>
-          <option [ngValue]="20">20 per page</option>
-          <option [ngValue]="50">50 per page</option>
-          <option [ngValue]="100">100 per page</option>
-
-        </select>
-
-        <button
-          type="button"
-          class="btn btn-outline-secondary btn-sm pagination-btn"
-          [disabled]="reportPage <= 0 || reportLoading"
-          (click)="changeReportPage(reportPage - 1)"
-          aria-label="Previous report page">
-
-          <i class="bi bi-chevron-left"></i>
-        </button>
-
-        <span class="page-number">
-          {{ reportTotalPages === 0 ? 0 : reportPage + 1 }}
-          <span>/</span>
-          {{ reportTotalPages }}
-        </span>
-
-        <button
-          type="button"
-          class="btn btn-outline-secondary btn-sm pagination-btn"
-          [disabled]="reportPage + 1 >= reportTotalPages || reportLoading"
-          (click)="changeReportPage(reportPage + 1)"
-          aria-label="Next report page">
-
-          <i class="bi bi-chevron-right"></i>
-        </button>
-
-      </div>
-
-    </div>
-  }
-
-</section>
 
 
   <!-- =====================================================
        EXPANDED COMMUNICATION REPORT MODAL
   ====================================================== -->
+
   @if (selectedReminder) {
 
     <div
@@ -1461,6 +1547,7 @@
         <div class="communication-modal-header">
 
           <div>
+
             <div class="section-eyebrow">
               DELIVERY INTELLIGENCE
             </div>
@@ -1472,7 +1559,9 @@
             <p class="mb-0">
               Communication record #{{ selectedReminder.id }}
             </p>
+
           </div>
+
 
           <button
             type="button"
@@ -1481,6 +1570,7 @@
             (click)="closeReminderDetails()">
 
             <i class="bi bi-x-lg"></i>
+
           </button>
 
         </div>
@@ -1488,6 +1578,7 @@
 
         <!-- MODAL BODY -->
         <div class="communication-modal-body">
+
 
           <!-- STATUS AND CHANNEL -->
           <div class="detail-status-row">
@@ -1498,11 +1589,14 @@
 
               <span class="status-dot"></span>
               {{ selectedReminder.status.replace('_', ' ') }}
+
             </span>
+
 
             <span class="channel-chip">
               {{ selectedReminder.channel }}
             </span>
+
 
             <span class="category-chip">
               {{ selectedReminder.type.replace('_', ' ') }}
@@ -1513,20 +1607,24 @@
 
           <!-- MESSAGE -->
           <div class="detail-block">
+
             <label>Communication title</label>
 
             <div class="detail-value">
               {{ selectedReminder.title }}
             </div>
+
           </div>
 
 
           <div class="detail-block">
+
             <label>Communication content</label>
 
             <div class="detail-message">
               {{ selectedReminder.message || 'No message recorded.' }}
             </div>
+
           </div>
 
 
@@ -1537,6 +1635,7 @@
               <i class="bi bi-person-lines-fill"></i>
               Recipient and reminder information
             </div>
+
 
             <div class="detail-grid">
 
@@ -1612,6 +1711,7 @@
               </div>
 
             </div>
+
           </div>
 
 
@@ -1622,6 +1722,7 @@
               <i class="bi bi-activity"></i>
               Delivery tracking
             </div>
+
 
             <div class="detail-grid">
 
@@ -1687,34 +1788,45 @@
               </div>
 
             </div>
+
           </div>
 
 
           <!-- DELIVERY ERROR -->
           @if (selectedReminder.lastError) {
+
             <div class="detail-error">
 
               <i class="bi bi-exclamation-triangle-fill"></i>
 
               <div>
+
                 <strong>Latest delivery error</strong>
 
-                <p>{{ selectedReminder.lastError }}</p>
+                <p>
+                  {{ selectedReminder.lastError }}
+                </p>
+
               </div>
 
             </div>
+
           }
 
 
           <!-- NO ERROR -->
           @if (!selectedReminder.lastError) {
+
             <div class="delivery-report-no-error">
+
               <i class="bi bi-shield-check"></i>
 
               <span>
                 No delivery error is recorded on this reminder record.
               </span>
+
             </div>
+
           }
 
         </div>
@@ -1729,10 +1841,12 @@
             (click)="closeReminderDetails()">
 
             Close report
+
           </button>
 
 
           @if (selectedReminder.status === 'FAILED') {
+
             <button
               type="button"
               class="btn btn-primary btn-sm"
@@ -1741,7 +1855,9 @@
 
               <i class="bi bi-arrow-repeat me-2"></i>
               Retry reminder
+
             </button>
+
           }
 
 
@@ -1750,6 +1866,7 @@
             selectedReminder.status === 'DELIVERED' ||
             selectedReminder.status === 'FAILED'
           ) {
+
             <button
               type="button"
               class="btn btn-outline-primary btn-sm"
@@ -1758,7 +1875,9 @@
 
               <i class="bi bi-person-check me-2"></i>
               Mark followed up
+
             </button>
+
           }
 
 
@@ -1769,12 +1888,15 @@
 
             <i class="bi bi-calendar3 me-2"></i>
             Open Calendar
+
           </a>
 
         </div>
 
       </div>
+
     </div>
+
   }
 
 </div>

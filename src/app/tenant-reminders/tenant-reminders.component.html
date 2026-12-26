@@ -126,275 +126,514 @@
     </div>
   }
 
+ 
+<!-- =====================================================
+     RENT REMINDER CONFIGURATION — MODAL ENTRY
+====================================================== -->
 
-  <!-- =====================================================
-       OPERATIONAL SUMMARY
-  ====================================================== -->
-  <section class="reminder-metrics mb-4">
+<section class="automation-card mb-4">
 
-    <div class="row g-3">
+  <div class="automation-header">
 
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-top">
-            <div class="metric-icon metric-blue">
-              <i class="bi bi-people-fill"></i>
-            </div>
-            <span class="metric-context">AUTOMATION</span>
-          </div>
+    <div class="automation-heading-main">
 
-          <div class="metric-label">Eligible tenants</div>
-          <div class="metric-value">{{ eligibleCount }}</div>
-
-          <div class="metric-note">
-            Based on current rent criteria
-          </div>
-        </div>
+      <div class="automation-icon">
+        <i class="bi bi-magic"></i>
       </div>
 
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-top">
-            <div class="metric-icon metric-amber">
-              <i class="bi bi-clock-history"></i>
-            </div>
-            <span class="metric-context">ACTION REQUIRED</span>
-          </div>
+      <div class="automation-heading-text">
 
-          <div class="metric-label">Pending reminders</div>
-          <div class="metric-value">{{ pendingCount }}</div>
+        <div class="automation-title-row">
+          <h2>Automated rent reminders</h2>
 
-          <div class="metric-note">
-            Pending records on the current reminder page
-          </div>
-        </div>
-      </div>
-
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-top">
-            <div class="metric-icon metric-red">
-              <i class="bi bi-exclamation-circle-fill"></i>
-            </div>
-            <span class="metric-context">ATTENTION</span>
-          </div>
-
-          <div class="metric-label">Failed reminders</div>
-          <div class="metric-value">{{ failedCount }}</div>
-
-          <div class="metric-note">
-            Failed records on the current reminder page
-          </div>
-        </div>
-      </div>
-
-      <div class="col-12 col-sm-6 col-xl-3">
-        <div class="metric-card">
-          <div class="metric-top">
-            <div class="metric-icon metric-green">
-              <i class="bi bi-send-check-fill"></i>
-            </div>
-            <span class="metric-context">DELIVERY INTELLIGENCE</span>
-          </div>
-
-          <div class="metric-label">Total delivery records</div>
-          <div class="metric-value">{{ reportSummary.total }}</div>
-
-          <div class="metric-note">
-            Across all delivery report pages
-          </div>
-        </div>
-      </div>
-
-    </div>
-  </section>
-
-
-  <!-- =====================================================
-       AUTOMATED RENT REMINDERS
-  ====================================================== -->
-  <section class="automation-card mb-4">
-
-    <div class="automation-header">
-
-      <div class="automation-heading-main">
-        <div class="automation-icon">
-          <i class="bi bi-magic"></i>
+          <span class="automation-status">
+            <i class="bi bi-check-circle-fill"></i>
+            Ready to configure
+          </span>
         </div>
 
-        <div class="automation-heading-text">
-          <div class="automation-title-row">
-            <h2>Automated rent reminders</h2>
+        <p>
+          Preview qualifying rent charges, configure notification
+          criteria and generate tenant reminders from one workspace.
+        </p>
 
-            <span class="automation-status">
-              <i class="bi bi-check-circle-fill"></i>
-              Ready to configure
-            </span>
-          </div>
-
-          <p>
-            Identify qualifying rent charges and generate reminders
-            automatically using your configured criteria.
-          </p>
-        </div>
-      </div>
-
-      <div class="automation-header-tag">
-        <i class="bi bi-lightning-charge-fill"></i>
-        SMART AUTOMATION
       </div>
 
     </div>
 
+    <div class="automation-header-tag">
+      <i class="bi bi-lightning-charge-fill"></i>
+      SMART AUTOMATION
+    </div>
 
-    <div class="automation-body">
+  </div>
 
-      <div class="automation-section-label">
-        <i class="bi bi-sliders2"></i>
-        REMINDER CONFIGURATION
+  <div class="automation-body">
+
+    <div class="automation-preview-summary">
+
+      <div class="automation-preview-copy">
+        <span class="automation-section-label">
+          <i class="bi bi-sliders2"></i>
+          REMINDER CONFIGURATION
+        </span>
+
+        <h3>Configure and preview rent reminders</h3>
+
+        <p>
+          Select your rent criteria, review eligible charges and
+          generate reminders after confirming the recipients.
+        </p>
       </div>
 
-      <div class="row g-3 align-items-end">
+      <a
+        href="#eligiblePreviewModal"
+        class="btn btn-primary preview-btn"
+        [class.disabled]="previewLoading || generating"
+        [attr.aria-disabled]="previewLoading || generating"
+        (click)="previewEligible()">
 
-        <!-- RENT CATEGORY -->
-        <div class="col-12 col-md-6 col-xl-4">
-          <label for="category" class="form-label">
-            Rent category
-          </label>
+        <i class="bi bi-eye me-2"></i>
+        Preview and configure
 
-          <select
-            id="category"
-            class="form-select"
-            [(ngModel)]="category"
-            (ngModelChange)="onCriteriaChange()">
+        <i class="bi bi-arrow-right ms-2"></i>
 
-            @for (item of categories; track item.value) {
-              <option [ngValue]="item.value">
-                {{ item.label }}
-              </option>
-            }
-          </select>
+      </a>
 
-          <small class="field-hint">
-            {{
-              category === 'ALL'
-                ? 'All qualifying rent categories.'
-                : category === 'DUE_SOON'
-                  ? 'Upcoming rent due dates.'
-                  : category === 'DUE_TODAY'
-                    ? 'Rent charges due today.'
-                    : 'Outstanding rent past its due date.'
-            }}
-          </small>
+    </div>
+
+    <div class="automation-note">
+
+      <i class="bi bi-info-circle-fill"></i>
+
+      <div>
+        <strong>How automation works</strong>
+
+        <p>
+          Eligibility is calculated using outstanding rent and
+          available posted-payment credit. Generation is idempotent
+          per charge and category, so existing reminders may be
+          skipped instead of duplicated.
+        </p>
+      </div>
+
+    </div>
+
+  </div>
+
+</section>
+
+
+<!-- =====================================================
+     ELIGIBLE RENT CHARGES AND CONFIGURATION MODAL
+====================================================== -->
+
+<div
+  id="eligiblePreviewModal"
+  class="communication-modal-backdrop eligible-preview-backdrop">
+
+  <div
+    class="communication-details-modal eligible-preview-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="eligiblePreviewTitle">
+
+    <!-- MODAL HEADER -->
+
+    <div class="communication-modal-header">
+
+      <div>
+
+        <div class="section-eyebrow">
+          SMART RENT AUTOMATION
         </div>
 
+        <h3 id="eligiblePreviewTitle">
+          Reminder configuration and preview
+        </h3>
 
-        <!-- DAYS AHEAD -->
-        <div class="col-12 col-md-6 col-xl-2">
-          <label for="daysAhead" class="form-label">
-            Days ahead
-          </label>
+        <p class="mb-0">
+          Configure your criteria and review eligible rent charges.
+        </p>
 
-          <input
-            id="daysAhead"
-            type="number"
-            class="form-control"
-            min="0"
-            max="365"
-            [(ngModel)]="daysAhead"
-            (ngModelChange)="onCriteriaChange()"
-            [disabled]="category === 'DUE_TODAY' || category === 'OVERDUE'">
+      </div>
 
-          <small class="field-hint">
-            Configure the date window
-          </small>
+      <a
+        href="#"
+        class="modal-close-btn"
+        aria-label="Close reminder configuration">
+
+        <i class="bi bi-x-lg"></i>
+
+      </a>
+
+    </div>
+
+
+    <!-- MODAL BODY -->
+
+    <div class="communication-modal-body">
+
+      <!-- REMINDER CONFIGURATION -->
+
+      <div class="delivery-detail-section">
+
+        <div class="delivery-detail-section-heading">
+          <i class="bi bi-sliders2"></i>
+          Reminder configuration
         </div>
 
+        <div class="row g-3">
 
-        <!-- CHANNEL -->
-        <div class="col-12 col-md-6 col-xl-3">
-          <label for="channel" class="form-label">
-            Reminder channel
-          </label>
+          <!-- RENT CATEGORY -->
 
-          <select
-            id="channel"
-            class="form-select"
-            [(ngModel)]="channel">
+          <div class="col-12 col-md-6">
 
-            <option value="IN_APP">In-app notification</option>
-            <option value="SMS">SMS</option>
-            <option value="EMAIL">Email</option>
-          </select>
+            <label for="category" class="form-label">
+              Rent category
+            </label>
 
-          <small class="field-hint">
-            Select the channel for generated reminders.
-          </small>
-        </div>
+            <select
+              id="category"
+              class="form-select"
+              [(ngModel)]="category"
+              (ngModelChange)="onCriteriaChange()">
+
+              @for (item of categories; track item.value) {
+                <option [ngValue]="item.value">
+                  {{ item.label }}
+                </option>
+              }
+
+            </select>
+
+            <small class="field-hint">
+              {{
+                category === 'ALL'
+                  ? 'All qualifying rent categories.'
+                  : category === 'DUE_SOON'
+                    ? 'Upcoming rent due dates.'
+                    : category === 'DUE_TODAY'
+                      ? 'Rent charges due today.'
+                      : 'Outstanding rent past its due date.'
+              }}
+            </small>
+
+          </div>
 
 
-        <!-- ACTIONS -->
-        <div class="col-12 col-md-6 col-xl-3">
+          <!-- DAYS AHEAD -->
 
-          <label class="form-label automation-action-label">
-            Automation actions
-          </label>
+          <div class="col-12 col-md-6">
 
-          <div class="automation-actions">
+            <label for="daysAhead" class="form-label">
+              Days ahead
+            </label>
+
+            <input
+              id="daysAhead"
+              type="number"
+              class="form-control"
+              min="0"
+              max="365"
+              [(ngModel)]="daysAhead"
+              (ngModelChange)="onCriteriaChange()"
+              [disabled]="category === 'DUE_TODAY' || category === 'OVERDUE'">
+
+            <small class="field-hint">
+              Configure the date window.
+            </small>
+
+          </div>
+
+
+          <!-- CHANNEL -->
+
+          <div class="col-12 col-md-6">
+
+            <label for="channel" class="form-label">
+              Reminder channel
+            </label>
+
+            <select
+              id="channel"
+              class="form-select"
+              [(ngModel)]="channel">
+
+              <option value="IN_APP">In-app notification</option>
+              <option value="SMS">SMS</option>
+              <option value="EMAIL">Email</option>
+
+            </select>
+
+            <small class="field-hint">
+              Select the delivery channel for generated reminders.
+            </small>
+
+          </div>
+
+
+          <!-- PREVIEW REFRESH -->
+
+          <div class="col-12 col-md-6 d-flex align-items-end">
 
             <button
               type="button"
-              class="btn btn-outline-primary preview-btn"
+              class="btn btn-outline-primary w-100"
               [disabled]="previewLoading || generating"
               (click)="previewEligible()">
 
               @if (previewLoading) {
                 <span class="spinner-border spinner-border-sm me-2"></span>
+                Checking eligibility...
               } @else {
-                <i class="bi bi-eye me-2"></i>
+                <i class="bi bi-arrow-clockwise me-2"></i>
+                Refresh eligible charges
               }
 
-              Preview
-            </button>
-
-            <button
-              type="button"
-              class="btn btn-primary generate-btn"
-              [disabled]="generating || previewLoading || eligibleCount === 0"
-              (click)="generateAutomatically()">
-
-              @if (generating) {
-                <span class="spinner-border spinner-border-sm me-2"></span>
-              } @else {
-                <i class="bi bi-lightning-charge-fill me-2"></i>
-              }
-
-              Generate
             </button>
 
           </div>
+
         </div>
+
+      </div>
+
+
+      <!-- ELIGIBLE RENT CHARGES -->
+
+      <div class="delivery-detail-section">
+
+        <div class="delivery-detail-section-heading eligible-preview-heading">
+
+          <div>
+            <i class="bi bi-people-fill"></i>
+            Eligible rent charges
+          </div>
+
+          <span class="result-count">
+            <i class="bi bi-list-check"></i>
+            {{ candidates.length }}
+            charge{{ candidates.length === 1 ? '' : 's' }}
+          </span>
+
+        </div>
+
+
+        <!-- LOADING -->
+
+        @if (previewLoading) {
+
+          <div class="loading-state">
+            <span class="spinner-border spinner-border-sm text-primary"></span>
+            <span>Checking eligible rent charges...</span>
+          </div>
+
+        }
+
+
+        <!-- EMPTY STATE -->
+
+        @if (!previewLoading && candidates.length === 0) {
+
+          <div class="empty-state">
+
+            <div class="empty-state-icon">
+              <i class="bi bi-check2-circle"></i>
+            </div>
+
+            <h3>No eligible charges found</h3>
+
+            <p>
+              There are currently no qualifying rent charges for the
+              selected category and date window.
+            </p>
+
+          </div>
+
+        }
+
+
+        <!-- ELIGIBLE CHARGES TABLE -->
+
+        @if (!previewLoading && candidates.length > 0) {
+
+          <div class="table-responsive eligible-preview-table">
+
+            <table class="table enterprise-table align-middle mb-0">
+
+              <thead>
+                <tr>
+                  <th>Tenant / Lease</th>
+                  <th>Contact details</th>
+                  <th>Due date</th>
+                  <th>Category</th>
+                  <th class="text-end">Outstanding</th>
+                </tr>
+              </thead>
+
+              <tbody>
+
+                @for (
+                  candidate of candidates;
+                  track candidate.tenantId + '-' + candidate.chargeId
+                ) {
+
+                  <tr>
+
+                    <td>
+
+                      <div class="tenant-name">
+                        {{ candidate.tenantName || ('Tenant #' + candidate.tenantId) }}
+                      </div>
+
+                      <div class="table-subtext">
+                        Lease #{{ candidate.leaseId }}
+
+                        @if (candidate.chargeId) {
+                          <span> · Charge #{{ candidate.chargeId }}</span>
+                        }
+
+                      </div>
+
+                    </td>
+
+
+                    <td>
+
+                      <div class="contact-primary">
+                        <i class="bi bi-telephone"></i>
+                        {{ candidate.phoneNumber || 'No phone recorded' }}
+                      </div>
+
+                      <div class="table-subtext">
+                        {{ candidate.email || 'No email recorded' }}
+                      </div>
+
+                    </td>
+
+
+                    <td>
+
+                      <span class="date-cell">
+                        <i class="bi bi-calendar3"></i>
+                        {{ formatDate(candidate.dueDate) }}
+                      </span>
+
+                    </td>
+
+
+                    <td>
+
+                      <span
+                        class="category-chip"
+                        [class.category-overdue]="candidate.category === 'OVERDUE'">
+
+                        {{ candidate.category.replace('_', ' ') }}
+
+                      </span>
+
+                    </td>
+
+
+                    <td class="text-end amount-cell">
+                      {{ formatMoney(candidate.outstandingAmount) }}
+                    </td>
+
+                  </tr>
+
+                }
+
+              </tbody>
+
+
+              <tfoot>
+
+                <tr>
+
+                  <td colspan="4" class="text-end">
+                    Previewed outstanding total
+                  </td>
+
+                  <td class="text-end amount-cell">
+                    {{ formatMoney(candidateOutstandingTotal) }}
+                  </td>
+
+                </tr>
+
+              </tfoot>
+
+            </table>
+
+          </div>
+
+        }
 
       </div>
 
 
       <!-- AUTOMATION EXPLANATION -->
+
       <div class="automation-note">
+
         <i class="bi bi-info-circle-fill"></i>
 
         <div>
-          <strong>How automation works</strong>
+
+          <strong>Before generating reminders</strong>
 
           <p>
-            Eligibility is calculated using outstanding rent and available
-            posted-payment credit. Generation is idempotent per charge and
-            category, so existing reminders may be skipped instead of duplicated.
+            Review the eligible tenants, outstanding amounts,
+            due dates and selected delivery channel. Existing
+            reminders may be skipped to prevent duplication.
           </p>
+
         </div>
+
       </div>
 
     </div>
-  </section>
+
+
+    <!-- MODAL FOOTER -->
+
+    <div class="communication-modal-footer">
+
+      <a
+        href="#"
+        class="btn btn-outline-secondary btn-sm">
+
+        Close
+
+      </a>
+
+
+      <button
+        type="button"
+        class="btn btn-primary btn-sm"
+        [disabled]="generating || previewLoading || eligibleCount === 0 || candidates.length === 0"
+        (click)="generateAutomatically()">
+
+        @if (generating) {
+
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          Generating...
+
+        } @else {
+
+          <i class="bi bi-lightning-charge-fill me-2"></i>
+          Generate reminders ({{ eligibleCount }})
+
+        }
+
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
 
 
   <!-- =====================================================
@@ -745,25 +984,47 @@
 
   @if (!reportLoading && reports.length > 0) {
 
-    <div class="delivery-table-heading">
+   
+<div class="delivery-table-heading">
 
-      <div>
-        <h3>
-          <i class="bi bi-list-ul"></i>
-          Communication records
-        </h3>
+  <div>
 
-        <p>
-          Review communication subjects, messages and delivery outcomes.
-          Select View report to inspect the complete delivery record.
-        </p>
-      </div>
+    <h3>
+      <i class="bi bi-list-ul"></i>
+      Communication records
+    </h3>
 
-      <span class="result-count">
-        {{ reports.length }} records on this page
-      </span>
+    <p>
+      Review communication subjects, messages and delivery outcomes.
+      Select View report to inspect the complete delivery record.
+    </p>
 
-    </div>
+  </div>
+
+  <div class="delivery-record-summary">
+
+    <span>
+      <i class="bi bi-list-check"></i>
+      <strong>{{ reports.length }}</strong> on this page
+    </span>
+
+    <span class="record-summary-divider">|</span>
+
+    <span>
+      <strong>{{ reportTotalElements }}</strong> total records
+    </span>
+
+    <span class="record-summary-divider">|</span>
+
+    <span>
+      Page <strong>{{ reportTotalPages === 0 ? 0 : reportPage + 1 }}</strong>
+      of <strong>{{ reportTotalPages }}</strong>
+    </span>
+
+  </div>
+
+</div>
+
 
     <div class="table-responsive delivery-table-wrapper">
 

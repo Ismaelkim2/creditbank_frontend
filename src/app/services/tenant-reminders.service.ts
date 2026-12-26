@@ -7,7 +7,7 @@ import {
 } from '@angular/common/http';
 
 import { Observable, throwError } from 'rxjs';
-import { catchError } from 'rxjs/operators';
+import { catchError, map } from 'rxjs/operators';
 
 import { environment } from '../../environments/environment.prod';
 
@@ -40,7 +40,10 @@ export type ReminderStatus =
   | 'CANCELLED'
   | 'FOLLOWED_UP';
 
-export type ReminderChannel = 'IN_APP' | 'SMS' | 'EMAIL';
+export type ReminderChannel =
+  | 'IN_APP'
+  | 'SMS'
+  | 'EMAIL';
 
 // =========================================================
 // RENT REMINDER MODELS
@@ -49,8 +52,8 @@ export type ReminderChannel = 'IN_APP' | 'SMS' | 'EMAIL';
 export interface RentReminderCandidate {
   tenantId: number;
   tenantName: string;
-  phoneNumber?: string;
-  email?: string;
+  phoneNumber?: string | null;
+  email?: string | null;
   leaseId: number;
   chargeId: number;
   dueDate: string;
@@ -73,12 +76,12 @@ export interface EligibleTenantCount {
 export interface TenantRecipient {
   id: number;
   name: string;
-  phoneNumber?: string;
-  email?: string;
-  propertyId?: number;
-  propertyName?: string;
-  unitId?: number;
-  unitNumber?: string;
+  phoneNumber?: string | null;
+  email?: string | null;
+  propertyId?: number | null;
+  propertyName?: string | null;
+  unitId?: number | null;
+  unitNumber?: string | null;
 }
 
 // =========================================================
@@ -98,14 +101,14 @@ export interface TenantReminder {
   channel: ReminderChannel;
 
   tenantId?: number | null;
-  tenantName?: string;
-  tenantPhone?: string;
+  tenantName?: string | null;
+  tenantPhone?: string | null;
 
   propertyId?: number | null;
-  propertyName?: string;
+  propertyName?: string | null;
 
   unitId?: number | null;
-  unitNumber?: string;
+  unitNumber?: string | null;
 
   amount?: number | null;
   dueDate: string;
@@ -119,7 +122,7 @@ export interface TenantReminder {
   attempts?: number;
 
   assignedTo?: string | null;
-  createdBy?: string;
+  createdBy?: string | null;
 
   nextAttemptAt?: string | null;
   lastError?: string | null;
@@ -204,10 +207,6 @@ export interface BulkTenantReminderPayload {
   reminder: Omit<CreateTenantReminderPayload, 'tenantId'>;
 }
 
-export interface BulkReminderResult {
-  createdCount: number;
-}
-
 // =========================================================
 // SPRING PAGE RESPONSE
 // =========================================================
@@ -222,6 +221,80 @@ export interface SpringPage<T> {
   last: boolean;
   numberOfElements: number;
   empty: boolean;
+}
+
+// =========================================================
+// DELIVERY REPORT FILTERS
+// =========================================================
+
+export interface TenantReminderDeliveryReportFilters {
+  status?: ReminderStatus | null;
+  channel?: ReminderChannel | null;
+  type?: ReminderType | null;
+  tenantId?: number | null;
+  from?: string | null;
+  to?: string | null;
+  page?: number;
+  size?: number;
+}
+
+// =========================================================
+// DELIVERY REPORT RESPONSE
+// Matches TenantReminderDeliveryReportResponse.java
+// =========================================================
+
+export interface TenantReminderDeliveryReport {
+  id: number;
+
+  tenantId?: number | null;
+  tenantName?: string | null;
+
+  recipientEmail?: string | null;
+  recipientPhone?: string | null;
+
+  propertyId?: number | null;
+  unitId?: number | null;
+
+  title: string;
+  message: string;
+
+  type: ReminderType;
+  status: ReminderStatus;
+  channel: ReminderChannel;
+
+  dueDate: string;
+  amount?: number | null;
+
+  scheduledAt?: string | null;
+
+  attemptCount: number;
+  lastAttemptAt?: string | null;
+  nextAttemptAt?: string | null;
+
+  lastError?: string | null;
+
+  createdBy?: string | null;
+  assignedTo?: string | null;
+
+  createdAt?: string;
+  updatedAt?: string;
+}
+
+// =========================================================
+// DELIVERY REPORT SUMMARY
+// Matches DeliveryReportSummary record in Java
+// =========================================================
+
+export interface TenantReminderDeliveryReportSummary {
+  total: number;
+  pending: number;
+  scheduled: number;
+  processing: number;
+  sent: number;
+  delivered: number;
+  failed: number;
+  cancelled: number;
+  followedUp: number;
 }
 
 // =========================================================
@@ -253,8 +326,8 @@ export class TenantRemindersService {
   ): Observable<SpringPage<TenantReminder>> {
 
     const params = new HttpParams()
-      .set('page', Math.max(0, page).toString())
-      .set('size', Math.min(100, Math.max(1, size)).toString());
+      .set('page', String(Math.max(0, page)))
+      .set('size', String(Math.min(100, Math.max(1, size))));
 
     return this.http
       .get<SpringPage<TenantReminder>>(this.apiUrl, { params })
@@ -285,33 +358,32 @@ export class TenantRemindersService {
       .pipe(catchError(error => this.handleError(error)));
   }
 
-
   // =======================================================
-// CREATE REMINDER LINKED TO PREVENTIVE MAINTENANCE
-// =======================================================
+  // CREATE REMINDER LINKED TO PREVENTIVE MAINTENANCE
+  // =======================================================
 
-createMaintenanceReminder(
-  payload: CreateMaintenanceReminderPayload
-): Observable<TenantReminder> {
+  createMaintenanceReminder(
+    payload: CreateMaintenanceReminderPayload
+  ): Observable<TenantReminder> {
 
-  const request: CreateTenantReminderPayload = {
-    maintenanceTaskId: payload.maintenanceTaskId,
-    propertyId: payload.propertyId,
-    unitId: payload.unitId ?? null,
-    tenantId: payload.tenantId ?? null,
+    const request: CreateTenantReminderPayload = {
+      maintenanceTaskId: payload.maintenanceTaskId,
+      propertyId: payload.propertyId,
+      unitId: payload.unitId ?? null,
+      tenantId: payload.tenantId ?? null,
 
-    title: payload.title.trim(),
-    message: payload.message.trim(),
+      title: payload.title.trim(),
+      message: payload.message.trim(),
 
-    type: 'MAINTENANCE',
-    channel: payload.channel,
+      type: 'MAINTENANCE',
+      channel: payload.channel,
 
-    dueDate: payload.dueDate,
-    scheduledAt: payload.scheduledAt || null
-  };
+      dueDate: payload.dueDate,
+      scheduledAt: payload.scheduledAt || null
+    };
 
-  return this.create(request);
-}
+    return this.create(request);
+  }
 
   // =======================================================
   // SCHEDULE PREVENTIVE MAINTENANCE REMINDER
@@ -327,7 +399,9 @@ createMaintenanceReminder(
       maintenanceTaskId <= 0
     ) {
       return throwError(
-        () => new Error('A valid preventive maintenance task ID is required.')
+        () => new Error(
+          'A valid preventive maintenance task ID is required.'
+        )
       );
     }
 
@@ -360,19 +434,6 @@ createMaintenanceReminder(
   }
 
   // =======================================================
-  // ELIGIBLE RECIPIENT COUNT
-  // =======================================================
-
-  getEligibleRecipientCount(): Observable<EligibleTenantCount> {
-
-    return this.http
-      .get<EligibleTenantCount>(
-        `${this.apiUrl}/eligible-count`
-      )
-      .pipe(catchError(error => this.handleError(error)));
-  }
-
-  // =======================================================
   // CREATE BULK REMINDERS
   // =======================================================
 
@@ -380,26 +441,179 @@ createMaintenanceReminder(
     payload: BulkTenantReminderPayload
   ): Observable<TenantReminder[]> {
 
+    if (
+      !payload.tenantIds ||
+      payload.tenantIds.length === 0
+    ) {
+      return throwError(
+        () => new Error('Select at least one tenant.')
+      );
+    }
+
+    if (payload.tenantIds.length > 500) {
+      return throwError(
+        () => new Error(
+          'You cannot create more than 500 reminders in one request.'
+        )
+      );
+    }
+
+    const uniqueTenantIds = [...new Set(payload.tenantIds)];
+
+    const request: BulkTenantReminderPayload = {
+      tenantIds: uniqueTenantIds,
+      reminder: payload.reminder
+    };
+
     return this.http
       .post<TenantReminder[]>(
         `${this.apiUrl}/bulk`,
-        payload
+        request
       )
       .pipe(catchError(error => this.handleError(error)));
   }
 
   // =======================================================
-  // CREATE REMINDERS FOR ALL ELIGIBLE TENANTS
+  // ELIGIBLE RENT RECIPIENTS
   // =======================================================
 
-  createForAllEligible(
-    reminder: Omit<CreateTenantReminderPayload, 'tenantId'>
-  ): Observable<BulkReminderResult> {
+  getEligibleRentRecipients(
+    category: RentReminderCategory = 'ALL',
+    daysAhead = 7
+  ): Observable<RentReminderCandidate[]> {
+
+    const params = new HttpParams()
+      .set('category', category)
+      .set('daysAhead', String(daysAhead));
 
     return this.http
-      .post<BulkReminderResult>(
-        `${this.apiUrl}/bulk/all`,
-        { reminder }
+      .get<RentReminderCandidate[]>(
+        `${this.apiUrl}/eligible`,
+        { params }
+      )
+      .pipe(catchError(error => this.handleError(error)));
+  }
+
+  // =======================================================
+  // ELIGIBLE RENT RECIPIENT COUNT
+  // =======================================================
+
+  getEligibleRentRecipientCount(
+    category: RentReminderCategory = 'ALL',
+    daysAhead = 7
+  ): Observable<EligibleTenantCount> {
+
+    const params = new HttpParams()
+      .set('category', category)
+      .set('daysAhead', String(daysAhead));
+
+    return this.http
+      .get<EligibleTenantCount>(
+        `${this.apiUrl}/eligible-count`,
+        { params }
+      )
+      .pipe(catchError(error => this.handleError(error)));
+  }
+
+  // =======================================================
+  // GENERATE RENT REMINDERS AUTOMATICALLY
+  // =======================================================
+
+  generateRentReminders(
+    category: RentReminderCategory = 'ALL',
+    daysAhead = 7,
+    channel: ReminderChannel = 'IN_APP'
+  ): Observable<AutoGenerateReminderResult> {
+
+    const params = new HttpParams()
+      .set('category', category)
+      .set('daysAhead', String(daysAhead))
+      .set('channel', channel);
+
+    return this.http
+      .post<AutoGenerateReminderResult>(
+        `${this.apiUrl}/auto-generate`,
+        {},
+        { params }
+      )
+      .pipe(catchError(error => this.handleError(error)));
+  }
+
+  // =======================================================
+  // DELIVERY REPORTS
+  // =======================================================
+
+  getDeliveryReports(
+    filters: TenantReminderDeliveryReportFilters = {}
+  ): Observable<SpringPage<TenantReminderDeliveryReport>> {
+
+    let params = new HttpParams()
+      .set('page', String(Math.max(0, filters.page ?? 0)))
+      .set('size', String(
+        Math.min(100, Math.max(1, filters.size ?? 20))
+      ));
+
+    if (filters.status) {
+      params = params.set('status', filters.status);
+    }
+
+    if (filters.channel) {
+      params = params.set('channel', filters.channel);
+    }
+
+    if (filters.type) {
+      params = params.set('type', filters.type);
+    }
+
+    if (filters.tenantId != null) {
+      params = params.set('tenantId', String(filters.tenantId));
+    }
+
+    if (filters.from) {
+      params = params.set('from', filters.from);
+    }
+
+    if (filters.to) {
+      params = params.set('to', filters.to);
+    }
+
+    return this.http
+      .get<SpringPage<TenantReminderDeliveryReport>>(
+        `${this.apiUrl}/delivery-reports`,
+        { params }
+      )
+      .pipe(catchError(error => this.handleError(error)));
+  }
+
+  // =======================================================
+  // DELIVERY REPORT SUMMARY
+  // =======================================================
+
+  getDeliveryReportSummary(
+    filters: Pick<
+      TenantReminderDeliveryReportFilters,
+      'tenantId' | 'from' | 'to'
+    > = {}
+  ): Observable<TenantReminderDeliveryReportSummary> {
+
+    let params = new HttpParams();
+
+    if (filters.tenantId != null) {
+      params = params.set('tenantId', String(filters.tenantId));
+    }
+
+    if (filters.from) {
+      params = params.set('from', filters.from);
+    }
+
+    if (filters.to) {
+      params = params.set('to', filters.to);
+    }
+
+    return this.http
+      .get<TenantReminderDeliveryReportSummary>(
+        `${this.apiUrl}/delivery-reports/summary`,
+        { params }
       )
       .pipe(catchError(error => this.handleError(error)));
   }
@@ -513,72 +727,6 @@ createMaintenanceReminder(
   }
 
   // =======================================================
-  // RENT REMINDER ELIGIBILITY
-  // =======================================================
-
-  getEligibleRentRecipients(
-    category: RentReminderCategory = 'ALL',
-    daysAhead = 7
-  ): Observable<RentReminderCandidate[]> {
-
-    const params = new HttpParams()
-      .set('category', category)
-      .set('daysAhead', String(daysAhead));
-
-    return this.http
-      .get<RentReminderCandidate[]>(
-        `${this.apiUrl}/eligible`,
-        { params }
-      )
-      .pipe(catchError(error => this.handleError(error)));
-  }
-
-  // =======================================================
-  // RENT REMINDER ELIGIBLE COUNT
-  // =======================================================
-
-  getEligibleRentRecipientCount(
-    category: RentReminderCategory = 'ALL',
-    daysAhead = 7
-  ): Observable<EligibleTenantCount> {
-
-    const params = new HttpParams()
-      .set('category', category)
-      .set('daysAhead', String(daysAhead));
-
-    return this.http
-      .get<EligibleTenantCount>(
-        `${this.apiUrl}/eligible-count`,
-        { params }
-      )
-      .pipe(catchError(error => this.handleError(error)));
-  }
-
-  // =======================================================
-  // GENERATE RENT REMINDERS
-  // =======================================================
-
-  generateRentReminders(
-    category: RentReminderCategory = 'ALL',
-    daysAhead = 7,
-    channel: ReminderChannel = 'IN_APP'
-  ): Observable<AutoGenerateReminderResult> {
-
-    const params = new HttpParams()
-      .set('category', category)
-      .set('daysAhead', String(daysAhead))
-      .set('channel', channel);
-
-    return this.http
-      .post<AutoGenerateReminderResult>(
-        `${this.apiUrl}/auto-generate`,
-        {},
-        { params }
-      )
-      .pipe(catchError(error => this.handleError(error)));
-  }
-
-  // =======================================================
   // CENTRAL ERROR HANDLER
   // =======================================================
 
@@ -620,7 +768,10 @@ createMaintenanceReminder(
 
         message = body;
 
-      } else if (body?.errors && Array.isArray(body.errors)) {
+      } else if (
+        body?.errors &&
+        Array.isArray(body.errors)
+      ) {
 
         message = body.errors
           .map((item: any) => {
@@ -637,7 +788,9 @@ createMaintenanceReminder(
               item.error ||
               '';
 
-            return field ? `${field}: ${detail}` : detail;
+            return field
+              ? `${field}: ${detail}`
+              : detail;
           })
           .filter(Boolean)
           .join('; ');

@@ -1,20 +1,14 @@
+
 <div class="reminders-page container-fluid py-4">
 
-  <!-- =========================================================
-  CREDICORE — PREMIUM TENANT REMINDERS HEADER
-  ========================================================= -->
-
+  <!-- PAGE HEADER -->
   <header class="reminders-page-header">
-
-    <!-- PAGE IDENTITY -->
     <div class="reminders-heading-content">
-
       <div class="reminders-heading-icon">
         <i class="bi bi-bell-fill" aria-hidden="true"></i>
       </div>
 
       <div class="reminders-heading-copy">
-
         <div class="reminders-eyebrow">
           <span class="eyebrow-status-dot"></span>
           CREDICORE PROPERTYHUB
@@ -24,284 +18,176 @@
 
         <h1 class="reminders-page-title">
           Tenant Reminders
-
           <span class="reminders-title-indicator">
-            <i class="bi bi-broadcast-pin" aria-hidden="true"></i>
+            <i class="bi bi-broadcast-pin"></i>
             Smart Notifications
           </span>
         </h1>
 
         <p class="reminders-page-subtitle">
-          <i class="bi bi-info-circle" aria-hidden="true"></i>
-          Automate rent follow-ups, monitor reminder activity and manage
-          tenant communications from one central workspace.
+          <i class="bi bi-info-circle"></i>
+          Automate rent follow-ups, manage tenant communications and
+          monitor reminder processing and delivery performance.
         </p>
-
       </div>
-
     </div>
 
-    <!-- HEADER NAVIGATION AND ACTIONS -->
     <div class="reminders-header-actions">
-
-      <!-- MAINTENANCE NAVIGATION -->
-      <a
-        routerLink="/app/tenant/maintenance"
-        class="reminders-nav-action maintenance-nav-action"
-        title="Open maintenance management">
-
+      <a routerLink="/app/tenant/maintenance"
+         class="reminders-nav-action maintenance-nav-action">
         <span class="reminders-nav-icon">
-          <i class="bi bi-tools" aria-hidden="true"></i>
+          <i class="bi bi-tools"></i>
         </span>
-
         <span class="reminders-nav-copy">
           <strong>Maintenance</strong>
           <small>Manage repairs</small>
         </span>
-
-        <i class="bi bi-arrow-up-right nav-action-arrow"
-        aria-hidden="true"></i>
-
+        <i class="bi bi-arrow-up-right nav-action-arrow"></i>
       </a>
 
-      <!-- CALENDAR NAVIGATION -->
-      <a
-        routerLink="/app/tenant/calendar"
-        class="reminders-nav-action calendar-nav-action"
-        title="Open smart calendar">
-
+      <a routerLink="/app/tenant/calendar"
+         class="reminders-nav-action calendar-nav-action">
         <span class="reminders-nav-icon">
-          <i class="bi bi-calendar2-week-fill" aria-hidden="true"></i>
+          <i class="bi bi-calendar2-week-fill"></i>
         </span>
-
         <span class="reminders-nav-copy">
           <strong>Smart Calendar</strong>
           <small>View schedules</small>
         </span>
-
-        <i class="bi bi-arrow-up-right nav-action-arrow"
-        aria-hidden="true"></i>
-
+        <i class="bi bi-arrow-up-right nav-action-arrow"></i>
       </a>
 
-      <!-- REFRESH ACTION -->
-      <button
-        type="button"
-        class="reminders-refresh-action"
-        [disabled]="loading || previewLoading || generating"
-        (click)="refresh()">
-
+      <button type="button"
+              class="reminders-refresh-action"
+              [disabled]="loading || previewLoading || generating || reportLoading"
+              (click)="refresh()">
         <span class="refresh-action-icon">
-          <i
-            class="bi bi-arrow-clockwise"
-            [class.spin-icon]="loading || previewLoading">
-          </i>
+          <i class="bi bi-arrow-clockwise"
+             [class.spin-icon]="loading || previewLoading || reportLoading"></i>
         </span>
-
         <span class="refresh-action-copy">
           <strong>Refresh</strong>
           <small>Update activity</small>
         </span>
-
       </button>
-
     </div>
-
   </header>
 
-
-  <!-- =====================================================
-  FEEDBACK MESSAGES
-  ====================================================== -->
+  <!-- FEEDBACK -->
   @if (successMessage) {
-    <div
-      class="alert feedback-alert feedback-success"
-      role="status">
+    <div class="alert feedback-alert feedback-success" role="status">
       <i class="bi bi-check-circle-fill"></i>
       <span>{{ successMessage }}</span>
-      <button
-        type="button"
-        class="btn-close ms-auto"
-        aria-label="Dismiss"
-        (click)="successMessage = ''">
-      </button>
+      <button type="button"
+              class="btn-close ms-auto"
+              aria-label="Dismiss"
+              (click)="successMessage = ''"></button>
     </div>
   }
 
   @if (errorMessage) {
-    <div
-      class="alert feedback-alert feedback-danger"
-      role="alert">
+    <div class="alert feedback-alert feedback-danger" role="alert">
       <i class="bi bi-exclamation-triangle-fill"></i>
       <span>{{ errorMessage }}</span>
-      <button
-        type="button"
-        class="btn-close ms-auto"
-        aria-label="Dismiss"
-        (click)="errorMessage = ''">
-      </button>
+      <button type="button"
+              class="btn-close ms-auto"
+              aria-label="Dismiss"
+              (click)="errorMessage = ''"></button>
     </div>
   }
 
-
-  <!-- =====================================================
-  OPERATIONAL SUMMARY
-  ====================================================== -->
+  <!-- OPERATIONAL METRICS -->
   <section class="reminder-metrics mb-4">
-
     <div class="row g-3">
 
-      <!-- ELIGIBLE TENANTS -->
       <div class="col-12 col-sm-6 col-xl-3">
         <div class="metric-card">
-
           <div class="metric-top">
             <div class="metric-icon metric-blue">
               <i class="bi bi-people-fill"></i>
             </div>
-
             <span class="metric-context">AUTOMATION</span>
           </div>
-
           <div class="metric-label">Eligible tenants</div>
-
-          <div class="metric-value">
-            {{ eligibleCount }}
-          </div>
-
-          <div class="metric-note">
-            Based on current rent criteria
-          </div>
-
+          <div class="metric-value">{{ eligibleCount }}</div>
+          <div class="metric-note">Qualifying rent charges</div>
         </div>
       </div>
 
-
-      <!-- PENDING -->
       <div class="col-12 col-sm-6 col-xl-3">
         <div class="metric-card">
-
           <div class="metric-top">
             <div class="metric-icon metric-amber">
               <i class="bi bi-clock-history"></i>
             </div>
-
-            <span class="metric-context">ACTION REQUIRED</span>
+            <span class="metric-context">AWAITING PROCESSING</span>
           </div>
-
           <div class="metric-label">Pending reminders</div>
-
-          <div class="metric-value">
-            {{ pendingCount }}
-          </div>
-
-          <div class="metric-note">
-            Pending and scheduled on this page
-          </div>
-
+          <div class="metric-value">{{ pendingCount }}</div>
+          <div class="metric-note">Current reminder list page</div>
         </div>
       </div>
 
-
-      <!-- FAILED -->
       <div class="col-12 col-sm-6 col-xl-3">
         <div class="metric-card">
-
           <div class="metric-top">
             <div class="metric-icon metric-red">
               <i class="bi bi-exclamation-circle-fill"></i>
             </div>
-
-            <span class="metric-context">ATTENTION</span>
+            <span class="metric-context">ATTENTION REQUIRED</span>
           </div>
-
           <div class="metric-label">Failed reminders</div>
-
-          <div class="metric-value">
-            {{ failedCount }}
-          </div>
-
-          <div class="metric-note">
-            Failed records on this page
-          </div>
-
+          <div class="metric-value">{{ failedCount }}</div>
+          <div class="metric-note">Current reminder list page</div>
         </div>
       </div>
 
-
-      <!-- TOTAL RECORDS -->
       <div class="col-12 col-sm-6 col-xl-3">
         <div class="metric-card">
-
           <div class="metric-top">
             <div class="metric-icon metric-green">
               <i class="bi bi-journal-check"></i>
             </div>
-
             <span class="metric-context">ALL RECORDS</span>
           </div>
-
           <div class="metric-label">Total reminder records</div>
-
-          <div class="metric-value">
-            {{ totalElements }}
-          </div>
-
-          <div class="metric-note">
-            Across all available pages
-          </div>
-
+          <div class="metric-value">{{ totalElements }}</div>
+          <div class="metric-note">Across all reminder pages</div>
         </div>
       </div>
 
     </div>
-
   </section>
 
-
-  <!-- =====================================================
-  AUTOMATED RENT REMINDERS
-  ====================================================== -->
+  <!-- AUTOMATED RENT REMINDERS -->
   <section class="automation-card mb-4">
 
-    <!-- AUTOMATION HEADER -->
     <div class="automation-header">
-
       <div class="automation-heading-main">
-
         <div class="automation-icon">
           <i class="bi bi-magic"></i>
         </div>
-
         <div class="automation-heading-text">
-
           <div class="automation-title-row">
             <h2>Automated rent reminders</h2>
-
             <span class="automation-status">
               <i class="bi bi-check-circle-fill"></i>
-              Ready to configure
+              Automation controls
             </span>
           </div>
-
           <p>
-            Identify qualifying rent charges and generate reminders
-            automatically using your configured criteria.
+            Identify qualifying rent charges and generate tenant reminders
+            using your selected category, schedule and communication channel.
           </p>
-
         </div>
-
       </div>
 
       <div class="automation-header-tag">
         <i class="bi bi-lightning-charge-fill"></i>
         SMART AUTOMATION
       </div>
-
     </div>
 
-
-    <!-- AUTOMATION BODY -->
     <div class="automation-body">
 
       <div class="automation-section-label">
@@ -311,799 +197,1064 @@
 
       <div class="row g-3 align-items-end">
 
-        <!-- RENT CATEGORY -->
         <div class="col-12 col-md-6 col-xl-4">
-
-          <label for="category" class="form-label">
-            Rent category
-          </label>
-
-          <select
-            id="category"
-            class="form-select"
-            [(ngModel)]="category"
-            (ngModelChange)="onCriteriaChange()">
-
-            @for (item of categories; track item) {
-              <option
-                [ngValue]="item.value">
-                {{ item.label }}
-              </option>
+          <label for="category" class="form-label">Rent category</label>
+          <select id="category"
+                  class="form-select"
+                  [(ngModel)]="category"
+                  (ngModelChange)="onCriteriaChange()">
+            @for (item of categories; track item.value) {
+              <option [ngValue]="item.value">{{ item.label }}</option>
             }
-
           </select>
-
           <small class="field-hint">
-            {{
-            category === 'ALL'
-            ? 'All qualifying rent categories.'
-            : category === 'DUE_SOON'
-            ? 'Upcoming rent due dates.'
-            : category === 'DUE_TODAY'
-            ? 'Rent charges due today.'
-            : 'Outstanding rent past its due date.'
-            }}
+            @if (category === 'ALL') {
+              All qualifying rent categories.
+            } @else if (category === 'DUE_SOON') {
+              Upcoming rent due dates.
+            } @else if (category === 'DUE_TODAY') {
+              Rent charges due today.
+            } @else {
+              Outstanding rent past its due date.
+            }
           </small>
-
         </div>
 
-
-        <!-- DAYS AHEAD -->
         <div class="col-12 col-md-6 col-xl-2">
-
-          <label for="daysAhead" class="form-label">
-            Days ahead
-          </label>
-
-          <input
-            id="daysAhead"
-            type="number"
-            class="form-control"
-            min="1"
-            max="60"
-            [(ngModel)]="daysAhead"
-            (ngModelChange)="onCriteriaChange()"
-            [disabled]="category === 'DUE_TODAY' || category === 'OVERDUE'">
-
-            <small class="field-hint">
-              Between 1 and 60 days
-            </small>
-
-          </div>
-
-
-          <!-- CHANNEL -->
-          <div class="col-12 col-md-6 col-xl-3">
-
-            <label for="channel" class="form-label">
-              Reminder channel
-            </label>
-
-            <select
-              id="channel"
-              class="form-select"
-              [(ngModel)]="channel">
-
-              <option value="IN_APP">
-                In-app notification
-              </option>
-
-              <option value="SMS">
-                SMS (delivery not integrated)
-              </option>
-
-              <option value="EMAIL">
-                Email (delivery not integrated)
-              </option>
-
-            </select>
-
-            <small class="field-hint">
-              SMS and email currently create records only.
-            </small>
-
-          </div>
-
-
-          <!-- ACTIONS -->
-          <div class="col-12 col-md-6 col-xl-3">
-
-            <label class="form-label automation-action-label">
-              Automation actions
-            </label>
-
-            <div class="automation-actions">
-
-              <button
-                type="button"
-                class="btn btn-outline-primary preview-btn"
-                [disabled]="previewLoading || generating"
-                (click)="previewEligible()">
-
-                @if (previewLoading) {
-                  <span
-                    class="spinner-border spinner-border-sm me-2">
-                  </span>
-                }
-
-                @if (!previewLoading) {
-                  <i
-                    class="bi bi-eye me-2">
-                  </i>
-                }
-
-                Preview
-
-              </button>
-
-              <button
-                type="button"
-                class="btn btn-primary generate-btn"
-                [disabled]="generating || previewLoading || eligibleCount === 0"
-                (click)="generateAutomatically()">
-
-                @if (generating) {
-                  <span
-                    class="spinner-border spinner-border-sm me-2">
-                  </span>
-                }
-
-                @if (!generating) {
-                  <i
-                    class="bi bi-lightning-charge-fill me-2">
-                  </i>
-                }
-
-                Generate
-
-              </button>
-
-            </div>
-
-          </div>
-
+          <label for="daysAhead" class="form-label">Days ahead</label>
+          <input id="daysAhead"
+                 type="number"
+                 class="form-control"
+                 min="0"
+                 max="365"
+                 [(ngModel)]="daysAhead"
+                 (ngModelChange)="onCriteriaChange()"
+                 [disabled]="category === 'DUE_TODAY' || category === 'OVERDUE'">
+          <small class="field-hint">Between 0 and 365 days</small>
         </div>
 
+        <div class="col-12 col-md-6 col-xl-3">
+          <label for="channel" class="form-label">Delivery channel</label>
+          <select id="channel"
+                  class="form-select"
+                  [(ngModel)]="channel">
+            <option value="IN_APP">In-app notification</option>
+            <option value="SMS">SMS</option>
+            <option value="EMAIL">Email</option>
+          </select>
+          <small class="field-hint">
+            The selected channel is used when reminders are generated.
+          </small>
+        </div>
 
-        <!-- AUTOMATION EXPLANATION -->
-        <div class="automation-note">
+        <div class="col-12 col-md-6 col-xl-3">
+          <label class="form-label automation-action-label">Automation actions</label>
+          <div class="automation-actions">
+            <button type="button"
+                    class="btn btn-outline-primary preview-btn"
+                    [disabled]="previewLoading || generating"
+                    (click)="previewEligible()">
+              @if (previewLoading) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+              } @else {
+                <i class="bi bi-eye me-2"></i>
+              }
+              Preview
+            </button>
 
-          <i class="bi bi-info-circle-fill"></i>
-
-          <div>
-            <strong>How automation works</strong>
-
-            <p>
-              Eligibility is calculated using outstanding rent and available
-              posted-payment credit. Generation is idempotent per charge and
-              category, so existing reminders may be skipped instead of duplicated.
-            </p>
+            <button type="button"
+                    class="btn btn-primary generate-btn"
+                    [disabled]="generating || previewLoading || eligibleCount === 0"
+                    (click)="generateAutomatically()">
+              @if (generating) {
+                <span class="spinner-border spinner-border-sm me-2"></span>
+              } @else {
+                <i class="bi bi-lightning-charge-fill me-2"></i>
+              }
+              Generate
+            </button>
           </div>
-
         </div>
 
       </div>
 
-    </section>
-
-
-    <!-- =====================================================
-    ELIGIBLE RENT CHARGES
-    ====================================================== -->
-    <section class="content-card mb-4">
-
-      <div class="section-heading">
-
+      <div class="automation-note">
+        <i class="bi bi-info-circle-fill"></i>
         <div>
-          <div class="section-eyebrow">
-            AUTOMATION PREVIEW
-          </div>
-
-          <h2>
-            <i class="bi bi-people-fill"></i>
-            Eligible rent charges
-          </h2>
-
+          <strong>How automation works</strong>
           <p>
-            Review qualifying rent charges before generating reminders.
+            Eligible charges are identified using outstanding rent and
+            available posted-payment credit. Generation should avoid duplicate
+            reminders through the backend idempotency mechanism. Provider
+            acceptance and confirmed delivery are different outcomes.
           </p>
         </div>
+      </div>
+    </div>
+  </section>
 
-        <div class="section-heading-meta">
+  <!-- ELIGIBILITY PREVIEW -->
+  <section class="content-card mb-4">
 
-          <span class="result-count">
-            <i class="bi bi-list-check"></i>
-            {{ candidates.length }}
-            charge{{ candidates.length === 1 ? '' : 's' }}
-          </span>
-
-        </div>
-
+    <div class="section-heading">
+      <div>
+        <div class="section-eyebrow">AUTOMATION PREVIEW</div>
+        <h2><i class="bi bi-people-fill"></i> Eligible rent charges</h2>
+        <p>Review qualifying charges and tenant contact information before generation.</p>
       </div>
 
+      <div class="section-heading-meta">
+        <span class="result-count">
+          <i class="bi bi-list-check"></i>
+          {{ candidates.length }}
+          charge{{ candidates.length === 1 ? '' : 's' }}
+        </span>
+      </div>
+    </div>
 
-      <!-- PREVIEW LOADING -->
-      @if (previewLoading) {
-        <div class="loading-state">
-          <span class="spinner-border spinner-border-sm text-primary"></span>
-          <span>Checking eligible rent charges...</span>
+    @if (previewLoading) {
+      <div class="loading-state">
+        <span class="spinner-border spinner-border-sm text-primary"></span>
+        <span>Checking eligible rent charges...</span>
+      </div>
+    }
+
+    @if (!previewLoading && candidates.length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon">
+          <i class="bi bi-check2-circle"></i>
         </div>
-      }
+        <h3>No eligible charges found</h3>
+        <p>
+          No qualifying rent charges were returned for the selected criteria.
+        </p>
+        <button type="button"
+                class="btn btn-outline-primary btn-sm"
+                (click)="previewEligible()"
+                [disabled]="previewLoading">
+          <i class="bi bi-arrow-clockwise me-2"></i>
+          Refresh preview
+        </button>
+      </div>
+    }
 
+    @if (!previewLoading && candidates.length > 0) {
+      <div class="table-responsive">
+        <table class="table enterprise-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Tenant / Lease</th>
+              <th>Contact details</th>
+              <th>Due date</th>
+              <th>Category</th>
+              <th class="text-end">Outstanding</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (candidate of candidates; track candidate.chargeId ?? candidate.leaseId) {
+              <tr>
+                <td>
+                  <div class="tenant-name">
+                    {{ candidate.tenantName || ('Tenant #' + candidate.tenantId) }}
+                  </div>
+                  <div class="table-subtext">
+                    Lease #{{ candidate.leaseId }}
+                    @if (candidate.chargeId) {
+                      · Charge #{{ candidate.chargeId }}
+                    }
+                  </div>
+                </td>
+                <td>
+                  <div class="contact-primary">
+                    <i class="bi bi-telephone"></i>
+                    {{ candidate.phoneNumber || 'No phone recorded' }}
+                  </div>
+                  <div class="table-subtext">
+                    <i class="bi bi-envelope me-1"></i>
+                    {{ candidate.email || 'No email recorded' }}
+                  </div>
+                </td>
+                <td>
+                  <span class="date-cell">
+                    <i class="bi bi-calendar3"></i>
+                    {{ formatDate(candidate.dueDate) }}
+                  </span>
+                </td>
+                <td>
+                  <span class="category-chip"
+                        [class.category-overdue]="candidate.category === 'OVERDUE'">
+                    {{ candidate.category.replace('_', ' ') }}
+                  </span>
+                </td>
+                <td class="text-end amount-cell">
+                  {{ formatMoney(candidate.outstandingAmount) }}
+                </td>
+              </tr>
+            }
+          </tbody>
+          <tfoot>
+            <tr>
+              <td colspan="4" class="text-end">Previewed outstanding total</td>
+              <td class="text-end amount-cell">
+                {{ formatMoney(candidateOutstandingTotal) }}
+              </td>
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+    }
+  </section>
 
-      <!-- EMPTY PREVIEW -->
-      @if (!previewLoading && candidates.length === 0) {
-        <div
-          class="empty-state">
-          <div class="empty-state-icon">
-            <i class="bi bi-check2-circle"></i>
+  <!-- REMINDER HISTORY -->
+  <section class="content-card mb-4">
+
+    <div class="section-heading reminders-list-heading">
+      <div>
+        <div class="section-eyebrow">COMMUNICATION MANAGEMENT</div>
+        <h2><i class="bi bi-clock-history"></i> Reminder history</h2>
+        <p>Monitor created reminders, processing status and available follow-up actions.</p>
+      </div>
+      <span class="history-total">{{ totalElements }} total records</span>
+    </div>
+
+    <div class="table-toolbar">
+      <div class="search-box">
+        <i class="bi bi-search"></i>
+        <input type="search"
+               class="form-control"
+               placeholder="Search this page by tenant, reminder or type..."
+               [(ngModel)]="searchTerm">
+        @if (searchTerm) {
+          <button type="button"
+                  class="search-clear"
+                  aria-label="Clear search"
+                  (click)="searchTerm = ''">
+            <i class="bi bi-x-circle-fill"></i>
+          </button>
+        }
+      </div>
+
+      <div class="filter-control">
+        <i class="bi bi-funnel"></i>
+        <select class="form-select status-filter"
+                [(ngModel)]="statusFilter"
+                aria-label="Filter reminders by status">
+          <option value="ALL">All statuses</option>
+          @for (status of reminderStatuses; track status) {
+            <option [value]="status">{{ status.replace('_', ' ') }}</option>
+          }
+        </select>
+      </div>
+    </div>
+
+    @if (loading) {
+      <div class="loading-state">
+        <span class="spinner-border spinner-border-sm text-primary"></span>
+        <span>Loading reminder history...</span>
+      </div>
+    }
+
+    @if (!loading && filteredReminders.length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon"><i class="bi bi-inbox"></i></div>
+        <h3>No reminders found</h3>
+        <p>
+          {{ searchTerm || statusFilter !== 'ALL'
+            ? 'Try changing your search or status filter.'
+            : 'No reminder records are available yet.' }}
+        </p>
+        @if (searchTerm || statusFilter !== 'ALL') {
+          <button type="button"
+                  class="btn btn-outline-primary btn-sm"
+                  (click)="searchTerm = ''; statusFilter = 'ALL'">
+            <i class="bi bi-arrow-counterclockwise me-2"></i>
+            Clear filters
+          </button>
+        }
+      </div>
+    }
+
+    @if (!loading && filteredReminders.length > 0) {
+      <div class="table-responsive history-table-wrapper">
+        <table class="table enterprise-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Reminder details</th>
+              <th>Tenant</th>
+              <th>Due date</th>
+              <th>Amount</th>
+              <th>Channel</th>
+              <th>Status</th>
+              <th>Attempts</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            @for (reminder of filteredReminders; track trackByReminderId($index, reminder)) {
+              <tr>
+                <td class="reminder-cell">
+                  <div class="tenant-name">{{ reminder.title }}</div>
+                  <div class="table-subtext">
+                    {{ reminder.type.replace('_', ' ') }}
+                  </div>
+                  @if (reminder.lastError) {
+                    <div class="error-hint" [title]="reminder.lastError">
+                      <i class="bi bi-exclamation-circle"></i>
+                      Latest delivery error
+                    </div>
+                  }
+                </td>
+
+                <td>
+                  <div class="tenant-name">
+                    {{ reminder.tenantName || ('Tenant #' + (reminder.tenantId ?? '—')) }}
+                  </div>
+                  <div class="table-subtext">
+                    {{ reminder.tenantPhone || 'Contact unavailable' }}
+                  </div>
+                </td>
+
+                <td>
+                  <span class="date-cell">
+                    <i class="bi bi-calendar3"></i>
+                    {{ formatDate(reminder.dueDate) }}
+                  </span>
+                </td>
+
+                <td class="amount-cell">{{ formatMoney(reminder.amount) }}</td>
+
+                <td>
+                  <span class="channel-chip">
+                    <i class="bi"
+                       [ngClass]="{
+                         'bi-app-indicator': reminder.channel === 'IN_APP',
+                         'bi-chat-dots': reminder.channel === 'SMS',
+                         'bi-envelope': reminder.channel === 'EMAIL'
+                       }"></i>
+                    {{ reminder.channel }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="status-chip" [ngClass]="statusClass(reminder.status)">
+                    <span class="status-dot"></span>
+                    {{ reminder.status.replace('_', ' ') }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="attempt-count">
+                    {{ reminder.attemptCount ?? reminder.attempts ?? 0 }}
+                  </span>
+                </td>
+
+                <td class="text-end communication-action-cell">
+                  <div class="communication-action-group">
+                    <button type="button"
+                            class="communication-action-btn action-view"
+                            title="View reminder details"
+                            aria-label="View reminder details"
+                            (click)="viewReminderDetails(reminder)">
+                      <i class="bi bi-eye"></i>
+                    </button>
+
+                    @if (reminder.status === 'FAILED') {
+                      <button type="button"
+                              class="communication-action-btn action-retry"
+                              title="Retry failed reminder"
+                              aria-label="Retry reminder"
+                              [disabled]="actionId !== null"
+                              (click)="retryReminder(reminder)">
+                        <i class="bi bi-arrow-repeat"></i>
+                      </button>
+                    }
+
+                    @if (reminder.status === 'SENT' ||
+                         reminder.status === 'DELIVERED' ||
+                         reminder.status === 'FAILED') {
+                      <button type="button"
+                              class="communication-action-btn action-followup"
+                              title="Mark as followed up"
+                              aria-label="Mark as followed up"
+                              [disabled]="actionId !== null"
+                              (click)="markFollowedUp(reminder)">
+                        <i class="bi bi-check2-circle"></i>
+                      </button>
+                    }
+
+                    @if (reminder.status !== 'CANCELLED' &&
+                         reminder.status !== 'FOLLOWED_UP' &&
+                         reminder.status !== 'SENT' &&
+                         reminder.status !== 'DELIVERED' &&
+                         reminder.status !== 'PROCESSING') {
+                      <button type="button"
+                              class="communication-action-btn action-cancel"
+                              title="Cancel reminder"
+                              aria-label="Cancel reminder"
+                              [disabled]="actionId !== null"
+                              (click)="cancelReminder(reminder)">
+                        <i class="bi bi-x-circle"></i>
+                      </button>
+                    }
+
+                    <a routerLink="/app/tenant/calendar"
+                       class="communication-action-btn action-calendar"
+                       title="Open tenant calendar"
+                       aria-label="Open tenant calendar">
+                      <i class="bi bi-calendar-event"></i>
+                    </a>
+
+                    @if (actionId === reminder.id) {
+                      <span class="spinner-border spinner-border-sm text-primary"
+                            role="status"></span>
+                    }
+                  </div>
+                </td>
+              </tr>
+            }
+          </tbody>
+        </table>
+      </div>
+    }
+
+    <!-- REMINDER PAGINATION -->
+    <div class="pagination-bar">
+      <div class="pagination-info">
+        Showing
+        <strong>
+          {{ totalElements === 0 ? 0 : page * pageSize + 1 }}–{{ totalElements < (page + 1) * pageSize ? totalElements : (page + 1) * pageSize }}
+        </strong>
+        of {{ totalElements }} records
+      </div>
+
+      <div class="pagination-controls">
+        <select class="form-select form-select-sm page-size-select"
+                [ngModel]="pageSize"
+                (ngModelChange)="changePageSize(+$event)"
+                aria-label="Select page size">
+          <option [ngValue]="10">10 per page</option>
+          <option [ngValue]="20">20 per page</option>
+          <option [ngValue]="50">50 per page</option>
+        </select>
+
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm pagination-btn"
+                [disabled]="page <= 0 || loading"
+                (click)="changePage(page - 1)"
+                aria-label="Previous page">
+          <i class="bi bi-chevron-left"></i>
+        </button>
+
+        <span class="page-number">
+          {{ totalPages === 0 ? 0 : page + 1 }} / {{ totalPages }}
+        </span>
+
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm pagination-btn"
+                [disabled]="page + 1 >= totalPages || loading"
+                (click)="changePage(page + 1)"
+                aria-label="Next page">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
+
+  </section>
+
+  <!-- DELIVERY REPORTS WORKSPACE -->
+  <section class="content-card delivery-reports-card">
+
+    <div class="section-heading">
+      <div>
+        <div class="section-eyebrow">DELIVERY INTELLIGENCE</div>
+        <h2><i class="bi bi-clipboard-data"></i> Delivery reports</h2>
+        <p>
+          Review communication records, recipient details, processing attempts
+          and delivery errors across your reminder operations.
+        </p>
+      </div>
+
+      <div class="section-heading-meta">
+        <span class="result-count">
+          <i class="bi bi-database-check"></i>
+          {{ reportTotalElements }} report records
+        </span>
+      </div>
+    </div>
+
+    <!-- REPORT SUMMARY -->
+    <div class="row g-3 report-summary-grid">
+
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="report-metric">
+          <div class="report-metric-icon metric-blue">
+            <i class="bi bi-collection"></i>
           </div>
-          <h3>No eligible charges found</h3>
-          <p>
-            There are currently no qualifying rent charges for the selected
-            category and date window.
-          </p>
-          <button
-            type="button"
-            class="btn btn-outline-primary btn-sm"
-            (click)="previewEligible()"
-            [disabled]="previewLoading">
-            <i class="bi bi-arrow-clockwise me-2"></i>
-            Refresh preview
+          <div>
+            <span>Total reports</span>
+            <strong>{{ reportSummary.total }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="report-metric">
+          <div class="report-metric-icon metric-amber">
+            <i class="bi bi-hourglass-split"></i>
+          </div>
+          <div>
+            <span>Pending</span>
+            <strong>{{ reportSummary.pending }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="report-metric">
+          <div class="report-metric-icon metric-blue">
+            <i class="bi bi-calendar-check"></i>
+          </div>
+          <div>
+            <span>Scheduled</span>
+            <strong>{{ reportSummary.scheduled }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="report-metric">
+          <div class="report-metric-icon metric-blue">
+            <i class="bi bi-arrow-repeat"></i>
+          </div>
+          <div>
+            <span>Processing</span>
+            <strong>{{ reportSummary.processing }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="report-metric">
+          <div class="report-metric-icon metric-green">
+            <i class="bi bi-send-check"></i>
+          </div>
+          <div>
+            <span>Sent / accepted</span>
+            <strong>{{ reportSummary.sent }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="report-metric">
+          <div class="report-metric-icon metric-green">
+            <i class="bi bi-check-circle-fill"></i>
+          </div>
+          <div>
+            <span>Delivered</span>
+            <strong>{{ reportSummary.delivered }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="report-metric">
+          <div class="report-metric-icon metric-red">
+            <i class="bi bi-exclamation-triangle"></i>
+          </div>
+          <div>
+            <span>Failed</span>
+            <strong>{{ reportSummary.failed }}</strong>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-6 col-md-4 col-xl-3">
+        <div class="report-metric">
+          <div class="report-metric-icon metric-blue">
+            <i class="bi bi-check2-square"></i>
+          </div>
+          <div>
+            <span>Followed up</span>
+            <strong>{{ reportSummary.followedUp }}</strong>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- REPORT FILTERS -->
+    <div class="report-filter-panel">
+      <div class="automation-section-label">
+        <i class="bi bi-funnel"></i>
+        FILTER DELIVERY REPORTS
+      </div>
+
+      <div class="row g-3 align-items-end">
+
+        <div class="col-12 col-sm-6 col-lg-2">
+          <label for="reportStatus" class="form-label">Status</label>
+          <select id="reportStatus"
+                  class="form-select"
+                  [(ngModel)]="reportStatus"
+                  (ngModelChange)="onReportFiltersChange()">
+            <option value="">All statuses</option>
+            @for (status of reminderStatuses; track status) {
+              <option [value]="status">{{ status.replace('_', ' ') }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-2">
+          <label for="reportChannel" class="form-label">Channel</label>
+          <select id="reportChannel"
+                  class="form-select"
+                  [(ngModel)]="reportChannel"
+                  (ngModelChange)="onReportFiltersChange()">
+            <option value="">All channels</option>
+            @for (item of channels; track item) {
+              <option [value]="item">{{ item }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-2">
+          <label for="reportType" class="form-label">Reminder type</label>
+          <select id="reportType"
+                  class="form-select"
+                  [(ngModel)]="reportType"
+                  (ngModelChange)="onReportFiltersChange()">
+            <option value="">All types</option>
+            @for (type of reminderTypes; track type) {
+              <option [value]="type">{{ type.replace('_', ' ') }}</option>
+            }
+          </select>
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-2">
+          <label for="reportTenantId" class="form-label">Tenant ID</label>
+          <input id="reportTenantId"
+                 type="number"
+                 min="1"
+                 class="form-control"
+                 placeholder="Tenant ID"
+                 [(ngModel)]="reportTenantId"
+                 (ngModelChange)="onReportFiltersChange()">
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-2">
+          <label for="reportFrom" class="form-label">Created from</label>
+          <input id="reportFrom"
+                 type="date"
+                 class="form-control"
+                 [(ngModel)]="reportFrom"
+                 (ngModelChange)="onReportFiltersChange()">
+        </div>
+
+        <div class="col-12 col-sm-6 col-lg-2">
+          <label for="reportTo" class="form-label">Created to</label>
+          <input id="reportTo"
+                 type="date"
+                 class="form-control"
+                 [(ngModel)]="reportTo"
+                 (ngModelChange)="onReportFiltersChange()">
+        </div>
+
+        <div class="col-12 d-flex justify-content-end">
+          <button type="button"
+                  class="btn btn-outline-secondary btn-sm"
+                  (click)="clearReportFilters()"
+                  [disabled]="reportLoading">
+            <i class="bi bi-arrow-counterclockwise me-2"></i>
+            Clear report filters
           </button>
         </div>
-      }
 
+      </div>
+    </div>
 
-      <!-- PREVIEW TABLE -->
-      @if (!previewLoading && candidates.length > 0) {
-        <div
-          class="table-responsive">
-          <table class="table enterprise-table align-middle mb-0">
-            <thead>
+    <!-- REPORT LOADING -->
+    @if (reportLoading) {
+      <div class="loading-state">
+        <span class="spinner-border spinner-border-sm text-primary"></span>
+        <span>Loading delivery reports...</span>
+      </div>
+    }
+
+    <!-- EMPTY REPORTS -->
+    @if (!reportLoading && reports.length === 0) {
+      <div class="empty-state">
+        <div class="empty-state-icon">
+          <i class="bi bi-clipboard-x"></i>
+        </div>
+        <h3>No delivery reports found</h3>
+        <p>
+          No reminder records match the selected report filters.
+          Try adjusting the date range, status or communication channel.
+        </p>
+        <button type="button"
+                class="btn btn-outline-primary btn-sm"
+                (click)="clearReportFilters()">
+          <i class="bi bi-funnel me-2"></i>
+          Reset filters
+        </button>
+      </div>
+    }
+
+    <!-- DELIVERY REPORT TABLE -->
+    @if (!reportLoading && reports.length > 0) {
+      <div class="table-responsive report-table-wrapper">
+        <table class="table enterprise-table align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Reminder / Reference</th>
+              <th>Tenant / Recipient</th>
+              <th>Communication</th>
+              <th>Due date</th>
+              <th>Channel</th>
+              <th>Status</th>
+              <th>Attempts</th>
+              <th>Last attempted</th>
+              <th class="text-end">Actions</th>
+            </tr>
+          </thead>
+
+          <tbody>
+            @for (report of reports; track trackByReportId($index, report)) {
               <tr>
-                <th>Tenant / Lease</th>
-                <th>Contact details</th>
-                <th>Due date</th>
-                <th>Category</th>
-                <th class="text-end">Outstanding</th>
+                <td>
+                  <div class="tenant-name">{{ report.title }}</div>
+                  <div class="table-subtext">
+                    #{{ report.id }}
+                    · {{ report.type.replace('_', ' ') }}
+                  </div>
+                  @if (report.amount !== null && report.amount !== undefined) {
+                    <div class="table-subtext amount-cell">
+                      {{ formatMoney(report.amount) }}
+                    </div>
+                  }
+                </td>
+
+                <td>
+                  <div class="tenant-name">
+                    {{ report.tenantName || ('Tenant #' + report.tenantId) }}
+                  </div>
+                  <div class="table-subtext">
+                    <i class="bi bi-envelope me-1"></i>
+                    {{ report.recipientEmail || 'No email recorded' }}
+                  </div>
+                  <div class="table-subtext">
+                    <i class="bi bi-telephone me-1"></i>
+                    {{ report.recipientPhone || 'No phone recorded' }}
+                  </div>
+                </td>
+
+                <td>
+                  <div class="report-message-preview" [title]="report.message">
+                    {{ report.message || 'No message recorded' }}
+                  </div>
+                  <div class="table-subtext">
+                    Created {{ formatDateTime(report.createdAt) }}
+                  </div>
+                </td>
+
+                <td>
+                  <span class="date-cell">
+                    <i class="bi bi-calendar3"></i>
+                    {{ formatDate(report.dueDate) }}
+                  </span>
+                  @if (report.scheduledAt) {
+                    <div class="table-subtext">
+                      Scheduled: {{ formatDateTime(report.scheduledAt) }}
+                    </div>
+                  }
+                </td>
+
+                <td>
+                  <span class="channel-chip">
+                    <i class="bi"
+                       [ngClass]="{
+                         'bi-app-indicator': report.channel === 'IN_APP',
+                         'bi-chat-dots': report.channel === 'SMS',
+                         'bi-envelope': report.channel === 'EMAIL'
+                       }"></i>
+                    {{ report.channel }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="status-chip" [ngClass]="statusClass(report.status)">
+                    <span class="status-dot"></span>
+                    {{ report.status.replace('_', ' ') }}
+                  </span>
+                  @if (report.lastError) {
+                    <div class="error-hint" [title]="report.lastError">
+                      <i class="bi bi-exclamation-circle"></i>
+                      Delivery error
+                    </div>
+                  }
+                </td>
+
+                <td>
+                  <span class="attempt-count">{{ report.attemptCount }}</span>
+                  <div class="table-subtext">Attempts</div>
+                </td>
+
+                <td>
+                  {{ report.lastAttemptAt
+                    ? formatDateTime(report.lastAttemptAt)
+                    : 'Not attempted' }}
+                  @if (report.nextAttemptAt) {
+                    <div class="table-subtext">
+                      Next: {{ formatDateTime(report.nextAttemptAt) }}
+                    </div>
+                  }
+                </td>
+
+                <td class="text-end">
+                  <div class="communication-action-group">
+                    @if (report.status === 'FAILED') {
+                      <button type="button"
+                              class="communication-action-btn action-retry"
+                              title="Retry failed delivery"
+                              aria-label="Retry failed delivery"
+                              [disabled]="actionId !== null"
+                              (click)="retryFailedReport(report)">
+                        <i class="bi bi-arrow-repeat"></i>
+                      </button>
+                    }
+
+                    @if (report.lastError) {
+                      <span class="report-error-indicator"
+                            [title]="report.lastError"
+                            aria-label="Delivery error recorded">
+                        <i class="bi bi-exclamation-triangle-fill"></i>
+                      </span>
+                    }
+                  </div>
+                </td>
               </tr>
-            </thead>
-            <tbody>
-              @for (candidate of candidates; track candidate) {
-                <tr>
-                  <td>
-                    <div class="tenant-name">
-                      {{ candidate.tenantName || ('Tenant #' + candidate.tenantId) }}
+
+              @if (report.lastError) {
+                <tr class="report-error-row">
+                  <td colspan="9">
+                    <div class="report-error-detail">
+                      <i class="bi bi-exclamation-triangle-fill"></i>
+                      <div>
+                        <strong>Latest delivery error</strong>
+                        <p>{{ report.lastError }}</p>
+                      </div>
                     </div>
-                    <div class="table-subtext">
-                      Lease #{{ candidate.leaseId }}
-                      @if (candidate.chargeId) {
-                        <span>
-                          · Charge #{{ candidate.chargeId }}
-                        </span>
-                      }
-                    </div>
-                  </td>
-                  <td>
-                    <div class="contact-primary">
-                      <i class="bi bi-telephone"></i>
-                      {{ candidate.phoneNumber || 'No phone recorded' }}
-                    </div>
-                    <div class="table-subtext">
-                      {{ candidate.email || 'No email recorded' }}
-                    </div>
-                  </td>
-                  <td>
-                    <span class="date-cell">
-                      <i class="bi bi-calendar3"></i>
-                      {{ formatDate(candidate.dueDate) }}
-                    </span>
-                  </td>
-                  <td>
-                    <span
-                      class="category-chip"
-                      [class.category-overdue]="candidate.category === 'OVERDUE'">
-                      {{ candidate.category.replace('_', ' ') }}
-                    </span>
-                  </td>
-                  <td class="text-end amount-cell">
-                    {{ formatMoney(candidate.outstandingAmount) }}
                   </td>
                 </tr>
               }
-            </tbody>
-            <tfoot>
-              <tr>
-                <td colspan="4" class="text-end">
-                  Previewed outstanding total
-                </td>
-                <td class="text-end amount-cell">
-                  {{ formatMoney(candidateOutstandingTotal) }}
-                </td>
-              </tr>
-            </tfoot>
-          </table>
-        </div>
-      }
+            }
+          </tbody>
+        </table>
+      </div>
+    }
 
-    </section>
-
-
-    <!-- =====================================================
-    REMINDER HISTORY
-    ====================================================== -->
-    <section class="content-card reminder-history-card">
-
-      <div class="section-heading reminders-list-heading">
-
-        <div>
-          <div class="section-eyebrow">
-            COMMUNICATION MANAGEMENT
-          </div>
-
-          <h2>
-            <i class="bi bi-clock-history"></i>
-            Reminder history
-          </h2>
-
-          <p>
-            Track reminder records, delivery outcomes and tenant follow-up actions.
-          </p>
-        </div>
-
-        <span class="history-total">
-          {{ totalElements }} total records
-        </span>
-
+    <!-- REPORT PAGINATION -->
+    <div class="pagination-bar">
+      <div class="pagination-info">
+        Showing
+        <strong>
+          {{ reportTotalElements === 0 ? 0 : reportPage * reportPageSize + 1 }}–{{ reportTotalElements < (reportPage + 1) * reportPageSize ? reportTotalElements : (reportPage + 1) * reportPageSize }}
+        </strong>
+        of {{ reportTotalElements }} report records
       </div>
 
+      <div class="pagination-controls">
+        <select class="form-select form-select-sm page-size-select"
+                [ngModel]="reportPageSize"
+                (ngModelChange)="changeReportPageSize(+$event)"
+                aria-label="Select report page size">
+          <option [ngValue]="10">10 per page</option>
+          <option [ngValue]="20">20 per page</option>
+          <option [ngValue]="50">50 per page</option>
+        </select>
 
-      <!-- SEARCH AND FILTER TOOLBAR -->
-      <div class="table-toolbar">
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm pagination-btn"
+                [disabled]="reportPage <= 0 || reportLoading"
+                (click)="changeReportPage(reportPage - 1)"
+                aria-label="Previous report page">
+          <i class="bi bi-chevron-left"></i>
+        </button>
 
-        <div class="search-box">
+        <span class="page-number">
+          {{ reportTotalPages === 0 ? 0 : reportPage + 1 }}
+          /
+          {{ reportTotalPages }}
+        </span>
 
-          <i class="bi bi-search"></i>
+        <button type="button"
+                class="btn btn-outline-secondary btn-sm pagination-btn"
+                [disabled]="reportPage + 1 >= reportTotalPages || reportLoading"
+                (click)="changeReportPage(reportPage + 1)"
+                aria-label="Next report page">
+          <i class="bi bi-chevron-right"></i>
+        </button>
+      </div>
+    </div>
 
-          <input
-            type="search"
-            class="form-control"
-            placeholder="Search tenant, reminder, type or status..."
-            [(ngModel)]="searchTerm">
+    <!-- REPORT DISCLAIMER -->
+    <div class="report-information-note">
+      <i class="bi bi-info-circle-fill"></i>
+      <p>
+        <strong>Delivery status information:</strong>
+        A SENT status indicates that the application completed its sending
+        operation or the provider accepted the request. DELIVERED should only
+        be used when delivery has been confirmed by the relevant provider.
+        A successful API response alone does not prove that a tenant received
+        or read the notification.
+      </p>
+    </div>
 
-            @if (searchTerm) {
-              <button
-                type="button"
-                class="search-clear"
-                aria-label="Clear search"
-                (click)="searchTerm = ''">
-                <i class="bi bi-x-circle-fill"></i>
-              </button>
-            }
+  </section>
 
+  <!-- REMINDER DETAILS MODAL -->
+  @if (selectedReminder) {
+    <div class="communication-modal-backdrop"
+         (click)="closeReminderDetails()">
+
+      <div class="communication-details-modal"
+           role="dialog"
+           aria-modal="true"
+           aria-labelledby="reminderDetailsTitle"
+           (click)="$event.stopPropagation()">
+
+        <div class="communication-modal-header">
+          <div>
+            <div class="section-eyebrow">COMMUNICATION RECORD</div>
+            <h3 id="reminderDetailsTitle">Reminder details</h3>
           </div>
 
-
-          <div class="filter-control">
-
-            <i class="bi bi-funnel"></i>
-
-            <select
-              class="form-select status-filter"
-              [(ngModel)]="statusFilter"
-              aria-label="Filter reminders by status">
-
-              <option value="ALL">All statuses</option>
-              <option value="PENDING">Pending</option>
-              <option value="SCHEDULED">Scheduled</option>
-              <option value="PROCESSING">Processing</option>
-              <option value="SENT">Sent</option>
-              <option value="DELIVERED">Delivered</option>
-              <option value="FAILED">Failed</option>
-              <option value="CANCELLED">Cancelled</option>
-              <option value="FOLLOWED_UP">Followed up</option>
-
-            </select>
-
-          </div>
-
-        </div>
-
-
-        <!-- HISTORY LOADING -->
-        @if (loading) {
-          <div class="loading-state">
-            <span class="spinner-border spinner-border-sm text-primary"></span>
-            <span>Loading reminder history...</span>
-          </div>
-        }
-
-
-        <!-- NO RECORDS -->
-        @if (!loading && filteredReminders.length === 0) {
-          <div
-            class="empty-state">
-            <div class="empty-state-icon">
-              <i class="bi bi-inbox"></i>
-            </div>
-            <h3>No reminders found</h3>
-            <p>
-              {{
-              searchTerm || statusFilter !== 'ALL'
-              ? 'Try changing your search or status filter.'
-              : 'No reminder records are available yet.'
-              }}
-            </p>
-            @if (searchTerm || statusFilter !== 'ALL') {
-              <button
-                type="button"
-                class="btn btn-outline-primary btn-sm"
-                (click)="searchTerm = ''; statusFilter = 'ALL'">
-                <i class="bi bi-arrow-counterclockwise me-2"></i>
-                Clear filters
-              </button>
-            }
-          </div>
-        }
-
-
-        <!-- HISTORY TABLE -->
-        @if (!loading && filteredReminders.length > 0) {
-          <div
-            class="table-responsive history-table-wrapper">
-            <table class="table enterprise-table align-middle mb-0">
-              <thead>
-                <tr>
-                  <th>Reminder details</th>
-                  <th>Tenant</th>
-                  <th>Due date</th>
-                  <th>Amount</th>
-                  <th>Channel</th>
-                  <th>Status</th>
-                  <th>Attempts</th>
-                  <th class="text-end communication-actions-heading">
-                    Actions
-                  </th>
-                </tr>
-              </thead>
-              <tbody>
-                @for (reminder of filteredReminders; track trackByReminderId($index, reminder)) {
-                  <tr
-                    >
-                    <!-- REMINDER -->
-                    <td class="reminder-cell">
-                      <div class="tenant-name">
-                        {{ reminder.title }}
-                      </div>
-                      <div class="table-subtext">
-                        {{ reminder.type.replace('_', ' ') }}
-                      </div>
-                      @if (reminder.lastError) {
-                        <div
-                          class="error-hint"
-                          [title]="reminder.lastError">
-                          <i class="bi bi-exclamation-circle"></i>
-                          Latest delivery error
-                        </div>
-                      }
-                    </td>
-                    <!-- TENANT -->
-                    <td>
-                      <div class="tenant-name">
-                        {{ reminder.tenantName || ('Tenant #' + (reminder.tenantId ?? '—')) }}
-                      </div>
-                      <div class="table-subtext">
-                        {{ reminder.tenantPhone || 'Contact unavailable' }}
-                      </div>
-                    </td>
-                    <!-- DATE -->
-                    <td>
-                      <span class="date-cell">
-                        <i class="bi bi-calendar3"></i>
-                        {{ formatDate(reminder.dueDate) }}
-                      </span>
-                    </td>
-                    <!-- AMOUNT -->
-                    <td class="amount-cell">
-                      {{ formatMoney(reminder.amount) }}
-                    </td>
-                    <!-- CHANNEL -->
-                    <td>
-                      <span class="channel-chip">
-                        <i
-                          class="bi"
-                  [ngClass]="{
-                    'bi-app-indicator': reminder.channel === 'IN_APP',
-                    'bi-chat-dots': reminder.channel === 'SMS',
-                    'bi-envelope': reminder.channel === 'EMAIL'
-                  }">
-                        </i>
-                        {{ reminder.channel }}
-                      </span>
-                    </td>
-                    <!-- STATUS -->
-                    <td>
-                      <span
-                        class="status-chip"
-                        [ngClass]="statusClass(reminder.status)">
-                        <span class="status-dot"></span>
-                        {{ reminder.status.replace('_', ' ') }}
-                      </span>
-                    </td>
-                    <!-- ATTEMPTS -->
-                    <td>
-                      <span class="attempt-count">
-                        {{ reminder.attemptCount ?? reminder.attempts ?? 0 }}
-                      </span>
-                    </td>
-                    <!-- COMMUNICATION ACTIONS -->
-                    <td class="text-end communication-action-cell">
-                      <div class="communication-action-group">
-                        <!-- VIEW DETAILS -->
-                        <button
-                          type="button"
-                          class="communication-action-btn action-view"
-                          title="View reminder details"
-                          aria-label="View reminder details"
-                          (click)="viewReminderDetails(reminder)">
-                          <i class="bi bi-eye"></i>
-                        </button>
-                        <!-- RETRY FAILED REMINDER -->
-                        @if (reminder.status === 'FAILED') {
-                          <button
-                            type="button"
-                            class="communication-action-btn action-retry"
-                            title="Retry failed reminder"
-                            aria-label="Retry reminder"
-                            [disabled]="actionId !== null"
-                            (click)="retryReminder(reminder)">
-                            <i class="bi bi-arrow-repeat"></i>
-                          </button>
-                        }
-                        <!-- MARK FOLLOWED UP -->
-                        @if (
-                          reminder.status === 'SENT' ||
-                          reminder.status === 'DELIVERED' ||
-                          reminder.status === 'FAILED'
-                          ) {
-                          <button
-                            type="button"
-                            class="communication-action-btn action-followup"
-                            title="Mark as followed up"
-                            aria-label="Mark as followed up"
-                            [disabled]="actionId !== null"
-                            (click)="markFollowedUp(reminder)">
-                            <i class="bi bi-check2-circle"></i>
-                          </button>
-                        }
-                        <!-- CANCEL REMINDER -->
-                        @if (
-                          reminder.status !== 'CANCELLED' &&
-                          reminder.status !== 'FOLLOWED_UP' &&
-                          reminder.status !== 'SENT' &&
-                          reminder.status !== 'DELIVERED' &&
-                          reminder.status !== 'PROCESSING'
-                          ) {
-                          <button
-                            type="button"
-                            class="communication-action-btn action-cancel"
-                            title="Cancel reminder"
-                            aria-label="Cancel reminder"
-                            [disabled]="actionId !== null"
-                            (click)="cancelReminder(reminder)">
-                            <i class="bi bi-x-circle"></i>
-                          </button>
-                        }
-                        <!-- OPEN CALENDAR -->
-                        <a
-                          routerLink="/app/tenant/calendar"
-                          class="communication-action-btn action-calendar"
-                          title="Open tenant calendar"
-                          aria-label="Open tenant calendar">
-                          <i class="bi bi-calendar-event"></i>
-                        </a>
-                        <!-- ACTION LOADING -->
-                        @if (actionId === reminder.id) {
-                          <span
-                            class="spinner-border spinner-border-sm text-primary"
-                            role="status">
-                          </span>
-                        }
-                      </div>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        }
-
-
-        <!-- PAGINATION -->
-        <div class="pagination-bar">
-
-          <div class="pagination-info">
-
-            Showing
-
-            <strong>
-              {{ totalElements === 0 ? 0 : page * pageSize + 1 }}–{{
-              Math.min((page + 1) * pageSize, totalElements)
-              }}
-            </strong>
-
-            of {{ totalElements }} records
-
-          </div>
-
-
-          <div class="pagination-controls">
-
-            <select
-              class="form-select form-select-sm page-size-select"
-              [ngModel]="pageSize"
-              (ngModelChange)="changePageSize(+$event)"
-              aria-label="Select page size">
-
-              <option [ngValue]="10">10 per page</option>
-              <option [ngValue]="20">20 per page</option>
-              <option [ngValue]="50">50 per page</option>
-
-            </select>
-
-
-            <button
-              type="button"
-              class="btn btn-outline-secondary btn-sm pagination-btn"
-              [disabled]="page <= 0 || loading"
-              (click)="changePage(page - 1)"
-              aria-label="Previous page">
-
-              <i class="bi bi-chevron-left"></i>
-
-            </button>
-
-
-            <span class="page-number">
-              {{ totalPages === 0 ? 0 : page + 1 }}
-              <span>/</span>
-              {{ totalPages }}
-            </span>
-
-
-            <button
-              type="button"
-              class="btn btn-outline-secondary btn-sm pagination-btn"
-              [disabled]="page + 1 >= totalPages || loading"
-              (click)="changePage(page + 1)"
-              aria-label="Next page">
-
-              <i class="bi bi-chevron-right"></i>
-
-            </button>
-
-          </div>
-
-        </div>
-
-        <!-- REMINDER DETAILS MODAL -->
-        @if (selectedReminder) {
-          <div
-            class="communication-modal-backdrop"
-            (click)="closeReminderDetails()">
-            <div
-              class="communication-details-modal"
-              role="dialog"
-              aria-modal="true"
-              aria-labelledby="reminderDetailsTitle"
-              (click)="$event.stopPropagation()">
-              <div class="communication-modal-header">
-                <div>
-                  <div class="section-eyebrow">COMMUNICATION RECORD</div>
-                  <h3 id="reminderDetailsTitle">Reminder details</h3>
-                </div>
-                <button
-                  type="button"
+          <button type="button"
                   class="modal-close-btn"
                   aria-label="Close"
                   (click)="closeReminderDetails()">
-                  <i class="bi bi-x-lg"></i>
-                </button>
+            <i class="bi bi-x-lg"></i>
+          </button>
+        </div>
+
+        <div class="communication-modal-body">
+
+          <div class="detail-status-row">
+            <span class="status-chip" [ngClass]="statusClass(selectedReminder.status)">
+              <span class="status-dot"></span>
+              {{ selectedReminder.status.replace('_', ' ') }}
+            </span>
+
+            <span class="channel-chip">{{ selectedReminder.channel }}</span>
+          </div>
+
+          <div class="detail-block">
+            <label>Reminder title</label>
+            <div class="detail-value">{{ selectedReminder.title }}</div>
+          </div>
+
+          <div class="detail-block">
+            <label>Communication message</label>
+            <div class="detail-message">
+              {{ selectedReminder.message || 'No message recorded.' }}
+            </div>
+          </div>
+
+          <div class="detail-grid">
+            <div class="detail-block">
+              <label>Tenant</label>
+              <div class="detail-value">
+                {{ selectedReminder.tenantName || ('Tenant #' + (selectedReminder.tenantId ?? '—')) }}
               </div>
-              <div class="communication-modal-body">
-                <div class="detail-status-row">
-                  <span
-                    class="status-chip"
-                    [ngClass]="statusClass(selectedReminder.status)">
-                    <span class="status-dot"></span>
-                    {{ selectedReminder.status.replace('_', ' ') }}
-                  </span>
-                  <span class="channel-chip">
-                    {{ selectedReminder.channel }}
-                  </span>
-                </div>
-                <div class="detail-block">
-                  <label>Reminder title</label>
-                  <div class="detail-value">
-                    {{ selectedReminder.title }}
-                  </div>
-                </div>
-                <div class="detail-block">
-                  <label>Communication message</label>
-                  <div class="detail-message">
-                    {{ selectedReminder.message || 'No message recorded.' }}
-                  </div>
-                </div>
-                <div class="detail-grid">
-                  <div class="detail-block">
-                    <label>Tenant</label>
-                    <div class="detail-value">
-                      {{ selectedReminder.tenantName || ('Tenant #' + (selectedReminder.tenantId ?? '—')) }}
-                    </div>
-                  </div>
-                  <div class="detail-block">
-                    <label>Contact number</label>
-                    <div class="detail-value">
-                      {{ selectedReminder.tenantPhone || 'Not available' }}
-                    </div>
-                  </div>
-                  <div class="detail-block">
-                    <label>Due date</label>
-                    <div class="detail-value">
-                      {{ formatDate(selectedReminder.dueDate) }}
-                    </div>
-                  </div>
-                  <div class="detail-block">
-                    <label>Amount</label>
-                    <div class="detail-value">
-                      {{ formatMoney(selectedReminder.amount) }}
-                    </div>
-                  </div>
-                  <div class="detail-block">
-                    <label>Reminder type</label>
-                    <div class="detail-value">
-                      {{ selectedReminder.type.replace('_', ' ') }}
-                    </div>
-                  </div>
-                  <div class="detail-block">
-                    <label>Delivery attempts</label>
-                    <div class="detail-value">
-                      {{ selectedReminder.attemptCount ?? selectedReminder.attempts ?? 0 }}
-                    </div>
-                  </div>
-                </div>
-                @if (selectedReminder.lastError) {
-                  <div
-                    class="detail-error"
-                    >
-                    <i class="bi bi-exclamation-triangle-fill"></i>
-                    <div>
-                      <strong>Latest delivery error</strong>
-                      <p>{{ selectedReminder.lastError }}</p>
-                    </div>
-                  </div>
-                }
+            </div>
+
+            <div class="detail-block">
+              <label>Contact number</label>
+              <div class="detail-value">
+                {{ selectedReminder.tenantPhone || 'Not available' }}
               </div>
-              <div class="communication-modal-footer">
-                <button
-                  type="button"
-                  class="btn btn-outline-secondary btn-sm"
-                  (click)="closeReminderDetails()">
-                  Close
-                </button>
-                <a
-                  routerLink="/app/tenant/calendar"
-                  class="btn btn-primary btn-sm"
-                  (click)="closeReminderDetails()">
-                  <i class="bi bi-calendar3 me-2"></i>
-                  Open Calendar
-                </a>
+            </div>
+
+            <div class="detail-block">
+              <label>Due date</label>
+              <div class="detail-value">{{ formatDate(selectedReminder.dueDate) }}</div>
+            </div>
+
+            <div class="detail-block">
+              <label>Amount</label>
+              <div class="detail-value">{{ formatMoney(selectedReminder.amount) }}</div>
+            </div>
+
+            <div class="detail-block">
+              <label>Reminder type</label>
+              <div class="detail-value">
+                {{ selectedReminder.type.replace('_', ' ') }}
+              </div>
+            </div>
+
+            <div class="detail-block">
+              <label>Delivery attempts</label>
+              <div class="detail-value">
+                {{ selectedReminder.attemptCount ?? selectedReminder.attempts ?? 0 }}
+              </div>
+            </div>
+
+            <div class="detail-block">
+              <label>Created</label>
+              <div class="detail-value">
+                {{ formatDateTime(selectedReminder.createdAt) }}
+              </div>
+            </div>
+
+            <div class="detail-block">
+              <label>Last attempted</label>
+              <div class="detail-value">
+                {{ selectedReminder.lastAttemptAt
+                  ? formatDateTime(selectedReminder.lastAttemptAt)
+                  : 'Not attempted' }}
+              </div>
+            </div>
+
+            <div class="detail-block">
+              <label>Next attempt</label>
+              <div class="detail-value">
+                {{ selectedReminder.nextAttemptAt
+                  ? formatDateTime(selectedReminder.nextAttemptAt)
+                  : 'Not scheduled' }}
               </div>
             </div>
           </div>
-        }
 
-      </section>
+          @if (selectedReminder.lastError) {
+            <div class="detail-error">
+              <i class="bi bi-exclamation-triangle-fill"></i>
+              <div>
+                <strong>Latest delivery error</strong>
+                <p>{{ selectedReminder.lastError }}</p>
+              </div>
+            </div>
+          }
 
+        </div>
+
+        <div class="communication-modal-footer">
+          <button type="button"
+                  class="btn btn-outline-secondary btn-sm"
+                  (click)="closeReminderDetails()">
+            Close
+          </button>
+
+          <a routerLink="/app/tenant/calendar"
+             class="btn btn-primary btn-sm"
+             (click)="closeReminderDetails()">
+            <i class="bi bi-calendar3 me-2"></i>
+            Open Calendar
+          </a>
+        </div>
+
+      </div>
     </div>
+  }
+
+</div>

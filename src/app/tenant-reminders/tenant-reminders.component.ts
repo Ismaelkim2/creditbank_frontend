@@ -1,6 +1,20 @@
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy
+} from '@angular/core';
+
 import { HttpErrorResponse } from '@angular/common/http';
-import { Subject, forkJoin, of } from 'rxjs';
+
+import {
+  Subject,
+  forkJoin,
+  of,
+  Observable
+} from 'rxjs';
+
 import {
   catchError,
   finalize,
@@ -12,23 +26,33 @@ import {
   TenantReminder,
   ReminderChannel,
   ReminderStatus,
+  ReminderType,
   RentReminderCategory,
   RentReminderCandidate,
-  SpringPage
+  SpringPage,
+  CreateTenantReminderPayload,
+  BulkTenantReminderPayload,
+  TenantReminderDeliveryReport,
+  TenantReminderDeliveryReportSummary,
+  TenantReminderDeliveryReportFilters
 } from '../services/tenant-reminders.service';
 
 @Component({
-    selector: 'app-tenant-reminders',
-    templateUrl: './tenant-reminders.component.html',
-    styleUrls: ['./tenant-reminders.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-tenant-reminders',
+  templateUrl: './tenant-reminders.component.html',
+  styleUrls: ['./tenant-reminders.component.css'],
+  changeDetection: ChangeDetectionStrategy.Default,
+  standalone: false
 })
 export class TenantRemindersComponent implements OnInit, OnDestroy {
 
   readonly Math = Math;
 
   private readonly destroy$ = new Subject<void>();
+
+  // =====================================================
+  // REMINDER DATA
+  // =====================================================
 
   reminders: TenantReminder[] = [];
   candidates: RentReminderCandidate[] = [];
@@ -41,18 +65,71 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
   errorMessage = '';
   successMessage = '';
 
+  // =====================================================
+  // REMINDER GENERATION SETTINGS
+  // =====================================================
+
   category: RentReminderCategory = 'ALL';
   daysAhead = 7;
   channel: ReminderChannel = 'IN_APP';
 
+  // =====================================================
+  // REMINDER TABLE FILTERS
+  // =====================================================
+
   searchTerm = '';
-  statusFilter = 'ALL';
+  statusFilter: ReminderStatus | 'ALL' = 'ALL';
+
   page = 0;
   pageSize = 10;
 
   totalElements = 0;
   totalPages = 0;
   eligibleCount = 0;
+
+  // =====================================================
+  // DELIVERY REPORT DATA
+  // =====================================================
+
+  reports: TenantReminderDeliveryReport[] = [];
+
+  reportSummary: TenantReminderDeliveryReportSummary = {
+    total: 0,
+    pending: 0,
+    scheduled: 0,
+    processing: 0,
+    sent: 0,
+    delivered: 0,
+    failed: 0,
+    cancelled: 0,
+    followedUp: 0
+  };
+
+  reportLoading = false;
+
+  reportPage = 0;
+  reportPageSize = 20;
+
+  reportTotalElements = 0;
+  reportTotalPages = 0;
+
+  reportStatus: ReminderStatus | '' = '';
+  reportChannel: ReminderChannel | '' = '';
+  reportType: ReminderType | '' = '';
+
+  reportTenantId: number | null = null;
+  reportFrom = '';
+  reportTo = '';
+
+  // =====================================================
+  // REMINDER DETAILS
+  // =====================================================
+
+  selectedReminder: TenantReminder | null = null;
+
+  // =====================================================
+  // CATEGORIES
+  // =====================================================
 
   readonly categories: {
     value: RentReminderCategory;
@@ -81,12 +158,48 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
     }
   ];
 
+  readonly channels: {
+    value: ReminderChannel;
+    label: string;
+  }[] = [
+    { value: 'IN_APP', label: 'In-app notification' },
+    { value: 'EMAIL', label: 'Email' },
+    { value: 'SMS', label: 'SMS' }
+  ];
+
+  readonly reminderStatuses: ReminderStatus[] = [
+    'PENDING',
+    'SCHEDULED',
+    'PROCESSING',
+    'SENT',
+    'DELIVERED',
+    'FAILED',
+    'CANCELLED',
+    'FOLLOWED_UP'
+  ];
+
+  readonly reminderTypes: ReminderType[] = [
+    'RENT_DUE',
+    'RENT_OVERDUE',
+    'LEASE_EXPIRY',
+    'MAINTENANCE',
+    'DOCUMENT',
+    'FOLLOW_UP',
+    'CALENDAR'
+  ];
+
   constructor(
     private readonly remindersService: TenantRemindersService
   ) {}
 
+  // =====================================================
+  // LIFECYCLE
+  // =====================================================
+
   ngOnInit(): void {
     this.loadDashboard();
+    this.previewEligible();
+    this.loadDeliveryReports();
   }
 
   ngOnDestroy(): void {
@@ -94,10 +207,16 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  // =====================================================
+  // FILTERED REMINDERS
+  // =====================================================
+
   get filteredReminders(): TenantReminder[] {
+
     const term = this.searchTerm.trim().toLowerCase();
 
     return this.reminders.filter(reminder => {
+
       const matchesStatus =
         this.statusFilter === 'ALL' ||
         reminder.status === this.statusFilter;
@@ -110,97 +229,185 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
         reminder.type,
         reminder.channel,
         reminder.status
-      ].filter(Boolean).join(' ').toLowerCase();
+      ]
+        .filter(Boolean)
+        .join(' ')
+        .toLowerCase();
 
       return matchesStatus &&
         (!term || searchable.includes(term));
     });
   }
 
+  // =====================================================
+  // DASHBOARD COUNTS
+  // =====================================================
+
   get pendingCount(): number {
     return this.reminders.filter(r =>
-      r.status === 'PENDING' || r.status === 'SCHEDULED'
+      r.status === 'PENDING' ||
+      r.status === 'SCHEDULED'
+    ).length;
+  }
+
+  get processingCount(): number {
+    return this.reminders.filter(r =>
+      r.status === 'PROCESSING'
+    ).length;
+  }
+
+  get sentCount(): number {
+    return this.reminders.filter(r =>
+      r.status === 'SENT' ||
+      r.status === 'DELIVERED'
     ).length;
   }
 
   get failedCount(): number {
-    return this.reminders.filter(r => r.status === 'FAILED').length;
+    return this.reminders.filter(r =>
+      r.status === 'FAILED'
+    ).length;
   }
 
   get overdueCandidatesCount(): number {
-    return this.candidates.filter(c => c.category === 'OVERDUE').length;
+    return this.candidates.filter(c =>
+      c.category === 'OVERDUE'
+    ).length;
   }
 
   get candidateOutstandingTotal(): number {
     return this.candidates.reduce(
-      (sum, candidate) => sum + Number(candidate.outstandingAmount || 0),
+      (sum, candidate) =>
+        sum + Number(candidate.outstandingAmount || 0),
       0
     );
   }
 
- loadDashboard(): void {
-  this.loading = true;
-  this.errorMessage = '';
+  get deliverySuccessRate(): number {
 
-  forkJoin({
-    reminders: this.remindersService
-      .list(this.page, this.pageSize),
+    const completed =
+      this.reportSummary.sent +
+      this.reportSummary.delivered;
 
-    count: this.remindersService
-      .getEligibleRentRecipientCount(this.category, this.daysAhead)
-      .pipe(
-        catchError(() => of({ count: 0 }))
-      )
-  })
-    .pipe(
-      takeUntil(this.destroy$),
-      finalize(() => this.loading = false)
-    )
-    .subscribe({
-      next: ({ reminders, count }) => {
-        this.applyPage(reminders);
-        this.eligibleCount = count.count ?? 0;
-      },
+    const total =
+      completed +
+      this.reportSummary.failed;
 
-      error: error => {
-        this.errorMessage = this.messageOf(
-          error,
-          'Unable to load reminder records. Please try again.'
-        );
-      }
-    });
-}
+    if (total === 0) {
+      return 0;
+    }
 
- refresh(): void {
-  if (this.loading || this.previewLoading || this.generating) {
-    return;
+    return Math.round((completed / total) * 100);
   }
 
-  this.successMessage = '';
-  this.errorMessage = '';
+  // =====================================================
+  // LOAD MAIN DASHBOARD
+  // =====================================================
 
-  this.loadDashboard();
-  this.previewEligible();
-}
+  loadDashboard(): void {
+
+    if (this.loading) {
+      return;
+    }
+
+    this.loading = true;
+    this.errorMessage = '';
+
+    forkJoin({
+      reminders: this.remindersService.list(
+        this.page,
+        this.pageSize
+      ),
+
+      count: this.remindersService
+        .getEligibleRentRecipientCount(
+          this.category,
+          this.daysAhead
+        )
+        .pipe(
+          catchError(() => of({ count: 0 }))
+        )
+    })
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.loading = false;
+        })
+      )
+      .subscribe({
+        next: ({ reminders, count }) => {
+
+          this.applyPage(reminders);
+
+          this.eligibleCount = count.count ?? 0;
+        },
+
+        error: error => {
+          this.errorMessage = this.messageOf(
+            error,
+            'Unable to load reminder records. Please try again.'
+          );
+        }
+      });
+  }
+
+  // =====================================================
+  // REFRESH ALL DASHBOARD DATA
+  // =====================================================
+
+  refresh(): void {
+
+    if (
+      this.loading ||
+      this.previewLoading ||
+      this.generating ||
+      this.reportLoading
+    ) {
+      return;
+    }
+
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.loadDashboard();
+    this.previewEligible();
+    this.loadDeliveryReports();
+  }
+
+  // =====================================================
+  // LOAD ELIGIBLE TENANTS
+  // =====================================================
 
   previewEligible(): void {
+
+    if (this.previewLoading) {
+      return;
+    }
+
     this.previewLoading = true;
-    this.errorMessage = '';
     this.candidates = [];
 
     this.remindersService
-      .getEligibleRentRecipients(this.category, this.daysAhead)
+      .getEligibleRentRecipients(
+        this.category,
+        this.daysAhead
+      )
       .pipe(
         takeUntil(this.destroy$),
-        finalize(() => this.previewLoading = false)
+        finalize(() => {
+          this.previewLoading = false;
+        })
       )
       .subscribe({
         next: candidates => {
+
           this.candidates = candidates ?? [];
+
           this.eligibleCount = new Set(
             this.candidates.map(c => c.tenantId)
           ).size;
         },
+
         error: error => {
           this.errorMessage = this.messageOf(
             error,
@@ -210,21 +417,32 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
       });
   }
 
- onCriteriaChange(): void {
-  this.daysAhead = Math.min(
-    60,
-    Math.max(1, Number(this.daysAhead) || 1)
-  );
+  // =====================================================
+  // CHANGE REMINDER GENERATION CRITERIA
+  // =====================================================
 
-  this.page = 0;
-  this.successMessage = '';
-  this.errorMessage = '';
+  onCriteriaChange(): void {
 
-  this.previewEligible();
-  this.loadDashboard();
-}
+    this.daysAhead = Math.min(
+      365,
+      Math.max(0, Number(this.daysAhead) || 0)
+    );
+
+    this.page = 0;
+
+    this.successMessage = '';
+    this.errorMessage = '';
+
+    this.previewEligible();
+    this.loadDashboard();
+  }
+
+  // =====================================================
+  // GENERATE AUTOMATIC RENT REMINDERS
+  // =====================================================
 
   generateAutomatically(): void {
+
     if (this.generating) {
       return;
     }
@@ -242,21 +460,27 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
       )
       .pipe(
         takeUntil(this.destroy$),
-        finalize(() => this.generating = false)
+        finalize(() => {
+          this.generating = false;
+        })
       )
       .subscribe({
         next: result => {
+
           const created = Number(result?.created ?? 0);
 
           this.successMessage =
             created === 0
               ? 'No new reminders were created. Eligible reminders may already exist.'
-              : `${created} rent reminder${created === 1 ? '' : 's'} created successfully.`;
+              : `${created} rent reminder${created === 1 ? '' : 's'} created successfully. Delivery will be handled by the configured background worker.`;
 
           this.page = 0;
+
           this.loadDashboard();
           this.previewEligible();
+          this.loadDeliveryReports();
         },
+
         error: error => {
           this.errorMessage = this.messageOf(
             error,
@@ -266,12 +490,111 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
       });
   }
 
+  // =====================================================
+  // CREATE INDIVIDUAL REMINDER
+  // =====================================================
+
+  createReminder(
+    payload: CreateTenantReminderPayload
+  ): void {
+
+    if (this.generating) {
+      return;
+    }
+
+    this.generating = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.remindersService
+      .create(payload)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.generating = false;
+        })
+      )
+      .subscribe({
+        next: () => {
+
+          this.successMessage =
+            'Reminder created successfully. It will be processed according to its delivery schedule.';
+
+          this.page = 0;
+
+          this.loadDashboard();
+          this.loadDeliveryReports();
+        },
+
+        error: error => {
+          this.errorMessage = this.messageOf(
+            error,
+            'Unable to create the reminder.'
+          );
+        }
+      });
+  }
+
+  // =====================================================
+  // CREATE BULK REMINDERS
+  // =====================================================
+
+  createBulkReminders(
+    payload: BulkTenantReminderPayload
+  ): void {
+
+    if (this.generating) {
+      return;
+    }
+
+    this.generating = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.remindersService
+      .createBulk(payload)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.generating = false;
+        })
+      )
+      .subscribe({
+        next: reminders => {
+
+          const created = reminders?.length ?? 0;
+
+          this.successMessage =
+            `${created} individual tenant reminder${created === 1 ? '' : 's'} created successfully.`;
+
+          this.page = 0;
+
+          this.loadDashboard();
+          this.loadDeliveryReports();
+        },
+
+        error: error => {
+          this.errorMessage = this.messageOf(
+            error,
+            'Bulk reminder creation failed.'
+          );
+        }
+      });
+  }
+
+  // =====================================================
+  // CANCEL REMINDER
+  // =====================================================
+
   cancelReminder(reminder: TenantReminder): void {
+
     if (this.actionId !== null) {
       return;
     }
 
-    if (!confirm(`Cancel reminder "${reminder.title}"?`)) {
+    if (
+      !confirm(`Cancel reminder "${reminder.title}"?`)
+    ) {
       return;
     }
 
@@ -282,7 +605,12 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
     );
   }
 
+  // =====================================================
+  // MARK REMINDER AS FOLLOWED UP
+  // =====================================================
+
   markFollowedUp(reminder: TenantReminder): void {
+
     if (this.actionId !== null) {
       return;
     }
@@ -294,26 +622,255 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
     );
   }
 
+  // =====================================================
+  // RETRY FAILED REMINDER
+  // =====================================================
+
   retryReminder(reminder: TenantReminder): void {
+
     if (this.actionId !== null) {
       return;
     }
 
-    if (!confirm('Request a retry for this failed reminder?')) {
+    if (reminder.status !== 'FAILED') {
+      this.errorMessage =
+        'Only failed reminders can be manually retried.';
+      return;
+    }
+
+    if (
+      !confirm(
+        `Request another delivery attempt for "${reminder.title}"?`
+      )
+    ) {
       return;
     }
 
     this.runAction(
       reminder.id,
       () => this.remindersService.retry(reminder.id),
-      'Reminder retry requested.'
+      'Reminder retry requested successfully.'
     );
   }
 
-  changePage(nextPage: number): void {
+  // =====================================================
+  // LOAD DELIVERY REPORTS
+  // =====================================================
+
+  loadDeliveryReports(): void {
+
+    if (this.reportLoading) {
+      return;
+    }
+
+    this.reportLoading = true;
+
+    const filters: TenantReminderDeliveryReportFilters = {
+      status: this.reportStatus || null,
+      channel: this.reportChannel || null,
+      type: this.reportType || null,
+      tenantId: this.reportTenantId,
+      from: this.reportFrom || null,
+      to: this.reportTo || null,
+      page: this.reportPage,
+      size: this.reportPageSize
+    };
+
+    forkJoin({
+
+      reports: this.remindersService.getDeliveryReports(
+        filters
+      ),
+
+      summary: this.remindersService.getDeliveryReportSummary({
+        tenantId: this.reportTenantId,
+        from: this.reportFrom || null,
+        to: this.reportTo || null
+      })
+
+    })
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.reportLoading = false;
+        })
+      )
+      .subscribe({
+        next: ({ reports, summary }) => {
+
+          this.reports = reports.content ?? [];
+
+          this.reportTotalElements =
+            reports.totalElements ?? 0;
+
+          this.reportTotalPages =
+            reports.totalPages ?? 0;
+
+          this.reportSummary = summary;
+        },
+
+        error: error => {
+
+          this.errorMessage = this.messageOf(
+            error,
+            'Unable to load delivery reports.'
+          );
+        }
+      });
+  }
+
+  // =====================================================
+  // APPLY DELIVERY REPORT FILTERS
+  // =====================================================
+
+  onReportFiltersChange(): void {
+
+    if (
+      this.reportFrom &&
+      this.reportTo &&
+      this.reportFrom > this.reportTo
+    ) {
+      this.errorMessage =
+        'Report start date cannot be after the end date.';
+      return;
+    }
+
+    if (
+      this.reportTenantId !== null &&
+      (
+        !Number.isInteger(this.reportTenantId) ||
+        this.reportTenantId <= 0
+      )
+    ) {
+      this.errorMessage = 'Enter a valid tenant ID.';
+      return;
+    }
+
+    this.errorMessage = '';
+    this.reportPage = 0;
+
+    this.loadDeliveryReports();
+  }
+
+  // =====================================================
+  // CLEAR DELIVERY REPORT FILTERS
+  // =====================================================
+
+  clearReportFilters(): void {
+
+    this.reportStatus = '';
+    this.reportChannel = '';
+    this.reportType = '';
+
+    this.reportTenantId = null;
+
+    this.reportFrom = '';
+    this.reportTo = '';
+
+    this.reportPage = 0;
+
+    this.errorMessage = '';
+
+    this.loadDeliveryReports();
+  }
+
+  // =====================================================
+  // DELIVERY REPORT PAGINATION
+  // =====================================================
+
+  changeReportPage(nextPage: number): void {
+
     if (
       nextPage < 0 ||
-      (this.totalPages > 0 && nextPage >= this.totalPages)
+      (
+        this.reportTotalPages > 0 &&
+        nextPage >= this.reportTotalPages
+      )
+    ) {
+      return;
+    }
+
+    this.reportPage = nextPage;
+    this.loadDeliveryReports();
+  }
+
+  changeReportPageSize(size: number): void {
+
+    this.reportPageSize = Math.min(
+      100,
+      Math.max(1, Number(size) || 20)
+    );
+
+    this.reportPage = 0;
+
+    this.loadDeliveryReports();
+  }
+
+  // =====================================================
+  // RETRY FROM DELIVERY REPORT
+  // =====================================================
+
+  retryFailedReport(report: TenantReminderDeliveryReport): void {
+
+    if (report.status !== 'FAILED') {
+      return;
+    }
+
+    if (this.actionId !== null) {
+      return;
+    }
+
+    if (
+      !confirm(
+        `Retry delivery of "${report.title}" to ${report.tenantName || 'this tenant'}?`
+      )
+    ) {
+      return;
+    }
+
+    this.actionId = report.id;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.remindersService
+      .retry(report.id)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.actionId = null;
+        })
+      )
+      .subscribe({
+        next: () => {
+
+          this.successMessage =
+            'Delivery retry requested successfully.';
+
+          this.loadDashboard();
+          this.loadDeliveryReports();
+        },
+
+        error: error => {
+          this.errorMessage = this.messageOf(
+            error,
+            'Unable to retry the failed delivery.'
+          );
+        }
+      });
+  }
+
+  // =====================================================
+  // MAIN REMINDER PAGINATION
+  // =====================================================
+
+  changePage(nextPage: number): void {
+
+    if (
+      nextPage < 0 ||
+      (
+        this.totalPages > 0 &&
+        nextPage >= this.totalPages
+      )
     ) {
       return;
     }
@@ -323,32 +880,77 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
   }
 
   changePageSize(size: number): void {
-    this.pageSize = Math.min(100, Math.max(1, size));
+
+    this.pageSize = Math.min(
+      100,
+      Math.max(1, Number(size) || 10)
+    );
+
     this.page = 0;
+
     this.loadDashboard();
   }
 
+  // =====================================================
+  // REMINDER STATUS STYLING
+  // =====================================================
+
   statusClass(status: ReminderStatus): string {
+
     switch (status) {
+
       case 'DELIVERED':
       case 'SENT':
         return 'status-success';
+
       case 'FAILED':
         return 'status-danger';
+
       case 'PROCESSING':
         return 'status-info';
+
       case 'SCHEDULED':
         return 'status-primary';
+
       case 'CANCELLED':
         return 'status-muted';
+
       case 'FOLLOWED_UP':
         return 'status-purple';
+
       default:
         return 'status-warning';
     }
   }
 
+  // =====================================================
+  // CHANNEL STYLING
+  // =====================================================
+
+  channelClass(channel: ReminderChannel): string {
+
+    switch (channel) {
+
+      case 'EMAIL':
+        return 'channel-email';
+
+      case 'SMS':
+        return 'channel-sms';
+
+      case 'IN_APP':
+        return 'channel-in-app';
+
+      default:
+        return '';
+    }
+  }
+
+  // =====================================================
+  // CURRENCY FORMATTING
+  // =====================================================
+
   formatMoney(value?: number | null): string {
+
     return new Intl.NumberFormat('en-KE', {
       style: 'currency',
       currency: 'KES',
@@ -356,36 +958,73 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
     }).format(Number(value || 0));
   }
 
- formatDate(value?: string | null): string {
-  if (!value) {
-    return '—';
+  // =====================================================
+  // DATE FORMATTING
+  // =====================================================
+
+  formatDate(value?: string | null): string {
+
+    if (!value) {
+      return '—';
+    }
+
+    let date: Date;
+
+    const dateOnlyMatch =
+      /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+
+    if (dateOnlyMatch) {
+
+      date = new Date(
+        Number(dateOnlyMatch[1]),
+        Number(dateOnlyMatch[2]) - 1,
+        Number(dateOnlyMatch[3])
+      );
+
+    } else {
+
+      date = new Date(value);
+    }
+
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+
+    return new Intl.DateTimeFormat('en-KE', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric'
+    }).format(date);
   }
 
-  let date: Date;
+  // =====================================================
+  // DATE AND TIME FORMATTING
+  // =====================================================
 
-  // Handle date-only values without UTC timezone shifting.
-  const dateOnlyMatch = /^(\d{4})-(\d{2})-(\d{2})$/.exec(value);
+  formatDateTime(value?: string | null): string {
 
-  if (dateOnlyMatch) {
-    date = new Date(
-      Number(dateOnlyMatch[1]),
-      Number(dateOnlyMatch[2]) - 1,
-      Number(dateOnlyMatch[3])
-    );
-  } else {
-    date = new Date(value);
+    if (!value) {
+      return '—';
+    }
+
+    const date = new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return value;
+    }
+
+    return new Intl.DateTimeFormat('en-KE', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit'
+    }).format(date);
   }
 
-  if (Number.isNaN(date.getTime())) {
-    return value;
-  }
-
-  return new Intl.DateTimeFormat('en-KE', {
-    day: '2-digit',
-    month: 'short',
-    year: 'numeric'
-  }).format(date);
-}
+  // =====================================================
+  // TRACK REMINDERS
+  // =====================================================
 
   trackByReminderId(
     index: number,
@@ -394,32 +1033,84 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
     return reminder.id;
   }
 
-  private applyPage(page: SpringPage<TenantReminder>): void {
-    this.reminders = page.content ?? [];
-    this.totalElements = page.totalElements ?? 0;
-    this.totalPages = page.totalPages ?? 0;
+  // =====================================================
+  // TRACK DELIVERY REPORTS
+  // =====================================================
+
+  trackByReportId(
+    index: number,
+    report: TenantReminderDeliveryReport
+  ): number {
+    return report.id;
   }
+
+  // =====================================================
+  // VIEW REMINDER DETAILS
+  // =====================================================
+
+  viewReminderDetails(reminder: TenantReminder): void {
+    this.selectedReminder = reminder;
+  }
+
+  // =====================================================
+  // CLOSE REMINDER DETAILS
+  // =====================================================
+
+  closeReminderDetails(): void {
+    this.selectedReminder = null;
+  }
+
+  // =====================================================
+  // APPLY PAGINATION RESPONSE
+  // =====================================================
+
+  private applyPage(
+    response: SpringPage<TenantReminder>
+  ): void {
+
+    this.reminders = response?.content ?? [];
+
+    this.totalElements =
+      response?.totalElements ?? 0;
+
+    this.totalPages =
+      response?.totalPages ?? 0;
+  }
+
+  // =====================================================
+  // EXECUTE REMINDER ACTION
+  // =====================================================
 
   private runAction(
     id: number,
-    action: () => import('rxjs').Observable<TenantReminder>,
+    action: () => Observable<TenantReminder>,
     success: string
   ): void {
+
     this.actionId = id;
+
     this.errorMessage = '';
     this.successMessage = '';
 
     action()
       .pipe(
         takeUntil(this.destroy$),
-        finalize(() => this.actionId = null)
+        finalize(() => {
+          this.actionId = null;
+        })
       )
       .subscribe({
+
         next: () => {
+
           this.successMessage = success;
+
           this.loadDashboard();
+          this.loadDeliveryReports();
         },
+
         error: error => {
+
           this.errorMessage = this.messageOf(
             error,
             'The reminder action failed.'
@@ -428,29 +1119,29 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
       });
   }
 
-  private messageOf(error: unknown, fallback: string): string {
+  // =====================================================
+  // CENTRAL ERROR MESSAGE HANDLING
+  // =====================================================
 
-  if (error instanceof HttpErrorResponse) {
-    return error.error?.message ||
-           error.error?.error ||
-           fallback;
+  private messageOf(
+    error: unknown,
+    fallback: string
+  ): string {
+
+    if (error instanceof HttpErrorResponse) {
+
+      return (
+        error.error?.message ||
+        error.error?.detail ||
+        error.error?.error ||
+        fallback
+      );
+    }
+
+    if (error instanceof Error && error.message) {
+      return error.message;
+    }
+
+    return fallback;
   }
-
-  if (error instanceof Error && error.message) {
-    return error.message;
-  }
-
-  return fallback;
-}
-
-selectedReminder: TenantReminder | null = null;
-
-viewReminderDetails(reminder: TenantReminder): void {
-  this.selectedReminder = reminder;
-}
-
-closeReminderDetails(): void {
-  this.selectedReminder = null;
-}
-
 }

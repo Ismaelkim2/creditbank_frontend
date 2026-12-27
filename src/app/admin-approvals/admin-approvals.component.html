@@ -152,7 +152,9 @@
       </div>
       <div>
         <h3>Account Directory</h3>
-        <p>Search by name, National ID, email, role or status.</p>
+        <p>
+          Search by name, National ID, email, phone number, role or status.
+        </p>
       </div>
     </div>
 
@@ -161,7 +163,7 @@
       <input
         type="text"
         class="premium-search"
-        placeholder="Search name, National ID, email, role or status..."
+        placeholder="Search name, National ID, email, phone number, role or status..."
         (input)="onSearch($event)">
       <span class="search-shortcut">
         <i class="fa fa-search"></i>
@@ -225,6 +227,7 @@
               <th>STAFF MEMBER</th>
               <th>NATIONAL ID</th>
               <th>EMAIL ADDRESS</th>
+              <th>PHONE NUMBER</th>
               <th>ACCESS ROLE</th>
               <th>ACCOUNT STATUS</th>
               <th class="text-center">ACTIONS</th>
@@ -244,7 +247,7 @@
                           class="table-profile-image">
                       } @else {
                         <span>
-                          {{ (staff.name || 'S').charAt(0).toUpperCase() }}
+                          {{ getUserInitials(staff.name) }}
                         </span>
                       }
                     </div>
@@ -265,6 +268,13 @@
                 <td>
                   <span class="email-text">
                     {{ displayValue(staff.email) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="phone-text">
+                    <i class="fa fa-phone"></i>
+                    {{ displayValue(staff.phoneNumber) }}
                   </span>
                 </td>
 
@@ -332,7 +342,7 @@
 
             @if (filteredStaff.length === 0) {
               <tr>
-                <td colspan="6">
+                <td colspan="7">
                   <div class="empty-state">
                     <div class="empty-icon">
                       <i class="fa fa-users"></i>
@@ -390,6 +400,7 @@
               <th>APPLICANT</th>
               <th>NATIONAL ID</th>
               <th>EMAIL ADDRESS</th>
+              <th>PHONE NUMBER</th>
               <th>REQUESTED ROLE</th>
               <th>ACCOUNT STATUS</th>
               <th class="text-center">ACTIONS</th>
@@ -409,7 +420,7 @@
                           class="table-profile-image">
                       } @else {
                         <span>
-                          {{ (user.name || 'U').charAt(0).toUpperCase() }}
+                          {{ getUserInitials(user.name) }}
                         </span>
                       }
                     </div>
@@ -430,6 +441,13 @@
                 <td>
                   <span class="email-text">
                     {{ displayValue(user.email) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="phone-text">
+                    <i class="fa fa-phone"></i>
+                    {{ displayValue(user.phoneNumber) }}
                   </span>
                 </td>
 
@@ -484,7 +502,7 @@
 
             @if (filteredPending.length === 0) {
               <tr>
-                <td colspan="6">
+                <td colspan="7">
                   <div class="empty-state success-empty">
                     <div class="empty-icon">
                       <i class="fa fa-check-circle"></i>
@@ -542,6 +560,7 @@
               <th>CUSTOMER</th>
               <th>NATIONAL ID</th>
               <th>EMAIL ADDRESS</th>
+              <th>PHONE NUMBER</th>
               <th>ACCOUNT TYPE</th>
               <th>ACCOUNT STATUS</th>
               <th class="text-center">ACTIONS</th>
@@ -561,7 +580,7 @@
                           class="table-profile-image">
                       } @else {
                         <span>
-                          {{ (user.name || 'C').charAt(0).toUpperCase() }}
+                          {{ getUserInitials(user.name) }}
                         </span>
                       }
                     </div>
@@ -582,6 +601,13 @@
                 <td>
                   <span class="email-text">
                     {{ displayValue(user.email) }}
+                  </span>
+                </td>
+
+                <td>
+                  <span class="phone-text">
+                    <i class="fa fa-phone"></i>
+                    {{ displayValue(user.phoneNumber) }}
                   </span>
                 </td>
 
@@ -657,7 +683,7 @@
 
             @if (filteredCustomers.length === 0) {
               <tr>
-                <td colspan="6">
+                <td colspan="7">
                   <div class="empty-state">
                     <div class="empty-icon">
                       <i class="fa fa-user-friends"></i>
@@ -864,7 +890,7 @@
                   class="user-details-image">
               } @else {
                 <span>
-                  {{ (user.name || 'U').charAt(0).toUpperCase() }}
+                  {{ getUserInitials(user.name) }}
                 </span>
               }
             </div>

@@ -674,4 +674,17 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
     );
   }
 
+getUserInitials(name: string | null | undefined): string {
+  if (!name || !name.trim()) {
+    return 'U';
+  }
+
+  return name
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map(part => part.charAt(0).toUpperCase())
+    .join('');
+}
+
 }

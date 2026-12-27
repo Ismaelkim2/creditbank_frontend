@@ -1,10 +1,14 @@
 
 import { Injectable, Inject, PLATFORM_ID } from '@angular/core';
-import { HttpClient, HttpHeaders } from '@angular/common/http';
+import { HttpClient, HttpHeaders, HttpErrorResponse, HttpParams } from '@angular/common/http';
 import { Router } from '@angular/router';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable, tap, catchError, throwError } from 'rxjs';
 import { isPlatformBrowser } from '@angular/common';
 import { environment } from '../../environments/environment';
+
+// =====================================================
+// AUTHENTICATED USER MODEL
+// =====================================================
 
 export interface AuthUser {
   name: string;
@@ -18,6 +22,19 @@ export interface AuthUser {
   token?: string;
 }
 
+// =====================================================
+// API ERROR RESPONSE
+// Matches GlobalExceptionHandler.ApiErrorResponse
+// =====================================================
+
+export interface ApiErrorResponse {
+  timestamp?: string;
+  status?: number;
+  error?: string;
+  message?: string;
+  fieldErrors?: Record<string, string>;
+}
+
 export interface PasswordResetRequest {
   email: string;
   nationalId: string;
@@ -29,7 +46,9 @@ export interface ChangePasswordRequest {
   newPassword: string;
 }
 
-@Injectable({ providedIn: 'root' })
+@Injectable({
+  providedIn: 'root'
+})
 export class AuthService {
 
   private readonly baseUrl = `${environment.apiUrl}/auth`;
@@ -49,15 +68,101 @@ export class AuthService {
     private readonly router: Router,
     @Inject(PLATFORM_ID) private readonly platformId: Object
   ) {
+
     this.isBrowser = isPlatformBrowser(this.platformId);
 
     if (this.isBrowser) {
+
       const user = this.getStoredUser();
 
       if (user) {
         this.userSubject.next(user);
       }
     }
+  }
+
+  // =====================================================
+  // CENTRALIZED HTTP ERROR HANDLING
+  //
+  // Preserves meaningful messages returned by the backend.
+  // Does not replace backend authentication errors with
+  // generic frontend messages.
+  // =====================================================
+
+  private handleApiError(error: HttpErrorResponse): Observable<never> {
+
+    let message = 'An unexpected error occurred. Please try again later.';
+
+    const backendError = error.error as ApiErrorResponse | string | null;
+
+    if (typeof backendError === 'string' && backendError.trim()) {
+
+      message = backendError;
+
+    } else if (
+      backendError &&
+      typeof backendError === 'object' &&
+      backendError.message
+    ) {
+
+      message = backendError.message;
+
+    } else {
+
+      switch (error.status) {
+
+        case 0:
+          message = 'Unable to connect to CrediCore. Please check your internet connection and try again.';
+          break;
+
+        case 400:
+          message = 'The submitted information is invalid. Please check your details and try again.';
+          break;
+
+        case 401:
+          message = 'We can\'t recognise your login credentials. Please check your email and password, then try again. If you continue experiencing difficulties, please contact the administrator for technical support.';
+          break;
+
+        case 403:
+          message = 'You do not have permission to perform this action.';
+          break;
+
+        case 404:
+          message = 'The requested resource could not be found.';
+          break;
+
+        case 409:
+          message = 'The request could not be completed because some information conflicts with an existing record.';
+          break;
+
+        case 413:
+          message = 'The uploaded file exceeds the maximum permitted size.';
+          break;
+
+        case 500:
+          message = 'An unexpected server error occurred. Please try again later.';
+          break;
+
+        case 503:
+          message = 'CrediCore is temporarily unavailable. Please try again shortly.';
+          break;
+
+        default:
+          message = error.message || message;
+          break;
+      }
+    }
+
+    // Return a new error while preserving the original HTTP response.
+    const enhancedError = {
+      ...error,
+      message,
+      userMessage: message,
+      status: error.status,
+      backendResponse: backendError
+    };
+
+    return throwError(() => enhancedError);
   }
 
   // =====================================================
@@ -68,9 +173,19 @@ export class AuthService {
     email: string;
     password: string;
   }): Observable<any> {
+
+    const payload = {
+      email: credentials.email?.trim().toLowerCase() || '',
+      password: credentials.password || ''
+    };
+
     return this.http.post(
       `${this.baseUrl}/login`,
-      credentials
+      payload
+    ).pipe(
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
 
@@ -79,9 +194,11 @@ export class AuthService {
   // =====================================================
 
   setSession(user: AuthUser): void {
-    if (!this.isBrowser) return;
+
+    if (!this.isBrowser || !user) return;
 
     try {
+
       localStorage.setItem(
         this.userKey,
         JSON.stringify(user)
@@ -95,6 +212,7 @@ export class AuthService {
       this.userSubject.next(user);
 
     } catch (error) {
+
       console.error(
         'Unable to store authentication session:',
         error
@@ -111,9 +229,11 @@ export class AuthService {
   }
 
   private getStoredUser(): AuthUser | null {
+
     if (!this.isBrowser) return null;
 
     try {
+
       const data = localStorage.getItem(this.userKey);
 
       return data
@@ -121,6 +241,7 @@ export class AuthService {
         : null;
 
     } catch (error) {
+
       console.error(
         'Unable to read stored user:',
         error
@@ -148,8 +269,16 @@ export class AuthService {
       `${this.baseUrl}/profile-image`,
       formData,
       { headers }
+    ).pipe(
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
+
+  // =====================================================
+  // UPDATE PROFILE IMAGE
+  // =====================================================
 
   updateProfileImage(imageUrl: string): void {
 
@@ -200,11 +329,18 @@ export class AuthService {
     if (!this.isBrowser) return '';
 
     try {
+
       return localStorage.getItem(this.tokenKey) || '';
+
     } catch {
+
       return '';
     }
   }
+
+  // =====================================================
+  // AUTHENTICATION STATUS
+  // =====================================================
 
   isLoggedIn(): boolean {
     return !!this.getToken();
@@ -217,6 +353,7 @@ export class AuthService {
   logout(): void {
 
     if (this.isBrowser) {
+
       localStorage.removeItem(this.userKey);
       localStorage.removeItem(this.tokenKey);
     }
@@ -243,7 +380,7 @@ export class AuthService {
   }
 
   // =====================================================
-  // OTP
+  // OTP VERIFICATION
   // =====================================================
 
   verifyOtp(
@@ -254,8 +391,16 @@ export class AuthService {
     return this.http.post(
       `${this.baseUrl}/verify-otp`,
       { email, otp }
+    ).pipe(
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
+
+  // =====================================================
+  // SEND OTP
+  // =====================================================
 
   sendOtp(
     phoneNumber: string,
@@ -265,11 +410,16 @@ export class AuthService {
     return this.http.post(
       `${this.baseUrl}/send-otp`,
       { phoneNumber, email }
+    ).pipe(
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
 
   // =====================================================
-  // APPLICANT REGISTRATION
+  // PUBLIC TENANT AGENT REGISTRATION
+  // Backend determines the role.
   // =====================================================
 
   register(payload: {
@@ -280,9 +430,21 @@ export class AuthService {
     password: string;
   }): Observable<any> {
 
+    const registrationPayload = {
+      name: payload.name?.trim(),
+      email: payload.email?.trim().toLowerCase(),
+      nationalId: payload.nationalId?.trim(),
+      phoneNumber: payload.phoneNumber?.trim(),
+      password: payload.password
+    };
+
     return this.http.post(
       `${this.baseUrl}/register`,
-      payload
+      registrationPayload
+    ).pipe(
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
 
@@ -292,21 +454,26 @@ export class AuthService {
 
   getLoggedInUser(): Observable<AuthUser> {
 
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.getToken()}`
+    });
+
     return this.http.get<AuthUser>(
       `${this.baseUrl}/me`,
-      {
-        headers: {
-          Authorization: `Bearer ${this.getToken()}`
-        }
-      }
+      { headers }
     ).pipe(
+
       tap((user: AuthUser) => {
 
         if (user) {
           this.updateCurrentUser(user);
         }
 
-      })
+      }),
+
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
 
@@ -385,6 +552,10 @@ export class AuthService {
     return this.http.post(
       `${this.baseUrl}/forgot-password`,
       payload
+    ).pipe(
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
 
@@ -403,11 +574,16 @@ export class AuthService {
         email: email.trim().toLowerCase(),
         nationalId: nationalId.trim()
       }
+    ).pipe(
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
 
-  // Backward compatibility for existing components
-  // that still call verifyAccount().
+  // =====================================================
+  // BACKWARD COMPATIBILITY
+  // =====================================================
 
   verifyAccount(
     email: string,
@@ -439,22 +615,36 @@ export class AuthService {
         newPassword: data.newPassword
       },
       { headers }
+    ).pipe(
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
 
   // =====================================================
-  // STAFF INVITATION
+  // STAFF INVITATION VALIDATION
   // =====================================================
 
   validateStaffInvitation(
     token: string
   ): Observable<any> {
 
+    const params = new HttpParams().set('token', token);
+
     return this.http.get(
       `${this.baseUrl}/invitations/validate`,
-      { params: { token } }
+      { params }
+    ).pipe(
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
+
+  // =====================================================
+  // COMPLETE STAFF INVITATION
+  // =====================================================
 
   completeStaffInvitation(
     token: string,
@@ -469,6 +659,11 @@ export class AuthService {
         newPassword: password,
         confirmPassword: password
       }
+    ).pipe(
+      catchError((error: HttpErrorResponse) =>
+        this.handleApiError(error)
+      )
     );
   }
+
 }

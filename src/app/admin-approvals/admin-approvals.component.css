@@ -2246,1018 +2246,1141 @@
 
 
 /* ============================================================
-   CREDICORE — PREMIUM USER MANAGEMENT MODALS
-   Covers:
-   1. Edit User Profile Modal
-   2. Complete User Details Modal
-   ============================================================ */
+   CREDICORE — PREMIUM GLOBAL MODAL DESIGN SYSTEM
+   File: src/styles.scss
 
-.user-management-page {
+   Designed for:
+   - User Management Modals
+   - User Details Modal
+   - User Profile Information
+   - Registration Details
+   - Financial / Account Details
+   - Modal Headers, Bodies and Footers
+   - Desktop, Tablet and Mobile
+============================================================ */
 
-  --modal-primary: #164b91;
-  --modal-primary-dark: #10396f;
-  --modal-primary-light: #edf4ff;
-  --modal-text: #172b4d;
-  --modal-muted: #687991;
-  --modal-border: #e1e8f1;
-  --modal-surface: #ffffff;
-  --modal-soft: #f6f8fc;
-  --modal-radius: 15px;
-
-}
 
 /* ============================================================
-   BOOTSTRAP / NGB MODAL CONTAINER
-   ============================================================ */
+   1. GLOBAL DESIGN VARIABLES
+============================================================ */
 
-:host ::ng-deep .modal {
-  z-index: 1060;
+:root {
+  --cc-modal-primary: #0756b8;
+  --cc-modal-primary-dark: #06448f;
+  --cc-modal-primary-light: #eaf3ff;
+
+  --cc-modal-navy: #102b50;
+  --cc-modal-heading: #17365f;
+  --cc-modal-text: #40536d;
+  --cc-modal-muted: #8291a5;
+
+  --cc-modal-border: #e5ebf3;
+  --cc-modal-surface: #ffffff;
+  --cc-modal-soft: #f6f9fd;
+  --cc-modal-background: #f8fafd;
+
+  --cc-modal-success: #16865b;
+  --cc-modal-warning: #c58a21;
+  --cc-modal-danger: #d44848;
+
+  --cc-modal-radius: 17px;
+  --cc-modal-small-radius: 10px;
+
+  --cc-modal-shadow:
+    0 22px 65px rgba(15, 39, 74, 0.18),
+    0 4px 14px rgba(15, 39, 74, 0.06);
+
+  --cc-modal-transition: all 0.22s ease;
 }
 
-:host ::ng-deep .modal-dialog {
-  max-width: 680px;
+
+/* ============================================================
+   2. BOOTSTRAP / NGB MODAL OVERLAY
+============================================================ */
+
+.modal {
+  z-index: 1060 !important;
+}
+
+.modal-backdrop {
+  z-index: 1050 !important;
+  background: #10233f !important;
+}
+
+.modal-backdrop.show {
+  opacity: 0.58 !important;
+}
+
+.modal-dialog {
   width: calc(100% - 32px);
+  max-width: 680px;
   margin: 1.5rem auto;
 }
 
-:host ::ng-deep .modal-dialog-centered {
-  min-height: calc(100% - 3rem);
-}
-
-:host ::ng-deep .modal-content {
-  border: none !important;
-  border-radius: 17px !important;
-  background: #ffffff !important;
-  overflow: hidden;
-  box-shadow:
-    0 22px 65px rgba(15, 39, 74, 0.20),
-    0 4px 14px rgba(15, 39, 74, 0.07) !important;
-}
-
-:host ::ng-deep .modal-backdrop {
-  background: #10233f;
-}
-
-:host ::ng-deep .modal-backdrop.show {
-  opacity: 0.56;
-}
-
-/* Details modal receives more width */
-:host ::ng-deep .modal-dialog:has(.user-details-modal) {
+.modal-dialog:has(.user-details-modal) {
   max-width: 850px;
 }
 
-/* ============================================================
-   MAIN MODAL SHELL
-   ============================================================ */
-
-.user-management-page .premium-modal {
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  max-height: min(88vh, 900px);
-  min-height: 0;
-  background: #ffffff;
-  border-radius: 17px;
-  overflow: hidden;
-  color: var(--modal-text);
-}
-
-/* ============================================================
-   MODAL HEADER
-   ============================================================ */
-
-.user-management-page .premium-modal-header {
+.modal-content {
   position: relative;
   display: flex;
-  align-items: center;
-  gap: 15px;
-  padding: 23px 27px;
-  min-height: 94px;
-  background: linear-gradient(
-    115deg,
-    #123d75 0%,
-    #18549c 58%,
-    #246ab2 100%
-  );
-  color: #ffffff;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+  flex-direction: column;
+  width: 100%;
+  overflow: hidden;
+
+  border: none !important;
+  border-radius: var(--cc-modal-radius) !important;
+
+  background: var(--cc-modal-surface) !important;
+  box-shadow: var(--cc-modal-shadow) !important;
 }
 
-.user-management-page .modal-heading-icon {
-  flex: 0 0 47px;
-  width: 47px;
-  height: 47px;
+.modal-content:focus {
+  outline: none;
+}
+
+
+/* ============================================================
+   3. MAIN PREMIUM MODAL CONTAINER
+============================================================ */
+
+.premium-modal {
+  position: relative;
+
+  display: flex;
+  flex-direction: column;
+
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+
+  max-height: min(88vh, 900px);
+
+  overflow: hidden;
+
+  color: var(--cc-modal-text);
+  background: var(--cc-modal-surface);
+
+  border-radius: var(--cc-modal-radius);
+}
+
+.user-details-modal {
+  max-height: min(90vh, 940px);
+}
+
+
+/* ============================================================
+   4. PREMIUM MODAL HEADER
+============================================================ */
+
+.premium-modal-header {
+  position: relative;
+
   display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 13px;
-  background: rgba(255, 255, 255, 0.15);
-  border: 1px solid rgba(255, 255, 255, 0.22);
-  color: #ffffff;
-  font-size: 19px;
+  justify-content: space-between;
+
+  gap: 18px;
+
+  flex: 0 0 auto;
+
+  min-height: 86px;
+  padding: 20px 26px;
+
+  background:
+    linear-gradient(
+      115deg,
+      #ffffff 0%,
+      #f8fbff 65%,
+      #eef5ff 100%
+    );
+
+  border-bottom: 1px solid var(--cc-modal-border);
 }
 
-.user-management-page .premium-modal-header > div:nth-child(2) {
-  flex: 1;
-  min-width: 0;
+.premium-modal-header::after {
+  content: "";
+
+  position: absolute;
+  bottom: -1px;
+  left: 26px;
+
+  width: 58px;
+  height: 3px;
+
+  border-radius: 10px;
+  background: var(--cc-modal-primary);
 }
 
-.user-management-page .premium-modal-header h4 {
-  margin: 0 0 5px;
-  color: #ffffff !important;
+.premium-modal-header h1,
+.premium-modal-header h2,
+.premium-modal-header h3 {
+  margin: 0;
+
+  color: var(--cc-modal-heading);
+
   font-size: 19px;
   font-weight: 750;
-  letter-spacing: -0.35px;
-  line-height: 1.3;
+  letter-spacing: -0.45px;
+  line-height: 1.35;
 }
 
-.user-management-page .premium-modal-header p {
-  margin: 0;
-  color: rgba(255, 255, 255, 0.82) !important;
-  font-size: 12.5px;
+.premium-modal-header p {
+  margin: 5px 0 0;
+
+  color: var(--cc-modal-muted);
+
+  font-size: 12px;
   font-weight: 450;
   line-height: 1.5;
 }
 
-/* Close button */
 
-.user-management-page .modal-close-btn {
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
+/* ============================================================
+   5. HEADER ICON
+============================================================ */
+
+.modal-heading-icon {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  flex: 0 0 45px;
+
+  width: 45px;
+  height: 45px;
+
+  color: var(--cc-modal-primary);
+
+  background: var(--cc-modal-primary-light);
+
+  border: 1px solid #d9e9ff;
+  border-radius: 13px;
+
+  font-size: 19px;
+}
+
+.modal-heading-icon i,
+.modal-heading-icon svg {
+  font-size: inherit;
+}
+
+
+/* ============================================================
+   6. MODAL CLOSE BUTTON
+============================================================ */
+
+.modal-close-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+
+  flex: 0 0 35px;
+
+  width: 35px;
+  height: 35px;
+
   padding: 0;
-  margin-left: auto;
-  border: 1px solid rgba(255, 255, 255, 0.24);
-  border-radius: 9px;
-  background: rgba(255, 255, 255, 0.10);
-  color: #ffffff !important;
-  font-size: 14px;
+
+  color: #6d7d91;
+  background: #ffffff;
+
+  border: 1px solid var(--cc-modal-border);
+  border-radius: 10px;
+
   cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
+
+  transition: var(--cc-modal-transition);
 }
 
-.user-management-page .modal-close-btn:hover {
-  background: rgba(255, 255, 255, 0.23);
+.modal-close-btn:hover {
+  color: #ffffff;
+  background: var(--cc-modal-danger);
+
+  border-color: var(--cc-modal-danger);
+
   transform: rotate(90deg);
 }
 
-.user-management-page .modal-close-btn:focus-visible {
-  outline: 3px solid rgba(255, 255, 255, 0.5);
-  outline-offset: 3px;
+.modal-close-btn i {
+  font-size: 14px;
 }
 
-/* ============================================================
-   MODAL BODY
-   ============================================================ */
 
-.user-management-page .premium-modal-body {
+/* ============================================================
+   7. MODAL BODY
+============================================================ */
+
+.premium-modal-body {
+  position: relative;
+
   flex: 1 1 auto;
+
   min-height: 0;
-  padding: 25px 28px;
-  overflow-y: auto;
+
+  padding: 25px 27px;
+
   overflow-x: hidden;
+  overflow-y: auto;
+
   background: #ffffff;
+
   scrollbar-width: thin;
-  scrollbar-color: #b9c9dd #f3f6fa;
+  scrollbar-color: #c9d7e8 transparent;
 }
 
-.user-management-page .premium-modal-body::-webkit-scrollbar {
-  width: 7px;
+.premium-modal-body::-webkit-scrollbar {
+  width: 6px;
 }
 
-.user-management-page .premium-modal-body::-webkit-scrollbar-track {
-  background: #f3f6fa;
+.premium-modal-body::-webkit-scrollbar-track {
+  background: transparent;
 }
 
-.user-management-page .premium-modal-body::-webkit-scrollbar-thumb {
-  background: #b9c9dd;
-  border-radius: 20px;
+.premium-modal-body::-webkit-scrollbar-thumb {
+  background: #c9d7e8;
+  border-radius: 10px;
 }
 
-.user-management-page .premium-modal-body::-webkit-scrollbar-thumb:hover {
-  background: #8da7c5;
+.premium-modal-body::-webkit-scrollbar-thumb:hover {
+  background: #8ca5c3;
 }
+
 
 /* ============================================================
-   EDIT MODAL — FORM SECTIONS
-   ============================================================ */
+   8. MODAL FOOTER
+============================================================ */
 
-.user-management-page .form-section-title {
+.premium-modal-footer {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 2px 0 17px;
-  padding-bottom: 12px;
-  border-bottom: 1px solid #e7edf5;
-  color: #173e70;
-  font-size: 14px;
-  font-weight: 750;
-  letter-spacing: 0.05px;
+  justify-content: flex-end;
+
+  flex-wrap: wrap;
+  gap: 11px;
+
+  flex: 0 0 auto;
+
+  padding: 17px 26px;
+
+  background: #fbfcfe;
+
+  border-top: 1px solid var(--cc-modal-border);
 }
 
-.user-management-page .form-section-title > i {
-  width: 30px;
-  height: 30px;
-  display: inline-flex;
+
+/* ============================================================
+   9. USER DETAILS PROFILE SECTION
+============================================================ */
+
+.user-details-profile {
+  display: flex;
   align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  background: #edf4ff;
-  color: #1b579d;
-  font-size: 13px;
-}
 
-.user-management-page .access-section-title {
-  margin-top: 28px;
-}
+  gap: 19px;
 
-/* Form grid */
-
-.user-management-page .premium-modal-body .row {
-  --bs-gutter-x: 18px;
-  --bs-gutter-y: 17px;
-}
-
-/* Labels */
-
-.user-management-page .premium-label {
-  display: block;
-  margin-bottom: 8px;
-  color: #314966 !important;
-  font-size: 12.5px;
-  font-weight: 700;
-  letter-spacing: 0.1px;
-}
-
-.user-management-page .premium-label span {
-  color: #dc4c52;
-  font-weight: 800;
-}
-
-/* Inputs and select controls */
-
-.user-management-page .premium-input {
-  display: block;
   width: 100%;
-  min-height: 45px;
-  padding: 10px 13px;
-  border: 1px solid #d7e0eb !important;
-  border-radius: 9px !important;
-  outline: none;
-  background-color: #ffffff !important;
-  color: #203653 !important;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 550;
-  line-height: 1.5;
-  box-shadow: 0 1px 2px rgba(16, 42, 75, 0.025);
-  transition:
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    background-color 0.2s ease;
+
+  margin-bottom: 25px;
+  padding: 19px;
+
+  background:
+    linear-gradient(
+      120deg,
+      #f4f8ff 0%,
+      #ffffff 100%
+    );
+
+  border: 1px solid #e4edf9;
+  border-radius: 15px;
 }
 
-.user-management-page .premium-input::placeholder {
-  color: #9aa8ba !important;
-  font-weight: 400;
-}
-
-.user-management-page .premium-input:hover {
-  border-color: #aabbd0 !important;
-}
-
-.user-management-page .premium-input:focus {
-  border-color: #3478bd !important;
-  background: #ffffff !important;
-  color: #203653 !important;
-  box-shadow: 0 0 0 3px rgba(44, 116, 190, 0.12) !important;
-}
-
-.user-management-page select.premium-input {
-  cursor: pointer;
-  appearance: auto;
-}
-
-.user-management-page .premium-input:disabled {
-  background: #f2f5f9 !important;
-  color: #8492a5 !important;
-  cursor: not-allowed;
-}
-
-/* Validation */
-
-.user-management-page .field-error {
+.user-details-profile img {
   display: block;
-  margin-top: 6px;
-  color: #c93643 !important;
-  font-size: 11.5px;
-  font-weight: 600;
+
+  flex: 0 0 76px;
+
+  width: 76px;
+  height: 76px;
+
+  object-fit: cover;
+
+  background: #eaf1fb;
+
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+
+  box-shadow: 0 3px 12px rgba(24, 58, 100, 0.12);
+}
+
+.user-details-profile h3,
+.user-details-profile h4 {
+  margin: 0;
+
+  color: var(--cc-modal-heading);
+
+  font-size: 18px;
+  font-weight: 750;
   line-height: 1.4;
 }
 
-.user-management-page .premium-input.ng-invalid.ng-touched {
-  border-color: #dc5962 !important;
-  background: #fffafa !important;
-}
+.user-details-profile p {
+  margin: 5px 0 0;
 
-.user-management-page .premium-input.ng-invalid.ng-touched:focus {
-  box-shadow: 0 0 0 3px rgba(220, 73, 84, 0.10) !important;
-}
+  color: var(--cc-modal-muted);
 
-/* ============================================================
-   SECURITY NOTICE
-   ============================================================ */
-
-.user-management-page .modal-security-note,
-.user-management-page .user-details-security-note {
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
-  margin-top: 25px;
-  padding: 15px 16px;
-  border: 1px solid #dce8f8;
-  border-left: 4px solid #3979b8;
-  border-radius: 10px;
-  background: #f3f7fd;
-}
-
-.user-management-page .modal-security-note > i,
-.user-management-page .user-details-security-note > i {
-  flex: 0 0 19px;
-  margin-top: 2px;
-  color: #2864a4;
-  font-size: 17px;
-}
-
-.user-management-page .modal-security-note strong,
-.user-management-page .user-details-security-note strong {
-  display: block;
-  margin-bottom: 5px;
-  color: #244b78 !important;
-  font-size: 12.5px;
-  font-weight: 750;
-}
-
-.user-management-page .modal-security-note p,
-.user-management-page .user-details-security-note p {
-  margin: 0;
-  color: #5e718a !important;
-  font-size: 11.8px;
-  line-height: 1.65;
-}
-
-/* ============================================================
-   SUCCESS AND ERROR FEEDBACK
-   ============================================================ */
-
-.user-management-page .modal-feedback {
-  display: flex;
-  align-items: flex-start;
-  gap: 9px;
-  margin-top: 16px;
-  padding: 12px 14px;
-  border: 1px solid transparent;
-  border-radius: 9px;
-  font-size: 12.5px;
-  font-weight: 600;
+  font-size: 12px;
   line-height: 1.5;
 }
 
-.user-management-page .modal-feedback > i {
-  margin-top: 2px;
-  font-size: 15px;
-}
-
-.user-management-page .success-feedback {
-  color: #176b3a !important;
-  background: #eaf8ef !important;
-  border-color: #bce6ca !important;
-}
-
-.user-management-page .success-feedback i {
-  color: #188548 !important;
-}
-
-.user-management-page .error-feedback {
-  color: #a92732 !important;
-  background: #fff0f0 !important;
-  border-color: #f0c3c6 !important;
-}
-
-.user-management-page .error-feedback i {
-  color: #cf3947 !important;
-}
 
 /* ============================================================
-   MODAL FOOTER
-   ============================================================ */
+   10. USER DETAILS SECTIONS
+============================================================ */
 
-.user-management-page .premium-modal-footer {
-  flex: 0 0 auto;
-  display: flex;
-  justify-content: flex-end;
-  align-items: center;
-  gap: 11px;
-  padding: 17px 27px;
-  border-top: 1px solid #e7edf4;
-  background: #fbfcfe;
+.user-details-section {
+  width: 100%;
+
+  margin-bottom: 21px;
+  padding: 19px;
+
+  background: #ffffff;
+
+  border: 1px solid var(--cc-modal-border);
+  border-radius: 14px;
+
+  transition: var(--cc-modal-transition);
 }
 
-.user-management-page .modal-cancel-btn,
-.user-management-page .modal-save-btn {
-  min-height: 40px;
+.user-details-section:last-child {
+  margin-bottom: 0;
+}
+
+.user-details-section:hover {
+  border-color: #d5e4f5;
+  box-shadow: 0 5px 17px rgba(21, 57, 98, 0.035);
+}
+
+
+/* ============================================================
+   11. SECTION HEADINGS
+============================================================ */
+
+.user-details-section h3,
+.user-details-section h4 {
+  display: flex;
+  align-items: center;
+
+  gap: 10px;
+
+  margin: 0 0 17px;
+  padding-bottom: 12px;
+
+  color: var(--cc-modal-heading);
+
+  font-size: 14px;
+  font-weight: 750;
+  letter-spacing: -0.15px;
+
+  border-bottom: 1px solid #edf1f6;
+}
+
+.user-details-section h3 i,
+.user-details-section h4 i {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 9px 19px;
+
+  width: 30px;
+  height: 30px;
+
+  color: var(--cc-modal-primary);
+
+  background: var(--cc-modal-primary-light);
+
+  border-radius: 9px;
+
+  font-size: 13px;
+}
+
+
+/* ============================================================
+   12. USER DETAILS GRID
+============================================================ */
+
+.user-details-grid {
+  display: grid;
+
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+
+  gap: 17px 22px;
+
+  width: 100%;
+}
+
+
+/* ============================================================
+   13. INDIVIDUAL DETAIL FIELDS
+============================================================ */
+
+.details-field {
+  display: flex;
+  flex-direction: column;
+
+  gap: 6px;
+
+  min-width: 0;
+}
+
+.details-field label {
+  display: block;
+
+  margin: 0;
+
+  color: #8492a5;
+
+  font-size: 10px;
+  font-weight: 750;
+  letter-spacing: 0.65px;
+  text-transform: uppercase;
+}
+
+.details-field p,
+.details-field span,
+.details-field strong {
+  display: block;
+
+  margin: 0;
+
+  color: #273f5d;
+
+  font-size: 13px;
+  font-weight: 600;
+
+  line-height: 1.55;
+
+  overflow-wrap: anywhere;
+}
+
+.details-field .text-muted {
+  color: var(--cc-modal-muted);
+  font-weight: 450;
+}
+
+
+/* ============================================================
+   14. STATUS LABELS
+============================================================ */
+
+.details-field .status-badge,
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: fit-content;
+
+  min-height: 25px;
+
+  padding: 5px 10px;
+
+  color: var(--cc-modal-primary);
+
+  background: #eaf3ff;
+
+  border: 1px solid #d6e8ff;
+  border-radius: 30px;
+
+  font-size: 10px;
+  font-weight: 750;
+
+  line-height: 1;
+}
+
+.status-badge.active,
+.status-badge.approved {
+  color: #137b50;
+  background: #e8f7ef;
+  border-color: #ccebd9;
+}
+
+.status-badge.pending {
+  color: #a66a12;
+  background: #fff6e6;
+  border-color: #f2dfb7;
+}
+
+.status-badge.rejected,
+.status-badge.suspended {
+  color: #bf3c3c;
+  background: #fff0f0;
+  border-color: #f5d2d2;
+}
+
+
+/* ============================================================
+   15. EDIT / ACTION ICONS
+============================================================ */
+
+.details-field .edit-icon,
+.user-details-section .edit-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  width: 27px;
+  height: 27px;
+
+  margin-left: 7px;
+
+  color: var(--cc-modal-primary);
+
+  background: var(--cc-modal-primary-light);
+
+  border: 1px solid #dceaff;
   border-radius: 8px;
-  font-family: inherit;
-  font-size: 12.5px;
-  font-weight: 700;
+
   cursor: pointer;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease,
-    box-shadow 0.2s ease,
-    transform 0.2s ease;
+
+  transition: var(--cc-modal-transition);
 }
 
-.user-management-page .modal-cancel-btn {
-  border: 1px solid #d6dfeb;
-  background: #ffffff;
-  color: #455b75 !important;
+.details-field .edit-icon:hover,
+.user-details-section .edit-icon:hover {
+  color: #ffffff;
+  background: var(--cc-modal-primary);
+
+  border-color: var(--cc-modal-primary);
 }
 
-.user-management-page .modal-cancel-btn:hover:not(:disabled) {
-  border-color: #aebed1;
-  background: #f0f4f9;
-  color: #203d60 !important;
+
+/* ============================================================
+   16. MODAL FORM CONTROLS
+============================================================ */
+
+.premium-modal .form-label {
+  display: block;
+
+  margin-bottom: 7px;
+
+  color: #455b76;
+
+  font-size: 11px;
+  font-weight: 700;
 }
 
-.user-management-page .modal-save-btn {
-  border: 1px solid #174e91;
-  background: linear-gradient(135deg, #1d5b9f, #16477f);
-  color: #ffffff !important;
-  box-shadow: 0 3px 8px rgba(25, 79, 143, 0.16);
+.premium-modal .form-control,
+.premium-modal .form-select {
+  width: 100%;
+  min-height: 43px;
+
+  padding: 10px 13px;
+
+  color: #263f5e;
+  background-color: #ffffff;
+
+  border: 1px solid #dce5ef;
+  border-radius: 9px;
+
+  font-size: 12px;
+
+  box-shadow: none;
+
+  transition: var(--cc-modal-transition);
 }
 
-.user-management-page .modal-save-btn:hover:not(:disabled) {
-  background: linear-gradient(135deg, #174c89, #10396f);
-  box-shadow: 0 5px 13px rgba(25, 79, 143, 0.23);
+.premium-modal textarea.form-control {
+  min-height: 95px;
+  resize: vertical;
+}
+
+.premium-modal .form-control::placeholder {
+  color: #a4afbd;
+  font-size: 11px;
+}
+
+.premium-modal .form-control:focus,
+.premium-modal .form-select:focus {
+  border-color: #76a9e9;
+
+  box-shadow: 0 0 0 3px rgba(7, 86, 184, 0.09);
+
+  outline: none;
+}
+
+.premium-modal .form-control:disabled,
+.premium-modal .form-select:disabled {
+  color: #8291a5;
+  background: #f4f6f9;
+  cursor: not-allowed;
+}
+
+
+/* ============================================================
+   17. PREMIUM BUTTONS
+============================================================ */
+
+.premium-modal .btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 8px;
+
+  min-height: 39px;
+
+  padding: 9px 17px;
+
+  border-radius: 9px;
+
+  font-size: 11px;
+  font-weight: 700;
+
+  box-shadow: none;
+
+  transition: var(--cc-modal-transition);
+}
+
+.premium-modal .btn-primary {
+  color: #ffffff;
+
+  background: var(--cc-modal-primary);
+
+  border: 1px solid var(--cc-modal-primary);
+}
+
+.premium-modal .btn-primary:hover {
+  background: var(--cc-modal-primary-dark);
+  border-color: var(--cc-modal-primary-dark);
+
   transform: translateY(-1px);
+
+  box-shadow: 0 5px 12px rgba(7, 86, 184, 0.15);
 }
 
-.user-management-page .modal-save-btn:focus-visible,
-.user-management-page .modal-cancel-btn:focus-visible {
-  outline: 3px solid rgba(45, 116, 190, 0.2);
-  outline-offset: 2px;
+.premium-modal .btn-secondary {
+  color: #50647d;
+
+  background: #ffffff;
+
+  border: 1px solid #dce5ef;
 }
 
-.user-management-page .modal-save-btn:disabled,
-.user-management-page .modal-cancel-btn:disabled {
+.premium-modal .btn-secondary:hover {
+  color: var(--cc-modal-heading);
+  background: #f2f6fb;
+
+  border-color: #c9d7e8;
+}
+
+.premium-modal .btn-danger {
+  color: #ffffff;
+  background: var(--cc-modal-danger);
+  border-color: var(--cc-modal-danger);
+}
+
+.premium-modal .btn-danger:hover {
+  background: #b93636;
+  border-color: #b93636;
+}
+
+.premium-modal .btn:disabled {
   opacity: 0.55;
   cursor: not-allowed;
   transform: none;
   box-shadow: none;
 }
 
-/* ============================================================
-   USER DETAILS MODAL — PROFILE HEADER
-   ============================================================ */
-
-.user-management-page .user-details-modal {
-  max-height: min(90vh, 940px);
-}
-
-.user-management-page .user-details-profile {
-  display: flex;
-  align-items: center;
-  gap: 19px;
-  padding: 19px;
-  margin-bottom: 24px;
-  border: 1px solid #dce7f5;
-  border-radius: 13px;
-  background: linear-gradient(
-    110deg,
-    #f0f5fc 0%,
-    #f8faff 60%,
-    #ffffff 100%
-  );
-}
-
-.user-management-page .user-details-avatar {
-  flex: 0 0 78px;
-  width: 78px;
-  height: 78px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
-  border: 3px solid #ffffff;
-  border-radius: 50%;
-  background: #dceaff;
-  color: #174d8c;
-  font-size: 25px;
-  font-weight: 800;
-  box-shadow:
-    0 0 0 1px #d3e1f2,
-    0 5px 13px rgba(26, 65, 111, 0.10);
-}
-
-.user-management-page .user-details-image {
-  display: block;
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  border-radius: 50%;
-}
-
-.user-management-page .user-details-heading {
-  flex: 1;
-  min-width: 0;
-}
-
-.user-management-page .user-details-heading h3 {
-  margin: 0 0 5px;
-  color: #17395f !important;
-  font-size: 19px;
-  font-weight: 800;
-  line-height: 1.35;
-  overflow-wrap: anywhere;
-}
-
-.user-management-page .user-details-heading > p {
-  margin: 0 0 11px;
-  color: #687c95 !important;
-  font-size: 12.5px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-
-.user-management-page .user-details-badges {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 8px;
-}
 
 /* ============================================================
-   DETAILS — ROLE AND STATUS BADGES
-   ============================================================ */
+   18. DIVIDERS AND INFORMATION PANELS
+============================================================ */
 
-.user-management-page .user-details-badges .role-pill,
-.user-management-page .user-details-badges .status-pill {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 6px;
-  min-height: 26px;
-  padding: 5px 10px;
-  border-radius: 20px;
-  font-size: 10.5px;
-  font-weight: 750;
-  line-height: 1.2;
+.premium-modal hr {
+  margin: 19px 0;
+
+  border: 0;
+  border-top: 1px solid var(--cc-modal-border);
+
+  opacity: 1;
 }
 
-.user-management-page .user-details-badges .role-pill {
-  border: 1px solid #cbdcf1;
-  background: #eaf2fc;
-  color: #24558c !important;
+.premium-modal .info-panel {
+  padding: 14px 16px;
+
+  color: #45617f;
+
+  background: #f2f7ff;
+
+  border: 1px solid #dfebfb;
+  border-radius: 11px;
+
+  font-size: 12px;
+  line-height: 1.6;
 }
 
-.user-management-page .user-details-badges .status-pill {
-  border: 1px solid #b8e3c7;
-  background: #e7f7ec !important;
-  color: #176b39 !important;
-}
-
-.user-management-page .user-details-badges .status-pill .status-dot {
-  width: 7px;
-  height: 7px;
-  flex: 0 0 7px;
-  border-radius: 50%;
-  background: #239653 !important;
-}
-
-/* Status classes used by Angular getStatusClass() */
-
-.user-management-page .status-pill.approved,
-.user-management-page .status-pill.status-approved,
-.user-management-page .status-pill.bg-success {
-  background: #e7f7ec !important;
-  border: 1px solid #b8e3c7 !important;
-  color: #176b39 !important;
-}
-
-.user-management-page .status-pill.pending,
-.user-management-page .status-pill.status-pending,
-.user-management-page .status-pill.bg-warning {
-  background: #fff5dc !important;
-  border: 1px solid #f0d99c !important;
-  color: #815400 !important;
-}
-
-.user-management-page .status-pill.suspended,
-.user-management-page .status-pill.status-suspended,
-.user-management-page .status-pill.bg-danger {
-  background: #fff0f0 !important;
-  border: 1px solid #f0c2c6 !important;
-  color: #a72b37 !important;
-}
-
-.user-management-page .status-pill.rejected,
-.user-management-page .status-pill.status-rejected {
-  background: #f2efff !important;
-  border: 1px solid #d9d0f6 !important;
-  color: #6045a0 !important;
-}
 
 /* ============================================================
-   DETAILS — INFORMATION SECTIONS
-   ============================================================ */
+   19. EMPTY / MISSING INFORMATION
+============================================================ */
 
-.user-management-page .user-details-section {
-  margin-top: 21px;
-  padding: 18px;
-  border: 1px solid #e2e9f1;
-  border-radius: 12px;
-  background: #ffffff;
+.details-field .missing-value {
+  color: #a4afbd;
+
+  font-size: 12px;
+  font-weight: 450;
+
+  font-style: italic;
 }
 
-.user-management-page .user-details-section-heading {
-  display: flex;
-  align-items: center;
-  gap: 11px;
-  padding-bottom: 14px;
-  margin-bottom: 15px;
-  border-bottom: 1px solid #edf1f6;
-}
-
-.user-management-page .details-section-icon {
-  flex: 0 0 34px;
-  width: 34px;
-  height: 34px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border-radius: 9px;
-  background: #edf4ff;
-  color: #245b9b;
-  font-size: 14px;
-}
-
-.user-management-page .user-details-section-heading h5 {
-  margin: 0 0 3px;
-  color: #203e62 !important;
-  font-size: 13px;
-  font-weight: 800;
-  line-height: 1.35;
-}
-
-.user-management-page .user-details-section-heading p {
-  margin: 0;
-  color: #8492a5 !important;
-  font-size: 11px;
-  line-height: 1.45;
-}
-
-/* Details grid */
-
-.user-management-page .user-details-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 12px;
-}
-
-.user-management-page .details-field {
-  min-width: 0;
-  min-height: 67px;
+.premium-modal .empty-state {
   display: flex;
   flex-direction: column;
+  align-items: center;
   justify-content: center;
-  gap: 7px;
-  padding: 11px 13px;
-  border: 1px solid #e8edf4;
-  border-radius: 9px;
-  background: #f9fbfd;
-  transition:
-    background 0.2s ease,
-    border-color 0.2s ease;
+
+  min-height: 150px;
+
+  padding: 25px;
+
+  text-align: center;
+
+  color: var(--cc-modal-muted);
 }
 
-.user-management-page .details-field:hover {
-  border-color: #d0deee;
-  background: #f3f7fc;
+.premium-modal .empty-state i {
+  margin-bottom: 12px;
+
+  color: #9aacc2;
+
+  font-size: 28px;
 }
 
-.user-management-page .details-field label {
-  display: block;
-  margin: 0;
-  color: #7a8ba0 !important;
-  font-size: 10.5px;
-  font-weight: 700;
-  letter-spacing: 0.35px;
-  line-height: 1.35;
+
+/* ============================================================
+   20. LOADING STATE
+============================================================ */
+
+.premium-modal .modal-loading {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  gap: 11px;
+
+  min-height: 150px;
+
+  color: var(--cc-modal-muted);
+
+  font-size: 12px;
+  font-weight: 600;
+}
+
+
+/* ============================================================
+   21. TABLES INSIDE MODALS
+============================================================ */
+
+.premium-modal .table-responsive {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: 10px;
+}
+
+.premium-modal .table {
+  margin-bottom: 0;
+
+  color: var(--cc-modal-text);
+
+  font-size: 11px;
+  vertical-align: middle;
+}
+
+.premium-modal .table thead th {
+  padding: 12px 13px;
+
+  color: #667c97;
+
+  background: #f4f7fb;
+
+  border-bottom: 1px solid var(--cc-modal-border);
+
+  font-size: 10px;
+  font-weight: 750;
   text-transform: uppercase;
+  white-space: nowrap;
 }
 
-.user-management-page .details-field strong {
+.premium-modal .table tbody td {
+  padding: 12px 13px;
+
+  border-bottom: 1px solid #edf1f6;
+
+  vertical-align: middle;
+}
+
+.premium-modal .table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+
+/* ============================================================
+   22. IMAGE PREVIEW / AVATAR
+============================================================ */
+
+.premium-modal .profile-image,
+.premium-modal .user-avatar {
   display: block;
-  color: #203b5d !important;
-  font-size: 12.5px;
-  font-weight: 700;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-  word-break: break-word;
+
+  width: 72px;
+  height: 72px;
+
+  object-fit: cover;
+
+  background: #edf3fb;
+
+  border: 3px solid #ffffff;
+  border-radius: 50%;
+
+  box-shadow: 0 3px 12px rgba(15, 39, 74, 0.12);
 }
 
-/* Login section */
-
-.user-management-page .login-details-section {
-  background: #fbfcfe;
-}
-
-.user-management-page .login-details-section .details-field {
-  background: #ffffff;
-}
-
-/* Details security note */
-
-.user-management-page .user-details-security-note {
-  margin-top: 21px;
-  margin-bottom: 3px;
-}
 
 /* ============================================================
-   ACCESSIBILITY AND GENERAL POLISH
-   ============================================================ */
-
-.user-management-page .premium-modal button:focus-visible {
-  outline: 3px solid rgba(39, 111, 187, 0.24);
-  outline-offset: 2px;
-}
-
-.user-management-page .premium-modal button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
-}
-
-.user-management-page .premium-modal h3,
-.user-management-page .premium-modal h4,
-.user-management-page .premium-modal h5,
-.user-management-page .premium-modal p {
-  overflow-wrap: anywhere;
-}
-
-/* ============================================================
-   TABLET
-   ============================================================ */
+   23. TABLET RESPONSIVENESS
+============================================================ */
 
 @media (max-width: 768px) {
 
-  :host ::ng-deep .modal-dialog {
-    max-width: 620px;
+  .modal-dialog {
     width: calc(100% - 24px);
+    max-width: 620px;
     margin: 12px auto;
   }
 
-  :host ::ng-deep .modal-dialog:has(.user-details-modal) {
+  .modal-dialog:has(.user-details-modal) {
     max-width: 700px;
   }
 
-  .user-management-page .premium-modal {
+  .premium-modal,
+  .user-details-modal {
     max-height: calc(100dvh - 24px);
   }
 
-  .user-management-page .premium-modal-header {
-    padding: 19px 21px;
+  .premium-modal-header {
+    min-height: 76px;
+    padding: 17px 20px;
   }
 
-  .user-management-page .premium-modal-body {
-    padding: 21px;
+  .premium-modal-body {
+    padding: 21px 20px;
   }
 
-  .user-management-page .premium-modal-footer {
-    padding: 15px 21px;
+  .premium-modal-footer {
+    padding: 15px 20px;
   }
 
-  .user-management-page .user-details-section {
-    padding: 15px;
+  .user-details-section {
+    padding: 16px;
   }
 
+  .user-details-grid {
+    gap: 15px 17px;
+  }
 }
 
+
 /* ============================================================
-   MOBILE
-   ============================================================ */
+   24. MOBILE RESPONSIVENESS
+============================================================ */
 
 @media (max-width: 576px) {
 
-  :host ::ng-deep .modal-dialog,
-  :host ::ng-deep .modal-dialog:has(.user-details-modal) {
+  .modal-dialog,
+  .modal-dialog:has(.user-details-modal) {
     width: calc(100% - 16px);
     max-width: none;
+
     margin: 8px auto;
   }
 
-  .user-management-page .premium-modal,
-  .user-management-page .user-details-modal {
+  .modal-content {
+    border-radius: 13px !important;
+  }
+
+  .premium-modal,
+  .user-details-modal {
     max-height: calc(100dvh - 16px);
     border-radius: 13px;
   }
 
-  .user-management-page .premium-modal-header {
-    min-height: 77px;
+  .premium-modal-header {
+    min-height: 68px;
+
     gap: 10px;
-    padding: 15px;
+
+    padding: 14px 15px;
   }
 
-  .user-management-page .modal-heading-icon {
-    flex-basis: 39px;
-    width: 39px;
-    height: 39px;
-    border-radius: 10px;
+  .premium-modal-header::after {
+    left: 15px;
+    width: 42px;
+  }
+
+  .premium-modal-header h1,
+  .premium-modal-header h2,
+  .premium-modal-header h3 {
     font-size: 16px;
   }
 
-  .user-management-page .premium-modal-header h4 {
-    font-size: 15px;
-  }
-
-  .user-management-page .premium-modal-header p {
-    font-size: 10.5px;
-  }
-
-  .user-management-page .modal-close-btn {
-    flex-basis: 30px;
-    width: 30px;
-    height: 30px;
-    font-size: 12px;
-  }
-
-  .user-management-page .premium-modal-body {
-    padding: 17px 15px;
-  }
-
-  .user-management-page .premium-modal-body .row {
-    --bs-gutter-x: 12px;
-    --bs-gutter-y: 13px;
-  }
-
-  .user-management-page .form-section-title {
-    font-size: 12.5px;
-    margin-bottom: 13px;
-  }
-
-  .user-management-page .premium-input {
-    min-height: 43px;
-    font-size: 12px;
-  }
-
-  .user-management-page .premium-label {
-    font-size: 11.5px;
-  }
-
-  .user-management-page .premium-modal-footer {
-    gap: 8px;
-    padding: 12px 15px;
-  }
-
-  .user-management-page .modal-cancel-btn,
-  .user-management-page .modal-save-btn {
-    min-height: 39px;
-    padding: 8px 13px;
-    font-size: 11.5px;
-  }
-
-  /* Profile header */
-
-  .user-management-page .user-details-profile {
-    align-items: flex-start;
-    gap: 13px;
-    padding: 13px;
-    margin-bottom: 17px;
-  }
-
-  .user-management-page .user-details-avatar {
-    flex-basis: 58px;
-    width: 58px;
-    height: 58px;
-    font-size: 19px;
-  }
-
-  .user-management-page .user-details-heading h3 {
-    font-size: 15px;
-  }
-
-  .user-management-page .user-details-heading > p {
-    font-size: 11px;
-    margin-bottom: 8px;
-  }
-
-  .user-management-page .user-details-badges {
-    gap: 6px;
-  }
-
-  .user-management-page .user-details-badges .role-pill,
-  .user-management-page .user-details-badges .status-pill {
-    font-size: 9px;
-    padding: 4px 8px;
-  }
-
-  /* Information sections */
-
-  .user-management-page .user-details-section {
-    margin-top: 15px;
-    padding: 13px;
-  }
-
-  .user-management-page .user-details-grid {
-    grid-template-columns: 1fr;
-    gap: 9px;
-  }
-
-  .user-management-page .details-field {
-    min-height: 58px;
-    padding: 10px 12px;
-  }
-
-  .user-management-page .details-field label {
-    font-size: 9.5px;
-  }
-
-  .user-management-page .details-field strong {
-    font-size: 11.5px;
-  }
-
-  .user-management-page .user-details-section-heading {
-    gap: 9px;
-    padding-bottom: 11px;
-    margin-bottom: 11px;
-  }
-
-  .user-management-page .details-section-icon {
-    flex-basis: 30px;
-    width: 30px;
-    height: 30px;
-    font-size: 12px;
-  }
-
-  .user-management-page .user-details-section-heading h5 {
-    font-size: 12px;
-  }
-
-  .user-management-page .user-details-section-heading p {
+  .premium-modal-header p {
     font-size: 10px;
   }
 
-  .user-management-page .modal-security-note,
-  .user-management-page .user-details-security-note {
-    padding: 12px;
-    gap: 9px;
+  .modal-heading-icon {
+    flex-basis: 37px;
+
+    width: 37px;
+    height: 37px;
+
+    border-radius: 10px;
+
+    font-size: 15px;
   }
 
-  .user-management-page .modal-security-note p,
-  .user-management-page .user-details-security-note p {
-    font-size: 10.5px;
+  .modal-close-btn {
+    flex-basis: 32px;
+
+    width: 32px;
+    height: 32px;
   }
 
+  .premium-modal-body {
+    padding: 17px 14px;
+  }
+
+  .premium-modal-footer {
+    justify-content: stretch;
+
+    gap: 8px;
+
+    padding: 13px 14px;
+  }
+
+  .premium-modal-footer .btn {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 9px 11px;
+    font-size: 10px;
+  }
+
+  .user-details-profile {
+    align-items: center;
+
+    gap: 12px;
+
+    margin-bottom: 17px;
+    padding: 13px;
+  }
+
+  .user-details-profile img {
+    flex-basis: 58px;
+
+    width: 58px;
+    height: 58px;
+  }
+
+  .user-details-profile h3,
+  .user-details-profile h4 {
+    font-size: 15px;
+  }
+
+  .user-details-profile p {
+    font-size: 10px;
+  }
+
+  .user-details-section {
+    margin-bottom: 14px;
+    padding: 14px;
+    border-radius: 11px;
+  }
+
+  .user-details-section h3,
+  .user-details-section h4 {
+    margin-bottom: 13px;
+    padding-bottom: 10px;
+    font-size: 12px;
+  }
+
+  .user-details-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px 11px;
+  }
+
+  .details-field label {
+    font-size: 9px;
+  }
+
+  .details-field p,
+  .details-field span,
+  .details-field strong {
+    font-size: 11px;
+  }
+
+  .premium-modal .form-control,
+  .premium-modal .form-select {
+    min-height: 41px;
+    font-size: 11px;
+  }
 }
 
+
 /* ============================================================
-   VERY SMALL SCREENS
-   ============================================================ */
+   25. VERY SMALL MOBILE SCREENS
+============================================================ */
 
 @media (max-width: 360px) {
 
-  .user-management-page .premium-modal-header {
-    gap: 8px;
+  .premium-modal-header {
     padding: 12px;
   }
 
-  .user-management-page .premium-modal-body {
+  .premium-modal-body {
     padding: 13px 11px;
   }
 
-  .user-management-page .user-details-profile {
-    gap: 10px;
-    padding: 10px;
+  .premium-modal-footer {
+    padding: 11px;
   }
 
-  .user-management-page .user-details-avatar {
-    flex-basis: 48px;
-    width: 48px;
-    height: 48px;
+  .user-details-grid {
+    grid-template-columns: 1fr;
+    gap: 12px;
   }
 
-  .user-management-page .premium-modal-footer {
-    padding: 10px 11px;
+  .user-details-section {
+    padding: 12px;
   }
 
+  .premium-modal-footer .btn {
+    font-size: 9px;
+    padding: 8px;
+  }
+}
+
+
+/* ============================================================
+   26. ACCESSIBILITY / REDUCED MOTION
+============================================================ */
+
+@media (prefers-reduced-motion: reduce) {
+
+  .premium-modal *,
+  .premium-modal *::before,
+  .premium-modal *::after {
+    scroll-behavior: auto !important;
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }
 

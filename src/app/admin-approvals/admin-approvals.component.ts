@@ -9,7 +9,15 @@ import {
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
-import { Subject, debounceTime, takeUntil, Observable } from 'rxjs';
+
+import {
+  Subject,
+  Observable,
+  debounceTime,
+  takeUntil,
+  interval
+} from 'rxjs';
+
 import { Router } from '@angular/router';
 
 import { environment } from '../../environments/environment.prod';
@@ -69,7 +77,19 @@ type UserAction = 'delete' | 'suspend' | 'reactivate';
 export class AdminApprovalsComponent implements OnInit, OnDestroy {
 
   private readonly baseUrl = `${environment.apiUrl}/auth`;
+
   private readonly destroy$ = new Subject<void>();
+
+  // ==========================================
+  // AUTOMATIC REFRESH CONFIGURATION
+  // ==========================================
+
+  private readonly refreshIntervalMs = 5000;
+
+  private pendingUsersRequestInFlight = false;
+  private allUsersRequestInFlight = false;
+
+  private autoRefreshStarted = false;
 
   // ==========================================
   // USER DATA
@@ -97,11 +117,15 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   errorMessage = '';
 
   // ==========================================
-  // LOADING
+  // LOADING AND PROCESSING
   // ==========================================
 
+  // Used only for the initial pending-users load.
+  // Background refreshes never activate this.
   isLoading = false;
+
   isSavingUser = false;
+
   processingUserId: number | null = null;
 
   // ==========================================
@@ -109,6 +133,7 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   editUserForm!: FormGroup;
+
   selectedUserId: number | null = null;
 
   // ==========================================
@@ -122,6 +147,7 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   searchSubject = new Subject<string>();
+
   searchTerm = '';
 
   constructor(
@@ -136,16 +162,77 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   ngOnInit(): void {
+
     this.initForm();
+
     this.initSearch();
 
+    // Initial data loading.
     this.loadPendingUsers();
+
     this.loadAllUsers();
+
+    // Start automatic silent background refreshing.
+    this.startAutomaticRefresh();
+
   }
 
+  // ==========================================
+  // DESTROY COMPONENT
+  // ==========================================
+
   ngOnDestroy(): void {
+
     this.destroy$.next();
+
     this.destroy$.complete();
+
+    this.searchSubject.complete();
+
+  }
+
+  // ==========================================
+  // AUTOMATIC SILENT REFRESH
+  // ==========================================
+
+  private startAutomaticRefresh(): void {
+
+    if (this.autoRefreshStarted) {
+      return;
+    }
+
+    this.autoRefreshStarted = true;
+
+    interval(this.refreshIntervalMs)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+
+        this.refreshUsersSilently();
+
+      });
+
+  }
+
+  // ==========================================
+  // SILENT BACKGROUND REFRESH
+  // ==========================================
+
+  private refreshUsersSilently(): void {
+
+    // Do not refresh while an administrative action
+    // or user update is being submitted.
+    if (
+      this.processingUserId !== null ||
+      this.isSavingUser
+    ) {
+      return;
+    }
+
+    // These methods prevent overlapping HTTP requests.
+    this.loadPendingUsers(true);
+
+    this.loadAllUsers(true);
+
   }
 
   // ==========================================
@@ -153,15 +240,22 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   private getHeaders(): HttpHeaders {
+
     const token = sessionStorage.getItem('token');
 
     let headers = new HttpHeaders();
 
     if (token) {
-      headers = headers.set('Authorization', `Bearer ${token}`);
+
+      headers = headers.set(
+        'Authorization',
+        `Bearer ${token}`
+      );
+
     }
 
     return headers;
+
   }
 
   // ==========================================
@@ -169,9 +263,11 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   get suspendedUsersCount(): number {
+
     return this.allUsers.filter(
       user => user.status === 'SUSPENDED'
     ).length;
+
   }
 
   // ==========================================
@@ -179,7 +275,9 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   private initForm(): void {
+
     this.editUserForm = this.fb.group({
+
       name: ['', [
         Validators.required,
         Validators.minLength(2)
@@ -191,8 +289,11 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
       ]],
 
       role: ['', Validators.required],
+
       status: ['', Validators.required]
+
     });
+
   }
 
   // ==========================================
@@ -200,42 +301,65 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   private initSearch(): void {
+
     this.searchSubject
       .pipe(
         debounceTime(300),
         takeUntil(this.destroy$)
       )
       .subscribe(term => {
-        this.searchTerm = (term || '').trim().toLowerCase();
+
+        this.searchTerm = (term || '')
+          .trim()
+          .toLowerCase();
+
         this.applyFilter();
+
       });
+
   }
 
   onSearch(event: Event): void {
+
     const input = event.target as HTMLInputElement;
+
     this.searchSubject.next(input.value || '');
+
   }
 
   // ==========================================
   // FILTERING
   // ==========================================
 
-  private matchesSearch(user: User, term: string): boolean {
+  private matchesSearch(
+    user: User,
+    term: string
+  ): boolean {
+
     if (!term) {
       return true;
     }
 
     return (
+
       (user.name || '').toLowerCase().includes(term) ||
+
       (user.email || '').toLowerCase().includes(term) ||
+
       (user.nationalId || '').toLowerCase().includes(term) ||
+
       (user.phoneNumber || '').toLowerCase().includes(term) ||
+
       (user.role || '').toLowerCase().includes(term) ||
+
       (user.status || '').toLowerCase().includes(term)
+
     );
+
   }
 
   applyFilter(): void {
+
     const term = this.searchTerm;
 
     this.filteredPending = this.pendingUsers.filter(user =>
@@ -248,95 +372,201 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
 
     // Pending customers appear in Pending Approvals only.
     this.filteredCustomers = this.customers.filter(user =>
+
       user.status !== 'PENDING' &&
+
       this.matchesSearch(user, term)
+
     );
+
   }
 
   // ==========================================
   // LOAD PENDING USERS
+  // SILENT REFRESH SUPPORTED
   // ==========================================
 
-  loadPendingUsers(): void {
-    this.isLoading = true;
+  loadPendingUsers(silent = false): void {
+
+    // Prevent duplicate requests.
+    if (this.pendingUsersRequestInFlight) {
+      return;
+    }
+
+    this.pendingUsersRequestInFlight = true;
+
+    // Only show loading during the initial load.
+    if (!silent && this.pendingUsers.length === 0) {
+
+      this.isLoading = true;
+
+    }
 
     this.http.get<any>(
       `${this.baseUrl}/users/pending`,
-      { headers: this.getHeaders() }
+      {
+        headers: this.getHeaders()
+      }
     )
     .pipe(takeUntil(this.destroy$))
     .subscribe({
 
       next: response => {
+
         const users: User[] = Array.isArray(response)
           ? response
           : response?.pendingUsers || [];
 
+        // Replace the data only after a successful response.
+        // Never clear the existing array before loading.
         this.pendingUsers = users;
+
         this.applyFilter();
+
+        this.pendingUsersRequestInFlight = false;
+
         this.isLoading = false;
+
       },
 
       error: error => {
-        console.error('Failed to load pending users:', error);
 
-        this.pendingUsers = [];
-        this.applyFilter();
+        console.error(
+          'Failed to load pending users:',
+          error
+        );
+
+        // Preserve existing data during background failures.
+        // Do not clear the table.
+        if (!silent) {
+
+          this.approvalMessage =
+            error?.error?.message ||
+            'Unable to load pending users.';
+
+        }
+
+        this.pendingUsersRequestInFlight = false;
+
         this.isLoading = false;
 
-        this.approvalMessage =
-          error?.error?.message ||
-          'Unable to load pending users.';
       }
 
     });
+
   }
 
   // ==========================================
   // LOAD ALL USERS
+  // SILENT REFRESH SUPPORTED
   // ==========================================
 
-  loadAllUsers(): void {
+  loadAllUsers(silent = false): void {
+
+    // Prevent overlapping requests.
+    if (this.allUsersRequestInFlight) {
+      return;
+    }
+
+    this.allUsersRequestInFlight = true;
+
     this.http.get<any>(
       `${this.baseUrl}/users/all`,
-      { headers: this.getHeaders() }
+      {
+        headers: this.getHeaders()
+      }
     )
     .pipe(takeUntil(this.destroy$))
     .subscribe({
 
       next: response => {
+
         const users: User[] = Array.isArray(response)
           ? response
           : response?.users || response?.data || [];
 
+        // Preserve the existing interface.
+        // Replace data only when the server responds successfully.
         this.allUsers = users;
 
         this.staffUsers = users.filter(user =>
-          ['ADMIN', 'DATA_MANAGER', 'TENANT_AGENT'].includes(user.role)
+
+          [
+            'ADMIN',
+            'DATA_MANAGER',
+            'TENANT_AGENT'
+          ].includes(user.role)
+
         );
 
         this.customers = users.filter(user =>
           user.role === 'APPLICANT'
         );
 
+        // Update an open user profile with fresh server data.
+        this.updateSelectedUserFromLatestData(users);
+
+        // Keep the current search term and filters.
         this.applyFilter();
+
+        this.allUsersRequestInFlight = false;
+
       },
 
       error: error => {
-        console.error('Failed to load users:', error);
 
-        this.allUsers = [];
-        this.staffUsers = [];
-        this.customers = [];
+        console.error(
+          'Failed to load users:',
+          error
+        );
 
-        this.applyFilter();
+        // Important:
+        // Do not empty allUsers, staffUsers or customers.
+        // Existing table data remains visible.
 
-        this.approvalMessage =
-          error?.error?.message ||
-          'Unable to load user accounts.';
+        if (!silent) {
+
+          this.approvalMessage =
+            error?.error?.message ||
+            'Unable to load user accounts.';
+
+        }
+
+        this.allUsersRequestInFlight = false;
+
       }
 
     });
+
+  }
+
+  // ==========================================
+  // UPDATE OPEN USER PROFILE
+  // ==========================================
+
+  private updateSelectedUserFromLatestData(
+    users: User[]
+  ): void {
+
+    if (!this.selectedUser) {
+      return;
+    }
+
+    const latestUser = users.find(
+      user => user.id === this.selectedUser?.id
+    );
+
+    if (latestUser) {
+
+      // Update the selected object without closing
+      // the details modal.
+      this.selectedUser = {
+        ...this.selectedUser,
+        ...latestUser
+      };
+
+    }
+
   }
 
   // ==========================================
@@ -344,7 +574,9 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   getStatusClass(status: string): string {
+
     switch (status) {
+
       case 'APPROVED':
         return 'bg-success';
 
@@ -359,7 +591,9 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
 
       default:
         return 'bg-light text-dark';
+
     }
+
   }
 
   // ==========================================
@@ -367,7 +601,8 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   approveUser(user: User): void {
-    if (this.processingUserId !== null) {
+
+    if (this.processingUserId !== null || this.isSavingUser) {
       return;
     }
 
@@ -380,33 +615,46 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
     }
 
     this.processingUserId = user.id;
+
     this.approvalMessage = '';
 
     this.http.put<any>(
       `${this.baseUrl}/approve/${user.id}`,
       {},
-      { headers: this.getHeaders() }
+      {
+        headers: this.getHeaders()
+      }
     )
     .pipe(takeUntil(this.destroy$))
     .subscribe({
 
       next: response => {
+
         this.approvalMessage =
-          response?.message || 'User approved successfully.';
+          response?.message ||
+          'User approved successfully.';
 
         this.refreshUsers();
+
       },
 
       error: error => {
-        console.error('Approval failed:', error);
+
+        console.error(
+          'Approval failed:',
+          error
+        );
 
         this.approvalMessage =
-          error?.error?.message || 'Failed to approve user.';
+          error?.error?.message ||
+          'Failed to approve user.';
 
         this.processingUserId = null;
+
       }
 
     });
+
   }
 
   // ==========================================
@@ -414,6 +662,11 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   suspendUser(user: User): void {
+
+    if (this.processingUserId !== null || this.isSavingUser) {
+      return;
+    }
+
     const confirmed = confirm(
       `Suspend ${user.name}?\n\n` +
       'The user will no longer be able to log in.'
@@ -428,6 +681,7 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
       'suspend',
       'User account suspended successfully.'
     );
+
   }
 
   // ==========================================
@@ -435,6 +689,11 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   reactivateUser(user: User): void {
+
+    if (this.processingUserId !== null || this.isSavingUser) {
+      return;
+    }
+
     const confirmed = confirm(
       `Reactivate ${user.name}?\n\n` +
       'Confirm that the outstanding subscription payment has been received.'
@@ -449,6 +708,7 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
       'reactivate',
       'User account reactivated successfully.'
     );
+
   }
 
   // ==========================================
@@ -456,6 +716,11 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   deleteUser(user: User): void {
+
+    if (this.processingUserId !== null || this.isSavingUser) {
+      return;
+    }
+
     const confirmed = confirm(
       `PERMANENT DELETION\n\n` +
       `Are you sure you want to permanently delete ${user.name}?\n\n` +
@@ -471,6 +736,7 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
       'delete',
       'User permanently deleted successfully.'
     );
+
   }
 
   // ==========================================
@@ -483,11 +749,12 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
     successText: string
   ): void {
 
-    if (this.processingUserId !== null) {
+    if (this.processingUserId !== null || this.isSavingUser) {
       return;
     }
 
     this.processingUserId = user.id;
+
     this.approvalMessage = '';
 
     let request: Observable<any>;
@@ -496,7 +763,9 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
 
       request = this.http.delete<any>(
         `${this.baseUrl}/delete/${user.id}`,
-        { headers: this.getHeaders() }
+        {
+          headers: this.getHeaders()
+        }
       );
 
     } else {
@@ -504,7 +773,9 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
       request = this.http.put<any>(
         `${this.baseUrl}/${action}/${user.id}`,
         {},
-        { headers: this.getHeaders() }
+        {
+          headers: this.getHeaders()
+        }
       );
 
     }
@@ -514,34 +785,47 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
       .subscribe({
 
         next: response => {
+
           this.approvalMessage =
             response?.message || successText;
 
+          // Update immediately after successful operation.
           this.refreshUsers();
+
         },
 
         error: error => {
-          console.error(`Failed to ${action} user:`, error);
+
+          console.error(
+            `Failed to ${action} user:`,
+            error
+          );
 
           this.approvalMessage =
             error?.error?.message ||
             `Failed to ${action} user. Please try again.`;
 
           this.processingUserId = null;
+
         }
 
       });
+
   }
 
   // ==========================================
-  // REFRESH USERS
+  // REFRESH USERS AFTER ADMIN ACTION
   // ==========================================
 
   private refreshUsers(): void {
+
     this.processingUserId = null;
 
-    this.loadPendingUsers();
-    this.loadAllUsers();
+    // Silent refresh: no loading screen or table clearing.
+    this.loadPendingUsers(true);
+
+    this.loadAllUsers(true);
+
   }
 
   // ==========================================
@@ -549,26 +833,39 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   openEditModal(user: User, content: any): void {
+
     this.selectedUserId = user.id;
 
     this.successMessage = '';
+
     this.errorMessage = '';
 
     this.editUserForm.reset();
 
     this.editUserForm.patchValue({
+
       name: user.name,
+
       email: user.email,
+
       role: user.role,
+
       status: user.status
+
     });
 
     this.modalService.open(content, {
+
       size: 'lg',
+
       centered: true,
+
       backdrop: 'static',
+
       keyboard: false
+
     });
+
   }
 
   // ==========================================
@@ -576,58 +873,79 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   saveUser(modal: any): void {
+
     if (!this.selectedUserId) {
+
       this.errorMessage = 'No user selected.';
+
       return;
+
     }
 
     if (this.editUserForm.invalid) {
+
       this.editUserForm.markAllAsTouched();
+
       return;
+
     }
 
-    if (this.isSavingUser) {
+    if (this.isSavingUser || this.processingUserId !== null) {
       return;
     }
 
     this.isSavingUser = true;
+
     this.successMessage = '';
+
     this.errorMessage = '';
 
     this.http.put<any>(
       `${this.baseUrl}/edit/${this.selectedUserId}`,
       this.editUserForm.getRawValue(),
-      { headers: this.getHeaders() }
+      {
+        headers: this.getHeaders()
+      }
     )
     .pipe(takeUntil(this.destroy$))
     .subscribe({
 
       next: response => {
+
         this.successMessage =
-          response?.message || 'User updated successfully.';
+          response?.message ||
+          'User updated successfully.';
 
         this.isSavingUser = false;
+
         this.approvalMessage = this.successMessage;
 
         modal.close();
 
         this.selectedUserId = null;
 
-        this.loadAllUsers();
-        this.loadPendingUsers();
+        // Refresh without clearing visible data.
+        this.refreshUsers();
+
       },
 
       error: error => {
-        console.error('User update failed:', error);
+
+        console.error(
+          'User update failed:',
+          error
+        );
 
         this.errorMessage =
           error?.error?.message ||
           'Unable to update user. Please try again.';
 
         this.isSavingUser = false;
+
       }
 
     });
+
   }
 
   // ==========================================
@@ -635,15 +953,23 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   viewUserDetails(user: User, content: any): void {
+
     this.selectedUser = user;
 
     this.modalService.open(content, {
-      size: 'lg',
+
+      size: 'xl',
+
       centered: true,
+
       backdrop: 'static',
+
       keyboard: true,
+
       scrollable: true
+
     });
+
   }
 
   // ==========================================
@@ -653,18 +979,29 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   displayValue(
     value: string | number | null | undefined
   ): string {
-    if (value === null || value === undefined || value === '') {
+
+    if (
+      value === null ||
+      value === undefined ||
+      value === ''
+    ) {
+
       return 'Not provided';
+
     }
 
     return String(value);
+
   }
 
   // ==========================================
   // USER INITIALS
   // ==========================================
 
-  getUserInitials(name: string | null | undefined): string {
+  getUserInitials(
+    name: string | null | undefined
+  ): string {
+
     if (!name || !name.trim()) {
       return 'U';
     }
@@ -675,6 +1012,7 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
       .slice(0, 2)
       .map(part => part.charAt(0).toUpperCase())
       .join('');
+
   }
 
   // ==========================================
@@ -682,6 +1020,7 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   getLastLoginLabel(user: User): string {
+
     if (!user.lastLoginAt) {
       return 'Never logged in';
     }
@@ -701,9 +1040,11 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
     }
 
     return `${days} days ago`;
+
   }
 
   getLastLoginDate(user: User): string {
+
     if (!user.lastLoginAt) {
       return 'No login recorded';
     }
@@ -715,13 +1056,21 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
     }
 
     return date.toLocaleString('en-KE', {
+
       day: '2-digit',
+
       month: 'short',
+
       year: 'numeric',
+
       hour: '2-digit',
+
       minute: '2-digit',
+
       hour12: true
+
     });
+
   }
 
   // ==========================================
@@ -729,7 +1078,11 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   openOnboardUser(): void {
-    this.router.navigate(['/app/accountsopening']);
+
+    this.router.navigate([
+      '/app/accountsopening'
+    ]);
+
   }
 
   // ==========================================
@@ -737,6 +1090,7 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   // ==========================================
 
   openOnboardStaff(): void {
+
     this.router.navigate(
       ['/app/assign-staff'],
       {
@@ -745,5 +1099,7 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
         }
       }
     );
+
   }
+
 }

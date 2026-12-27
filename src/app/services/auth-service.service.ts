@@ -18,6 +18,17 @@ export interface AuthUser {
   token?: string;
 }
 
+export interface PasswordResetRequest {
+  email: string;
+  nationalId: string;
+  newPassword: string;
+}
+
+export interface ChangePasswordRequest {
+  currentPassword: string;
+  newPassword: string;
+}
+
 @Injectable({ providedIn: 'root' })
 export class AuthService {
 
@@ -49,28 +60,51 @@ export class AuthService {
     }
   }
 
-  /** LOGIN */
+  // =====================================================
+  // LOGIN
+  // =====================================================
 
-  login(credentials: any): Observable<any> {
-    return this.http.post(`${this.baseUrl}/login`, credentials);
+  login(credentials: {
+    email: string;
+    password: string;
+  }): Observable<any> {
+    return this.http.post(
+      `${this.baseUrl}/login`,
+      credentials
+    );
   }
 
-  /** SESSION */
+  // =====================================================
+  // SESSION
+  // =====================================================
 
   setSession(user: AuthUser): void {
     if (!this.isBrowser) return;
 
     try {
-      localStorage.setItem(this.userKey, JSON.stringify(user));
-      localStorage.setItem(this.tokenKey, user.token || '');
+      localStorage.setItem(
+        this.userKey,
+        JSON.stringify(user)
+      );
+
+      localStorage.setItem(
+        this.tokenKey,
+        user.token || ''
+      );
 
       this.userSubject.next(user);
+
     } catch (error) {
-      console.error('Unable to store authentication session:', error);
+      console.error(
+        'Unable to store authentication session:',
+        error
+      );
     }
   }
 
-  /** CURRENT USER */
+  // =====================================================
+  // CURRENT USER
+  // =====================================================
 
   getCurrentUser(): AuthUser | null {
     return this.getStoredUser();
@@ -82,17 +116,28 @@ export class AuthService {
     try {
       const data = localStorage.getItem(this.userKey);
 
-      return data ? JSON.parse(data) as AuthUser : null;
+      return data
+        ? JSON.parse(data) as AuthUser
+        : null;
+
     } catch (error) {
-      console.error('Unable to read stored user:', error);
+      console.error(
+        'Unable to read stored user:',
+        error
+      );
+
       return null;
     }
   }
 
-  /** PROFILE IMAGE UPLOAD */
+  // =====================================================
+  // PROFILE IMAGE UPLOAD
+  // =====================================================
 
   uploadProfileImage(file: File): Observable<any> {
+
     const formData = new FormData();
+
     formData.append('image', file);
 
     const headers = new HttpHeaders({
@@ -107,6 +152,7 @@ export class AuthService {
   }
 
   updateProfileImage(imageUrl: string): void {
+
     if (!this.isBrowser) return;
 
     const currentUser = this.getCurrentUser();
@@ -120,22 +166,37 @@ export class AuthService {
     };
 
     try {
-      localStorage.setItem(this.userKey, JSON.stringify(updatedUser));
+
+      localStorage.setItem(
+        this.userKey,
+        JSON.stringify(updatedUser)
+      );
+
       this.userSubject.next(updatedUser);
+
     } catch (error) {
-      console.error('Unable to update stored profile image:', error);
+
+      console.error(
+        'Unable to update stored profile image:',
+        error
+      );
     }
   }
 
-  /** ROLE */
+  // =====================================================
+  // ROLE
+  // =====================================================
 
   getRole(): string {
     return this.getCurrentUser()?.role || '';
   }
 
-  /** TOKEN */
+  // =====================================================
+  // TOKEN
+  // =====================================================
 
   getToken(): string {
+
     if (!this.isBrowser) return '';
 
     try {
@@ -149,19 +210,25 @@ export class AuthService {
     return !!this.getToken();
   }
 
-  /** LOGOUT */
+  // =====================================================
+  // LOGOUT
+  // =====================================================
 
   logout(): void {
+
     if (this.isBrowser) {
       localStorage.removeItem(this.userKey);
       localStorage.removeItem(this.tokenKey);
     }
 
     this.userSubject.next(null);
+
     this.router.navigate(['/login']);
   }
 
-  /** COMPATIBILITY HELPERS */
+  // =====================================================
+  // COMPATIBILITY HELPERS
+  // =====================================================
 
   getUser(): AuthUser | null {
     return this.getCurrentUser();
@@ -175,23 +242,35 @@ export class AuthService {
     return this.getCurrentUser()?.name || '';
   }
 
-  /** OTP */
+  // =====================================================
+  // OTP
+  // =====================================================
 
-  verifyOtp(email: string, otp: string): Observable<any> {
+  verifyOtp(
+    email: string,
+    otp: string
+  ): Observable<any> {
+
     return this.http.post(
       `${this.baseUrl}/verify-otp`,
       { email, otp }
     );
   }
 
-  sendOtp(phoneNumber: string, email: string): Observable<any> {
+  sendOtp(
+    phoneNumber: string,
+    email: string
+  ): Observable<any> {
+
     return this.http.post(
       `${this.baseUrl}/send-otp`,
       { phoneNumber, email }
     );
   }
 
-  /** APPLICANT REGISTRATION */
+  // =====================================================
+  // APPLICANT REGISTRATION
+  // =====================================================
 
   register(payload: {
     name: string;
@@ -200,15 +279,19 @@ export class AuthService {
     phoneNumber: string;
     password: string;
   }): Observable<any> {
+
     return this.http.post(
       `${this.baseUrl}/register`,
       payload
     );
   }
 
-  /** LOGGED-IN USER */
+  // =====================================================
+  // LOGGED-IN USER
+  // =====================================================
 
   getLoggedInUser(): Observable<AuthUser> {
+
     return this.http.get<AuthUser>(
       `${this.baseUrl}/me`,
       {
@@ -218,16 +301,23 @@ export class AuthService {
       }
     ).pipe(
       tap((user: AuthUser) => {
+
         if (user) {
           this.updateCurrentUser(user);
         }
+
       })
     );
   }
 
-  /** UPDATE CURRENT USER CACHE */
+  // =====================================================
+  // UPDATE CURRENT USER CACHE
+  // =====================================================
 
-  updateCurrentUser(userData: Partial<AuthUser>): void {
+  updateCurrentUser(
+    userData: Partial<AuthUser>
+  ): void {
+
     if (!this.isBrowser || !userData) return;
 
     const currentUser = this.getCurrentUser();
@@ -239,20 +329,29 @@ export class AuthService {
     } as AuthUser;
 
     try {
+
       localStorage.setItem(
         this.userKey,
         JSON.stringify(updatedUser)
       );
 
       this.userSubject.next(updatedUser);
+
     } catch (error) {
-      console.error('Unable to update current user:', error);
+
+      console.error(
+        'Unable to update current user:',
+        error
+      );
     }
   }
 
-  /** USER RESOLUTION */
+  // =====================================================
+  // USER RESOLUTION
+  // =====================================================
 
   resolveCurrentUser(): AuthUser | null {
+
     const cached = this.userSubject.value;
 
     if (cached) return cached;
@@ -260,37 +359,97 @@ export class AuthService {
     const stored = this.getStoredUser();
 
     if (stored) {
+
       this.userSubject.next(stored);
+
       return stored;
     }
 
     return null;
   }
 
-  /** PASSWORD RESET */
+  // =====================================================
+  // PASSWORD RESET USING NATIONAL ID
+  // =====================================================
 
-  resetPassword(data: any): Observable<any> {
+  resetPassword(
+    data: PasswordResetRequest
+  ): Observable<any> {
+
+    const payload: PasswordResetRequest = {
+      email: data.email.trim().toLowerCase(),
+      nationalId: data.nationalId.trim(),
+      newPassword: data.newPassword
+    };
+
     return this.http.post(
       `${this.baseUrl}/forgot-password`,
-      data
+      payload
     );
   }
 
-  /** ACCOUNT VERIFICATION */
+  // =====================================================
+  // NATIONAL IDENTITY VERIFICATION
+  // =====================================================
+
+  verifyNationalId(
+    email: string,
+    nationalId: string
+  ): Observable<any> {
+
+    return this.http.post(
+      `${this.baseUrl}/verify-national-id`,
+      {
+        email: email.trim().toLowerCase(),
+        nationalId: nationalId.trim()
+      }
+    );
+  }
+
+  // Backward compatibility for existing components
+  // that still call verifyAccount().
 
   verifyAccount(
     email: string,
-    accountNumber: string
+    nationalId: string
   ): Observable<any> {
-    return this.http.post(
-      `${this.baseUrl}/verify-account`,
-      { email, accountNumber }
+
+    return this.verifyNationalId(
+      email,
+      nationalId
     );
   }
 
-  /** STAFF INVITATION */
+  // =====================================================
+  // CHANGE PASSWORD — AUTHENTICATED USER
+  // =====================================================
 
-  validateStaffInvitation(token: string): Observable<any> {
+  changePassword(
+    data: ChangePasswordRequest
+  ): Observable<any> {
+
+    const headers = new HttpHeaders({
+      Authorization: `Bearer ${this.getToken()}`
+    });
+
+    return this.http.put(
+      `${this.baseUrl}/change-password`,
+      {
+        currentPassword: data.currentPassword,
+        newPassword: data.newPassword
+      },
+      { headers }
+    );
+  }
+
+  // =====================================================
+  // STAFF INVITATION
+  // =====================================================
+
+  validateStaffInvitation(
+    token: string
+  ): Observable<any> {
+
     return this.http.get(
       `${this.baseUrl}/invitations/validate`,
       { params: { token } }
@@ -301,9 +460,15 @@ export class AuthService {
     token: string,
     password: string
   ): Observable<any> {
+
     return this.http.post(
       `${this.baseUrl}/invitations/complete`,
-      { token, password }
+      {
+        token,
+        password,
+        newPassword: password,
+        confirmPassword: password
+      }
     );
   }
 }

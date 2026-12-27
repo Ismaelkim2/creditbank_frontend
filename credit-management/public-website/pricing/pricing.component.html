@@ -89,76 +89,229 @@
         </div>
       </div>
 
-      <div class="pricing-hero-visual">
-        <div class="pricing-dashboard-card">
+   
+<div class="pricing-hero-visual">
 
-          <div class="dashboard-card-header">
-            <div>
-              <span class="dashboard-overline">PROPERTYHUB OVERVIEW</span>
-              <h3>Your rental business</h3>
-            </div>
-            <span class="dashboard-live"><i></i> Live workspace</span>
-          </div>
+  <div class="hero-pricing-panel">
 
-          <div class="dashboard-summary-grid">
-            <div class="dashboard-summary-item">
-              <span class="summary-icon"><i class="fas fa-building"></i></span>
-              <small>Properties</small>
-              <strong>Organised</strong>
-            </div>
-            <div class="dashboard-summary-item">
-              <span class="summary-icon"><i class="fas fa-users"></i></span>
-              <small>Tenants</small>
-              <strong>Connected</strong>
-            </div>
-            <div class="dashboard-summary-item">
-              <span class="summary-icon"><i class="fas fa-wallet"></i></span>
-              <small>Rent records</small>
-              <strong>Tracked</strong>
-            </div>
-            <div class="dashboard-summary-item">
-              <span class="summary-icon"><i class="fas fa-chart-line"></i></span>
-              <small>Reports</small>
-              <strong>Visible</strong>
-            </div>
-          </div>
+    <!-- PANEL HEADER -->
+    <div class="hero-pricing-header">
+      <div class="hero-pricing-heading">
+        <span class="hero-pricing-overline">
+          <i class="fas fa-gem"></i>
+          PROPERTYHUB SUBSCRIPTIONS
+        </span>
 
-          <div class="dashboard-management-preview">
-            <div class="dashboard-preview-heading">
-              <span>Management at a glance</span>
-              <i class="fas fa-chart-bar"></i>
-            </div>
-            <div class="dashboard-progress-row">
-              <span>Property records</span>
-              <div class="dashboard-progress"><span class="progress-blue"></span></div>
-              <strong><i class="fas fa-check"></i></strong>
-            </div>
-            <div class="dashboard-progress-row">
-              <span>Tenant accounts</span>
-              <div class="dashboard-progress"><span class="progress-gold"></span></div>
-              <strong><i class="fas fa-check"></i></strong>
-            </div>
-            <div class="dashboard-progress-row">
-              <span>Payment tracking</span>
-              <div class="dashboard-progress"><span class="progress-green"></span></div>
-              <strong><i class="fas fa-check"></i></strong>
-            </div>
-          </div>
+        <h3>Plans that grow with you.</h3>
 
-          <div class="dashboard-card-footer">
-            <span><i class="fas fa-lock"></i> Organised management workspace</span>
-            <span>PROPERTYHUB</span>
-          </div>
-        </div>
-
-        <div class="pricing-floating-trial">
-          <span class="floating-trial-icon"><i class="fas fa-gift"></i></span>
-          <span>
-            <strong>30 days free</strong>
-            <small>Your first month is on us</small>
-          </span>
-        </div>
+        <p>Choose the capacity that fits your rental business.</p>
       </div>
+
+      <span class="hero-pricing-status">
+        <i></i> Flexible plans
+      </span>
+    </div>
+
+    <!-- BILLING FREQUENCY -->
+    <div class="hero-billing-control">
+      <div class="hero-billing-switch" role="group" aria-label="Choose billing frequency">
+
+        <button
+          type="button"
+          [class.active]="billingCycle === 'monthly'"
+          [attr.aria-pressed]="billingCycle === 'monthly'"
+          (click)="setBillingCycle('monthly')">
+          Monthly
+        </button>
+
+        <button
+          type="button"
+          [class.active]="billingCycle === 'annual'"
+          [attr.aria-pressed]="billingCycle === 'annual'"
+          (click)="setBillingCycle('annual')">
+          Annually
+          <span>2 MONTHS FREE</span>
+        </button>
+
+      </div>
+
+      <small>
+        <i class="fas fa-info-circle"></i>
+        {{ billingCycle === 'annual'
+          ? 'Pay for 10 months and enjoy 12 months of service.'
+          : 'Simple monthly payments. No annual commitment.' }}
+      </small>
+    </div>
+
+    <!-- SUBSCRIPTION CARDS -->
+    <div class="hero-plan-grid">
+
+      <!-- STARTER -->
+      <article class="hero-plan-card hero-starter">
+
+        <div class="hero-plan-top">
+          <span class="hero-plan-icon">
+            <i class="fas fa-house-user"></i>
+          </span>
+
+          <span class="hero-plan-label">STARTER</span>
+        </div>
+
+        <div class="hero-plan-price">
+          <span>KSh</span>
+          <strong>{{ billingCycle === 'annual' ? '4,990' : '499' }}</strong>
+        </div>
+
+        <span class="hero-plan-period">
+          {{ billingCycle === 'annual' ? 'per year' : 'per month' }}
+        </span>
+
+        @if (billingCycle === 'annual') {
+          <span class="hero-plan-equivalent">KSh 416 per month equivalent</span>
+        }
+
+        <div class="hero-plan-capacity">
+          <i class="fas fa-users"></i>
+          Up to <strong>10 tenants</strong>
+        </div>
+
+        <a routerLink="/login" class="hero-plan-link">
+          Get started <i class="fas fa-arrow-right"></i>
+        </a>
+
+      </article>
+
+      <!-- GROWTH -->
+      <article class="hero-plan-card hero-growth">
+
+        <div class="hero-plan-top">
+          <span class="hero-plan-icon">
+            <i class="fas fa-chart-line"></i>
+          </span>
+
+          <span class="hero-plan-label">GROWTH</span>
+        </div>
+
+        <div class="hero-plan-price">
+          <span>KSh</span>
+          <strong>{{ billingCycle === 'annual' ? '9,990' : '999' }}</strong>
+        </div>
+
+        <span class="hero-plan-period">
+          {{ billingCycle === 'annual' ? 'per year' : 'per month' }}
+        </span>
+
+        @if (billingCycle === 'annual') {
+          <span class="hero-plan-equivalent">KSh 833 per month equivalent</span>
+        }
+
+        <div class="hero-plan-capacity">
+          <i class="fas fa-users"></i>
+          Up to <strong>30 tenants</strong>
+        </div>
+
+        <a routerLink="/login" class="hero-plan-link">
+          Get started <i class="fas fa-arrow-right"></i>
+        </a>
+
+      </article>
+
+      <!-- PROFESSIONAL -->
+      <article class="hero-plan-card hero-professional">
+
+        <span class="hero-plan-popular">
+          <i class="fas fa-crown"></i> POPULAR
+        </span>
+
+        <div class="hero-plan-top">
+          <span class="hero-plan-icon">
+            <i class="fas fa-gem"></i>
+          </span>
+
+          <span class="hero-plan-label">PROFESSIONAL</span>
+        </div>
+
+        <div class="hero-plan-price">
+          <span>KSh</span>
+          <strong>{{ billingCycle === 'annual' ? '19,990' : '1,999' }}</strong>
+        </div>
+
+        <span class="hero-plan-period">
+          {{ billingCycle === 'annual' ? 'per year' : 'per month' }}
+        </span>
+
+        @if (billingCycle === 'annual') {
+          <span class="hero-plan-equivalent">KSh 1,666 per month equivalent</span>
+        }
+
+        <div class="hero-plan-capacity">
+          <i class="fas fa-users"></i>
+          Up to <strong>75 tenants</strong>
+        </div>
+
+        <a routerLink="/login" class="hero-plan-link">
+          Get started <i class="fas fa-arrow-right"></i>
+        </a>
+
+      </article>
+
+      <!-- BUSINESS -->
+      <article class="hero-plan-card hero-business">
+
+        <div class="hero-plan-top">
+          <span class="hero-plan-icon">
+            <i class="fas fa-city"></i>
+          </span>
+
+          <span class="hero-plan-label">BUSINESS</span>
+        </div>
+
+        <div class="hero-plan-price">
+          <span>KSh</span>
+          <strong>{{ billingCycle === 'annual' ? '39,990' : '3,999' }}</strong>
+        </div>
+
+        <span class="hero-plan-period">
+          {{ billingCycle === 'annual' ? 'per year' : 'per month' }}
+        </span>
+
+        @if (billingCycle === 'annual') {
+          <span class="hero-plan-equivalent">KSh 3,333 per month equivalent</span>
+        }
+
+        <div class="hero-plan-capacity">
+          <i class="fas fa-users"></i>
+          Up to <strong>200 tenants</strong>
+        </div>
+
+        <a routerLink="/login" class="hero-plan-link">
+          Get started <i class="fas fa-arrow-right"></i>
+        </a>
+
+      </article>
+
+    </div>
+
+    <!-- PANEL FOOTER -->
+    <div class="hero-pricing-footer">
+      <div class="hero-trial-icon">
+        <i class="fas fa-gift"></i>
+      </div>
+
+      <div class="hero-trial-copy">
+        <strong>30 days free to get started</strong>
+        <span>Explore PropertyHub before choosing a paid subscription.</span>
+      </div>
+
+      <a routerLink="/login" aria-label="Start your free trial">
+        <i class="fas fa-arrow-right"></i>
+      </a>
+    </div>
+
+  </div>
+
+</div>
+
 
     </div>
 

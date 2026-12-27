@@ -228,6 +228,7 @@
               <th>NATIONAL ID</th>
               <th>EMAIL ADDRESS</th>
               <th>PHONE NUMBER</th>
+              <th>LAST LOGIN</th>
               <th>ACCESS ROLE</th>
               <th>ACCOUNT STATUS</th>
               <th class="text-center">ACTIONS</th>
@@ -276,6 +277,23 @@
                     <i class="fa fa-phone"></i>
                     {{ displayValue(staff.phoneNumber) }}
                   </span>
+                </td>
+
+                <td>
+                  <div class="last-login-cell">
+                    <span class="last-login-date">
+                      <i class="fa fa-clock"></i>
+                      {{ getLastLoginDate(staff) }}
+                    </span>
+
+                    <span
+                      class="last-login-age"
+                      [class.login-never]="!staff.lastLoginAt"
+                      [class.login-today]="staff.daysSinceLastLogin === 0"
+                      [class.login-inactive]="staff.daysSinceLastLogin !== null && staff.daysSinceLastLogin >= 30">
+                      {{ getLastLoginLabel(staff) }}
+                    </span>
+                  </div>
                 </td>
 
                 <td>
@@ -342,7 +360,7 @@
 
             @if (filteredStaff.length === 0) {
               <tr>
-                <td colspan="7">
+                <td colspan="8">
                   <div class="empty-state">
                     <div class="empty-icon">
                       <i class="fa fa-users"></i>
@@ -401,6 +419,7 @@
               <th>NATIONAL ID</th>
               <th>EMAIL ADDRESS</th>
               <th>PHONE NUMBER</th>
+              <th>LAST LOGIN</th>
               <th>REQUESTED ROLE</th>
               <th>ACCOUNT STATUS</th>
               <th class="text-center">ACTIONS</th>
@@ -449,6 +468,23 @@
                     <i class="fa fa-phone"></i>
                     {{ displayValue(user.phoneNumber) }}
                   </span>
+                </td>
+
+                <td>
+                  <div class="last-login-cell">
+                    <span class="last-login-date">
+                      <i class="fa fa-clock"></i>
+                      {{ getLastLoginDate(user) }}
+                    </span>
+
+                    <span
+                      class="last-login-age"
+                      [class.login-never]="!user.lastLoginAt"
+                      [class.login-today]="user.daysSinceLastLogin === 0"
+                      [class.login-inactive]="user.daysSinceLastLogin !== null && user.daysSinceLastLogin >= 30">
+                      {{ getLastLoginLabel(user) }}
+                    </span>
+                  </div>
                 </td>
 
                 <td>
@@ -502,7 +538,7 @@
 
             @if (filteredPending.length === 0) {
               <tr>
-                <td colspan="7">
+                <td colspan="8">
                   <div class="empty-state success-empty">
                     <div class="empty-icon">
                       <i class="fa fa-check-circle"></i>
@@ -561,6 +597,7 @@
               <th>NATIONAL ID</th>
               <th>EMAIL ADDRESS</th>
               <th>PHONE NUMBER</th>
+              <th>LAST LOGIN</th>
               <th>ACCOUNT TYPE</th>
               <th>ACCOUNT STATUS</th>
               <th class="text-center">ACTIONS</th>
@@ -609,6 +646,23 @@
                     <i class="fa fa-phone"></i>
                     {{ displayValue(user.phoneNumber) }}
                   </span>
+                </td>
+
+                <td>
+                  <div class="last-login-cell">
+                    <span class="last-login-date">
+                      <i class="fa fa-clock"></i>
+                      {{ getLastLoginDate(user) }}
+                    </span>
+
+                    <span
+                      class="last-login-age"
+                      [class.login-never]="!user.lastLoginAt"
+                      [class.login-today]="user.daysSinceLastLogin === 0"
+                      [class.login-inactive]="user.daysSinceLastLogin !== null && user.daysSinceLastLogin >= 30">
+                      {{ getLastLoginLabel(user) }}
+                    </span>
+                  </div>
                 </td>
 
                 <td>
@@ -683,7 +737,7 @@
 
             @if (filteredCustomers.length === 0) {
               <tr>
-                <td colspan="7">
+                <td colspan="8">
                   <div class="empty-state">
                     <div class="empty-icon">
                       <i class="fa fa-user-friends"></i>
@@ -1004,6 +1058,50 @@
                   {{ user.registrationCompletedAt
                     ? (user.registrationCompletedAt | date:'medium')
                     : 'Not available' }}
+                </strong>
+              </div>
+            </div>
+          </div>
+
+          <!-- LOGIN ACTIVITY -->
+          <div class="user-details-section login-details-section">
+            <div class="user-details-section-heading">
+              <div class="details-section-icon">
+                <i class="fa fa-history"></i>
+              </div>
+              <div>
+                <h5>Login Activity</h5>
+                <p>Account access and user engagement information</p>
+              </div>
+            </div>
+
+            <div class="user-details-grid">
+              <div class="details-field">
+                <label>Last Successful Login</label>
+                <strong>
+                  {{ user.lastLoginAt
+                    ? (user.lastLoginAt | date:'medium')
+                    : 'Never logged in' }}
+                </strong>
+              </div>
+
+              <div class="details-field">
+                <label>Days Since Last Login</label>
+                <strong>
+                  @if (user.daysSinceLastLogin !== null &&
+                       user.daysSinceLastLogin !== undefined) {
+                    {{ user.daysSinceLastLogin }}
+                    {{ user.daysSinceLastLogin === 1 ? 'day' : 'days' }}
+                  } @else {
+                    Not available
+                  }
+                </strong>
+              </div>
+
+              <div class="details-field">
+                <label>Activity Status</label>
+                <strong>
+                  {{ getLastLoginLabel(user) }}
                 </strong>
               </div>
             </div>

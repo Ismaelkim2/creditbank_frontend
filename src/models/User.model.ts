@@ -15,4 +15,6 @@ interface User {
   userImageUrl?: string | null;
   registrationCompleted?: boolean | null;
   registrationCompletedAt?: string | null;
+   lastLoginAt: string | null;
+  daysSinceLastLogin: number | null;
 }

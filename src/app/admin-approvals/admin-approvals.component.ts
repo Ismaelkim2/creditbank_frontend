@@ -26,35 +26,44 @@ export interface Account {
 
 // ==========================================
 // USER INTERFACE
+// MATCHES AdminUserResponse
 // ==========================================
 
-interface User {
+export interface User {
   id: number;
   name: string;
   email: string;
 
-  nationalId?: string | null;
-  phoneNumber?: string | null;
+  nationalId: string | null;
+  phoneNumber: string | null;
 
   role: string;
   status: string;
 
-  userImageUrl?: string | null;
+  userImageUrl: string | null;
 
-  registrationCompleted?: boolean | null;
-  registrationCompletedAt?: string | null;
+  registrationCompleted: boolean | null;
+  registrationCompletedAt: string | null;
 
-  // Optional linked account information.
+  // Login activity
+  lastLoginAt: string | null;
+  daysSinceLastLogin: number | null;
+
+  // Optional linked account information
   account?: Account | null;
 }
 
 type UserAction = 'delete' | 'suspend' | 'reactivate';
 
+// ==========================================
+// COMPONENT
+// ==========================================
+
 @Component({
   selector: 'app-admin-approvals',
   templateUrl: './admin-approvals.component.html',
   styleUrls: ['./admin-approvals.component.css'],
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.Default,
   standalone: false
 })
 export class AdminApprovalsComponent implements OnInit, OnDestroy {
@@ -202,10 +211,10 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
       });
   }
 
- onSearch(event: Event): void {
-  const input = event.target as HTMLInputElement;
-  this.searchSubject.next(input.value || '');
-}
+  onSearch(event: Event): void {
+    const input = event.target as HTMLInputElement;
+    this.searchSubject.next(input.value || '');
+  }
 
   // ==========================================
   // FILTERING
@@ -652,6 +661,70 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
   }
 
   // ==========================================
+  // USER INITIALS
+  // ==========================================
+
+  getUserInitials(name: string | null | undefined): string {
+    if (!name || !name.trim()) {
+      return 'U';
+    }
+
+    return name
+      .trim()
+      .split(/\s+/)
+      .slice(0, 2)
+      .map(part => part.charAt(0).toUpperCase())
+      .join('');
+  }
+
+  // ==========================================
+  // LAST LOGIN DISPLAY
+  // ==========================================
+
+  getLastLoginLabel(user: User): string {
+    if (!user.lastLoginAt) {
+      return 'Never logged in';
+    }
+
+    const days = user.daysSinceLastLogin;
+
+    if (days === null || days === undefined) {
+      return 'Login recorded';
+    }
+
+    if (days === 0) {
+      return 'Today';
+    }
+
+    if (days === 1) {
+      return '1 day ago';
+    }
+
+    return `${days} days ago`;
+  }
+
+  getLastLoginDate(user: User): string {
+    if (!user.lastLoginAt) {
+      return 'No login recorded';
+    }
+
+    const date = new Date(user.lastLoginAt);
+
+    if (isNaN(date.getTime())) {
+      return 'Invalid date';
+    }
+
+    return date.toLocaleString('en-KE', {
+      day: '2-digit',
+      month: 'short',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: true
+    });
+  }
+
+  // ==========================================
   // CUSTOMER ONBOARDING
   // ==========================================
 
@@ -673,18 +746,4 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
       }
     );
   }
-
-getUserInitials(name: string | null | undefined): string {
-  if (!name || !name.trim()) {
-    return 'U';
-  }
-
-  return name
-    .trim()
-    .split(/\s+/)
-    .slice(0, 2)
-    .map(part => part.charAt(0).toUpperCase())
-    .join('');
-}
-
 }

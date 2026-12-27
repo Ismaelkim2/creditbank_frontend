@@ -3,7 +3,13 @@
    CREDICORE TECHNOLOGIES — PREMIUM PUBLIC HOMEPAGE
    CrediCore PropertyHub
    Enterprise SaaS | Premium blue, white & gold
-   Full-width photographic hero | Responsive layouts
+   Responsive desktop, tablet and mobile
+
+   HERO FIX:
+   - Continuous horizontal slide movement
+   - Slides enter from the right and exit to the left
+   - Overlapping transitions prevent blank intervals
+   - Stable fallback background while images load
 ========================================================== */
 
 :host {
@@ -36,6 +42,10 @@
 
   --cc-container: 1200px;
 }
+
+/* ==========================================================
+   GLOBAL
+========================================================== */
 
 .public-home,
 .public-home * {
@@ -75,7 +85,6 @@
   width: min(var(--cc-container), calc(100% - 56px));
   margin-inline: auto;
 }
-
 
 /* ==========================================================
    01. NAVIGATION
@@ -240,9 +249,8 @@
   display: none;
 }
 
-
 /* ==========================================================
-   02. FULL-WIDTH HERO SLIDER
+   02. FULL-WIDTH HORIZONTAL HERO SLIDER
 ========================================================== */
 
 .cc-hero {
@@ -251,8 +259,7 @@
   width: 100%;
   min-height: 690px;
   overflow: hidden;
-  background:
-    linear-gradient(115deg, #071d40, #102b56);
+  background: #071d40;
 }
 
 .cc-hero-slides {
@@ -260,64 +267,83 @@
   width: 100%;
   min-height: 690px;
   overflow: hidden;
-  background: #071d40;
+  isolation: isolate;
+  background:
+    linear-gradient(115deg, rgba(7, 29, 64, .96), rgba(16, 43, 86, .92)),
+    url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2400&q=85")
+    center / cover no-repeat;
 }
 
-/* Each slide remains in the stack.
-   Opacity is animated; visibility is never toggled. */
+/*
+  Three-slide carousel timing:
+
+  Total cycle: 18 seconds
+  Slide one begins its next entrance at 17 seconds.
+  Slide two begins its entrance at 5 seconds.
+  Slide three begins its entrance at 11 seconds.
+
+  Each incoming slide overlaps the outgoing slide.
+  This prevents the hero from exposing an empty background
+  between image transitions.
+*/
 
 .cc-hero-slide {
   position: absolute;
   inset: 0;
-  z-index: 0;
+  z-index: 1;
   display: flex;
   align-items: center;
   min-height: 690px;
   overflow: hidden;
   isolation: isolate;
-  opacity: 0;
-  pointer-events: none;
-  animation: ccHeroCrossfade 24s linear infinite;
-  will-change: opacity;
+  transform: translate3d(100%, 0, 0);
+  backface-visibility: hidden;
+  will-change: transform;
+  animation: ccHeroHorizontalSlide 18s linear infinite;
 }
 
+/* First slide is already approaching the centre on page load. */
 .cc-slide-one {
-  animation-delay: 0s;
-  opacity: 1;
+  animation-delay: -17s;
 }
 
+/* Second and third slides enter at staggered intervals. */
 .cc-slide-two {
-  animation-delay: 8s;
+  animation-delay: -5s;
 }
 
 .cc-slide-three {
-  animation-delay: 16s;
+  animation-delay: -11s;
 }
 
-/* A slide stays visible for its main interval,
-   fades out during the final second, then fades
-   back in during the final second of its cycle.
-   This creates a continuous handover. */
+/*
+  At the start of a slide's cycle, it is centred.
+  It remains there for most of its interval.
+  It then exits to the left.
+  Before the cycle restarts, it enters from the right.
 
-@keyframes ccHeroCrossfade {
+  The staggered animation delays create the handover.
+*/
+
+@keyframes ccHeroHorizontalSlide {
   0% {
-    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 
-  4.1667% {
-    opacity: 1;
+  27.7778% {
+    transform: translate3d(0, 0, 0);
   }
 
-  8.3333% {
-    opacity: 0;
+  33.3333% {
+    transform: translate3d(-100%, 0, 0);
   }
 
-  95.8333% {
-    opacity: 0;
+  94.4444% {
+    transform: translate3d(100%, 0, 0);
   }
 
   100% {
-    opacity: 1;
+    transform: translate3d(0, 0, 0);
   }
 }
 
@@ -328,27 +354,38 @@
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
-  transform: scale(1.035);
-  animation: ccImageDrift 24s ease-in-out infinite;
+  transform: scale(1.045);
   will-change: transform;
+  animation: ccHeroImageDrift 18s ease-in-out infinite;
 }
 
 .cc-slide-one .cc-hero-image {
   background-image: url("https://images.unsplash.com/photo-1600585154340-be6161a56a0c?auto=format&fit=crop&w=2400&q=90");
   background-position: center 53%;
-  animation-delay: 0s;
+  animation-delay: -17s;
 }
 
 .cc-slide-two .cc-hero-image {
   background-image: url("https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?auto=format&fit=crop&w=2400&q=90");
   background-position: center 52%;
-  animation-delay: 8s;
+  animation-delay: -5s;
 }
 
 .cc-slide-three .cc-hero-image {
   background-image: url("https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?auto=format&fit=crop&w=2400&q=90");
   background-position: center 50%;
-  animation-delay: 16s;
+  animation-delay: -11s;
+}
+
+/* Slow photographic movement without moving the slide itself. */
+@keyframes ccHeroImageDrift {
+  0%, 100% {
+    transform: scale(1.045);
+  }
+
+  50% {
+    transform: scale(1.095);
+  }
 }
 
 .cc-hero-overlay {
@@ -595,59 +632,55 @@
 }
 
 .cc-indicator-one {
-  animation: ccIndicatorOne 24s linear infinite;
+  animation: ccIndicatorOne 18s linear infinite;
 }
 
 .cc-indicator-two {
-  animation: ccIndicatorTwo 24s linear infinite;
+  animation: ccIndicatorTwo 18s linear infinite;
 }
 
 .cc-indicator-three {
-  animation: ccIndicatorThree 24s linear infinite;
+  animation: ccIndicatorThree 18s linear infinite;
 }
 
 @keyframes ccIndicatorOne {
-  0%, 29% {
+  0%, 27.77%, 100% {
     width: 36px;
     background: #fff;
   }
-  34%, 96% {
+
+  33.33%, 94.44% {
     width: 19px;
     background: rgba(255, 255, 255, .4);
-  }
-  100% {
-    width: 36px;
-    background: #fff;
   }
 }
 
 @keyframes ccIndicatorTwo {
-  0%, 29% {
+  0%, 27.77%, 100% {
     width: 19px;
     background: rgba(255, 255, 255, .4);
   }
-  34%, 62% {
+
+  33.33%, 61.11% {
     width: 36px;
     background: #fff;
   }
-  67%, 100% {
+
+  66.66% {
     width: 19px;
     background: rgba(255, 255, 255, .4);
   }
 }
 
 @keyframes ccIndicatorThree {
-  0%, 62% {
+  0%, 61.11%, 100% {
     width: 19px;
     background: rgba(255, 255, 255, .4);
   }
-  67%, 96% {
+
+  66.66%, 94.44% {
     width: 36px;
     background: #fff;
-  }
-  100% {
-    width: 19px;
-    background: rgba(255, 255, 255, .4);
   }
 }
 
@@ -662,26 +695,17 @@
   color: #f2c66e;
 }
 
-@keyframes ccImageDrift {
-  0%, 100% {
-    transform: scale(1.035);
-  }
-  50% {
-    transform: scale(1.085);
-  }
-}
-
 @keyframes ccCopyReveal {
   from {
     opacity: 0;
     transform: translateY(15px);
   }
+
   to {
     opacity: 1;
     transform: translateY(0);
   }
 }
-
 
 /* ==========================================================
    03. VALUE STRIP
@@ -747,7 +771,6 @@
   font-size: 9px;
   line-height: 1.45;
 }
-
 
 /* ==========================================================
    04. SHARED SECTION STYLES
@@ -826,7 +849,6 @@
 .cc-text-link:hover i {
   transform: translateX(4px);
 }
-
 
 /* ==========================================================
    05. PRODUCT PLATFORM SHOWCASE
@@ -1361,7 +1383,6 @@
   50% { transform: translateY(-7px); }
 }
 
-
 /* ==========================================================
    06. INTRODUCTION / CONNECTED RECORDS
 ========================================================== */
@@ -1516,7 +1537,6 @@
   color: var(--cc-muted);
   font-size: 8px;
 }
-
 
 /* ==========================================================
    07. CAPABILITY CARDS
@@ -1681,7 +1701,6 @@
   background: #f8fbff;
 }
 
-
 /* ==========================================================
    08. CUSTOMER JOURNEY
 ========================================================== */
@@ -1750,7 +1769,6 @@
   line-height: 1.7;
 }
 
-
 /* ==========================================================
    09. AUDIENCE
 ========================================================== */
@@ -1818,7 +1836,6 @@
   line-height: 1.65;
 }
 
-
 /* ==========================================================
    10. ADVANTAGES
 ========================================================== */
@@ -1874,7 +1891,6 @@
   font-size: 10px;
   line-height: 1.75;
 }
-
 
 /* ==========================================================
    11. TRIAL / PRICING
@@ -2046,7 +2062,6 @@
   transform: translateX(2px);
 }
 
-
 /* ==========================================================
    12. ABOUT CREDICORE
 ========================================================== */
@@ -2140,7 +2155,6 @@
   margin-right: 8px;
   color: #16a477;
 }
-
 
 /* ==========================================================
    13. FINAL CTA
@@ -2311,7 +2325,6 @@
   letter-spacing: 1px;
 }
 
-
 /* ==========================================================
    14. FOOTER
 ========================================================== */
@@ -2396,62 +2409,6 @@
   font-size: 9px;
 }
 
-
-/* ==========================================================
-   15. FLOATING WHATSAPP
-========================================================== */
-
-.cc-whatsapp {
-  position: fixed;
-  right: 24px;
-  bottom: 25px;
-  z-index: 1100;
-  width: 59px;
-  height: 59px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  border: 3px solid rgba(255, 255, 255, .95);
-  border-radius: 50%;
-  color: #fff;
-  background: #20bd69;
-  box-shadow: 0 8px 27px rgba(22, 155, 85, .3);
-  font-size: 31px;
-  transition: transform .25s ease, box-shadow .25s ease, background .25s ease;
-}
-
-.cc-whatsapp:hover {
-  color: #fff;
-  background: #159b55;
-  transform: translateY(-5px) scale(1.04);
-  box-shadow: 0 13px 30px rgba(22, 155, 85, .38);
-}
-
-.cc-whatsapp-tooltip {
-  position: absolute;
-  top: 50%;
-  right: 72px;
-  padding: 10px 14px;
-  border-radius: 8px;
-  color: #fff;
-  background: #102b56;
-  font-size: 10px;
-  font-weight: 800;
-  white-space: nowrap;
-  opacity: 0;
-  visibility: hidden;
-  transform: translate(8px, -50%);
-  transition: .2s ease;
-  pointer-events: none;
-}
-
-.cc-whatsapp:hover .cc-whatsapp-tooltip {
-  opacity: 1;
-  visibility: visible;
-  transform: translate(0, -50%);
-}
-
-
 /* ==========================================================
    16. LARGE TABLETS / SMALL DESKTOPS
 ========================================================== */
@@ -2504,7 +2461,6 @@
     gap: 25px;
   }
 }
-
 
 /* ==========================================================
    17. TABLET / MOBILE NAVIGATION
@@ -2673,7 +2629,6 @@
     grid-column: 1 / -1;
   }
 }
-
 
 /* ==========================================================
    18. SMALL MOBILE
@@ -3267,7 +3222,6 @@
   }
 }
 
-
 /* ==========================================================
    19. EXTRA SMALL DEVICES
 ========================================================== */
@@ -3310,10 +3264,15 @@
   }
 }
 
-
 /* ==========================================================
    20. ACCESSIBILITY — REDUCED MOTION
 ========================================================== */
+
+/*
+  If the visitor requests reduced motion, show one complete
+  static slide instead of hiding every slide or leaving the
+  hero with an empty background.
+*/
 
 @media (prefers-reduced-motion: reduce) {
   .cc-hero-slide,
@@ -3324,18 +3283,13 @@
   }
 
   .cc-hero-slide {
-    opacity: 0;
-    pointer-events: none;
+    display: none;
+    transform: none !important;
   }
 
   .cc-slide-one {
-    opacity: 1 !important;
-    pointer-events: auto;
-  }
-
-  .cc-slide-two,
-  .cc-slide-three {
-    opacity: 0 !important;
+    display: flex !important;
+    transform: none !important;
   }
 
   .cc-hero-image {
@@ -3360,5 +3314,114 @@
     transition-duration: .01ms !important;
     animation-duration: .01ms !important;
     animation-iteration-count: 1 !important;
+  }
+}
+
+/* ==========================================================
+   21. FINAL HERO SAFETY OVERRIDES
+========================================================== */
+
+/* Keep the hero itself painted even if an image is slow. */
+.cc-hero,
+.cc-hero-slides {
+  background-color: #071d40;
+}
+
+/* Ensure all slide layers occupy the same full hero canvas. */
+.cc-hero-slide,
+.cc-hero-image,
+.cc-hero-overlay {
+  width: 100%;
+  height: 100%;
+}
+
+/* Avoid accidental horizontal page scrolling. */
+.public-home {
+  max-width: 100%;
+}
+
+.public-home .cc-hero,
+.public-home .cc-hero-slides {
+  max-width: 100%;
+}
+
+/* Keep content above the image and overlay. */
+.cc-hero-content,
+.cc-slide-caption {
+  pointer-events: auto;
+}
+
+/* ==========================================================
+   FLOATING WHATSAPP — PREMIUM CHAT WITH US
+========================================================== */
+
+.cc-whatsapp {
+  position: fixed;
+  right: 25px;
+  bottom: 25px;
+  z-index: 9999;
+
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 11px;
+
+  min-height: 54px;
+  padding: 0 19px;
+
+  background: #16a34a;
+  color: #ffffff !important;
+
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 50px;
+
+  font-size: 14px;
+  font-weight: 700;
+  text-decoration: none !important;
+  white-space: nowrap;
+
+  box-shadow: 0 8px 24px rgba(22, 163, 74, 0.28);
+
+  transition:
+    transform 0.25s ease,
+    background 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.cc-whatsapp-label {
+  display: inline-block;
+  letter-spacing: 0.1px;
+}
+
+.cc-whatsapp i {
+  font-size: 23px;
+  line-height: 1;
+}
+
+.cc-whatsapp:hover {
+  background: #12813e;
+  color: #ffffff !important;
+  transform: translateY(-4px);
+  box-shadow: 0 12px 28px rgba(22, 163, 74, 0.35);
+}
+
+.cc-whatsapp:focus-visible {
+  outline: 3px solid #86efac;
+  outline-offset: 4px;
+}
+
+/* Mobile */
+@media (max-width: 576px) {
+  .cc-whatsapp {
+    right: 15px;
+    bottom: 16px;
+    min-height: 49px;
+    padding: 0 16px;
+    gap: 9px;
+    font-size: 13px;
+  }
+
+  .cc-whatsapp i {
+    font-size: 21px;
   }
 }

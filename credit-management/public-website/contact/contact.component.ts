@@ -61,4 +61,15 @@ export class ContactComponent {
     this.submissionMessage = '';
     this.enquirySubmitted = false;
   }
+
+  mobileMenuOpen = false;
+
+toggleMobileMenu(): void {
+  this.mobileMenuOpen = !this.mobileMenuOpen;
+}
+
+closeMobileMenu(): void {
+  this.mobileMenuOpen = false;
+}
+
 }

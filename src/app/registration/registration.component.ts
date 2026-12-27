@@ -1,22 +1,28 @@
 
-import { Component, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  ChangeDetectionStrategy,
+  OnDestroy
+} from '@angular/core';
+
 import {
   FormBuilder,
   FormGroup,
   Validators,
   AbstractControl
 } from '@angular/forms';
+
 import { Router } from '@angular/router';
 import { AuthService } from '../services/auth-service.service';
 
 @Component({
-    selector: 'app-register',
-    templateUrl: './registration.component.html',
-    styleUrls: ['./registration.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-register',
+  templateUrl: './registration.component.html',
+  styleUrls: ['./registration.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
-export class RegistrationComponent {
+export class RegistrationComponent implements OnDestroy {
 
   registerForm: FormGroup;
 
@@ -36,6 +42,11 @@ export class RegistrationComponent {
   passwordHasLower = false;
   passwordHasNumber = false;
   passwordHasSpecial = false;
+
+  readonly adminContact = '0722612266';
+  readonly adminPhoneLink = 'tel:0722612266';
+
+  private redirectTimer?: ReturnType<typeof setTimeout>;
 
   constructor(
     private fb: FormBuilder,
@@ -109,7 +120,6 @@ export class RegistrationComponent {
   onSubmit(): void {
 
     this.submitted = true;
-
     this.registrationError = '';
     this.registrationSuccess = '';
 
@@ -130,8 +140,8 @@ export class RegistrationComponent {
 
     this.loading = true;
 
-    // Public registration always creates an APPLICANT.
-    // Role is deliberately not included in this request.
+    // Public registration must always create an APPLICANT.
+    // The applicant must never select their own role.
     const payload = {
 
       name: this.f['name'].value.trim(),
@@ -148,13 +158,14 @@ export class RegistrationComponent {
 
     this.authService.register(payload).subscribe({
 
-      next: (response: any) => {
+      next: () => {
 
         this.loading = false;
 
         this.registrationSuccess =
-          response?.message ||
-          'Registration successful. Await admin approval.';
+          'Your CrediCore applicant registration has been submitted successfully. ' +
+          'Your account is awaiting administrator approval. ' +
+          'For assistance, contact the CrediCore administrator on 0722612266.';
 
         this.registerForm.reset();
 
@@ -162,9 +173,18 @@ export class RegistrationComponent {
 
         this.passwordStrength = '';
 
-        setTimeout(() => {
-          this.router.navigate(['/login']);
-        }, 2500);
+        this.passwordHasLength = false;
+        this.passwordHasUpper = false;
+        this.passwordHasLower = false;
+        this.passwordHasNumber = false;
+        this.passwordHasSpecial = false;
+
+        // Give the applicant time to read the confirmation.
+        this.redirectTimer = setTimeout(() => {
+          this.router.navigate(['/login'], {
+            queryParams: { registration: 'submitted' }
+          });
+        }, 5000);
 
       },
 
@@ -173,10 +193,11 @@ export class RegistrationComponent {
         this.loading = false;
 
         this.registrationError =
-          error.error?.message ||
-          error.error?.error ||
-          (typeof error.error === 'string' ? error.error : '') ||
-          'Registration failed. Please check your details and try again.';
+          error?.error?.message ||
+          error?.error?.error ||
+          (typeof error?.error === 'string' ? error.error : '') ||
+          'Registration could not be completed. Please check your details and try again.';
+
       }
 
     });
@@ -231,5 +252,12 @@ export class RegistrationComponent {
 
   toggleConfirmPassword(): void {
     this.showConfirmPassword = !this.showConfirmPassword;
+  }
+
+  ngOnDestroy(): void {
+
+    if (this.redirectTimer) {
+      clearTimeout(this.redirectTimer);
+    }
   }
 }

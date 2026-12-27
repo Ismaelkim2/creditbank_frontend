@@ -63,4 +63,14 @@ export class AboutComponent {
     'Arrears and outstanding balance monitoring',
     'Management reports and summaries'
   ];
+
+  mobileMenuOpen = false;
+
+toggleMobileMenu(): void {
+  this.mobileMenuOpen = !this.mobileMenuOpen;
+}
+
+closeMobileMenu(): void {
+  this.mobileMenuOpen = false;
+}
 }

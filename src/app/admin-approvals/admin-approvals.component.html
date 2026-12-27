@@ -909,228 +909,461 @@
     </div>
   </ng-template>
 
-  <!-- COMPLETE USER DETAILS MODAL -->
-  <ng-template #userDetailsModal let-modal>
-    <div class="premium-modal user-details-modal">
 
-      <div class="premium-modal-header mt-5">
-        <div class="modal-heading-icon">
-          <i class="fa fa-id-card"></i>
-        </div>
+ 
+<!-- ==========================================
+     COMPLETE USER DETAILS & MANAGEMENT MODAL
+=========================================== -->
+<ng-template #userDetailsModal let-modal>
 
-        <div>
-          <h4>User Profile Details</h4>
-          <p>Complete registered account information.</p>
-        </div>
+  <div class="premium-modal user-details-modal">
 
-        <button type="button"
-          class="modal-close-btn"
-          aria-label="Close"
-          (click)="modal.dismiss()">
-          <i class="fa fa-times"></i>
-        </button>
+    <!-- MODAL HEADER -->
+    <div class="premium-modal-header">
+
+      <div class="modal-heading-icon">
+        <i class="fa fa-id-card"></i>
       </div>
 
-      @if (selectedUser; as user) {
-        <div class="premium-modal-body">
-
-          <!-- PROFILE HEADER -->
-          <div class="user-details-profile">
-            <div class="user-details-avatar">
-              @if (user.userImageUrl) {
-                <img
-                  [src]="user.userImageUrl"
-                  [alt]="user.name || 'User profile'"
-                  class="user-details-image">
-              } @else {
-                <span>
-                  {{ getUserInitials(user.name) }}
-                </span>
-              }
-            </div>
-
-            <div class="user-details-heading">
-              <h3>{{ user.name || 'Unnamed User' }}</h3>
-              <p>{{ user.email || 'No email provided' }}</p>
-
-              <div class="user-details-badges">
-                <span class="role-pill">{{ user.role }}</span>
-
-                <span class="status-pill"
-                  [ngClass]="getStatusClass(user.status)">
-                  <span class="status-dot"></span>
-                  {{ user.status }}
-                </span>
-              </div>
-            </div>
-          </div>
-
-          <!-- PERSONAL INFORMATION -->
-          <div class="user-details-section">
-            <div class="user-details-section-heading">
-              <div class="details-section-icon">
-                <i class="fa fa-user"></i>
-              </div>
-              <div>
-                <h5>Personal Information</h5>
-                <p>Registered identity information</p>
-              </div>
-            </div>
-
-            <div class="user-details-grid">
-              <div class="details-field">
-                <label>Full Name</label>
-                <strong>{{ displayValue(user.name) }}</strong>
-              </div>
-
-              <div class="details-field">
-                <label>National ID</label>
-                <strong>{{ displayValue(user.nationalId) }}</strong>
-              </div>
-
-              <div class="details-field">
-                <label>User Reference</label>
-                <strong>#{{ user.id }}</strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- CONTACT INFORMATION -->
-          <div class="user-details-section">
-            <div class="user-details-section-heading">
-              <div class="details-section-icon">
-                <i class="fa fa-address-book"></i>
-              </div>
-              <div>
-                <h5>Contact Information</h5>
-                <p>Registered communication details</p>
-              </div>
-            </div>
-
-            <div class="user-details-grid">
-              <div class="details-field">
-                <label>Email Address</label>
-                <strong>{{ displayValue(user.email) }}</strong>
-              </div>
-
-              <div class="details-field">
-                <label>Phone Number</label>
-                <strong>{{ displayValue(user.phoneNumber) }}</strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- ACCOUNT INFORMATION -->
-          <div class="user-details-section">
-            <div class="user-details-section-heading">
-              <div class="details-section-icon">
-                <i class="fa fa-shield-alt"></i>
-              </div>
-              <div>
-                <h5>Account & Access</h5>
-                <p>Platform permissions and account status</p>
-              </div>
-            </div>
-
-            <div class="user-details-grid">
-              <div class="details-field">
-                <label>Assigned Role</label>
-                <strong>{{ user.role }}</strong>
-              </div>
-
-              <div class="details-field">
-                <label>Account Status</label>
-                <strong>{{ user.status }}</strong>
-              </div>
-
-              <div class="details-field">
-                <label>Registration Completed</label>
-                <strong>
-                  {{ user.registrationCompleted === true ? 'Yes' :
-                     user.registrationCompleted === false ? 'No' :
-                     'Not available' }}
-                </strong>
-              </div>
-
-              <div class="details-field">
-                <label>Registration Completion Date</label>
-                <strong>
-                  {{ user.registrationCompletedAt
-                    ? (user.registrationCompletedAt | date:'medium')
-                    : 'Not available' }}
-                </strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- LOGIN ACTIVITY -->
-          <div class="user-details-section login-details-section">
-            <div class="user-details-section-heading">
-              <div class="details-section-icon">
-                <i class="fa fa-history"></i>
-              </div>
-              <div>
-                <h5>Login Activity</h5>
-                <p>Account access and user engagement information</p>
-              </div>
-            </div>
-
-            <div class="user-details-grid">
-              <div class="details-field">
-                <label>Last Successful Login</label>
-                <strong>
-                  {{ user.lastLoginAt
-                    ? (user.lastLoginAt | date:'medium')
-                    : 'Never logged in' }}
-                </strong>
-              </div>
-
-              <div class="details-field">
-                <label>Days Since Last Login</label>
-                <strong>
-                  @if (user.daysSinceLastLogin !== null &&
-                       user.daysSinceLastLogin !== undefined) {
-                    {{ user.daysSinceLastLogin }}
-                    {{ user.daysSinceLastLogin === 1 ? 'day' : 'days' }}
-                  } @else {
-                    Not available
-                  }
-                </strong>
-              </div>
-
-              <div class="details-field">
-                <label>Activity Status</label>
-                <strong>
-                  {{ getLastLoginLabel(user) }}
-                </strong>
-              </div>
-            </div>
-          </div>
-
-          <!-- SECURITY NOTICE -->
-          <div class="user-details-security-note">
-            <i class="fa fa-lock"></i>
-            <div>
-              <strong>Account security protected</strong>
-              <p>
-                Passwords, password hashes and authentication tokens
-                are never displayed in the administrator profile.
-              </p>
-            </div>
-          </div>
-
-        </div>
-      }
-
-      <div class="premium-modal-footer">
-        <button type="button"
-          class="modal-cancel-btn"
-          (click)="modal.dismiss()">
-          Close
-        </button>
+      <div class="modal-header-text">
+        <h4>User Profile Details</h4>
+        <p>Complete registered account information and management.</p>
       </div>
+
+      <button
+        type="button"
+        class="modal-close-btn"
+        aria-label="Close"
+        (click)="modal.dismiss()">
+
+        <i class="fa fa-times"></i>
+      </button>
 
     </div>
-  </ng-template>
+
+    @if (selectedUser; as user) {
+
+      <!-- MODAL BODY -->
+      <div class="premium-modal-body">
+
+        <!-- ======================================
+             PROFILE SUMMARY
+        ======================================= -->
+        <div class="user-details-profile">
+
+          <div class="user-details-avatar">
+
+            @if (user.userImageUrl) {
+
+              <img
+                [src]="user.userImageUrl"
+                [alt]="user.name || 'User profile'"
+                class="user-details-image">
+
+            } @else {
+
+              <span>
+                {{ getUserInitials(user.name) }}
+              </span>
+
+            }
+
+          </div>
+
+          <div class="user-details-heading">
+
+            <h3>{{ user.name || 'Unnamed User' }}</h3>
+
+            <p>{{ user.email || 'No email provided' }}</p>
+
+            <div class="user-details-badges">
+
+              <span class="role-pill">
+                {{ user.role || 'No role assigned' }}
+              </span>
+
+              <span
+                class="status-pill"
+                [ngClass]="getStatusClass(user.status)">
+
+                <span class="status-dot"></span>
+
+                {{ user.status || 'UNKNOWN' }}
+
+              </span>
+
+            </div>
+
+          </div>
+
+          <div class="profile-reference">
+            <span>USER REFERENCE</span>
+            <strong>#{{ user.id }}</strong>
+          </div>
+
+        </div>
+
+
+        <!-- ======================================
+             PERSONAL INFORMATION
+        ======================================= -->
+        <div class="user-details-section">
+
+          <div class="user-details-section-heading">
+
+            <div class="details-section-icon">
+              <i class="fa fa-user"></i>
+            </div>
+
+            <div>
+              <h5>Personal Information</h5>
+              <p>Registered identity information</p>
+            </div>
+
+          </div>
+
+          <div class="user-details-grid">
+
+            <div class="details-field">
+              <label>Full Name</label>
+              <strong>{{ displayValue(user.name) }}</strong>
+            </div>
+
+            <div class="details-field">
+              <label>National ID</label>
+              <strong>{{ displayValue(user.nationalId) }}</strong>
+            </div>
+
+            <div class="details-field">
+              <label>User Reference</label>
+              <strong>#{{ user.id }}</strong>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ======================================
+             CONTACT INFORMATION
+        ======================================= -->
+        <div class="user-details-section">
+
+          <div class="user-details-section-heading">
+
+            <div class="details-section-icon">
+              <i class="fa fa-address-book"></i>
+            </div>
+
+            <div>
+              <h5>Contact Information</h5>
+              <p>Registered communication details</p>
+            </div>
+
+          </div>
+
+          <div class="user-details-grid">
+
+            <div class="details-field">
+              <label>Email Address</label>
+              <strong>{{ displayValue(user.email) }}</strong>
+            </div>
+
+            <div class="details-field">
+              <label>Phone Number</label>
+              <strong>{{ displayValue(user.phoneNumber) }}</strong>
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ======================================
+             ACCOUNT & ACCESS INFORMATION
+        ======================================= -->
+        <div class="user-details-section">
+
+          <div class="user-details-section-heading">
+
+            <div class="details-section-icon">
+              <i class="fa fa-shield-alt"></i>
+            </div>
+
+            <div>
+              <h5>Account & Access</h5>
+              <p>Platform permissions and account status</p>
+            </div>
+
+          </div>
+
+          <div class="user-details-grid">
+
+            <div class="details-field">
+              <label>Assigned Role</label>
+              <strong>{{ displayValue(user.role) }}</strong>
+            </div>
+
+            <div class="details-field">
+              <label>Account Status</label>
+              <strong>{{ displayValue(user.status) }}</strong>
+            </div>
+
+            <div class="details-field">
+              <label>Registration Completed</label>
+
+              <strong>
+                {{
+                  user.registrationCompleted === true ? 'Yes' :
+                  user.registrationCompleted === false ? 'No' :
+                  'Not available'
+                }}
+              </strong>
+
+            </div>
+
+            <div class="details-field">
+              <label>Registration Completion Date</label>
+
+              <strong>
+                {{
+                  user.registrationCompletedAt
+                    ? (user.registrationCompletedAt | date:'medium')
+                    : 'Not available'
+                }}
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ======================================
+             LOGIN ACTIVITY
+        ======================================= -->
+        <div class="user-details-section login-details-section">
+
+          <div class="user-details-section-heading">
+
+            <div class="details-section-icon">
+              <i class="fa fa-history"></i>
+            </div>
+
+            <div>
+              <h5>Login Activity</h5>
+              <p>Account access and user engagement information</p>
+            </div>
+
+          </div>
+
+          <div class="user-details-grid">
+
+            <div class="details-field">
+              <label>Last Successful Login</label>
+
+              <strong>
+                {{
+                  user.lastLoginAt
+                    ? (user.lastLoginAt | date:'medium')
+                    : 'Never logged in'
+                }}
+              </strong>
+
+            </div>
+
+            <div class="details-field">
+              <label>Days Since Last Login</label>
+
+              <strong>
+
+                @if (
+                  user.daysSinceLastLogin !== null &&
+                  user.daysSinceLastLogin !== undefined
+                ) {
+
+                  {{ user.daysSinceLastLogin }}
+
+                  {{ user.daysSinceLastLogin === 1 ? 'day' : 'days' }}
+
+                } @else {
+
+                  Not available
+
+                }
+
+              </strong>
+
+            </div>
+
+            <div class="details-field">
+              <label>Activity Status</label>
+
+              <strong>
+                {{ getLastLoginLabel(user) }}
+              </strong>
+
+            </div>
+
+          </div>
+
+        </div>
+
+
+        <!-- ======================================
+             ADMINISTRATIVE ACTIONS
+        ======================================= -->
+        <div class="user-details-actions">
+
+          <div class="user-details-actions-heading">
+
+            <div class="details-section-icon">
+              <i class="fa fa-user-cog"></i>
+            </div>
+
+            <div>
+              <h5>Account Management</h5>
+              <p>Administrative actions for this user account.</p>
+            </div>
+
+            <span class="management-label">
+              ADMIN ACTIONS
+            </span>
+
+          </div>
+
+
+          <div class="user-details-action-buttons">
+
+            <!-- EDIT USER -->
+            <button
+              type="button"
+              class="user-action-btn edit-action"
+              [disabled]="processingUserId === user.id"
+              (click)="openEditModal(user, editUserModal); modal.dismiss()">
+
+              <i class="fa fa-edit"></i>
+
+              <span>
+                <strong>Edit User</strong>
+                <small>Update user information</small>
+              </span>
+
+            </button>
+
+
+            <!-- SUSPEND USER -->
+            @if (user.status === 'APPROVED') {
+
+              <button
+                type="button"
+                class="user-action-btn suspend-action"
+                [disabled]="processingUserId === user.id"
+                (click)="suspendUser(user)">
+
+                <i class="fa fa-user-slash"></i>
+
+                <span>
+                  <strong>Suspend Account</strong>
+                  <small>Restrict account access</small>
+                </span>
+
+              </button>
+
+            }
+
+
+            <!-- REACTIVATE USER -->
+            @if (user.status === 'SUSPENDED') {
+
+              <button
+                type="button"
+                class="user-action-btn activate-action"
+                [disabled]="processingUserId === user.id"
+                (click)="reactivateUser(user)">
+
+                <i class="fa fa-user-check"></i>
+
+                <span>
+                  <strong>Reactivate Account</strong>
+                  <small>Restore account access</small>
+                </span>
+
+              </button>
+
+            }
+
+
+            <!-- DELETE USER -->
+            <button
+              type="button"
+              class="user-action-btn delete-action"
+              [disabled]="processingUserId === user.id"
+              (click)="deleteUser(user)">
+
+              <i class="fa fa-trash-alt"></i>
+
+              <span>
+                <strong>Delete User</strong>
+                <small>Permanently remove account</small>
+              </span>
+
+            </button>
+
+          </div>
+
+        </div>
+
+
+        <!-- ======================================
+             SECURITY NOTICE
+        ======================================= -->
+        <div class="user-details-security-note">
+
+          <i class="fa fa-lock"></i>
+
+          <div>
+            <strong>Account security protected</strong>
+
+            <p>
+              Passwords, password hashes and authentication tokens
+              are never displayed in the administrator profile.
+            </p>
+          </div>
+
+        </div>
+
+      </div>
+
+    }
+
+
+    <!-- ======================================
+         MODAL FOOTER
+    ======================================= -->
+    <div class="premium-modal-footer user-details-footer">
+
+      <div class="footer-security-hint">
+        <i class="fa fa-shield-alt"></i>
+        <span>Secure administrative access</span>
+      </div>
+
+      <button
+        type="button"
+        class="modal-cancel-btn"
+        (click)="modal.dismiss()">
+
+        <i class="fa fa-times"></i>
+        Close Profile
+
+      </button>
+
+    </div>
+
+  </div>
+
+</ng-template>
+
 
 </div>

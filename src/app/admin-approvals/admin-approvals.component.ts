@@ -1,5 +1,11 @@
 
-import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  OnDestroy,
+  ChangeDetectionStrategy
+} from '@angular/core';
+
 import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { NgbModal } from '@ng-bootstrap/ng-bootstrap';
@@ -8,54 +14,104 @@ import { Router } from '@angular/router';
 
 import { environment } from '../../environments/environment.prod';
 
+// ==========================================
+// ACCOUNT INTERFACE
+// ==========================================
+
+export interface Account {
+  id: number;
+  accountNumber: string;
+  [key: string]: any;
+}
+
+// ==========================================
+// USER INTERFACE
+// ==========================================
+
 interface User {
   id: number;
   name: string;
   email: string;
+
+  nationalId?: string | null;
+  phoneNumber?: string | null;
+
   role: string;
   status: string;
+
+  userImageUrl?: string | null;
+
+  registrationCompleted?: boolean | null;
+  registrationCompletedAt?: string | null;
+
+  // Optional linked account information.
+  account?: Account | null;
 }
 
 type UserAction = 'delete' | 'suspend' | 'reactivate';
 
 @Component({
-    selector: 'app-admin-approvals',
-    templateUrl: './admin-approvals.component.html',
-    styleUrls: ['./admin-approvals.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-admin-approvals',
+  templateUrl: './admin-approvals.component.html',
+  styleUrls: ['./admin-approvals.component.css'],
+  changeDetection: ChangeDetectionStrategy.Eager,
+  standalone: false
 })
 export class AdminApprovalsComponent implements OnInit, OnDestroy {
 
   private readonly baseUrl = `${environment.apiUrl}/auth`;
   private readonly destroy$ = new Subject<void>();
 
+  // ==========================================
   // USER DATA
+  // ==========================================
+
   pendingUsers: User[] = [];
   allUsers: User[] = [];
   staffUsers: User[] = [];
   customers: User[] = [];
 
+  // ==========================================
   // FILTERED DATA
+  // ==========================================
+
   filteredPending: User[] = [];
   filteredStaff: User[] = [];
   filteredCustomers: User[] = [];
 
+  // ==========================================
   // MESSAGES
+  // ==========================================
+
   approvalMessage = '';
   successMessage = '';
   errorMessage = '';
 
+  // ==========================================
   // LOADING
+  // ==========================================
+
   isLoading = false;
   isSavingUser = false;
   processingUserId: number | null = null;
 
+  // ==========================================
   // EDIT FORM
+  // ==========================================
+
   editUserForm!: FormGroup;
   selectedUserId: number | null = null;
 
+  // ==========================================
+  // USER DETAILS
+  // ==========================================
+
+  selectedUser: User | null = null;
+
+  // ==========================================
   // SEARCH
+  // ==========================================
+
   searchSubject = new Subject<string>();
   searchTerm = '';
 
@@ -119,10 +175,12 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
         Validators.required,
         Validators.minLength(2)
       ]],
+
       email: ['', [
         Validators.required,
         Validators.email
       ]],
+
       role: ['', Validators.required],
       status: ['', Validators.required]
     });
@@ -139,15 +197,15 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe(term => {
-        this.searchTerm = term.trim().toLowerCase();
+        this.searchTerm = (term || '').trim().toLowerCase();
         this.applyFilter();
       });
   }
 
-  onSearch(event: Event): void {
-    const input = event.target as HTMLInputElement;
-    this.searchSubject.next(input.value || '');
-  }
+ onSearch(event: Event): void {
+  const input = event.target as HTMLInputElement;
+  this.searchSubject.next(input.value || '');
+}
 
   // ==========================================
   // FILTERING
@@ -161,6 +219,8 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
     return (
       (user.name || '').toLowerCase().includes(term) ||
       (user.email || '').toLowerCase().includes(term) ||
+      (user.nationalId || '').toLowerCase().includes(term) ||
+      (user.phoneNumber || '').toLowerCase().includes(term) ||
       (user.role || '').toLowerCase().includes(term) ||
       (user.status || '').toLowerCase().includes(term)
     );
@@ -199,7 +259,7 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
     .subscribe({
 
       next: response => {
-        const users = Array.isArray(response)
+        const users: User[] = Array.isArray(response)
           ? response
           : response?.pendingUsers || [];
 
@@ -424,16 +484,20 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
     let request: Observable<any>;
 
     if (action === 'delete') {
+
       request = this.http.delete<any>(
         `${this.baseUrl}/delete/${user.id}`,
         { headers: this.getHeaders() }
       );
+
     } else {
+
       request = this.http.put<any>(
         `${this.baseUrl}/${action}/${user.id}`,
         {},
         { headers: this.getHeaders() }
       );
+
     }
 
     request
@@ -555,6 +619,36 @@ export class AdminApprovalsComponent implements OnInit, OnDestroy {
       }
 
     });
+  }
+
+  // ==========================================
+  // USER DETAILS MODAL
+  // ==========================================
+
+  viewUserDetails(user: User, content: any): void {
+    this.selectedUser = user;
+
+    this.modalService.open(content, {
+      size: 'lg',
+      centered: true,
+      backdrop: 'static',
+      keyboard: true,
+      scrollable: true
+    });
+  }
+
+  // ==========================================
+  // DISPLAY HELPERS
+  // ==========================================
+
+  displayValue(
+    value: string | number | null | undefined
+  ): string {
+    if (value === null || value === undefined || value === '') {
+      return 'Not provided';
+    }
+
+    return String(value);
   }
 
   // ==========================================

@@ -1,14 +1,18 @@
 export interface Account {
   id: number;
   accountNumber: string;
-  // Add any other fields returned in the account object
+  // Add other fields returned by the account API.
 }
 
-export interface User {
+interface User {
   id: number;
   name: string;
   email: string;
-  phoneNumber: number;
-  location: string;
-  account: Account; // nested account object
+  nationalId?: string | null;
+  phoneNumber?: string | null;
+  role: string;
+  status: string;
+  userImageUrl?: string | null;
+  registrationCompleted?: boolean | null;
+  registrationCompletedAt?: string | null;
 }

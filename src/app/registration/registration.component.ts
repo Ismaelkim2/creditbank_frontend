@@ -47,6 +47,7 @@ export class RegistrationComponent implements OnDestroy {
   readonly adminPhoneLink = 'tel:0722612266';
 
   private redirectTimer?: ReturnType<typeof setTimeout>;
+  readonly redirectDelay = 60000;
 
   constructor(
     private fb: FormBuilder,
@@ -117,91 +118,79 @@ export class RegistrationComponent implements OnDestroy {
     return this.registerForm.controls;
   }
 
-  onSubmit(): void {
+ onSubmit(): void {
+  this.submitted = true;
+  this.registrationError = '';
+  this.registrationSuccess = '';
 
-    this.submitted = true;
-    this.registrationError = '';
-    this.registrationSuccess = '';
-
-    if (this.loading) {
-      return;
-    }
-
-    if (this.registerForm.invalid) {
-      this.registerForm.markAllAsTouched();
-      this.focusFirstInvalid();
-      return;
-    }
-
-    if (this.passwordsDoNotMatch()) {
-      this.registrationError = 'Passwords do not match.';
-      return;
-    }
-
-    this.loading = true;
-
-    // Public registration must always create an APPLICANT.
-    // The applicant must never select their own role.
-    const payload = {
-
-      name: this.f['name'].value.trim(),
-
-      email: this.f['email'].value.trim().toLowerCase(),
-
-      nationalId: this.f['nationalId'].value.trim(),
-
-      phoneNumber: this.f['phoneNumber'].value.trim(),
-
-      password: this.f['password'].value
-
-    };
-
-    this.authService.register(payload).subscribe({
-
-      next: () => {
-
-        this.loading = false;
-
-        this.registrationSuccess =
-          'Your CrediCore applicant registration has been submitted successfully. ' +
-          'Your account is awaiting administrator approval. ' +
-          'For assistance, contact the CrediCore administrator on 0722612266.';
-
-        this.registerForm.reset();
-
-        this.submitted = false;
-
-        this.passwordStrength = '';
-
-        this.passwordHasLength = false;
-        this.passwordHasUpper = false;
-        this.passwordHasLower = false;
-        this.passwordHasNumber = false;
-        this.passwordHasSpecial = false;
-
-        // Give the applicant time to read the confirmation.
-        this.redirectTimer = setTimeout(() => {
-          this.router.navigate(['/login'], {
-            queryParams: { registration: 'submitted' }
-          });
-        }, 5000);
-
-      },
-
-      error: (error) => {
-
-        this.loading = false;
-
-        this.registrationError =
-          error?.error?.message ||
-          error?.error?.error ||
-          (typeof error?.error === 'string' ? error.error : '') ||
-          'Registration could not be completed. Please check your details and try again.';
-
-      }
-
-    });
+  if (this.loading) {
+    return;
   }
+
+  if (this.registerForm.invalid) {
+    this.registerForm.markAllAsTouched();
+    this.focusFirstInvalid();
+    return;
+  }
+
+  if (this.passwordsDoNotMatch()) {
+    this.registrationError = 'Passwords do not match.';
+    return;
+  }
+
+  this.loading = true;
+
+  // Public registration must always create an APPLICANT.
+  // Applicants cannot select their own role.
+  const payload = {
+    name: this.f['name'].value.trim(),
+    email: this.f['email'].value.trim().toLowerCase(),
+    nationalId: this.f['nationalId'].value.trim(),
+    phoneNumber: this.f['phoneNumber'].value.trim(),
+    password: this.f['password'].value
+  };
+
+  this.authService.register(payload).subscribe({
+
+    next: () => {
+      this.loading = false;
+
+      // Use a simple flag to display the confirmation screen.
+      this.registrationSuccess = 'submitted';
+
+      // Clear the registration form and password indicators.
+      this.registerForm.reset();
+      this.submitted = false;
+
+      this.passwordStrength = '';
+
+      this.passwordHasLength = false;
+      this.passwordHasUpper = false;
+      this.passwordHasLower = false;
+      this.passwordHasNumber = false;
+      this.passwordHasSpecial = false;
+
+      this.showPassword = false;
+      this.showConfirmPassword = false;
+
+      // Automatically redirect to login after 60 seconds.
+      this.redirectTimer = setTimeout(() => {
+        this.goToLogin();
+      }, this.redirectDelay);
+    },
+
+    error: (error) => {
+      this.loading = false;
+
+      this.registrationError =
+        error?.error?.message ||
+        error?.error?.error ||
+        (typeof error?.error === 'string' ? error.error : '') ||
+        'Registration could not be completed. Please check your details and try again.';
+    }
+
+  });
+}
 
   passwordsDoNotMatch(): boolean {
 
@@ -253,6 +242,18 @@ export class RegistrationComponent implements OnDestroy {
   toggleConfirmPassword(): void {
     this.showConfirmPassword = !this.showConfirmPassword;
   }
+
+goToLogin(): void {
+  if (this.redirectTimer) {
+    clearTimeout(this.redirectTimer);
+    this.redirectTimer = undefined;
+  }
+
+  this.router.navigate(['/login'], {
+    queryParams: { registration: 'submitted' }
+  });
+}
+
 
   ngOnDestroy(): void {
 

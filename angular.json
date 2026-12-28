@@ -1,147 +1,154 @@
-
 {
-  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
-  "version": 1,
-  "newProjectRoot": "projects",
-  "projects": {
-    "credit-management": {
-      "projectType": "application",
-      "root": "",
-      "sourceRoot": "src",
-      "prefix": "app",
-      "schematics": {},
-      "architect": {
-        "build": {
-          "builder": "@angular/build:application",
-          "options": {
-            "outputPath": "dist/credit-management",
-            "index": "src/index.html",
-            "browser": "src/main.ts",
-            "server": "src/main.server.ts",
-            "ssr": {
-              "entry": "server.ts"
+    "$schema":  "./node_modules/@angular/cli/lib/config/schema.json",
+    "version":  1,
+    "newProjectRoot":  "projects",
+    "projects":  {
+                     "credit-management":  {
+                                               "projectType":  "application",
+                                               "root":  "",
+                                               "sourceRoot":  "src",
+                                               "prefix":  "app",
+                                               "schematics":  {
+
+                                                              },
+                                               "architect":  {
+                                                                 "build":  {
+                                                                               "builder":  "@angular/build:application",
+                                                                               "options":  {
+                                                                                               "outputPath":  "dist/credit-management",
+                                                                                               "index":  "src/index.html",
+                                                                                               "browser":  "src/main.ts",
+                                                                                               "server":  "src/main.server.ts",
+                                                                                               "ssr":  {
+                                                                                                           "entry":  "server.ts"
+                                                                                                       },
+                                                                                               "prerender":  {
+                                                                                                                 "routesFile":  "src/prerender-routes.txt",
+                                                                                                                 "discoverRoutes":  false
+                                                                                                             },
+                                                                                               "polyfills":  [
+                                                                                                                 "src/polyfills.ts",
+                                                                                                                 "zone.js",
+                                                                                                                 "@angular/localize/init"
+                                                                                                             ],
+                                                                                               "tsConfig":  "tsconfig.app.json",
+                                                                                               "assets":  [
+                                                                                                              "src/favicon.ico",
+                                                                                                              "src/assets",
+                                                                                                              "src/_redirects",
+                                                                                                              "src/robots.txt",
+                                                                                                              "src/sitemap.xml",
+                                                                                                              "src/8c3e2d002e174d73a11ad9b6c7fff12f.txt"
+                                                                                                          ],
+                                                                                               "styles":  [
+                                                                                                              "src/styles.css",
+                                                                                                              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+                                                                                                              "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
+                                                                                                          ],
+                                                                                               "scripts":  [
+                                                                                                               "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js",
+                                                                                                               "node_modules/@fortawesome/fontawesome-free/js/all.min.js"
+                                                                                                           ]
+                                                                                           },
+                                                                               "configurations":  {
+                                                                                                      "production":  {
+                                                                                                                         "fileReplacements":  [
+                                                                                                                                                  {
+                                                                                                                                                      "replace":  "src/environments/environment.ts",
+                                                                                                                                                      "with":  "src/environments/environment.prod.ts"
+                                                                                                                                                  }
+                                                                                                                                              ],
+                                                                                                                         "optimization":  true,
+                                                                                                                         "outputHashing":  "all",
+                                                                                                                         "sourceMap":  false,
+                                                                                                                         "budgets":  [
+                                                                                                                                         {
+                                                                                                                                             "type":  "initial",
+                                                                                                                                             "maximumWarning":  "5.5mb",
+                                                                                                                                             "maximumError":  "6.5mb"
+                                                                                                                                         }
+                                                                                                                                     ]
+                                                                                                                     },
+                                                                                                      "development":  {
+                                                                                                                          "optimization":  false,
+                                                                                                                          "extractLicenses":  false,
+                                                                                                                          "sourceMap":  true
+                                                                                                                      }
+                                                                                                  },
+                                                                               "defaultConfiguration":  "production"
+                                                                           },
+                                                                 "serve":  {
+                                                                               "builder":  "@angular/build:dev-server",
+                                                                               "options":  {
+                                                                                               "buildTarget":  "credit-management:build",
+                                                                                               "proxyConfig":  "proxy.conf.json"
+                                                                                           },
+                                                                               "configurations":  {
+                                                                                                      "production":  {
+                                                                                                                         "buildTarget":  "credit-management:build:production"
+                                                                                                                     },
+                                                                                                      "development":  {
+                                                                                                                          "buildTarget":  "credit-management:build:development"
+                                                                                                                      }
+                                                                                                  },
+                                                                               "defaultConfiguration":  "development"
+                                                                           },
+                                                                 "extract-i18n":  {
+                                                                                      "builder":  "@angular/build:extract-i18n",
+                                                                                      "options":  {
+                                                                                                      "buildTarget":  "credit-management:build"
+                                                                                                  }
+                                                                                  },
+                                                                 "test":  {
+                                                                              "builder":  "@angular/build:karma",
+                                                                              "options":  {
+                                                                                              "polyfills":  [
+                                                                                                                "zone.js",
+                                                                                                                "zone.js/testing"
+                                                                                                            ],
+                                                                                              "tsConfig":  "tsconfig.spec.json",
+                                                                                              "assets":  [
+                                                                                                             "src/favicon.ico",
+                                                                                                             "src/assets"
+                                                                                                         ],
+                                                                                              "styles":  [
+                                                                                                             "src/styles.css"
+                                                                                                         ],
+                                                                                              "scripts":  [
+
+                                                                                                          ]
+                                                                                          }
+                                                                          }
+                                                             }
+                                           }
+                 },
+    "cli":  {
+                "analytics":  "8d3dc40c-ead5-469e-a6c1-665d87193f4a"
             },
-            "prerender": { "routesFile": "src/prerender-routes.txt", "discoverRoutes": false },
-            "polyfills": [
-              "src/polyfills.ts",
-              "zone.js",
-              "@angular/localize/init"
-            ],
-            "tsConfig": "tsconfig.app.json",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets",
-              "src/_redirects",
-              "src/robots.txt",
-              "src/sitemap.xml"
-            ],
-            "styles": [
-              "src/styles.css",
-              "node_modules/bootstrap/dist/css/bootstrap.min.css",
-              "node_modules/@fortawesome/fontawesome-free/css/all.min.css"
-            ],
-            "scripts": [
-              "node_modules/bootstrap/dist/js/bootstrap.bundle.min.js",
-              "node_modules/@fortawesome/fontawesome-free/js/all.min.js"
-            ]
-          },
-          "configurations": {
-            "production": {
-              "fileReplacements": [
-                {
-                  "replace": "src/environments/environment.ts",
-                  "with": "src/environments/environment.prod.ts"
-                }
-              ],
-              "optimization": true,
-              "outputHashing": "all",
-              "sourceMap": false,
-              "budgets": [
-                {
-                  "type": "initial",
-                  "maximumWarning": "5.5mb",
-                  "maximumError": "6.5mb"
-                }
-              ]
-            },
-            "development": {
-              "optimization": false,
-              "extractLicenses": false,
-              "sourceMap": true
-            }
-          },
-          "defaultConfiguration": "production"
-        },
-        "serve": {
-          "builder": "@angular/build:dev-server",
-          "options": {
-            "buildTarget": "credit-management:build",
-            "proxyConfig": "proxy.conf.json"
-          },
-          "configurations": {
-            "production": {
-              "buildTarget": "credit-management:build:production"
-            },
-            "development": {
-              "buildTarget": "credit-management:build:development"
-            }
-          },
-          "defaultConfiguration": "development"
-        },
-        "extract-i18n": {
-          "builder": "@angular/build:extract-i18n",
-          "options": {
-            "buildTarget": "credit-management:build"
-          }
-        },
-        "test": {
-          "builder": "@angular/build:karma",
-          "options": {
-            "polyfills": [
-              "zone.js",
-              "zone.js/testing"
-            ],
-            "tsConfig": "tsconfig.spec.json",
-            "assets": [
-              "src/favicon.ico",
-              "src/assets"
-            ],
-            "styles": [
-              "src/styles.css"
-            ],
-            "scripts": []
-          }
-        }
-      }
-    }
-  },
-  "cli": {
-    "analytics": "8d3dc40c-ead5-469e-a6c1-665d87193f4a"
-  },
-  "schematics": {
-    "@schematics/angular:component": {
-      "type": "component"
-    },
-    "@schematics/angular:directive": {
-      "type": "directive"
-    },
-    "@schematics/angular:service": {
-      "type": "service"
-    },
-    "@schematics/angular:guard": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:interceptor": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:module": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:pipe": {
-      "typeSeparator": "."
-    },
-    "@schematics/angular:resolver": {
-      "typeSeparator": "."
-    }
-  }
+    "schematics":  {
+                       "@schematics/angular:component":  {
+                                                             "type":  "component"
+                                                         },
+                       "@schematics/angular:directive":  {
+                                                             "type":  "directive"
+                                                         },
+                       "@schematics/angular:service":  {
+                                                           "type":  "service"
+                                                       },
+                       "@schematics/angular:guard":  {
+                                                         "typeSeparator":  "."
+                                                     },
+                       "@schematics/angular:interceptor":  {
+                                                               "typeSeparator":  "."
+                                                           },
+                       "@schematics/angular:module":  {
+                                                          "typeSeparator":  "."
+                                                      },
+                       "@schematics/angular:pipe":  {
+                                                        "typeSeparator":  "."
+                                                    },
+                       "@schematics/angular:resolver":  {
+                                                            "typeSeparator":  "."
+                                                        }
+                   }
 }

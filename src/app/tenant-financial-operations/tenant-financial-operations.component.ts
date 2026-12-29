@@ -1,7 +1,16 @@
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  ChangeDetectionStrategy
+} from '@angular/core';
 
-import { Component, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { forkJoin, of, Subject } from 'rxjs';
 import { catchError, finalize, takeUntil } from 'rxjs/operators';
+
+import { jsPDF } from 'jspdf';
+import autoTable from 'jspdf-autotable';
+import * as XLSX from 'xlsx';
 
 import {
   TenantRentService,
@@ -23,6 +32,9 @@ import {
   TenantMaintenanceStatistics
 } from '../services/tenant-maintenance.service';
 
+
+type DocumentFormat = 'PDF' | 'EXCEL';
+
 type FinancialTab =
   | 'overview'
   | 'payments'
@@ -41,6 +53,7 @@ type ChargeFilter =
   | 'OVERDUE'
   | 'PAID';
 
+
 interface DueDateRecord {
   id: string;
   title: string;
@@ -53,12 +66,13 @@ interface DueDateRecord {
   status: 'UPCOMING' | 'DUE' | 'OVERDUE';
 }
 
+
 @Component({
-    selector: 'app-tenant-financial-operations',
-    templateUrl: './tenant-financial-operations.component.html',
-    styleUrls: ['./tenant-financial-operations.component.css'],
-    changeDetection: ChangeDetectionStrategy.Eager,
-    standalone: false
+  selector: 'app-tenant-financial-operations',
+  templateUrl: './tenant-financial-operations.component.html',
+  styleUrls: ['./tenant-financial-operations.component.css'],
+  changeDetection: ChangeDetectionStrategy.Default,
+  standalone: false
 })
 export class TenantFinancialOperationsComponent
   implements OnInit, OnDestroy {
@@ -72,6 +86,12 @@ export class TenantFinancialOperationsComponent
   activeTab: FinancialTab = 'overview';
 
   showMoreMenu = false;
+
+  // =========================================================
+  // DOCUMENT EXPORT PREFERENCES
+  // =========================================================
+
+  documentFormat: DocumentFormat = 'PDF';
 
   // =========================================================
   // WORKSPACE STATE
@@ -97,7 +117,7 @@ export class TenantFinancialOperationsComponent
   chargeFilter: ChargeFilter = 'ALL';
 
   // =========================================================
-  // PAYMENT MODAL STATE
+  // PAYMENT MODAL
   // =========================================================
 
   showPaymentModal = false;
@@ -119,7 +139,7 @@ export class TenantFinancialOperationsComponent
   ];
 
   // =========================================================
-  // PAYMENT REVERSAL STATE
+  // PAYMENT REVERSAL
   // =========================================================
 
   showReverseModal = false;
@@ -130,13 +150,13 @@ export class TenantFinancialOperationsComponent
   reverseReason = '';
 
   // =========================================================
-  // TRANSACTION ACTION MENU
+  // TRANSACTION MENU
   // =========================================================
 
   activeTransactionMenu: string | null = null;
 
   // =========================================================
-  // TRANSACTION DETAIL MODALS
+  // TRANSACTION MODALS
   // =========================================================
 
   paymentReceiptModalOpen = false;
@@ -159,11 +179,13 @@ export class TenantFinancialOperationsComponent
 
   maintenanceStatistics: TenantMaintenanceStatistics | null = null;
 
+
   constructor(
     private readonly rentService: TenantRentService,
     private readonly leaseService: TenantLeaseService,
     private readonly maintenanceService: TenantMaintenanceService
   ) {}
+
 
   // =========================================================
   // LIFECYCLE
@@ -177,6 +199,7 @@ export class TenantFinancialOperationsComponent
     this.destroy$.next();
     this.destroy$.complete();
   }
+
 
   // =========================================================
   // WORKSPACE LOADING
@@ -194,6 +217,7 @@ export class TenantFinancialOperationsComponent
     this.errorMessage = '';
 
     forkJoin({
+
       charges: this.rentService.getCharges().pipe(
         catchError(() => of([] as TenantRentChargeResponse[]))
       ),
@@ -217,20 +241,24 @@ export class TenantFinancialOperationsComponent
       maintenanceStatistics: this.maintenanceService.getStatistics().pipe(
         catchError(() => of(null))
       )
+
     })
       .pipe(
         takeUntil(this.destroy$),
+
         finalize(() => {
           this.loading = false;
           this.refreshing = false;
         })
       )
       .subscribe({
+
         next: result => {
 
           this.charges = result.charges ?? [];
           this.payments = result.payments ?? [];
           this.leases = result.leases ?? [];
+
           this.detailedLeases = result.detailedLeases ?? [];
 
           this.maintenanceRequests = result.maintenance ?? [];
@@ -244,6 +272,7 @@ export class TenantFinancialOperationsComponent
         },
 
         error: error => {
+
           this.errorMessage =
             error?.error?.message ||
             'Unable to load the financial workspace. Please try again.';
@@ -251,20 +280,20 @@ export class TenantFinancialOperationsComponent
       });
   }
 
+
   refreshWorkspace(): void {
     this.loadWorkspace(true);
   }
 
-  /**
-   * Reloads detailed lease information independently.
-   * Used by the contractual deposits section.
-   */
+
   loadDetailedLeases(): void {
 
     this.leaseService.getLeases()
       .pipe(
         takeUntil(this.destroy$),
+
         catchError(error => {
+
           this.errorMessage =
             error?.error?.message ||
             'Unable to load detailed lease information.';
@@ -276,6 +305,7 @@ export class TenantFinancialOperationsComponent
         this.detailedLeases = leases ?? [];
       });
   }
+
 
   // =========================================================
   // NAVIGATION
@@ -292,17 +322,21 @@ export class TenantFinancialOperationsComponent
     this.successMessage = '';
   }
 
+
   toggleMoreMenu(): void {
     this.showMoreMenu = !this.showMoreMenu;
   }
+
 
   closeMoreMenu(): void {
     this.showMoreMenu = false;
   }
 
+
   getTabLabel(tab: FinancialTab): string {
 
     const labels: Record<FinancialTab, string> = {
+
       overview: 'Overview',
       payments: 'Payments',
       deposits: 'Deposits',
@@ -315,6 +349,7 @@ export class TenantFinancialOperationsComponent
     return labels[tab];
   }
 
+
   // =========================================================
   // PROPERTY OPTIONS
   // =========================================================
@@ -322,8 +357,11 @@ export class TenantFinancialOperationsComponent
   get propertyOptions(): string[] {
 
     const names = [
+
       ...this.charges.map(item => item.propertyName),
+
       ...this.leases.map(item => item.propertyName),
+
       ...this.maintenanceRequests.map(item => item.property)
     ];
 
@@ -338,6 +376,7 @@ export class TenantFinancialOperationsComponent
     ).sort((a, b) => a.localeCompare(b));
   }
 
+
   // =========================================================
   // SEARCH HELPERS
   // =========================================================
@@ -345,6 +384,7 @@ export class TenantFinancialOperationsComponent
   private get normalizedSearchTerm(): string {
     return this.searchTerm.trim().toLowerCase();
   }
+
 
   private matchesSearch(values: unknown[]): boolean {
 
@@ -359,6 +399,7 @@ export class TenantFinancialOperationsComponent
     );
   }
 
+
   private matchesProperty(
     propertyName: string | null | undefined
   ): boolean {
@@ -366,6 +407,7 @@ export class TenantFinancialOperationsComponent
     return this.selectedProperty === 'ALL' ||
       propertyName === this.selectedProperty;
   }
+
 
   // =========================================================
   // FILTERED FINANCIAL RECORDS
@@ -376,10 +418,12 @@ export class TenantFinancialOperationsComponent
     return this.charges.filter(charge => {
 
       const matchesSearch = this.matchesSearch([
+
         charge.tenantName,
         charge.propertyName,
         charge.unitNumber,
         charge.leaseCode
+
       ]);
 
       const matchesProperty =
@@ -395,6 +439,7 @@ export class TenantFinancialOperationsComponent
     });
   }
 
+
   get filteredPayments(): TenantRentPaymentResponse[] {
 
     return this.payments.filter(payment => {
@@ -404,12 +449,14 @@ export class TenantFinancialOperationsComponent
       );
 
       const matchesSearch = this.matchesSearch([
+
         payment.tenantName,
         payment.paymentReference,
         payment.leaseCode,
         payment.paymentMethod,
         relatedLease?.propertyName,
-       relatedLease?.unitNumber
+        relatedLease?.unitNumber
+
       ]);
 
       const matchesProperty =
@@ -426,15 +473,18 @@ export class TenantFinancialOperationsComponent
     });
   }
 
+
   get filteredLeases(): TenantRentLeaseOption[] {
 
     return this.leases.filter(lease => {
 
       const matchesSearch = this.matchesSearch([
+
         lease.tenantName,
         lease.propertyName,
         lease.unitNumber,
         lease.leaseCode
+
       ]);
 
       return matchesSearch &&
@@ -442,23 +492,27 @@ export class TenantFinancialOperationsComponent
     });
   }
 
+
   get filteredMaintenance(): TenantMaintenanceRequest[] {
 
     return this.maintenanceRequests.filter(request => {
 
       const matchesSearch = this.matchesSearch([
+
         request.title,
         request.reference,
         request.property,
         request.unit,
         request.tenant,
         request.category
+
       ]);
 
       return matchesSearch &&
         this.matchesProperty(request.property);
     });
   }
+
 
   // =========================================================
   // FINANCIAL SUMMARY
@@ -467,11 +521,11 @@ export class TenantFinancialOperationsComponent
   get totalRentCharged(): number {
 
     return this.charges.reduce(
-      (total, item) =>
-        total + this.toNumber(item.amount),
+      (total, item) => total + this.toNumber(item.amount),
       0
     );
   }
+
 
   get totalPostedPayments(): number {
 
@@ -484,6 +538,7 @@ export class TenantFinancialOperationsComponent
       );
   }
 
+
   get totalReversedPayments(): number {
 
     return this.payments
@@ -495,6 +550,7 @@ export class TenantFinancialOperationsComponent
       );
   }
 
+
   get totalOutstanding(): number {
 
     return this.charges.reduce(
@@ -503,6 +559,7 @@ export class TenantFinancialOperationsComponent
       0
     );
   }
+
 
   get totalOverdue(): number {
 
@@ -514,6 +571,7 @@ export class TenantFinancialOperationsComponent
         0
       );
   }
+
 
   get totalAvailableCredit(): number {
 
@@ -530,6 +588,7 @@ export class TenantFinancialOperationsComponent
     );
   }
 
+
   get collectionRate(): number {
 
     if (this.totalRentCharged <= 0) {
@@ -545,12 +604,14 @@ export class TenantFinancialOperationsComponent
     );
   }
 
+
   get activeLeaseCount(): number {
 
     return this.leases.filter(
       lease => lease.status === 'ACTIVE'
     ).length;
   }
+
 
   get overdueChargeCount(): number {
 
@@ -560,6 +621,7 @@ export class TenantFinancialOperationsComponent
     ).length;
   }
 
+
   get openChargeCount(): number {
 
     return this.charges.filter(charge =>
@@ -567,6 +629,7 @@ export class TenantFinancialOperationsComponent
       charge.status === 'PARTIALLY_PAID'
     ).length;
   }
+
 
   // =========================================================
   // CONTRACTUAL DEPOSITS
@@ -583,9 +646,11 @@ export class TenantFinancialOperationsComponent
       : 0;
   }
 
+
   get contractualDeposits(): number {
     return this.totalContractualDeposits;
   }
+
 
   get totalContractualDeposits(): number {
 
@@ -599,12 +664,14 @@ export class TenantFinancialOperationsComponent
     );
   }
 
+
   get depositLeaseCount(): number {
 
     return this.detailedLeases.filter(
       lease => this.toNumber(lease.depositAmount) > 0
     ).length;
   }
+
 
   // =========================================================
   // MAINTENANCE COSTS
@@ -621,6 +688,7 @@ export class TenantFinancialOperationsComponent
       );
   }
 
+
   get maintenanceEstimatedCost(): number {
 
     return this.maintenanceRequests
@@ -631,6 +699,7 @@ export class TenantFinancialOperationsComponent
         0
       );
   }
+
 
   get filteredMaintenanceEstimatedTotal(): number {
 
@@ -643,6 +712,7 @@ export class TenantFinancialOperationsComponent
       );
   }
 
+
   get filteredMaintenanceActualTotal(): number {
 
     return this.filteredMaintenance
@@ -654,6 +724,7 @@ export class TenantFinancialOperationsComponent
       );
   }
 
+
   // =========================================================
   // DUE DATE MANAGEMENT
   // =========================================================
@@ -664,7 +735,6 @@ export class TenantFinancialOperationsComponent
 
     const records: DueDateRecord[] = [];
 
-    // RENT DUE DATES
     this.charges.forEach(charge => {
 
       if (
@@ -680,10 +750,12 @@ export class TenantFinancialOperationsComponent
       }
 
       if (!this.matchesSearch([
+
         charge.tenantName,
         charge.propertyName,
         charge.unitNumber,
         charge.leaseCode
+
       ])) {
         return;
       }
@@ -695,6 +767,7 @@ export class TenantFinancialOperationsComponent
       }
 
       records.push({
+
         id: `rent-${charge.id}`,
         title: 'Rent payment due',
         description: `${charge.unitNumber} · ${charge.leaseCode}`,
@@ -704,16 +777,14 @@ export class TenantFinancialOperationsComponent
         tenantName: charge.tenantName,
         amount: this.toNumber(charge.balance),
         status: this.getDueStatus(due, today)
+
       });
     });
 
-    // LEASE EXPIRATION DATES
+
     this.leases.forEach(lease => {
 
-      if (
-        !lease.endDate ||
-        lease.status !== 'ACTIVE'
-      ) {
+      if (!lease.endDate || lease.status !== 'ACTIVE') {
         return;
       }
 
@@ -722,10 +793,12 @@ export class TenantFinancialOperationsComponent
       }
 
       if (!this.matchesSearch([
+
         lease.tenantName,
         lease.propertyName,
         lease.unitNumber,
         lease.leaseCode
+
       ])) {
         return;
       }
@@ -737,6 +810,7 @@ export class TenantFinancialOperationsComponent
       }
 
       records.push({
+
         id: `lease-${lease.id}`,
         title: 'Lease expiration',
         description: `${lease.unitNumber} · ${lease.leaseCode}`,
@@ -746,10 +820,11 @@ export class TenantFinancialOperationsComponent
         tenantName: lease.tenantName,
         amount: 0,
         status: this.getDueStatus(due, today)
+
       });
     });
 
-    // MAINTENANCE DEADLINES
+
     this.maintenanceRequests.forEach(request => {
 
       if (
@@ -764,12 +839,14 @@ export class TenantFinancialOperationsComponent
       }
 
       if (!this.matchesSearch([
+
         request.title,
         request.reference,
         request.property,
         request.unit,
         request.tenant,
         request.category
+
       ])) {
         return;
       }
@@ -781,6 +858,7 @@ export class TenantFinancialOperationsComponent
       }
 
       records.push({
+
         id: `maintenance-${request.id}`,
         title: 'Maintenance deadline',
         description: request.title,
@@ -790,8 +868,10 @@ export class TenantFinancialOperationsComponent
         tenantName: request.tenant || 'Not assigned',
         amount: this.toNumber(request.estimatedCost),
         status: this.getDueStatus(due, today)
+
       });
     });
+
 
     return records.sort(
       (a, b) =>
@@ -799,6 +879,7 @@ export class TenantFinancialOperationsComponent
         (this.parseDate(b.date)?.getTime() ?? 0)
     );
   }
+
 
   private getDueStatus(
     dueDate: Date,
@@ -819,12 +900,14 @@ export class TenantFinancialOperationsComponent
     return 'UPCOMING';
   }
 
+
   get overdueDueDateCount(): number {
 
     return this.upcomingDueDates.filter(
       item => item.status === 'OVERDUE'
     ).length;
   }
+
 
   get upcomingDueDateCount(): number {
 
@@ -834,6 +917,7 @@ export class TenantFinancialOperationsComponent
         item.status === 'DUE'
     ).length;
   }
+
 
   // =========================================================
   // FINANCIAL REPORTS
@@ -847,12 +931,14 @@ export class TenantFinancialOperationsComponent
     );
   }
 
+
   get reportCharges(): TenantRentChargeResponse[] {
 
     return this.filteredCharges.filter(charge =>
       this.isWithinSelectedPeriod(charge.periodStart)
     );
   }
+
 
   get reportIncome(): number {
 
@@ -863,6 +949,7 @@ export class TenantFinancialOperationsComponent
     );
   }
 
+
   get reportRentCharged(): number {
 
     return this.reportCharges.reduce(
@@ -871,6 +958,7 @@ export class TenantFinancialOperationsComponent
       0
     );
   }
+
 
   get reportMaintenanceCost(): number {
 
@@ -886,11 +974,13 @@ export class TenantFinancialOperationsComponent
       );
   }
 
+
   get reportNetAfterMaintenance(): number {
 
     return this.reportIncome -
       this.reportMaintenanceCost;
   }
+
 
   get recentPayments(): TenantRentPaymentResponse[] {
 
@@ -902,6 +992,7 @@ export class TenantFinancialOperationsComponent
       .slice(0, 6);
   }
 
+
   // =========================================================
   // PAYMENT MODAL
   // =========================================================
@@ -909,11 +1000,13 @@ export class TenantFinancialOperationsComponent
   openPaymentModal(leaseId?: number): void {
 
     this.paymentForm = {
+
       leaseId: leaseId ?? 0,
       paymentReference: '',
       amount: 0,
       paymentMethod: 'MPESA',
       notes: null
+
     };
 
     this.errorMessage = '';
@@ -921,6 +1014,7 @@ export class TenantFinancialOperationsComponent
 
     this.showPaymentModal = true;
   }
+
 
   closePaymentModal(): void {
 
@@ -931,6 +1025,7 @@ export class TenantFinancialOperationsComponent
     this.showPaymentModal = false;
     this.errorMessage = '';
   }
+
 
   submitPayment(): void {
 
@@ -944,20 +1039,26 @@ export class TenantFinancialOperationsComponent
     const amount = this.toNumber(this.paymentForm.amount);
 
     if (!this.paymentForm.leaseId) {
+
       this.errorMessage =
         'Please select a lease before recording the payment.';
+
       return;
     }
 
     if (!reference) {
+
       this.errorMessage =
         'Enter the payment reference.';
+
       return;
     }
 
     if (!Number.isFinite(amount) || amount <= 0) {
+
       this.errorMessage =
         'Enter a valid payment amount greater than zero.';
+
       return;
     }
 
@@ -965,15 +1066,20 @@ export class TenantFinancialOperationsComponent
     this.errorMessage = '';
 
     const request: TenantRentPaymentRequest = {
+
       ...this.paymentForm,
+
       paymentReference: reference,
       amount,
+
       notes: this.paymentForm.notes?.trim() || null
+
     };
 
     this.rentService.recordPayment(request)
       .pipe(
         takeUntil(this.destroy$),
+
         finalize(() => {
           this.paymentSubmitting = false;
         })
@@ -1000,6 +1106,7 @@ export class TenantFinancialOperationsComponent
       });
   }
 
+
   // =========================================================
   // PAYMENT REVERSAL
   // =========================================================
@@ -1013,14 +1120,17 @@ export class TenantFinancialOperationsComponent
     }
 
     this.selectedPayment = payment;
+
     this.reverseReason = '';
 
     this.errorMessage = '';
     this.successMessage = '';
 
     this.showReverseModal = true;
+
     this.closeTransactionMenu();
   }
+
 
   closeReverseModal(): void {
 
@@ -1036,6 +1146,7 @@ export class TenantFinancialOperationsComponent
     this.errorMessage = '';
   }
 
+
   confirmReversePayment(): void {
 
     if (this.reversalSubmitting) {
@@ -1043,16 +1154,20 @@ export class TenantFinancialOperationsComponent
     }
 
     if (!this.selectedPayment) {
+
       this.errorMessage =
         'No payment has been selected for reversal.';
+
       return;
     }
 
     const reason = this.reverseReason.trim();
 
     if (!reason) {
+
       this.errorMessage =
         'Enter a reason for reversing this payment.';
+
       return;
     }
 
@@ -1067,6 +1182,7 @@ export class TenantFinancialOperationsComponent
     )
       .pipe(
         takeUntil(this.destroy$),
+
         finalize(() => {
           this.reversalSubmitting = false;
         })
@@ -1096,6 +1212,7 @@ export class TenantFinancialOperationsComponent
       });
   }
 
+
   // =========================================================
   // TRANSACTION ACTION MENU
   // =========================================================
@@ -1112,9 +1229,11 @@ export class TenantFinancialOperationsComponent
         : reference;
   }
 
+
   closeTransactionMenu(): void {
     this.activeTransactionMenu = null;
   }
+
 
   // =========================================================
   // COPY PAYMENT REFERENCE
@@ -1123,27 +1242,36 @@ export class TenantFinancialOperationsComponent
   copyPaymentReference(reference: string): void {
 
     if (!reference) {
-      this.errorMessage = 'No transaction reference is available.';
+
+      this.errorMessage =
+        'No transaction reference is available.';
+
       return;
     }
 
     if (!navigator.clipboard?.writeText) {
+
       this.errorMessage =
         'Clipboard access is unavailable in this browser.';
+
       return;
     }
 
     navigator.clipboard.writeText(reference)
       .then(() => {
+
         this.successMessage =
           'Transaction reference copied successfully.';
+
         this.errorMessage = '';
       })
       .catch(() => {
+
         this.errorMessage =
           'Unable to copy transaction reference.';
       });
   }
+
 
   // =========================================================
   // PAYMENT RECEIPT MODAL
@@ -1160,30 +1288,882 @@ export class TenantFinancialOperationsComponent
     this.closeTransactionMenu();
   }
 
-  closePaymentReceiptModal(): void {
 
+  closePaymentReceiptModal(): void {
     this.paymentReceiptModalOpen = false;
   }
 
+
   // =========================================================
-  // PRINT PAYMENT RECEIPT
+  // PREMIUM PAYMENT RECEIPT PDF
   // =========================================================
+
+  downloadPaymentReceipt(
+    payment: TenantRentPaymentResponse
+  ): void {
+
+    const doc = this.createPaymentReceiptPdf(payment);
+
+    const reference = this.safeFileName(
+      payment.paymentReference || `PAYMENT-${payment.id}`
+    );
+
+    doc.save(`CrediCore-Receipt-${reference}.pdf`);
+
+    this.successMessage =
+      'Premium payment receipt downloaded successfully.';
+
+    this.errorMessage = '';
+  }
+
 
   printPaymentReceipt(
     payment: TenantRentPaymentResponse
   ): void {
 
-    this.selectedPayment = payment;
+    const doc = this.createPaymentReceiptPdf(payment);
 
-    this.paymentReceiptModalOpen = true;
+    const pdfBlob = doc.output('blob');
 
-    this.closeTransactionMenu();
+    const pdfUrl = URL.createObjectURL(pdfBlob);
 
-    // Allow Angular to render the receipt before printing.
-    setTimeout(() => {
-      window.print();
-    }, 300);
+    const printWindow = window.open(pdfUrl, '_blank');
+
+    if (!printWindow) {
+
+      URL.revokeObjectURL(pdfUrl);
+
+      this.errorMessage =
+        'Your browser blocked the receipt window. Please allow pop-ups and try again.';
+
+      return;
+    }
+
+    this.successMessage = 'Receipt opened for printing.';
+
+    window.setTimeout(() => {
+      URL.revokeObjectURL(pdfUrl);
+    }, 60000);
   }
+
+
+  private createPaymentReceiptPdf(
+    payment: TenantRentPaymentResponse
+  ): jsPDF {
+
+    const doc = new jsPDF({
+      orientation: 'portrait',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+
+    const margin = 18;
+
+    const navy = [19, 48, 91] as const;
+    const blue = [37, 99, 190] as const;
+    const muted = [105, 119, 139] as const;
+    const border = [222, 230, 239] as const;
+
+    const status = String(payment.status || 'UNKNOWN');
+
+    const isPosted = status === 'POSTED';
+
+    const reference =
+      payment.paymentReference || 'Not provided';
+
+    const property =
+      this.getPaymentPropertyName(payment);
+
+    const unit =
+      this.getPaymentUnitName(payment);
+
+    const amount =
+      this.formatCurrency(payment.amount);
+
+    const receivedDate =
+      this.formatDateTime(payment.receivedAt);
+
+    // BRAND HEADER
+
+    doc.setFillColor(247, 250, 255);
+
+    doc.rect(0, 0, pageWidth, 48, 'F');
+
+    doc.setFillColor(...blue);
+
+    doc.rect(0, 0, 4, 48, 'F');
+
+    doc.setFont('helvetica', 'bold');
+
+    doc.setFontSize(25);
+
+    doc.setTextColor(...navy);
+
+    doc.text('CrediCore', margin, 22);
+
+    doc.setFont('helvetica', 'normal');
+
+    doc.setFontSize(8);
+
+    doc.setTextColor(...muted);
+
+    doc.text(
+      'PROPERTYHUB | INTELLIGENT MANAGEMENT PLATFORM',
+      margin,
+      29
+    );
+
+    doc.setFont('helvetica', 'bold');
+
+    doc.setFontSize(9);
+
+    doc.setTextColor(...blue);
+
+    doc.text(
+      'OFFICIAL PAYMENT DOCUMENT',
+      pageWidth - margin,
+      19,
+      { align: 'right' }
+    );
+
+    doc.setFont('helvetica', 'normal');
+
+    doc.setFontSize(8);
+
+    doc.setTextColor(...muted);
+
+    doc.text(
+      'RENT PAYMENT RECEIPT',
+      pageWidth - margin,
+      26,
+      { align: 'right' }
+    );
+
+    // RECEIPT TITLE
+
+    doc.setFont('helvetica', 'bold');
+
+    doc.setFontSize(16);
+
+    doc.setTextColor(...navy);
+
+    doc.text('Payment receipt', margin, 65);
+
+    doc.setFont('helvetica', 'normal');
+
+    doc.setFontSize(9);
+
+    doc.setTextColor(...muted);
+
+    doc.text(
+      'Official acknowledgement of a rental payment transaction.',
+      margin,
+      72
+    );
+
+    // AMOUNT PANEL
+
+    doc.setFillColor(242, 247, 255);
+
+    doc.roundedRect(
+      margin,
+      82,
+      pageWidth - margin * 2,
+      36,
+      3,
+      3,
+      'F'
+    );
+
+    doc.setFont('helvetica', 'bold');
+
+    doc.setFontSize(8);
+
+    doc.setTextColor(...muted);
+
+    doc.text('AMOUNT RECEIVED', margin + 8, 94);
+
+    doc.setFont('helvetica', 'bold');
+
+    doc.setFontSize(22);
+
+    doc.setTextColor(...navy);
+
+    doc.text(amount, margin + 8, 108);
+
+    const statusColor = isPosted
+      ? [21, 128, 61]
+      : [180, 83, 9];
+
+    doc.setFont('helvetica', 'bold');
+
+    doc.setFontSize(9);
+
+    doc.setTextColor(
+      statusColor[0],
+      statusColor[1],
+      statusColor[2]
+    );
+
+    doc.text(
+      status,
+      pageWidth - margin - 8,
+      101,
+      { align: 'right' }
+    );
+
+    // TRANSACTION INFORMATION
+
+    autoTable(doc, {
+
+      startY: 130,
+
+      margin: {
+        left: margin,
+        right: margin
+      },
+
+      theme: 'grid',
+
+      head: [
+        ['TRANSACTION INFORMATION', '']
+      ],
+
+      body: [
+
+        ['Payment reference', reference],
+
+        ['Transaction status', status],
+
+        ['Date received', receivedDate],
+
+        [
+          'Payment method',
+          String(payment.paymentMethod || 'Not provided')
+            .replace(/_/g, ' ')
+        ]
+
+      ],
+
+      styles: {
+
+        font: 'helvetica',
+        fontSize: 9,
+        cellPadding: 4,
+        lineColor: [...border],
+        lineWidth: 0.2,
+        textColor: [...navy]
+
+      },
+
+      headStyles: {
+
+        fillColor: [...navy],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold'
+
+      },
+
+      columnStyles: {
+
+        0: {
+          cellWidth: 55,
+          fontStyle: 'bold',
+          textColor: [...muted]
+        },
+
+        1: {
+          cellWidth: 'auto'
+        }
+
+      }
+    });
+
+    const transactionY =
+      this.getPdfTableFinalY(doc) + 12;
+
+    // TENANT AND PROPERTY INFORMATION
+
+    autoTable(doc, {
+
+      startY: transactionY,
+
+      margin: {
+        left: margin,
+        right: margin
+      },
+
+      theme: 'grid',
+
+      head: [
+        ['TENANT AND TENANCY INFORMATION', '']
+      ],
+
+      body: [
+
+        ['Tenant name', payment.tenantName || 'Not provided'],
+
+        ['Lease reference', payment.leaseCode || 'Not provided'],
+
+        ['Property', property],
+
+        ['Unit', unit]
+
+      ],
+
+      styles: {
+
+        font: 'helvetica',
+        fontSize: 9,
+        cellPadding: 4,
+        lineColor: [...border],
+        lineWidth: 0.2,
+        textColor: [...navy]
+
+      },
+
+      headStyles: {
+
+        fillColor: [...navy],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold'
+
+      },
+
+      columnStyles: {
+
+        0: {
+          cellWidth: 55,
+          fontStyle: 'bold',
+          textColor: [...muted]
+        },
+
+        1: {
+          cellWidth: 'auto'
+        }
+
+      }
+    });
+
+    // ACKNOWLEDGEMENT
+
+    const footerY = this.getPdfTableFinalY(doc) + 13;
+
+    doc.setDrawColor(...border);
+
+    doc.line(
+      margin,
+      footerY,
+      pageWidth - margin,
+      footerY
+    );
+
+    doc.setFont('helvetica', 'bold');
+
+    doc.setFontSize(9);
+
+    doc.setTextColor(...navy);
+
+    doc.text(
+      isPosted
+        ? 'Thank you for your payment.'
+        : `Transaction status: ${status}`,
+      margin,
+      footerY + 9
+    );
+
+    doc.setFont('helvetica', 'normal');
+
+    doc.setFontSize(8);
+
+    doc.setTextColor(...muted);
+
+    const acknowledgement = doc.splitTextToSize(
+
+      'This document acknowledges the payment transaction recorded in CrediCore PropertyHub. It reflects the information available in the payment record at the time of generation.',
+
+      pageWidth - margin * 2
+
+    );
+
+    doc.text(
+      acknowledgement,
+      margin,
+      footerY + 16
+    );
+
+    // PAGE FOOTER
+
+    const pageHeight = doc.internal.pageSize.getHeight();
+
+    doc.setDrawColor(...border);
+
+    doc.line(
+      margin,
+      pageHeight - 17,
+      pageWidth - margin,
+      pageHeight - 17
+    );
+
+    doc.setFontSize(7);
+
+    doc.setTextColor(...muted);
+
+    doc.text(
+      'CrediCore Technologies | PropertyHub Financial Management',
+      margin,
+      pageHeight - 11
+    );
+
+    doc.text(
+      'Generated electronically',
+      pageWidth - margin,
+      pageHeight - 11,
+      { align: 'right' }
+    );
+
+    return doc;
+  }
+
+
+  private getPdfTableFinalY(doc: jsPDF): number {
+
+    const table = (doc as any).lastAutoTable;
+
+    return table?.finalY ?? 130;
+  }
+
+
+  // =========================================================
+  // PAYMENT STATEMENT EXPORT
+  // =========================================================
+
+  exportPaymentsCsv(): void {
+    this.exportPayments('PDF');
+  }
+
+
+  exportPayments(
+    format: DocumentFormat = this.documentFormat
+  ): void {
+
+    const rows = this.filteredPayments;
+
+    if (!rows.length) {
+
+      this.errorMessage =
+        'There are no payment records to export.';
+
+      return;
+    }
+
+    const headers = [
+
+      'Payment Reference',
+      'Tenant',
+      'Lease Reference',
+      'Property',
+      'Unit',
+      'Payment Method',
+      'Received At',
+      'Amount (KES)',
+      'Status',
+      'Allocations'
+
+    ];
+
+    const data: unknown[][] = rows.map(payment => [
+
+      payment.paymentReference || '',
+      payment.tenantName || '',
+      payment.leaseCode || '',
+
+      this.getPaymentPropertyName(payment),
+
+      this.getPaymentUnitName(payment),
+
+      payment.paymentMethod || '',
+
+      payment.receivedAt || '',
+
+      this.toNumber(payment.amount),
+
+      payment.status || '',
+
+      payment.allocations?.length ?? 0
+
+    ]);
+
+    const filename = 'CrediCore-Payment-Statement';
+
+    if (format === 'EXCEL') {
+
+      this.downloadExcel(
+        filename,
+        headers,
+        data
+      );
+
+    } else {
+
+      this.downloadStatementPdf(
+        filename,
+        'PAYMENT STATEMENT',
+        headers,
+        data,
+        'Payment transactions'
+      );
+    }
+
+    this.successMessage =
+      `Payment statement exported successfully as ${format}.`;
+
+    this.errorMessage = '';
+  }
+
+
+  // =========================================================
+  // RENT CHARGE / ARREARS EXPORT
+  // =========================================================
+
+  exportChargesCsv(): void {
+    this.exportCharges('PDF');
+  }
+
+
+  exportCharges(
+    format: DocumentFormat = this.documentFormat
+  ): void {
+
+    const rows = this.filteredCharges;
+
+    if (!rows.length) {
+
+      this.errorMessage =
+        'There are no rent charge records to export.';
+
+      return;
+    }
+
+    const headers = [
+
+      'Tenant',
+      'Property',
+      'Unit',
+      'Lease Reference',
+      'Period Start',
+      'Due Date',
+      'Amount Charged (KES)',
+      'Paid (KES)',
+      'Outstanding Balance (KES)',
+      'Status'
+
+    ];
+
+    const data: unknown[][] = rows.map(charge => [
+
+      charge.tenantName || '',
+      charge.propertyName || '',
+      charge.unitNumber || '',
+      charge.leaseCode || '',
+      charge.periodStart || '',
+      charge.dueDate || '',
+
+      this.toNumber(charge.amount),
+
+      this.toNumber(charge.paidAmount),
+
+      this.toNumber(charge.balance),
+
+      charge.status || ''
+
+    ]);
+
+    const filename = 'CrediCore-Rent-Charge-Statement';
+
+    if (format === 'EXCEL') {
+
+      this.downloadExcel(
+        filename,
+        headers,
+        data
+      );
+
+    } else {
+
+      this.downloadStatementPdf(
+        filename,
+        'RENT CHARGE STATEMENT',
+        headers,
+        data,
+        'Rental obligations and balances'
+      );
+    }
+
+    this.successMessage =
+      `Rent charge statement exported successfully as ${format}.`;
+
+    this.errorMessage = '';
+  }
+
+
+  // =========================================================
+  // PREMIUM FINANCIAL STATEMENT PDF
+  // =========================================================
+
+  private downloadStatementPdf(
+    filename: string,
+    title: string,
+    headers: string[],
+    rows: unknown[][],
+    description: string
+  ): void {
+
+    const doc = new jsPDF({
+
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4'
+
+    });
+
+    const pageWidth = doc.internal.pageSize.getWidth();
+
+    const margin = 12;
+
+    // HEADER BACKGROUND
+
+    doc.setFillColor(247, 250, 255);
+
+    doc.rect(0, 0, pageWidth, 37, 'F');
+
+    doc.setFillColor(37, 99, 190);
+
+    doc.rect(0, 0, 3, 37, 'F');
+
+    // BRAND
+
+    doc.setFont('helvetica', 'bold');
+
+    doc.setFontSize(22);
+
+    doc.setTextColor(19, 48, 91);
+
+    doc.text('CrediCore', margin, 17);
+
+    doc.setFont('helvetica', 'normal');
+
+    doc.setFontSize(7);
+
+    doc.setTextColor(105, 119, 139);
+
+    doc.text(
+      'PROPERTYHUB | FINANCIAL MANAGEMENT',
+      margin,
+      23
+    );
+
+    // REPORT TITLE
+
+    doc.setFont('helvetica', 'bold');
+
+    doc.setFontSize(13);
+
+    doc.setTextColor(19, 48, 91);
+
+    doc.text(
+      title,
+      pageWidth - margin,
+      16,
+      { align: 'right' }
+    );
+
+    doc.setFont('helvetica', 'normal');
+
+    doc.setFontSize(8);
+
+    doc.setTextColor(105, 119, 139);
+
+    doc.text(
+      description,
+      pageWidth - margin,
+      23,
+      { align: 'right' }
+    );
+
+    // REPORT METADATA
+
+    doc.setFontSize(8);
+
+    doc.text(
+      `Generated: ${this.formatDateTime(new Date().toISOString())}`,
+      margin,
+      45
+    );
+
+    doc.text(
+      `Property: ${
+        this.selectedProperty === 'ALL'
+          ? 'All properties'
+          : this.selectedProperty
+      }`,
+      pageWidth - margin,
+      45,
+      { align: 'right' }
+    );
+
+    // TABLE
+
+    autoTable(doc, {
+
+      startY: 51,
+
+      head: [headers],
+
+      body: rows.map(row =>
+        row.map(value => String(value ?? '—'))
+      ),
+
+      theme: 'striped',
+
+      margin: {
+
+        left: margin,
+        right: margin,
+        bottom: 20
+
+      },
+
+      styles: {
+
+        font: 'helvetica',
+        fontSize: 7,
+        cellPadding: 2.5,
+        overflow: 'linebreak',
+        textColor: [35, 50, 72]
+
+      },
+
+      headStyles: {
+
+        fillColor: [19, 48, 91],
+        textColor: [255, 255, 255],
+        fontStyle: 'bold',
+        fontSize: 7
+
+      },
+
+      alternateRowStyles: {
+
+        fillColor: [246, 249, 253]
+
+      },
+
+      didDrawPage: () => {
+
+        const pageHeight =
+          doc.internal.pageSize.getHeight();
+
+        doc.setDrawColor(220, 228, 238);
+
+        doc.line(
+          margin,
+          pageHeight - 13,
+          pageWidth - margin,
+          pageHeight - 13
+        );
+
+        doc.setFontSize(7);
+
+        doc.setTextColor(105, 119, 139);
+
+        doc.text(
+          'CrediCore Technologies | PropertyHub',
+          margin,
+          pageHeight - 8
+        );
+
+        doc.text(
+          `Page ${doc.getCurrentPageInfo().pageNumber}`,
+          pageWidth - margin,
+          pageHeight - 8,
+          { align: 'right' }
+        );
+      }
+    });
+
+    doc.save(`${filename}.pdf`);
+  }
+
+
+  // =========================================================
+  // EXCEL WORKBOOK EXPORT
+  // =========================================================
+
+  private downloadExcel(
+    filename: string,
+    headers: string[],
+    rows: unknown[][]
+  ): void {
+
+    const worksheet = XLSX.utils.aoa_to_sheet([
+
+      ['CREDICORE TECHNOLOGIES'],
+
+      ['PROPERTYHUB FINANCIAL MANAGEMENT'],
+
+      [filename.replace(/-/g, ' ')],
+
+      [
+        `Generated: ${this.formatDateTime(new Date().toISOString())}`
+      ],
+
+      [],
+
+      headers,
+
+      ...rows
+
+    ]);
+
+    worksheet['!cols'] = headers.map(header => ({
+
+      wch: Math.max(header.length + 4, 18)
+
+    }));
+
+    const workbook = XLSX.utils.book_new();
+
+    XLSX.utils.book_append_sheet(
+      workbook,
+      worksheet,
+      'Financial Statement'
+    );
+
+    XLSX.writeFile(
+      workbook,
+      `${filename}.xlsx`
+    );
+  }
+
+
+  // =========================================================
+  // SAFE DOCUMENT FILENAMES
+  // =========================================================
+
+  private safeFileName(value: string): string {
+
+    return value
+
+      .replace(/[^a-zA-Z0-9_-]/g, '-')
+
+      .replace(/-+/g, '-')
+
+      .substring(0, 80);
+  }
+
 
   // =========================================================
   // TRANSACTION DETAILS MODAL
@@ -1200,10 +2180,11 @@ export class TenantFinancialOperationsComponent
     this.closeTransactionMenu();
   }
 
-  closeTransactionDetailsModal(): void {
 
+  closeTransactionDetailsModal(): void {
     this.transactionDetailsModalOpen = false;
   }
+
 
   // =========================================================
   // REVERSAL DETAILS MODAL
@@ -1224,10 +2205,11 @@ export class TenantFinancialOperationsComponent
     this.closeTransactionMenu();
   }
 
-  closeReversalDetailsModal(): void {
 
+  closeReversalDetailsModal(): void {
     this.reversalDetailsModalOpen = false;
   }
+
 
   // =========================================================
   // PRINT REVERSAL ADVICE
@@ -1247,11 +2229,11 @@ export class TenantFinancialOperationsComponent
 
     this.closeTransactionMenu();
 
-    // Allow Angular to render the reversal advice before printing.
-    setTimeout(() => {
+    window.setTimeout(() => {
       window.print();
     }, 300);
   }
+
 
   // =========================================================
   // FILTER MANAGEMENT
@@ -1270,119 +2252,6 @@ export class TenantFinancialOperationsComponent
     this.selectedPeriod = 'ALL';
   }
 
-  // =========================================================
-  // CSV EXPORT
-  // =========================================================
-
-  exportPaymentsCsv(): void {
-
-    const rows = this.filteredPayments;
-
-    const headers = [
-      'Payment Reference',
-      'Tenant',
-      'Lease',
-      'Amount',
-      'Method',
-      'Status',
-      'Received At'
-    ];
-
-    const data = rows.map(payment => [
-      payment.paymentReference,
-      payment.tenantName,
-      payment.leaseCode,
-      payment.amount,
-      payment.paymentMethod,
-      payment.status,
-      payment.receivedAt
-    ]);
-
-    this.downloadCsv(
-      'credicore-payments.csv',
-      headers,
-      data
-    );
-  }
-
-  exportChargesCsv(): void {
-
-    const headers = [
-      'Tenant',
-      'Property',
-      'Unit',
-      'Lease',
-      'Period Start',
-      'Due Date',
-      'Charged',
-      'Paid',
-      'Balance',
-      'Status'
-    ];
-
-    const data = this.filteredCharges.map(charge => [
-      charge.tenantName,
-      charge.propertyName,
-      charge.unitNumber,
-      charge.leaseCode,
-      charge.periodStart,
-      charge.dueDate,
-      charge.amount,
-      charge.paidAmount,
-      charge.balance,
-      charge.status
-    ]);
-
-    this.downloadCsv(
-      'credicore-rent-charges.csv',
-      headers,
-      data
-    );
-  }
-
-  downloadCsv(
-    filename: string,
-    headers: string[],
-    rows: unknown[][]
-  ): void {
-
-    const escapeCsvValue = (value: unknown): string => {
-
-      const text = String(value ?? '');
-
-      return `"${text.replace(/"/g, '""')}"`;
-    };
-
-    const content = [
-      headers.map(escapeCsvValue).join(','),
-
-      ...rows.map(row =>
-        row.map(escapeCsvValue).join(',')
-      )
-    ].join('\r\n');
-
-    const blob = new Blob(
-      ['\uFEFF' + content],
-      {
-        type: 'text/csv;charset=utf-8;'
-      }
-    );
-
-    const url = URL.createObjectURL(blob);
-
-    const anchor = document.createElement('a');
-
-    anchor.href = url;
-    anchor.download = filename;
-
-    document.body.appendChild(anchor);
-
-    anchor.click();
-
-    anchor.remove();
-
-    URL.revokeObjectURL(url);
-  }
 
   // =========================================================
   // REPORT PRINTING
@@ -1391,6 +2260,7 @@ export class TenantFinancialOperationsComponent
   printReport(): void {
     window.print();
   }
+
 
   // =========================================================
   // PERIOD FILTERING
@@ -1438,6 +2308,7 @@ export class TenantFinancialOperationsComponent
     return true;
   }
 
+
   // =========================================================
   // DATE HELPERS
   // =========================================================
@@ -1450,6 +2321,7 @@ export class TenantFinancialOperationsComponent
 
     return today;
   }
+
 
   private parseDate(
     value: string | null | undefined
@@ -1470,6 +2342,7 @@ export class TenantFinancialOperationsComponent
       : date;
   }
 
+
   private getTimestamp(
     value: string | null | undefined
   ): number {
@@ -1485,30 +2358,32 @@ export class TenantFinancialOperationsComponent
       : timestamp;
   }
 
-  // =========================================================
-  // NUMBER AND CURRENCY HELPERS
-  // =========================================================
 
-  private toNumber(value: unknown): number {
-
-    const number = Number(value);
-
-    return Number.isFinite(number)
-      ? number
-      : 0;
-  }
-
-  formatCurrency(
-    value: number | null | undefined
+  formatDateTime(
+    value: string | Date | null | undefined
   ): string {
 
-    return new Intl.NumberFormat('en-KE', {
-      style: 'currency',
-      currency: 'KES',
-      minimumFractionDigits: 2,
-      maximumFractionDigits: 2
-    }).format(this.toNumber(value));
+    if (!value) {
+      return 'Not available';
+    }
+
+    const date = value instanceof Date
+      ? value
+      : new Date(value);
+
+    if (Number.isNaN(date.getTime())) {
+      return 'Not available';
+    }
+
+    return new Intl.DateTimeFormat('en-KE', {
+
+      dateStyle: 'long',
+      timeStyle: 'medium',
+      timeZone: 'Africa/Nairobi'
+
+    }).format(date);
   }
+
 
   formatDate(
     value: string | null | undefined
@@ -1525,11 +2400,43 @@ export class TenantFinancialOperationsComponent
     }
 
     return new Intl.DateTimeFormat('en-KE', {
+
       day: '2-digit',
       month: 'short',
       year: 'numeric'
+
     }).format(date);
   }
+
+
+  // =========================================================
+  // NUMBER AND CURRENCY HELPERS
+  // =========================================================
+
+  private toNumber(value: unknown): number {
+
+    const number = Number(value);
+
+    return Number.isFinite(number)
+      ? number
+      : 0;
+  }
+
+
+  formatCurrency(
+    value: number | null | undefined
+  ): string {
+
+    return new Intl.NumberFormat('en-KE', {
+
+      style: 'currency',
+      currency: 'KES',
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+
+    }).format(this.toNumber(value));
+  }
+
 
   // =========================================================
   // STATUS PRESENTATION
@@ -1562,6 +2469,7 @@ export class TenantFinancialOperationsComponent
     }
   }
 
+
   // =========================================================
   // TRACKING
   // =========================================================
@@ -1574,14 +2482,32 @@ export class TenantFinancialOperationsComponent
     return item.id;
   }
 
-  getPaymentPropertyName(payment: TenantRentPaymentResponse): string {
-  const lease = this.leases.find(item => item.id === payment.leaseId);
-  return lease?.propertyName || 'Not assigned';
-}
 
-getPaymentUnitName(payment: TenantRentPaymentResponse): string {
-  const lease = this.leases.find(item => item.id === payment.leaseId);
-  return lease?.unitNumber || 'Not assigned';
-}
+  // =========================================================
+  // PAYMENT PROPERTY AND UNIT HELPERS
+  // =========================================================
+
+  getPaymentPropertyName(
+    payment: TenantRentPaymentResponse
+  ): string {
+
+    const lease = this.leases.find(
+      item => item.id === payment.leaseId
+    );
+
+    return lease?.propertyName || 'Not assigned';
+  }
+
+
+  getPaymentUnitName(
+    payment: TenantRentPaymentResponse
+  ): string {
+
+    const lease = this.leases.find(
+      item => item.id === payment.leaseId
+    );
+
+    return lease?.unitNumber || 'Not assigned';
+  }
 
 }

@@ -407,7 +407,9 @@ export class TenantFinancialOperationsComponent
         payment.tenantName,
         payment.paymentReference,
         payment.leaseCode,
-        payment.paymentMethod
+        payment.paymentMethod,
+        relatedLease?.propertyName,
+       relatedLease?.unitNumber
       ]);
 
       const matchesProperty =
@@ -1571,4 +1573,15 @@ export class TenantFinancialOperationsComponent
 
     return item.id;
   }
+
+  getPaymentPropertyName(payment: TenantRentPaymentResponse): string {
+  const lease = this.leases.find(item => item.id === payment.leaseId);
+  return lease?.propertyName || 'Not assigned';
+}
+
+getPaymentUnitName(payment: TenantRentPaymentResponse): string {
+  const lease = this.leases.find(item => item.id === payment.leaseId);
+  return lease?.unitNumber || 'Not assigned';
+}
+
 }

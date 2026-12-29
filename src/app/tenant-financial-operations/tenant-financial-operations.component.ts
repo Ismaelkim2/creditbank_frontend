@@ -84,7 +84,7 @@ export class TenantFinancialOperationsComponent
   // NAVIGATION
   // =========================================================
 
-  activeTab: FinancialTab = 'overview';
+  activeTab: FinancialTab = 'payments';
 
   showMoreMenu = false;
 

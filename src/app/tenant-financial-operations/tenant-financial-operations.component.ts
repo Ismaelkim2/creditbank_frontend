@@ -1347,385 +1347,628 @@ export class TenantFinancialOperationsComponent
   }
 
 
-  private createPaymentReceiptPdf(
-    payment: TenantRentPaymentResponse
-  ): jsPDF {
 
-    const doc = new jsPDF({
-      orientation: 'portrait',
-      unit: 'mm',
-      format: 'a4'
-    });
 
-    const pageWidth = doc.internal.pageSize.getWidth();
+private createPaymentReceiptPdf(
+  payment: TenantRentPaymentResponse
+): jsPDF {
 
-    const margin = 18;
+  // ---------------------------------------------------------
+  // DOCUMENT CONFIGURATION
+  // ---------------------------------------------------------
 
-    const navy = [19, 48, 91] as const;
-    const blue = [37, 99, 190] as const;
-    const muted = [105, 119, 139] as const;
-    const border = [222, 230, 239] as const;
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a5'
+  });
 
-    const status = String(payment.status || 'UNKNOWN');
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const pageHeight = doc.internal.pageSize.getHeight();
 
-    const isPosted = status === 'POSTED';
+  const margin = 12;
+  const contentWidth = pageWidth - margin * 2;
+  const rightEdge = pageWidth - margin;
 
-    const reference =
-      payment.paymentReference || 'Not provided';
-
-    const property =
-      this.getPaymentPropertyName(payment);
-
-    const unit =
-      this.getPaymentUnitName(payment);
-
-    const amount =
-      this.formatCurrency(payment.amount);
-
-    const receivedDate =
-      this.formatDateTime(payment.receivedAt);
-
-    // BRAND HEADER
-
-    doc.setFillColor(247, 250, 255);
-
-    doc.rect(0, 0, pageWidth, 48, 'F');
-
-    doc.setFillColor(...blue);
-
-    doc.rect(0, 0, 4, 48, 'F');
-
-    doc.setFont('helvetica', 'bold');
-
-    doc.setFontSize(25);
-
-    doc.setTextColor(...navy);
-
-    doc.text('CrediCore', margin, 22);
-
-    doc.setFont('helvetica', 'normal');
-
-    doc.setFontSize(8);
-
-    doc.setTextColor(...muted);
-
-    doc.text(
-      'PROPERTYHUB | INTELLIGENT MANAGEMENT PLATFORM',
-      margin,
-      29
-    );
-
-    doc.setFont('helvetica', 'bold');
-
-    doc.setFontSize(9);
-
-    doc.setTextColor(...blue);
-
-    doc.text(
-      'OFFICIAL PAYMENT DOCUMENT',
-      pageWidth - margin,
-      19,
-      { align: 'right' }
-    );
-
-    doc.setFont('helvetica', 'normal');
-
-    doc.setFontSize(8);
-
-    doc.setTextColor(...muted);
-
-    doc.text(
-      'RENT PAYMENT RECEIPT',
-      pageWidth - margin,
-      26,
-      { align: 'right' }
-    );
-
-    // RECEIPT TITLE
-
-    doc.setFont('helvetica', 'bold');
-
-    doc.setFontSize(16);
-
-    doc.setTextColor(...navy);
-
-    doc.text('Payment receipt', margin, 65);
-
-    doc.setFont('helvetica', 'normal');
-
-    doc.setFontSize(9);
-
-    doc.setTextColor(...muted);
-
-    doc.text(
-      'Official acknowledgement of a rental payment transaction.',
-      margin,
-      72
-    );
-
-    // AMOUNT PANEL
-
-    doc.setFillColor(242, 247, 255);
-
-    doc.roundedRect(
-      margin,
-      82,
-      pageWidth - margin * 2,
-      36,
-      3,
-      3,
-      'F'
-    );
-
-    doc.setFont('helvetica', 'bold');
-
-    doc.setFontSize(8);
-
-    doc.setTextColor(...muted);
-
-    doc.text('AMOUNT RECEIVED', margin + 8, 94);
-
-    doc.setFont('helvetica', 'bold');
-
-    doc.setFontSize(22);
-
-    doc.setTextColor(...navy);
-
-    doc.text(amount, margin + 8, 108);
-
-    const statusColor = isPosted
-      ? [21, 128, 61]
-      : [180, 83, 9];
-
-    doc.setFont('helvetica', 'bold');
-
-    doc.setFontSize(9);
-
-    doc.setTextColor(
-      statusColor[0],
-      statusColor[1],
-      statusColor[2]
-    );
-
-    doc.text(
-      status,
-      pageWidth - margin - 8,
-      101,
-      { align: 'right' }
-    );
-
-    // TRANSACTION INFORMATION
-
-    autoTable(doc, {
-
-      startY: 130,
-
-      margin: {
-        left: margin,
-        right: margin
-      },
-
-      theme: 'grid',
-
-      head: [
-        ['TRANSACTION INFORMATION', '']
-      ],
-
-      body: [
-
-        ['Payment reference', reference],
-
-        ['Transaction status', status],
-
-        ['Date received', receivedDate],
-
-        [
-          'Payment method',
-          String(payment.paymentMethod || 'Not provided')
-            .replace(/_/g, ' ')
-        ]
-
-      ],
-
-      styles: {
-
-        font: 'helvetica',
-        fontSize: 9,
-        cellPadding: 4,
-        lineColor: [...border],
-        lineWidth: 0.2,
-        textColor: [...navy]
-
-      },
-
-      headStyles: {
-
-        fillColor: [...navy],
-        textColor: [255, 255, 255],
-        fontStyle: 'bold'
-
-      },
-
-      columnStyles: {
-
-        0: {
-          cellWidth: 55,
-          fontStyle: 'bold',
-          textColor: [...muted]
-        },
-
-        1: {
-          cellWidth: 'auto'
-        }
-
-      }
-    });
-
-    const transactionY =
-      this.getPdfTableFinalY(doc) + 12;
-
-    // TENANT AND PROPERTY INFORMATION
-
-    autoTable(doc, {
-
-      startY: transactionY,
-
-      margin: {
-        left: margin,
-        right: margin
-      },
-
-      theme: 'grid',
-
-      head: [
-        ['TENANT AND TENANCY INFORMATION', '']
-      ],
-
-      body: [
-
-        ['Tenant name', payment.tenantName || 'Not provided'],
-
-        ['Lease reference', payment.leaseCode || 'Not provided'],
-
-        ['Property', property],
-
-        ['Unit', unit]
-
-      ],
-
-      styles: {
-
-        font: 'helvetica',
-        fontSize: 9,
-        cellPadding: 4,
-        lineColor: [...border],
-        lineWidth: 0.2,
-        textColor: [...navy]
-
-      },
-
-      headStyles: {
-
-        fillColor: [...navy],
-        textColor: [255, 255, 255],
-        fontStyle: 'bold'
-
-      },
-
-      columnStyles: {
-
-        0: {
-          cellWidth: 55,
-          fontStyle: 'bold',
-          textColor: [...muted]
-        },
-
-        1: {
-          cellWidth: 'auto'
-        }
-
-      }
-    });
-
-    // ACKNOWLEDGEMENT
-
-    const footerY = this.getPdfTableFinalY(doc) + 13;
-
-    doc.setDrawColor(...border);
-
-    doc.line(
-      margin,
-      footerY,
-      pageWidth - margin,
-      footerY
-    );
-
-    doc.setFont('helvetica', 'bold');
-
-    doc.setFontSize(9);
-
-    doc.setTextColor(...navy);
-
-    doc.text(
-      isPosted
-        ? 'Thank you for your payment.'
-        : `Transaction status: ${status}`,
-      margin,
-      footerY + 9
-    );
-
-    doc.setFont('helvetica', 'normal');
-
-    doc.setFontSize(8);
-
-    doc.setTextColor(...muted);
-
-    const acknowledgement = doc.splitTextToSize(
-
-      'This document acknowledges the payment transaction recorded in CrediCore PropertyHub. It reflects the information available in the payment record at the time of generation.',
-
-      pageWidth - margin * 2
-
-    );
-
-    doc.text(
-      acknowledgement,
-      margin,
-      footerY + 16
-    );
-
-    // PAGE FOOTER
-
-    const pageHeight = doc.internal.pageSize.getHeight();
-
-    doc.setDrawColor(...border);
-
-    doc.line(
-      margin,
-      pageHeight - 17,
-      pageWidth - margin,
-      pageHeight - 17
-    );
-
-    doc.setFontSize(7);
-
-    doc.setTextColor(...muted);
-
-    doc.text(
-      'CrediCore Technologies | PropertyHub Financial Management',
-      margin,
-      pageHeight - 11
-    );
-
-    doc.text(
-      'Generated electronically',
-      pageWidth - margin,
-      pageHeight - 11,
-      { align: 'right' }
-    );
-
-    return doc;
+  // CrediCore brand palette.
+  const navy: [number, number, number] = [15, 38, 75];
+  const blue: [number, number, number] = [37, 99, 190];
+  const gold: [number, number, number] = [190, 151, 73];
+  const text: [number, number, number] = [45, 58, 78];
+  const muted: [number, number, number] = [111, 124, 143];
+  const border: [number, number, number] = [225, 231, 239];
+  const pale: [number, number, number] = [246, 249, 253];
+  const green: [number, number, number] = [22, 128, 79];
+  const red: [number, number, number] = [185, 55, 55];
+
+  // ---------------------------------------------------------
+  // PAYMENT INFORMATION
+  // ---------------------------------------------------------
+
+  const status = String(payment.status || 'UNKNOWN')
+    .trim()
+    .toUpperCase();
+
+  const isPosted = status === 'POSTED';
+
+  const reference = String(
+    payment.paymentReference || `PAYMENT-${payment.id}`
+  );
+
+  const tenant = String(payment.tenantName || 'Not provided');
+
+  const lease = String(payment.leaseCode || 'Not provided');
+
+  const property = String(
+    this.getPaymentPropertyName(payment) || 'Not provided'
+  );
+
+  const unit = String(
+    this.getPaymentUnitName(payment) || 'Not provided'
+  );
+
+  const method = String(payment.paymentMethod || 'Not provided')
+    .replace(/_/g, ' ');
+
+  const amount = this.formatCurrency(payment.amount);
+
+  const receivedDate = this.formatDateTime(payment.receivedAt);
+
+  // ---------------------------------------------------------
+  // PAGE BACKGROUND
+  // ---------------------------------------------------------
+
+  doc.setFillColor(255, 255, 255);
+  doc.rect(0, 0, pageWidth, pageHeight, 'F');
+
+  // ---------------------------------------------------------
+  // PREMIUM BRAND HEADER
+  // ---------------------------------------------------------
+
+  doc.setFillColor(
+    navy[0],
+    navy[1],
+    navy[2]
+  );
+
+  doc.rect(0, 0, pageWidth, 31, 'F');
+
+  // Gold accent.
+  doc.setFillColor(
+    gold[0],
+    gold[1],
+    gold[2]
+  );
+
+  doc.rect(0, 0, 3, 31, 'F');
+
+  // Brand name.
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(21);
+  doc.setTextColor(255, 255, 255);
+
+  doc.text('CrediCore', margin, 15);
+
+  // Brand tagline.
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor(213, 224, 240);
+
+  doc.text(
+    'INTELLIGENT MANAGEMENT PLATFORM',
+    margin + 0.3,
+    21
+  );
+
+  // Document title.
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(255, 255, 255);
+
+  doc.text(
+    'PAYMENT RECEIPT',
+    rightEdge,
+    13,
+    { align: 'right' }
+  );
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor(213, 224, 240);
+
+  doc.text(
+    'OFFICIAL ACKNOWLEDGEMENT',
+    rightEdge,
+    19,
+    { align: 'right' }
+  );
+
+  // Gold divider.
+  doc.setFillColor(
+    gold[0],
+    gold[1],
+    gold[2]
+  );
+
+  doc.rect(margin, 35, contentWidth, 0.7, 'F');
+
+  // ---------------------------------------------------------
+  // RECEIPT TITLE AND REFERENCE
+  // ---------------------------------------------------------
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(8);
+  doc.setTextColor(
+    navy[0],
+    navy[1],
+    navy[2]
+  );
+
+  doc.text(
+    'RENT PAYMENT RECEIPT',
+    margin,
+    45
+  );
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.setTextColor(
+    muted[0],
+    muted[1],
+    muted[2]
+  );
+
+  doc.text(
+    'Payment reference',
+    margin,
+    52
+  );
+
+  // Reference is kept clear of the status badge.
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+  doc.setTextColor(
+    text[0],
+    text[1],
+    text[2]
+  );
+
+  const statusLabel = status;
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.5);
+
+  const pillWidth = Math.max(
+    22,
+    doc.getTextWidth(statusLabel) + 9
+  );
+
+  const pillX = rightEdge - pillWidth;
+  const pillY = 48;
+
+  const referenceAreaWidth = Math.max(
+    35,
+    pillX - margin - 5
+  );
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7.5);
+
+  const referenceLines = doc.splitTextToSize(
+    reference,
+    referenceAreaWidth
+  );
+
+  doc.text(
+    referenceLines.slice(0, 2),
+    margin,
+    57
+  );
+
+  // ---------------------------------------------------------
+  // PAYMENT STATUS BADGE
+  // ---------------------------------------------------------
+
+  if (isPosted) {
+    doc.setFillColor(232, 247, 239);
+  } else {
+    doc.setFillColor(253, 240, 240);
   }
+
+  doc.roundedRect(
+    pillX,
+    pillY,
+    pillWidth,
+    9,
+    2,
+    2,
+    'F'
+  );
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6.5);
+
+  if (isPosted) {
+    doc.setTextColor(
+      green[0],
+      green[1],
+      green[2]
+    );
+  } else {
+    doc.setTextColor(
+      red[0],
+      red[1],
+      red[2]
+    );
+  }
+
+  doc.text(
+    statusLabel,
+    pillX + pillWidth / 2,
+    pillY + 5.8,
+    { align: 'center' }
+  );
+
+  // ---------------------------------------------------------
+  // AMOUNT RECEIVED PANEL
+  // ---------------------------------------------------------
+
+  const amountY = 68;
+  const amountHeight = 30;
+
+  doc.setFillColor(
+    pale[0],
+    pale[1],
+    pale[2]
+  );
+
+  doc.roundedRect(
+    margin,
+    amountY,
+    contentWidth,
+    amountHeight,
+    2.5,
+    2.5,
+    'F'
+  );
+
+  // Blue accent strip.
+  doc.setFillColor(
+    blue[0],
+    blue[1],
+    blue[2]
+  );
+
+  doc.roundedRect(
+    margin,
+    amountY,
+    2,
+    amountHeight,
+    1,
+    1,
+    'F'
+  );
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  doc.setTextColor(
+    muted[0],
+    muted[1],
+    muted[2]
+  );
+
+  doc.text(
+    'AMOUNT RECEIVED',
+    margin + 7,
+    amountY + 9
+  );
+
+  // Dynamically size the amount.
+  let amountFontSize = 19;
+
+  const amountWidth = contentWidth - 14;
+
+  doc.setFont('helvetica', 'bold');
+
+  while (amountFontSize > 11) {
+    doc.setFontSize(amountFontSize);
+
+    if (doc.getTextWidth(amount) <= amountWidth) {
+      break;
+    }
+
+    amountFontSize--;
+  }
+
+  doc.setTextColor(
+    navy[0],
+    navy[1],
+    navy[2]
+  );
+
+  doc.text(
+    amount,
+    margin + 7,
+    amountY + 23
+  );
+
+  // ---------------------------------------------------------
+  // DETAIL ROW HELPER
+  // ---------------------------------------------------------
+
+  const drawDetailRow = (
+    label: string,
+    value: string,
+    y: number
+  ): number => {
+
+    const labelX = margin + 2;
+    const valueX = margin + 43;
+    const valueWidth = rightEdge - valueX;
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(
+      muted[0],
+      muted[1],
+      muted[2]
+    );
+
+    doc.text(
+      label,
+      labelX,
+      y
+    );
+
+    const safeValue = String(
+      value || 'Not provided'
+    );
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(
+      text[0],
+      text[1],
+      text[2]
+    );
+
+    const lines = doc.splitTextToSize(
+      safeValue,
+      valueWidth
+    );
+
+    const visibleLines = lines.slice(0, 2);
+
+    doc.text(
+      visibleLines,
+      valueX,
+      y
+    );
+
+    // Return the actual vertical space consumed.
+    return Math.max(
+      4,
+      visibleLines.length * 3.5
+    );
+  };
+
+  // ---------------------------------------------------------
+  // SECTION HEADING HELPER
+  // ---------------------------------------------------------
+
+  const drawSectionHeading = (
+    heading: string,
+    y: number
+  ): number => {
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(
+      blue[0],
+      blue[1],
+      blue[2]
+    );
+
+    doc.text(
+      heading,
+      margin,
+      y
+    );
+
+    doc.setDrawColor(
+      border[0],
+      border[1],
+      border[2]
+    );
+
+    doc.setLineWidth(0.25);
+
+    doc.line(
+      margin,
+      y + 2,
+      rightEdge,
+      y + 2
+    );
+
+    return y + 8;
+  };
+
+  // ---------------------------------------------------------
+  // TRANSACTION DETAILS
+  // ---------------------------------------------------------
+
+  let y = 108;
+
+  y = drawSectionHeading(
+    'TRANSACTION DETAILS',
+    y
+  );
+
+  y += drawDetailRow(
+    'Date received',
+    receivedDate,
+    y
+  ) + 2;
+
+  y += drawDetailRow(
+    'Payment method',
+    method,
+    y
+  ) + 2;
+
+  y += drawDetailRow(
+    'Transaction ref.',
+    reference,
+    y
+  ) + 5;
+
+  // ---------------------------------------------------------
+  // TENANT AND PROPERTY DETAILS
+  // ---------------------------------------------------------
+
+  y = drawSectionHeading(
+    'TENANT & PROPERTY DETAILS',
+    y
+  );
+
+  y += drawDetailRow(
+    'Tenant',
+    tenant,
+    y
+  ) + 2;
+
+  y += drawDetailRow(
+    'Lease reference',
+    lease,
+    y
+  ) + 2;
+
+  y += drawDetailRow(
+    'Property',
+    property,
+    y
+  ) + 2;
+
+  y += drawDetailRow(
+    'Unit',
+    unit,
+    y
+  ) + 5;
+
+  // ---------------------------------------------------------
+  // ACKNOWLEDGEMENT PANEL
+  // ---------------------------------------------------------
+
+  const footerY = pageHeight - 10;
+  const footerLineY = footerY - 4;
+
+  const acknowledgementHeight = 13;
+
+  // Keep acknowledgement safely above the footer.
+  const acknowledgementY = Math.min(
+    y + 1,
+    footerLineY - acknowledgementHeight - 3
+  );
+
+  doc.setFillColor(247, 249, 252);
+
+  doc.roundedRect(
+    margin,
+    acknowledgementY,
+    contentWidth,
+    acknowledgementHeight,
+    2,
+    2,
+    'F'
+  );
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  doc.setTextColor(
+    navy[0],
+    navy[1],
+    navy[2]
+  );
+
+  const acknowledgement = isPosted
+    ? 'Thank you for your payment.'
+    : `Payment status: ${status}`;
+
+  doc.text(
+    acknowledgement,
+    margin + 4,
+    acknowledgementY + 5
+  );
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(5.8);
+  doc.setTextColor(
+    muted[0],
+    muted[1],
+    muted[2]
+  );
+
+  doc.text(
+    'This receipt acknowledges the transaction recorded in CrediCore PropertyHub.',
+    margin + 4,
+    acknowledgementY + 9.5
+  );
+
+  // ---------------------------------------------------------
+  // PREMIUM FOOTER
+  // ---------------------------------------------------------
+
+  doc.setDrawColor(
+    border[0],
+    border[1],
+    border[2]
+  );
+
+  doc.setLineWidth(0.25);
+
+  doc.line(
+    margin,
+    footerLineY,
+    rightEdge,
+    footerLineY
+  );
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6);
+  doc.setTextColor(
+    navy[0],
+    navy[1],
+    navy[2]
+  );
+
+  doc.text(
+    'CrediCore Technologies',
+    margin,
+    footerY
+  );
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(5.8);
+  doc.setTextColor(
+    muted[0],
+    muted[1],
+    muted[2]
+  );
+
+  doc.text(
+    'Generated electronically',
+    rightEdge,
+    footerY,
+    { align: 'right' }
+  );
+
+  // ---------------------------------------------------------
+  // RETURN GENERATED RECEIPT
+  // ---------------------------------------------------------
+
+  return doc;
+}
+
 
 
   private getPdfTableFinalY(doc: jsPDF): number {

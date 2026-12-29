@@ -188,55 +188,7 @@
 
   </nav>
 
-  <!-- =====================================================
-       GLOBAL FILTER BAR
-  ====================================================== -->
-  <section class="financial-toolbar">
-
-    <div class="toolbar-search">
-      <i class="fa-solid fa-magnifying-glass"></i>
-
-      <input type="text"
-        [(ngModel)]="searchTerm"
-        placeholder="Search tenant, property, unit or reference..."
-        aria-label="Search financial records">
-
-      @if (searchTerm) {
-        <button type="button"
-          aria-label="Clear search"
-          (click)="searchTerm = ''">
-          <i class="fa-solid fa-xmark"></i>
-        </button>
-      }
-    </div>
-
-    <div class="toolbar-selects">
-      <select class="form-select"
-        [(ngModel)]="selectedProperty"
-        aria-label="Filter by property">
-        <option value="ALL">All properties</option>
-        @for (property of propertyOptions; track property) {
-          <option [value]="property">{{ property }}</option>
-        }
-      </select>
-
-      <select class="form-select"
-        [(ngModel)]="selectedPeriod"
-        aria-label="Filter by reporting period">
-        <option value="ALL">All periods</option>
-        <option value="MONTH">This month</option>
-        <option value="QUARTER">This quarter</option>
-        <option value="YEAR">This year</option>
-      </select>
-    </div>
-
-    @if (lastUpdated) {
-      <div class="updated-indicator">
-        <i class="fa-regular fa-clock"></i>
-        <span>Updated {{ lastUpdated | date:'shortTime':'Africa/Nairobi' }}</span>
-      </div>
-    }
-  </section>
+ 
 
   <!-- =====================================================
        LOADING STATE
@@ -267,12 +219,7 @@
             </p>
           </div>
 
-          <button type="button"
-            class="btn btn-outline-primary btn-sm"
-            (click)="setTab('reports')">
-            View reports
-            <i class="fa-solid fa-arrow-right ms-1"></i>
-          </button>
+   
         </div>
 
         <div class="metric-strip">
@@ -423,6 +370,63 @@
               <h4>Recent payment activity</h4>
               <p>Latest recorded rental transactions.</p>
             </div>
+
+             <!-- =====================================================
+       GLOBAL FILTER BAR
+  ====================================================== -->
+  <section class="financial-toolbar">
+
+    <div class="toolbar-search">
+      <i class="fa-solid fa-magnifying-glass"></i>
+
+      <input type="text"
+        [(ngModel)]="searchTerm"
+        placeholder="Search tenant, property, unit or reference..."
+        aria-label="Search financial records">
+
+      @if (searchTerm) {
+        <button type="button"
+          aria-label="Clear search"
+          (click)="searchTerm = ''">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      }
+    </div>
+
+    <div class="toolbar-selects">
+      <select class="form-select"
+        [(ngModel)]="selectedProperty"
+        aria-label="Filter by property">
+        <option value="ALL">All properties</option>
+        @for (property of propertyOptions; track property) {
+          <option [value]="property">{{ property }}</option>
+        }
+      </select>
+
+      <select class="form-select"
+        [(ngModel)]="selectedPeriod"
+        aria-label="Filter by reporting period">
+        <option value="ALL">All periods</option>
+        <option value="MONTH">This month</option>
+        <option value="QUARTER">This quarter</option>
+        <option value="YEAR">This year</option>
+      </select>
+    </div>
+
+    @if (lastUpdated) {
+      <div class="updated-indicator">
+        <i class="fa-regular fa-clock"></i>
+        <span>Updated {{ lastUpdated | date:'shortTime':'Africa/Nairobi' }}</span>
+      </div>
+    }
+  </section>
+
+         <button type="button"
+            class="btn btn-outline-primary btn-sm"
+            (click)="setTab('reports')">
+            View reports
+            <i class="fa-solid fa-arrow-right ms-1"></i>
+          </button>
 
             <button type="button" class="text-action"
               (click)="setTab('payments')">

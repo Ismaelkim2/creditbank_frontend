@@ -1093,139 +1093,231 @@
           </div>
         </div>
 
-        <div class="financial-panel register-panel">
-          <div class="register-toolbar">
-            <div class="register-summary">
-              <strong>{{ filteredCharges.length }}</strong>
-              <span>rent charge records</span>
-            </div>
+  <div class="financial-panel register-panel rent-charge-panel">
 
-            
-        <div class="metric-strip">
-          <div class="metric-item">
-            <div class="metric-icon red">
-              <i class="fa-solid fa-triangle-exclamation"></i>
-            </div>
-            <div class="metric-content">
-              <span>Total overdue</span>
-              <strong>{{ formatCurrency(totalOverdue) }}</strong>
-              <small>{{ overdueChargeCount }} overdue charges</small>
-            </div>
-          </div>
+  <!-- PANEL HEADER -->
+  <div class="rent-charge-header">
 
-          <div class="metric-item">
-            <div class="metric-icon orange">
-              <i class="fa-solid fa-hourglass-half"></i>
-            </div>
-            <div class="metric-content">
-              <span>All outstanding</span>
-              <strong>{{ formatCurrency(totalOutstanding) }}</strong>
-              <small>{{ openChargeCount }} open or partially paid</small>
-            </div>
-          </div>
+    <div class="register-summary">
+      <div class="register-summary-icon">
+        <i class="fa-solid fa-file-invoice-dollar"></i>
+      </div>
 
-          <div class="metric-item">
-            <div class="metric-icon green">
-              <i class="fa-solid fa-wallet"></i>
-            </div>
-            <div class="metric-content">
-              <span>Excess charge payments</span>
-              <strong>{{ formatCurrency(totalAvailableCredit) }}</strong>
-              <small>Calculated from charge-level overpayments</small>
-            </div>
-          </div>
-        </div>
+      <div class="register-summary-text">
+        <strong>{{ filteredCharges.length }}</strong>
+        <span>Rent charge records</span>
+      </div>
+    </div>
 
-            <select class="form-select compact-select"
-              [(ngModel)]="chargeFilter"
-              aria-label="Filter rent charges">
-              <option value="ALL">All charge statuses</option>
-              <option value="OVERDUE">Overdue</option>
-              <option value="OPEN">Open</option>
-              <option value="PARTIALLY_PAID">Partially paid</option>
-              <option value="PAID">Paid</option>
-            </select>
-          </div>
+    <div class="rent-charge-header-divider"></div>
 
-          <div class="table-responsive">
-            <table class="table financial-table">
-              <thead>
-                <tr>
-                  <th>Tenant / Lease</th>
-                  <th>Property / Unit</th>
-                  <th>Rental period</th>
-                  <th>Due date</th>
-                  <th class="text-end">Charged</th>
-                  <th class="text-end">Paid</th>
-                  <th class="text-end">Balance</th>
-                  <th>Status</th>
-                  <th class="text-center">Action</th>
-                </tr>
-              </thead>
+    <div class="rent-charge-filter">
+      <label>
+        <i class="fa-solid fa-filter"></i>
+        Filter records
+      </label>
 
-              <tbody>
-                @for (charge of filteredCharges; track charge) {
-                  <tr>
-                    <td>
-                      <strong>{{ charge.tenantName }}</strong>
-                      <small>{{ charge.leaseCode }}</small>
-                    </td>
+      <select class="form-select compact-select"
+        [(ngModel)]="chargeFilter"
+        aria-label="Filter rent charges">
+        <option value="ALL">All charge statuses</option>
+        <option value="OVERDUE">Overdue</option>
+        <option value="OPEN">Open</option>
+        <option value="PARTIALLY_PAID">Partially paid</option>
+        <option value="PAID">Paid</option>
+      </select>
+    </div>
 
-                    <td>
-                      <strong>{{ charge.propertyName }}</strong>
-                      <small>{{ charge.unitNumber }}</small>
-                    </td>
+  </div>
 
-                    <td>
-                      {{ formatDate(charge.periodStart) }}
-                      <small>to {{ formatDate(charge.periodEnd) }}</small>
-                    </td>
+  <!-- FINANCIAL METRICS -->
+  <div class="rent-charge-metrics">
 
-                    <td>{{ formatDate(charge.dueDate) }}</td>
+    <!-- OVERDUE -->
+    <div class="metric-item">
+      <div class="metric-icon red">
+        <i class="fa-solid fa-triangle-exclamation"></i>
+      </div>
 
-                    <td class="text-end">{{ formatCurrency(charge.amount) }}</td>
+      <div class="metric-content">
+        <span>Total overdue</span>
+        <strong>{{ formatCurrency(totalOverdue) }}</strong>
+        <small>
+          {{ overdueChargeCount }} overdue charges
+        </small>
+      </div>
+    </div>
 
-                    <td class="text-end">{{ formatCurrency(charge.paidAmount) }}</td>
+    <div class="metric-divider"></div>
 
-                    <td class="text-end amount-cell"
-                      [class.text-danger]="charge.balance > 0">
-                      {{ formatCurrency(charge.balance) }}
-                    </td>
+    <!-- OUTSTANDING -->
+    <div class="metric-item">
+      <div class="metric-icon orange">
+        <i class="fa-solid fa-hourglass-half"></i>
+      </div>
 
-                    <td>
-                      <span class="status-pill"
-                        [ngClass]="getStatusClass(charge.status)">
-                        {{ charge.status.replace('_', ' ') }}
-                      </span>
-                    </td>
+      <div class="metric-content">
+        <span>All outstanding</span>
+        <strong>{{ formatCurrency(totalOutstanding) }}</strong>
+        <small>
+          {{ openChargeCount }} open or partially paid
+        </small>
+      </div>
+    </div>
 
-                    <td class="text-center">
-                      @if (charge.balance > 0) {
-                        <button type="button"
-                          class="transaction-action-btn receipt-action"
-                          title="Record payment against this lease"
-                          aria-label="Record payment against this lease"
-                          (click)="openPaymentModal(charge.leaseId)">
-                          <i class="fa-solid fa-plus"></i>
-                        </button>
-                      }
-                    </td>
-                  </tr>
+    <div class="metric-divider"></div>
+
+    <!-- AVAILABLE CREDIT -->
+    <div class="metric-item">
+      <div class="metric-icon green">
+        <i class="fa-solid fa-wallet"></i>
+      </div>
+
+      <div class="metric-content">
+        <span>Excess charge payments</span>
+        <strong>{{ formatCurrency(totalAvailableCredit) }}</strong>
+        <small>Charge-level overpayments</small>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- RECORDS SECTION -->
+  <div class="rent-charge-records">
+
+    <div class="rent-charge-records-heading">
+      <div>
+        <h6>Rent charge register</h6>
+        <span>Detailed breakdown of tenant rental obligations</span>
+      </div>
+
+      <div class="records-count">
+        <i class="fa-solid fa-database"></i>
+        {{ filteredCharges.length }} records
+      </div>
+    </div>
+
+    <!-- TABLE -->
+    <div class="table-responsive">
+      <table class="table financial-table rent-charge-table">
+
+        <thead>
+          <tr>
+            <th>Tenant / Lease</th>
+            <th>Property / Unit</th>
+            <th>Rental period</th>
+            <th>Due date</th>
+            <th class="text-end">Charged</th>
+            <th class="text-end">Paid</th>
+            <th class="text-end">Balance</th>
+            <th>Status</th>
+            <th class="text-center">Action</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (charge of filteredCharges; track charge) {
+            <tr>
+
+              <td>
+                <div class="charge-primary-cell">
+                  <strong>{{ charge.tenantName }}</strong>
+                  <small>
+                    <i class="fa-solid fa-file-contract"></i>
+                    {{ charge.leaseCode }}
+                  </small>
+                </div>
+              </td>
+
+              <td>
+                <div class="charge-primary-cell">
+                  <strong>{{ charge.propertyName }}</strong>
+                  <small>
+                    <i class="fa-solid fa-door-open"></i>
+                    Unit {{ charge.unitNumber }}
+                  </small>
+                </div>
+              </td>
+
+              <td>
+                <div class="charge-date-cell">
+                  <strong>{{ formatDate(charge.periodStart) }}</strong>
+                  <small>
+                    to {{ formatDate(charge.periodEnd) }}
+                  </small>
+                </div>
+              </td>
+
+              <td>
+                <span class="charge-due-date">
+                  {{ formatDate(charge.dueDate) }}
+                </span>
+              </td>
+
+              <td class="text-end amount-cell">
+                {{ formatCurrency(charge.amount) }}
+              </td>
+
+              <td class="text-end amount-cell paid-amount-cell">
+                {{ formatCurrency(charge.paidAmount) }}
+              </td>
+
+              <td class="text-end amount-cell balance-amount-cell"
+                [class.text-danger]="charge.balance > 0">
+                {{ formatCurrency(charge.balance) }}
+              </td>
+
+              <td>
+                <span class="status-pill"
+                  [ngClass]="getStatusClass(charge.status)">
+                  {{ charge.status.replace('_', ' ') }}
+                </span>
+              </td>
+
+              <td class="text-center">
+                @if (charge.balance > 0) {
+                  <button
+                    type="button"
+                    class="transaction-action-btn receipt-action"
+                    title="Record payment against this lease"
+                    aria-label="Record payment against this lease"
+                    (click)="openPaymentModal(charge.leaseId)">
+                    <i class="fa-solid fa-plus"></i>
+                  </button>
+                } @else {
+                  <span class="completed-action-indicator"
+                    title="Charge fully settled">
+                    <i class="fa-solid fa-check"></i>
+                  </span>
                 }
+              </td>
 
-                @if (!filteredCharges.length) {
-                  <tr>
-                    <td colspan="9" class="empty-cell">
-                      <i class="fa-solid fa-circle-check"></i>
-                      <strong>No rent charge records found</strong>
-                      <span>There are no matching records for the selected filters.</span>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
+            </tr>
+          }
+
+          @if (!filteredCharges.length) {
+            <tr>
+              <td colspan="9" class="empty-cell">
+                <div class="empty-record-state">
+                  <i class="fa-solid fa-folder-open"></i>
+                  <strong>No rent charge records found</strong>
+                  <span>
+                    There are no matching records for the selected filters.
+                  </span>
+                </div>
+              </td>
+            </tr>
+          }
+
+        </tbody>
+      </table>
+    </div>
+
+  </div>
+
+</div>
+
       </section>
     }
 

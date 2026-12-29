@@ -661,34 +661,55 @@
 
         <div class="financial-panel register-panel">
 
-          <div class="register-toolbar">
-            <div class="register-summary">
-              <strong>{{ filteredPayments.length }}</strong>
-              <span>transactions</span>
-            </div>
 
-            <div class="register-export-actions">
-              <button type="button" class="btn btn-outline-primary btn-sm"
-                (click)="exportPayments('PDF')">
-                <i class="fa-solid fa-file-pdf me-1"></i>
-                PDF
-              </button>
+<div class="register-toolbar">
 
-              <button type="button" class="btn btn-outline-success btn-sm"
-                (click)="exportPayments('EXCEL')">
-                <i class="fa-solid fa-file-excel me-1"></i>
-                Excel
-              </button>
+  <div class="register-summary">
+    <strong>{{ filteredPayments.length }}</strong>
+    <span>transactions</span>
+  </div>
 
-              <select class="form-select compact-select"
-                [(ngModel)]="paymentFilter"
-                aria-label="Filter payments by status">
-                <option value="ALL">All statuses</option>
-                <option value="POSTED">Posted</option>
-                <option value="REVERSED">Reversed</option>
-              </select>
-            </div>
-          </div>
+  <div class="register-search">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input
+      type="search"
+      class="form-control"
+      [(ngModel)]="paymentSearchTerm"
+      placeholder="Search tenant, reference, property..."
+      aria-label="Search payment register">
+    <button
+      *ngIf="paymentSearchTerm"
+      type="button"
+      class="search-clear-btn"
+      (click)="paymentSearchTerm = ''"
+      aria-label="Clear search">
+      <i class="fa-solid fa-xmark"></i>
+    </button>
+  </div>
+
+  <div class="register-export-actions">
+
+    <select
+      class="form-select compact-select"
+      [(ngModel)]="paymentFilter"
+      aria-label="Filter payments by status">
+      <option value="ALL">All statuses</option>
+      <option value="POSTED">Posted</option>
+      <option value="REVERSED">Reversed</option>
+    </select>
+
+    <button
+      type="button"
+      class="btn btn-primary btn-sm statement-export-btn"
+      (click)="openPaymentStatementDialog()">
+      <i class="fa-solid fa-file-export me-1"></i>
+      Export statement
+    </button>
+
+  </div>
+
+</div>
+
 
           <div class="table-responsive">
             <table class="table financial-table">
@@ -2114,5 +2135,220 @@
       </div>
     </div>
   }
+
+
+
+<div
+  class="statement-modal-backdrop"
+  *ngIf="paymentStatementDialogOpen"
+  (click)="closePaymentStatementDialog()">
+
+  <div
+    class="statement-modal"
+    (click)="$event.stopPropagation()">
+
+    <div class="statement-modal-header">
+      <div class="statement-modal-heading">
+        <span class="statement-icon">
+          <i class="fa-solid fa-file-invoice"></i>
+        </span>
+
+        <div>
+          <h5>Payment Statement</h5>
+          <p>Configure your statement before exporting.</p>
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="statement-close-btn"
+        (click)="closePaymentStatementDialog()">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="statement-modal-body">
+
+      <!-- PERIOD -->
+      <div class="statement-form-section">
+        <label class="statement-section-label">
+          <i class="fa-regular fa-calendar"></i>
+          Statement period
+        </label>
+
+        <div class="statement-date-grid">
+          <div>
+            <label for="paymentStatementFrom">From date</label>
+            <input
+              id="paymentStatementFrom"
+              type="date"
+              class="form-control"
+              [(ngModel)]="paymentStatementFrom">
+          </div>
+
+          <div>
+            <label for="paymentStatementTo">To date</label>
+            <input
+              id="paymentStatementTo"
+              type="date"
+              class="form-control"
+              [(ngModel)]="paymentStatementTo">
+          </div>
+        </div>
+
+        <div class="statement-period-presets">
+          <button type="button"
+            (click)="setPaymentStatementPeriod('ALL')">
+            All time
+          </button>
+
+          <button type="button"
+            (click)="setPaymentStatementPeriod('MONTH')">
+            This month
+          </button>
+
+          <button type="button"
+            (click)="setPaymentStatementPeriod('QUARTER')">
+            This quarter
+          </button>
+
+          <button type="button"
+            (click)="setPaymentStatementPeriod('YEAR')">
+            This year
+          </button>
+        </div>
+      </div>
+
+      <!-- FORMAT -->
+      <div class="statement-form-section">
+        <label class="statement-section-label">
+          <i class="fa-solid fa-file-arrow-down"></i>
+          Export format
+        </label>
+
+        <div class="statement-format-grid">
+
+          <label
+            class="statement-format-option"
+            [class.selected]="paymentStatementFormat === 'PDF'">
+
+            <input
+              type="radio"
+              name="paymentStatementFormat"
+              value="PDF"
+              [(ngModel)]="paymentStatementFormat">
+
+            <i class="fa-solid fa-file-pdf pdf-icon"></i>
+
+            <span>
+              <strong>PDF document</strong>
+              <small>Professional printable statement</small>
+            </span>
+          </label>
+
+          <label
+            class="statement-format-option"
+            [class.selected]="paymentStatementFormat === 'EXCEL'">
+
+            <input
+              type="radio"
+              name="paymentStatementFormat"
+              value="EXCEL"
+              [(ngModel)]="paymentStatementFormat">
+
+            <i class="fa-solid fa-file-excel excel-icon"></i>
+
+            <span>
+              <strong>Excel workbook</strong>
+              <small>Spreadsheet for further analysis</small>
+            </span>
+          </label>
+
+        </div>
+      </div>
+
+      <!-- COLUMNS -->
+      <div class="statement-form-section">
+        <div class="statement-columns-heading">
+          <label class="statement-section-label">
+            <i class="fa-solid fa-table-columns"></i>
+            Statement columns
+          </label>
+
+          <button
+            type="button"
+            (click)="toggleAllPaymentStatementColumns()">
+            {{ allPaymentStatementColumnsSelected ? 'Clear all' : 'Select all' }}
+          </button>
+        </div>
+
+        <div class="statement-columns-grid">
+
+          <label *ngFor="let column of paymentStatementColumns">
+            <input
+              type="checkbox"
+              [(ngModel)]="column.selected">
+            <span>{{ column.label }}</span>
+          </label>
+
+        </div>
+      </div>
+
+      <!-- PREVIEW -->
+      <div class="statement-preview">
+        <div>
+          <span class="preview-caption">Matching transactions</span>
+          <strong>{{ paymentStatementPreviewCount }}</strong>
+        </div>
+
+        <div>
+          <span class="preview-caption">Selected columns</span>
+          <strong>{{ selectedPaymentStatementColumnCount }}</strong>
+        </div>
+      </div>
+
+      <div
+        class="statement-validation"
+        *ngIf="paymentStatementFrom && paymentStatementTo &&
+          paymentStatementFrom > paymentStatementTo">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        The start date cannot be later than the end date.
+      </div>
+
+      <div
+        class="statement-validation"
+        *ngIf="paymentStatementPreviewCount === 0 &&
+          paymentStatementFrom <= paymentStatementTo">
+        <i class="fa-solid fa-circle-info"></i>
+        No transactions match the selected period and status.
+      </div>
+
+    </div>
+
+    <div class="statement-modal-footer">
+
+      <button
+        type="button"
+        class="btn btn-light"
+        (click)="closePaymentStatementDialog()">
+        Cancel
+      </button>
+
+      <button
+        type="button"
+        class="btn btn-primary"
+        [disabled]="!canExportPaymentStatement"
+        (click)="generatePaymentStatement()">
+
+        <i class="fa-solid fa-download me-2"></i>
+        Generate statement
+
+      </button>
+
+    </div>
+
+  </div>
+</div>
+
 
 </div>

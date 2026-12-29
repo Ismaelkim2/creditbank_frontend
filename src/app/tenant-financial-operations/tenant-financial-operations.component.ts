@@ -440,38 +440,63 @@ export class TenantFinancialOperationsComponent
   }
 
 
-  get filteredPayments(): TenantRentPaymentResponse[] {
 
-    return this.payments.filter(payment => {
+get filteredPayments(): TenantRentPaymentResponse[] {
 
-      const relatedLease = this.leases.find(
-        lease => lease.id === payment.leaseId
-      );
+  const paymentSearch = this.paymentSearchTerm
+    .trim()
+    .toLowerCase();
 
-      const matchesSearch = this.matchesSearch([
+  return this.payments.filter(payment => {
+
+    const relatedLease = this.leases.find(
+      lease => lease.id === payment.leaseId
+    );
+
+    const matchesGlobalSearch = this.matchesSearch([
+
+      payment.tenantName,
+      payment.paymentReference,
+      payment.leaseCode,
+      payment.paymentMethod,
+      relatedLease?.propertyName,
+      relatedLease?.unitNumber
+
+    ]);
+
+    const matchesPaymentSearch =
+      !paymentSearch ||
+      [
 
         payment.tenantName,
         payment.paymentReference,
         payment.leaseCode,
         payment.paymentMethod,
+        payment.status,
         relatedLease?.propertyName,
         relatedLease?.unitNumber
 
-      ]);
+      ].some(value =>
+        String(value ?? '')
+          .toLowerCase()
+          .includes(paymentSearch)
+      );
 
-      const matchesProperty =
-        this.selectedProperty === 'ALL' ||
-        relatedLease?.propertyName === this.selectedProperty;
+    const matchesProperty =
+      this.selectedProperty === 'ALL' ||
+      relatedLease?.propertyName === this.selectedProperty;
 
-      const matchesStatus =
-        this.paymentFilter === 'ALL' ||
-        payment.status === this.paymentFilter;
+    const matchesStatus =
+      this.paymentFilter === 'ALL' ||
+      payment.status === this.paymentFilter;
 
-      return matchesSearch &&
-        matchesProperty &&
-        matchesStatus;
-    });
-  }
+    return matchesGlobalSearch &&
+      matchesPaymentSearch &&
+      matchesProperty &&
+      matchesStatus;
+
+  });
+}
 
 
   get filteredLeases(): TenantRentLeaseOption[] {
@@ -1979,92 +2004,143 @@ private createPaymentReceiptPdf(
   }
 
 
-  // =========================================================
-  // PAYMENT STATEMENT EXPORT
-  // =========================================================
 
-  exportPaymentsCsv(): void {
-    this.exportPayments('PDF');
+exportPaymentsCsv(): void {
+  this.exportPayments('PDF');
+}
+
+exportPayments(
+  format: DocumentFormat = this.documentFormat,
+  rows: TenantRentPaymentResponse[] = this.filteredPayments,
+  selectedColumns?: string[]
+): void {
+
+  if (!rows.length) {
+    this.errorMessage =
+      'There are no payment records matching the selected criteria.';
+    return;
   }
 
+  // Available statement fields and their corresponding values.
+  const columnDefinitions: Record<
+    string,
+    { label: string; value: (payment: TenantRentPaymentResponse) => unknown }
+  > = {
 
-  exportPayments(
-    format: DocumentFormat = this.documentFormat
-  ): void {
+    reference: {
+      label: 'Payment Reference',
+      value: payment => payment.paymentReference || ''
+    },
 
-    const rows = this.filteredPayments;
+    tenant: {
+      label: 'Tenant',
+      value: payment => payment.tenantName || ''
+    },
 
-    if (!rows.length) {
+    lease: {
+      label: 'Lease Reference',
+      value: payment => payment.leaseCode || ''
+    },
 
-      this.errorMessage =
-        'There are no payment records to export.';
+    property: {
+      label: 'Property',
+      value: payment => this.getPaymentPropertyName(payment)
+    },
 
-      return;
+    unit: {
+      label: 'Unit',
+      value: payment => this.getPaymentUnitName(payment)
+    },
+
+    amount: {
+      label: 'Amount (KES)',
+      value: payment => this.toNumber(payment.amount)
+    },
+
+    method: {
+      label: 'Payment Method',
+      value: payment => payment.paymentMethod || ''
+    },
+
+    status: {
+      label: 'Payment Status',
+      value: payment => payment.status || ''
+    },
+
+    receivedAt: {
+      label: 'Date Received',
+      value: payment => payment.receivedAt
+        ? this.formatDateTime(payment.receivedAt)
+        : ''
+    },
+
+    notes: {
+      label: 'Notes',
+      value: payment => (payment as any).notes || ''
     }
 
-    const headers = [
+  };
 
-      'Payment Reference',
-      'Tenant',
-      'Lease Reference',
-      'Property',
-      'Unit',
-      'Payment Method',
-      'Received At',
-      'Amount (KES)',
-      'Status',
-      'Allocations'
+  // Use the selected columns, or all available columns
+  // when this method is called from an existing export action.
+  const columnKeys = selectedColumns?.length
+    ? selectedColumns
+    : Object.keys(columnDefinitions);
 
-    ];
+  // Resolve the selected columns.
+  const definitions = columnKeys
+    .map(key => columnDefinitions[key])
+    .filter(
+      (definition): definition is {
+        label: string;
+        value: (payment: TenantRentPaymentResponse) => unknown;
+      } => !!definition
+    );
 
-    const data: unknown[][] = rows.map(payment => [
-
-      payment.paymentReference || '',
-      payment.tenantName || '',
-      payment.leaseCode || '',
-
-      this.getPaymentPropertyName(payment),
-
-      this.getPaymentUnitName(payment),
-
-      payment.paymentMethod || '',
-
-      payment.receivedAt || '',
-
-      this.toNumber(payment.amount),
-
-      payment.status || '',
-
-      payment.allocations?.length ?? 0
-
-    ]);
-
-    const filename = 'CrediCore-Payment-Statement';
-
-    if (format === 'EXCEL') {
-
-      this.downloadExcel(
-        filename,
-        headers,
-        data
-      );
-
-    } else {
-
-      this.downloadStatementPdf(
-        filename,
-        'PAYMENT STATEMENT',
-        headers,
-        data,
-        'Payment transactions'
-      );
-    }
-
-    this.successMessage =
-      `Payment statement exported successfully as ${format}.`;
-
-    this.errorMessage = '';
+  if (!definitions.length) {
+    this.errorMessage =
+      'Please select at least one valid statement column.';
+    return;
   }
+
+  const headers = definitions.map(
+    definition => definition.label
+  );
+
+  const data: unknown[][] = rows.map(payment =>
+    definitions.map(definition =>
+      definition.value(payment)
+    )
+  );
+
+  const filename = 'CrediCore-Payment-Statement';
+
+  if (format === 'EXCEL') {
+
+    this.downloadExcel(
+      filename,
+      headers,
+      data
+    );
+
+  } else {
+
+    this.downloadStatementPdf(
+      filename,
+      'PAYMENT STATEMENT',
+      headers,
+      data,
+      'Payment transactions'
+    );
+
+  }
+
+  this.successMessage =
+    `Payment statement exported successfully as ${format}.`;
+
+  this.errorMessage = '';
+}
+
 
 
   // =========================================================
@@ -2486,6 +2562,8 @@ private createPaymentReceiptPdf(
 
     this.searchTerm = '';
 
+     this.paymentSearchTerm = '';
+
     this.selectedProperty = 'ALL';
 
     this.paymentFilter = 'ALL';
@@ -2752,5 +2830,187 @@ private createPaymentReceiptPdf(
 
     return lease?.unitNumber || 'Not assigned';
   }
+
+
+paymentSearchTerm = '';
+
+paymentStatementDialogOpen = false;
+
+paymentStatementFormat: 'PDF' | 'EXCEL' = 'PDF';
+
+paymentStatementFrom = '';
+paymentStatementTo = '';
+
+paymentStatementColumns = [
+  { key: 'reference', label: 'Payment Reference', selected: true },
+  { key: 'tenant', label: 'Tenant Name', selected: true },
+  { key: 'lease', label: 'Lease Reference', selected: true },
+  { key: 'property', label: 'Property', selected: true },
+  { key: 'unit', label: 'Unit', selected: true },
+  { key: 'amount', label: 'Amount', selected: true },
+  { key: 'method', label: 'Payment Method', selected: true },
+  { key: 'status', label: 'Payment Status', selected: true },
+  { key: 'receivedAt', label: 'Date Received', selected: true },
+  { key: 'notes', label: 'Notes', selected: false }
+];
+
+get selectedPaymentStatementColumnCount(): number {
+  return this.paymentStatementColumns.filter(
+    column => column.selected
+  ).length;
+}
+
+get allPaymentStatementColumnsSelected(): boolean {
+  return this.paymentStatementColumns.every(
+    column => column.selected
+  );
+}
+
+get paymentStatementPreviewCount(): number {
+  return this.getPaymentStatementPayments().length;
+}
+
+
+get canExportPaymentStatement(): boolean {
+
+  const validDateRange =
+    !!this.paymentStatementTo &&
+    (
+      !this.paymentStatementFrom ||
+      this.paymentStatementFrom <= this.paymentStatementTo
+    );
+
+  return (
+    this.selectedPaymentStatementColumnCount > 0 &&
+    this.paymentStatementPreviewCount > 0 &&
+    validDateRange
+  );
+}
+
+
+openPaymentStatementDialog(): void {
+  const today = new Date();
+
+  this.paymentStatementTo = this.toLocalDateInput(today);
+
+  const firstDay = new Date(
+    today.getFullYear(),
+    today.getMonth(),
+    1
+  );
+
+  this.paymentStatementFrom = this.toLocalDateInput(firstDay);
+
+  this.paymentStatementFormat = 'PDF';
+
+  this.paymentStatementColumns.forEach(column => {
+    column.selected = true;
+  });
+
+  this.paymentStatementDialogOpen = true;
+}
+
+closePaymentStatementDialog(): void {
+  this.paymentStatementDialogOpen = false;
+}
+
+private toLocalDateInput(date: Date): string {
+  const year = date.getFullYear();
+  const month = String(date.getMonth() + 1).padStart(2, '0');
+  const day = String(date.getDate()).padStart(2, '0');
+
+  return `${year}-${month}-${day}`;
+}
+
+setPaymentStatementPeriod(
+  period: 'ALL' | 'MONTH' | 'QUARTER' | 'YEAR'
+): void {
+
+  const today = new Date();
+
+  const year = today.getFullYear();
+  const month = today.getMonth();
+
+  let startDate: Date;
+
+  switch (period) {
+    case 'ALL':
+      this.paymentStatementFrom = '';
+      this.paymentStatementTo = this.toLocalDateInput(today);
+      return;
+
+    case 'MONTH':
+      startDate = new Date(year, month, 1);
+      break;
+
+    case 'QUARTER': {
+      const quarterStartMonth = Math.floor(month / 3) * 3;
+      startDate = new Date(year, quarterStartMonth, 1);
+      break;
+    }
+
+    case 'YEAR':
+      startDate = new Date(year, 0, 1);
+      break;
+  }
+
+  this.paymentStatementFrom = this.toLocalDateInput(startDate);
+  this.paymentStatementTo = this.toLocalDateInput(today);
+}
+
+toggleAllPaymentStatementColumns(): void {
+  const selectAll = !this.allPaymentStatementColumnsSelected;
+
+  this.paymentStatementColumns.forEach(column => {
+    column.selected = selectAll;
+  });
+}
+
+private getPaymentStatementPayments(): TenantRentPaymentResponse[] {
+
+  return this.filteredPayments.filter(payment => {
+
+    const paymentDate = new Date(payment.receivedAt);
+
+    if (isNaN(paymentDate.getTime())) {
+      return false;
+    }
+
+    const paymentDay = this.toLocalDateInput(paymentDate);
+
+    const matchesFrom =
+      !this.paymentStatementFrom ||
+      paymentDay >= this.paymentStatementFrom;
+
+    const matchesTo =
+      !this.paymentStatementTo ||
+      paymentDay <= this.paymentStatementTo;
+
+    return matchesFrom && matchesTo;
+  });
+}
+
+generatePaymentStatement(): void {
+
+  if (!this.canExportPaymentStatement) {
+    return;
+  }
+
+  // Export only the selected date range and status-filtered records.
+  const statementPayments = this.getPaymentStatementPayments();
+
+  const selectedColumns = this.paymentStatementColumns
+    .filter(column => column.selected)
+    .map(column => column.key);
+
+  this.exportPayments(
+    this.paymentStatementFormat,
+    statementPayments,
+    selectedColumns
+  );
+
+  this.closePaymentStatementDialog();
+}
+
 
 }

@@ -718,77 +718,83 @@
                         </span>
                       </td>
                       <td class="text-end">
-                        <div class="transaction-actions">
-                          <button
-                            type="button"
-                            class="row-menu-btn"
-                            title="Transaction actions"
-                            (click)="toggleTransactionMenu(payment.paymentReference)">
-                            <i class="fa-solid fa-ellipsis-vertical"></i>
-                          </button>
-                          @if (activeTransactionMenu === payment.paymentReference) {
-                            <div
-                              class="transaction-dropdown"
-                              >
-                              <button
-                                type="button"
-                                class="transaction-dropdown-item"
-                                (click)="viewPaymentReceipt(payment); closeTransactionMenu()">
-                                <i class="fa-solid fa-receipt"></i>
-                                <span>View payment receipt</span>
-                              </button>
-                              <button
-                                type="button"
-                                class="transaction-dropdown-item"
-                                (click)="printPaymentReceipt(payment); closeTransactionMenu()">
-                                <i class="fa-solid fa-print"></i>
-                                <span>Print receipt</span>
-                              </button>
-                              <button
-                                type="button"
-                                class="transaction-dropdown-item"
-                                (click)="viewTransactionDetails(payment); closeTransactionMenu()">
-                                <i class="fa-solid fa-file-invoice"></i>
-                                <span>Transaction details</span>
-                              </button>
-                              <div class="transaction-dropdown-divider"></div>
-                              @if (payment.status === 'REVERSED') {
-                                <button
-                                  type="button"
-                                  class="transaction-dropdown-item"
-                                  (click)="viewReversalDetails(payment); closeTransactionMenu()">
-                                  <i class="fa-solid fa-clock-rotate-left"></i>
-                                  <span>View reversal details</span>
-                                </button>
-                                <button
-                                  type="button"
-                                  class="transaction-dropdown-item"
-                                  (click)="printReversalAdvice(payment); closeTransactionMenu()">
-                                  <i class="fa-solid fa-file-pdf"></i>
-                                  <span>Print reversal advice</span>
-                                </button>
-                              }
-                              @if (payment.status === 'POSTED') {
-                                <button
-                                  type="button"
-                                  class="transaction-dropdown-item danger-item"
-                                  (click)="openReverseModal(payment); closeTransactionMenu()">
-                                  <i class="fa-solid fa-rotate-left"></i>
-                                  <span>Reverse payment</span>
-                                </button>
-                              }
-                              <div class="transaction-dropdown-divider"></div>
-                              <button
-                                type="button"
-                                class="transaction-dropdown-item"
-                                (click)="copyPaymentReference(payment.paymentReference); closeTransactionMenu()">
-                                <i class="fa-regular fa-copy"></i>
-                                <span>Copy transaction reference</span>
-                              </button>
-                            </div>
-                          }
-                        </div>
-                      </td>
+  <div class="transaction-action-bar">
+
+    <!-- VIEW RECEIPT -->
+    <button
+      type="button"
+      class="transaction-action-btn receipt-action"
+      title="View payment receipt"
+      aria-label="View payment receipt"
+      (click)="viewPaymentReceipt(payment)">
+      <i class="fa-solid fa-receipt"></i>
+    </button>
+
+    <!-- PRINT RECEIPT -->
+    <button
+      type="button"
+      class="transaction-action-btn print-action"
+      title="Print receipt"
+      aria-label="Print receipt"
+      (click)="printPaymentReceipt(payment)">
+      <i class="fa-solid fa-print"></i>
+    </button>
+
+    <!-- TRANSACTION DETAILS -->
+    <button
+      type="button"
+      class="transaction-action-btn details-action"
+      title="Transaction details"
+      aria-label="Transaction details"
+      (click)="viewTransactionDetails(payment)">
+      <i class="fa-solid fa-file-invoice"></i>
+    </button>
+
+    <!-- REVERSED PAYMENT ACTIONS -->
+    @if (payment.status === 'REVERSED') {
+      <button
+        type="button"
+        class="transaction-action-btn reversal-action"
+        title="View reversal details"
+        aria-label="View reversal details"
+        (click)="viewReversalDetails(payment)">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+      </button>
+
+      <button
+        type="button"
+        class="transaction-action-btn reversal-print-action"
+        title="Print reversal advice"
+        aria-label="Print reversal advice"
+        (click)="printReversalAdvice(payment)">
+        <i class="fa-solid fa-file-pdf"></i>
+      </button>
+    }
+
+    <!-- POSTED PAYMENT ACTIONS -->
+    @if (payment.status === 'POSTED') {
+      <button
+        type="button"
+        class="transaction-action-btn reverse-action"
+        title="Reverse payment"
+        aria-label="Reverse payment"
+        (click)="openReverseModal(payment)">
+        <i class="fa-solid fa-rotate-left"></i>
+      </button>
+    }
+
+    <!-- COPY REFERENCE -->
+    <button
+      type="button"
+      class="transaction-action-btn copy-action"
+      title="Copy transaction reference"
+      aria-label="Copy transaction reference"
+      (click)="copyPaymentReference(payment.paymentReference)">
+      <i class="fa-regular fa-copy"></i>
+    </button>
+
+  </div>
+</td>
                     </tr>
                   }
                   @if (!filteredPayments.length) {

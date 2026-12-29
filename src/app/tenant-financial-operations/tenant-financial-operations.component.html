@@ -1683,258 +1683,416 @@
       </section>
     }
 
-    <!-- ===================================================
-         REPORTS
-    ==================================================== -->
-    @if (activeTab === 'reports') {
-      <section class="financial-section">
 
-        <div class="section-heading">
-          <div>
-            <span class="section-kicker">FINANCIAL INTELLIGENCE</span>
-            <h3>Portfolio financial reports</h3>
-            <p>
-              Review rental income, collection performance and
-              maintenance expenditure.
-            </p>
-          </div>
+<!-- ===================================================
+     REPORTS — FINANCIAL INTELLIGENCE CENTRE
+==================================================== -->
+@if (activeTab === 'reports') {
+  <section class="financial-section reports-centre">
 
-          <button type="button" class="btn btn-outline-primary"
-            (click)="SummaryReport()">
-            <i class="fa-solid fa-chart-line me-1"></i>
-           Transaction Overview
-          </button>
+    <!-- Section heading -->
+    <div class="section-heading reports-section-heading">
+      <div>
+        <span class="section-kicker">FINANCIAL INTELLIGENCE</span>
+        <h3>Portfolio Financial Reports</h3>
+        <p>
+          Analyse rental income, payment collections and maintenance
+          expenditure, and generate financial reports.
+        </p>
+      </div>
+
+      <button
+        type="button"
+        class="reports-overview-btn"
+        (click)="SummaryReport()">
+        <i class="fa-solid fa-chart-line"></i>
+        <span>Transaction Overview</span>
+        <i class="fa-solid fa-arrow-up-right-from-square overview-arrow"></i>
+      </button>
+    </div>
+
+    <!-- Reporting period -->
+    <div class="reports-period-card">
+      <div class="reports-period-info">
+        <div class="reports-period-icon">
+          <i class="fa-solid fa-calendar-days"></i>
         </div>
 
-        <div class="report-period-bar">
-          <div>
-            <strong>Reporting period</strong>
-            <span>Adjust the period using the global filter above.</span>
-          </div>
-
-          <span class="period-chip">
-            {{
-              selectedPeriod === 'ALL' ? 'All available periods' :
-              selectedPeriod === 'MONTH' ? 'Current month' :
-              selectedPeriod === 'QUARTER' ? 'Current quarter' :
-              'Current year'
-            }}
+        <div>
+          <strong>Reporting Period</strong>
+          <span>
+            Financial figures below follow the selected global period filter.
           </span>
         </div>
+      </div>
 
-        <div class="financial-panel report-panel">
-          <div class="panel-heading">
-            <div>
-              <h4>Income &amp; expenditure summary</h4>
-              <p>Figures calculated from currently available records.</p>
+      <div class="reports-period-value">
+        <span>ACTIVE PERIOD</span>
+        <strong>
+          {{
+            selectedPeriod === 'ALL' ? 'All available periods' :
+            selectedPeriod === 'MONTH' ? 'Current month' :
+            selectedPeriod === 'QUARTER' ? 'Current quarter' :
+            'Current year'
+          }}
+        </strong>
+      </div>
+    </div>
+
+    <!-- =================================================
+         FINANCIAL OVERVIEW
+    ================================================== -->
+    <div class="financial-panel reports-overview-panel">
+
+      <div class="reports-panel-heading">
+        <div class="reports-panel-title">
+          <div class="reports-panel-icon overview-icon">
+            <i class="fa-solid fa-chart-pie"></i>
+          </div>
+
+          <div>
+            <h4>Financial Overview</h4>
+            <p>
+              Income, rental charges and maintenance expenditure
+              for the selected reporting period.
+            </p>
+          </div>
+        </div>
+
+        <span class="reports-panel-context">
+          <i class="fa-solid fa-calendar-check"></i>
+          Selected period
+        </span>
+      </div>
+
+      <div class="reports-financial-grid">
+
+        <!-- Rental income -->
+        <div class="reports-financial-item">
+          <div class="reports-financial-item-top">
+            <span class="reports-financial-label">Rental Payments Received</span>
+            <div class="reports-financial-icon income-icon">
+              <i class="fa-solid fa-money-bill-trend-up"></i>
             </div>
           </div>
 
-          <div class="report-line">
-            <div>
-              <span class="report-indicator income"></span>
-              <span>Posted rental payments</span>
+          <strong class="reports-financial-value">
+            {{ formatCurrency(reportIncome) }}
+          </strong>
+
+          <small>Posted rental payments</small>
+        </div>
+
+        <!-- Rent charged -->
+        <div class="reports-financial-item">
+          <div class="reports-financial-item-top">
+            <span class="reports-financial-label">Rent Charged</span>
+            <div class="reports-financial-icon charge-icon">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
             </div>
-            <strong>{{ formatCurrency(reportIncome) }}</strong>
           </div>
 
-          <div class="report-line">
-            <div>
-              <span class="report-indicator charge"></span>
-              <span>Rent charged in selected period</span>
+          <strong class="reports-financial-value">
+            {{ formatCurrency(reportRentCharged) }}
+          </strong>
+
+          <small>Rental charges raised</small>
+        </div>
+
+        <!-- Maintenance -->
+        <div class="reports-financial-item">
+          <div class="reports-financial-item-top">
+            <span class="reports-financial-label">Maintenance Expenditure</span>
+            <div class="reports-financial-icon expense-icon">
+              <i class="fa-solid fa-screwdriver-wrench"></i>
             </div>
-            <strong>{{ formatCurrency(reportRentCharged) }}</strong>
           </div>
 
-          <div class="report-line">
-            <div>
-              <span class="report-indicator expense"></span>
-              <span>Maintenance actual costs</span>
-            </div>
-            <strong>{{ formatCurrency(reportMaintenanceCost) }}</strong>
+          <strong class="reports-financial-value">
+            {{ formatCurrency(reportMaintenanceCost) }}
+          </strong>
+
+          <small>Actual recorded maintenance costs</small>
+        </div>
+
+      </div>
+
+      <!-- Net position -->
+      <div class="reports-net-position">
+        <div class="reports-net-description">
+          <div class="reports-net-icon">
+            <i class="fa-solid fa-scale-balanced"></i>
           </div>
 
-          <div class="report-total">
-            <span>Payments less maintenance actual costs</span>
-            <strong [class.text-danger]="reportNetAfterMaintenance < 0">
-              {{ formatCurrency(reportNetAfterMaintenance) }}
-            </strong>
-          </div>
-
-          <div class="report-disclaimer">
-            <i class="fa-solid fa-circle-info"></i>
+          <div>
+            <strong>Net Payments After Maintenance</strong>
             <span>
-              This is a management summary, not a full accounting profit
-              statement. It excludes unrecorded expenses, deposit movements,
-              taxes and other accounting adjustments.
+              Posted rental payments less recorded maintenance costs
             </span>
           </div>
         </div>
 
-        <div class="financial-panel report-panel">
-          <div class="panel-heading">
-            <div>
-              <h4>Collection performance</h4>
-              <p>Posted rental payments compared with rent charges.</p>
-            </div>
+        <strong
+          class="reports-net-amount"
+          [class.negative-net]="reportNetAfterMaintenance < 0">
+          {{ formatCurrency(reportNetAfterMaintenance) }}
+        </strong>
+      </div>
+
+      <!-- Management disclaimer -->
+      <div class="reports-disclaimer">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>
+          This is a management-level financial summary, not a formal
+          accounting profit statement. It excludes unrecorded expenses,
+          deposit movements, taxes and other accounting adjustments.
+        </span>
+      </div>
+
+    </div>
+
+    <!-- =================================================
+         COLLECTION PERFORMANCE
+    ================================================== -->
+    <div class="financial-panel reports-collection-panel">
+
+      <div class="reports-panel-heading">
+        <div class="reports-panel-title">
+          <div class="reports-panel-icon collection-icon">
+            <i class="fa-solid fa-chart-column"></i>
           </div>
 
-          <div class="report-collection">
-            <div class="report-collection-value">
-              {{ collectionRate | number:'1.1-1' }}%
-            </div>
-
-            <div class="report-collection-track"
-              role="progressbar"
-              [attr.aria-valuenow]="collectionRate"
-              aria-valuemin="0"
-              aria-valuemax="100"
-              aria-label="Collection performance">
-              <div [style.width.%]="collectionRate"></div>
-            </div>
-
-            <div class="report-collection-details">
-              <span>Charged: {{ formatCurrency(totalRentCharged) }}</span>
-              <span>Received: {{ formatCurrency(totalPostedPayments) }}</span>
-            </div>
+          <div>
+            <h4>Collection Performance</h4>
+            <p>
+              Compare posted rental payments against rent charged
+              within the selected period.
+            </p>
           </div>
         </div>
 
-    
-<div class="financial-panel report-panel">
-
-  <!-- Header -->
-  <div class="report-panel-header">
-    <div class="report-heading-main">
-      <div class="report-heading-icon">
-        <i class="fa-solid fa-chart-line"></i>
+        <span class="reports-panel-context">
+          <i class="fa-solid fa-calendar-check"></i>
+          Selected period
+        </span>
       </div>
 
-      <div>
-        <h4>Financial Report Centre</h4>
-        <p>Generate and download structured financial reports.</p>
-      </div>
-    </div>
+      <div class="reports-collection-content">
 
-    <div class="report-header-meta">
-      <i class="fa-solid fa-file-circle-check"></i>
-      <span>Export Centre</span>
-    </div>
-  </div>
-
-  <!-- Report options -->
-  <div class="report-actions">
-
-    <!-- Payment report -->
-    <div class="report-export-item">
-
-      <div class="report-export-info">
-        <div class="report-export-icon payment-report-icon">
-          <i class="fa-solid fa-money-bill-transfer"></i>
-        </div>
-
-        <div class="report-export-description">
-          <div class="report-title-line">
-            <strong>Payment Transactions Report</strong>
-            <span class="report-type-label">TRANSACTIONS</span>
+        <div class="reports-collection-main">
+          <div class="reports-collection-percentage">
+            <strong>
+              {{
+                reportRentCharged > 0
+                  ? (reportIncome / reportRentCharged * 100)
+                    .toFixed(1)
+                  : '0.0'
+              }}%
+            </strong>
+            <span>Collection ratio</span>
           </div>
 
+          <div class="reports-collection-explanation">
+            <strong>Rental Collection Ratio</strong>
+            <p>
+              Percentage of recorded rental charges covered by
+              posted rental payments during this reporting period.
+            </p>
+          </div>
+        </div>
+
+        <div
+          class="reports-collection-track"
+          role="progressbar"
+          [attr.aria-valuenow]="reportRentCharged > 0
+            ? (reportIncome / reportRentCharged * 100)
+            : 0"
+          aria-valuemin="0"
+          aria-valuemax="100"
+          aria-label="Rental collection ratio">
+
+          <div
+            class="reports-collection-fill"
+            [style.width.%]="reportRentCharged > 0
+              ? (reportIncome / reportRentCharged * 100 > 100
+                  ? 100
+                  : reportIncome / reportRentCharged * 100)
+              : 0">
+          </div>
+        </div>
+
+        <div class="reports-collection-details">
+
+          <div class="reports-collection-detail">
+            <span>
+              <i class="fa-solid fa-circle charged-dot"></i>
+              Rent Charged
+            </span>
+            <strong>{{ formatCurrency(reportRentCharged) }}</strong>
+          </div>
+
+          <div class="reports-collection-detail">
+            <span>
+              <i class="fa-solid fa-circle received-dot"></i>
+              Payments Received
+            </span>
+            <strong>{{ formatCurrency(reportIncome) }}</strong>
+          </div>
+
+        </div>
+
+        <div class="reports-collection-note">
+          <i class="fa-solid fa-circle-info"></i>
           <span>
-            Detailed rental payment records, transaction references,
-            payment dates and collection statuses.
+            Collection ratios may exceed 100% where payments include
+            settlements of rental arrears from earlier periods.
           </span>
         </div>
+
       </div>
-
-      <div class="report-export-actions">
-        <span class="report-format-caption">Download format</span>
-
-        <div class="report-export-buttons">
-          <button
-            type="button"
-            class="report-format-btn pdf-format-btn"
-            (click)="exportPayments('PDF')">
-            <i class="fa-solid fa-file-pdf"></i>
-            <span>PDF</span>
-            <i class="fa-solid fa-arrow-down report-download-icon"></i>
-          </button>
-
-          <button
-            type="button"
-            class="report-format-btn excel-format-btn"
-            (click)="exportPayments('EXCEL')">
-            <i class="fa-solid fa-file-excel"></i>
-            <span>Excel</span>
-            <i class="fa-solid fa-arrow-down report-download-icon"></i>
-          </button>
-        </div>
-      </div>
-
     </div>
 
-    <!-- Rent charge report -->
-    <div class="report-export-item">
+    <!-- =================================================
+         FINANCIAL REPORT DOWNLOAD CENTRE
+    ================================================== -->
+    <div class="financial-panel reports-download-panel">
 
-      <div class="report-export-info">
-        <div class="report-export-icon charge-report-icon">
-          <i class="fa-solid fa-file-invoice-dollar"></i>
-        </div>
-
-        <div class="report-export-description">
-          <div class="report-title-line">
-            <strong>Rent Charges Report</strong>
-            <span class="report-type-label">RENTAL ACCOUNTS</span>
+      <div class="reports-panel-heading">
+        <div class="reports-panel-title">
+          <div class="reports-panel-icon download-icon">
+            <i class="fa-solid fa-file-export"></i>
           </div>
 
-          <span>
-            Rental charges, amounts paid, outstanding balances
-            and rent collection positions.
-          </span>
+          <div>
+            <h4>Financial Report Downloads</h4>
+            <p>
+              Export detailed financial records in your preferred
+              document format.
+            </p>
+          </div>
         </div>
+
+        <span class="reports-panel-context">
+          <i class="fa-solid fa-download"></i>
+          Export centre
+        </span>
       </div>
 
-      <div class="report-export-actions">
-        <span class="report-format-caption">Download format</span>
+      <div class="reports-download-list">
 
-        <div class="report-export-buttons">
-          <button
-            type="button"
-            class="report-format-btn pdf-format-btn"
-            (click)="exportCharges('PDF')">
-            <i class="fa-solid fa-file-pdf"></i>
-            <span>PDF</span>
-            <i class="fa-solid fa-arrow-down report-download-icon"></i>
-          </button>
+        <!-- Payment transactions -->
+        <div class="reports-download-item">
 
-          <button
-            type="button"
-            class="report-format-btn excel-format-btn"
-            (click)="exportCharges('EXCEL')">
-            <i class="fa-solid fa-file-excel"></i>
-            <span>Excel</span>
-            <i class="fa-solid fa-arrow-down report-download-icon"></i>
-          </button>
+          <div class="reports-download-information">
+            <div class="reports-download-file-icon payment-file-icon">
+              <i class="fa-solid fa-money-bill-transfer"></i>
+            </div>
+
+            <div class="reports-download-description">
+              <div class="reports-download-title">
+                <strong>Payment Transactions Report</strong>
+                <span>PAYMENTS</span>
+              </div>
+
+              <p>
+                Detailed rental payment transactions, references,
+                payment dates and collection statuses.
+              </p>
+            </div>
+          </div>
+
+          <div class="reports-download-controls">
+            <span>Choose format</span>
+
+            <div class="reports-format-buttons">
+              <button
+                type="button"
+                class="reports-format-btn reports-pdf-btn"
+                (click)="exportPayments('PDF')"
+                aria-label="Download payment transactions report as PDF">
+                <i class="fa-solid fa-file-pdf"></i>
+                PDF
+                <i class="fa-solid fa-arrow-down reports-format-arrow"></i>
+              </button>
+
+              <button
+                type="button"
+                class="reports-format-btn reports-excel-btn"
+                (click)="exportPayments('EXCEL')"
+                aria-label="Download payment transactions report as Excel">
+                <i class="fa-solid fa-file-excel"></i>
+                Excel
+                <i class="fa-solid fa-arrow-down reports-format-arrow"></i>
+              </button>
+            </div>
+          </div>
+
         </div>
+
+        <!-- Rent charges -->
+        <div class="reports-download-item">
+
+          <div class="reports-download-information">
+            <div class="reports-download-file-icon charge-file-icon">
+              <i class="fa-solid fa-file-invoice-dollar"></i>
+            </div>
+
+            <div class="reports-download-description">
+              <div class="reports-download-title">
+                <strong>Rent Charges Report</strong>
+                <span>RENTAL ACCOUNTS</span>
+              </div>
+
+              <p>
+                Rental charges raised, amounts paid, outstanding
+                balances and tenant account positions.
+              </p>
+            </div>
+          </div>
+
+          <div class="reports-download-controls">
+            <span>Choose format</span>
+
+            <div class="reports-format-buttons">
+              <button
+                type="button"
+                class="reports-format-btn reports-pdf-btn"
+                (click)="exportCharges('PDF')"
+                aria-label="Download rent charges report as PDF">
+                <i class="fa-solid fa-file-pdf"></i>
+                PDF
+                <i class="fa-solid fa-arrow-down reports-format-arrow"></i>
+              </button>
+
+              <button
+                type="button"
+                class="reports-format-btn reports-excel-btn"
+                (click)="exportCharges('EXCEL')"
+                aria-label="Download rent charges report as Excel">
+                <i class="fa-solid fa-file-excel"></i>
+                Excel
+                <i class="fa-solid fa-arrow-down reports-format-arrow"></i>
+              </button>
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+
+      <div class="reports-download-footer">
+        <i class="fa-solid fa-circle-info"></i>
+        <span>
+          PDF is recommended for formal reporting, sharing and printing.
+          Excel is suitable for reconciliation and further analysis.
+        </span>
       </div>
 
     </div>
 
-  </div>
+  </section>
+}
 
-  <!-- Footer information -->
-  <div class="report-panel-footer">
-    <i class="fa-solid fa-circle-info"></i>
-    <span>
-      PDF is recommended for formal reporting and printing.
-      Excel is suitable for further analysis and reconciliation.
-    </span>
-  </div>
-
-</div>
-
-
-      </section>
-    }
   }
 
   <!-- =====================================================

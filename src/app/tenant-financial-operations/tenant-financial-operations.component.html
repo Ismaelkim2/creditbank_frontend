@@ -19,71 +19,183 @@
       </div>
     </div>
 
-    <div class="header-actions">
-      <button
-        type="button"
-        class="btn btn-light refresh-btn"
-        [disabled]="loading || refreshing"
-        (click)="loadWorkspace(true)">
-        <i class="fa-solid fa-rotate" [class.fa-spin]="refreshing"></i>
-        <span>Refresh</span>
-      </button>
 
-      <div class="more-menu-wrap">
+<div class="header-actions">
+
+  <!-- REFRESH ACTION -->
+  <button
+    type="button"
+    class="workspace-refresh-btn"
+    [disabled]="loading || refreshing"
+    (click)="loadWorkspace(true)"
+    [attr.aria-busy]="refreshing">
+
+    <span class="refresh-icon-wrap">
+      <i
+        class="fa-solid fa-rotate"
+        [class.fa-spin]="refreshing">
+      </i>
+    </span>
+
+    <span class="refresh-button-content">
+      <strong>{{ refreshing ? 'Refreshing...' : 'Refresh data' }}</strong>
+      <small>Update workspace</small>
+    </span>
+  </button>
+
+  <!-- MORE ACTIONS -->
+  <div class="more-menu-wrap">
+
+    <button
+      type="button"
+      class="workspace-more-btn"
+      [class.menu-active]="showMoreMenu"
+      [attr.aria-expanded]="showMoreMenu"
+      aria-haspopup="true"
+      (click)="toggleMoreMenu()">
+
+      <span class="more-main-icon">
+        <i class="fa-solid fa-layer-group"></i>
+      </span>
+
+      <span class="more-button-content">
+        <strong>More actions</strong>
+        <small>Reports &amp; tools</small>
+      </span>
+
+      <span class="more-chevron">
+        <i class="fa-solid fa-chevron-down"></i>
+      </span>
+    </button>
+
+    @if (showMoreMenu) {
+      <div class="financial-dropdown">
+
+        <!-- DROPDOWN HEADER -->
+        <div class="financial-dropdown-header">
+          <div class="dropdown-header-icon">
+            <i class="fa-solid fa-sliders"></i>
+          </div>
+
+          <div>
+            <strong>Workspace actions</strong>
+            <span>Manage reports and workspace filters</span>
+          </div>
+        </div>
+
+        <!-- PAYMENT REPORTS -->
+        <div class="dropdown-section-heading">
+          <span>PAYMENT REPORTS</span>
+          <i class="fa-solid fa-money-bill-transfer"></i>
+        </div>
+
         <button
           type="button"
-          class="btn btn-primary more-btn"
-          [attr.aria-expanded]="showMoreMenu"
-          (click)="toggleMoreMenu()">
-          <i class="fa-solid fa-ellipsis-vertical"></i>
-          <span>More</span>
-          <i class="fa-solid fa-chevron-down small"></i>
+          class="financial-dropdown-item pdf-dropdown-item"
+          (click)="exportPayments('PDF'); closeMoreMenu()">
+
+          <span class="dropdown-action-icon pdf-action-icon">
+            <i class="fa-solid fa-file-pdf"></i>
+          </span>
+
+          <span class="dropdown-action-content">
+            <strong>Payment transactions</strong>
+            <small>Download professional PDF report</small>
+          </span>
+
+          <span class="dropdown-format-label">PDF</span>
         </button>
 
-        @if (showMoreMenu) {
-          <div class="financial-dropdown">
+        <button
+          type="button"
+          class="financial-dropdown-item excel-dropdown-item"
+          (click)="exportPayments('EXCEL'); closeMoreMenu()">
 
-            <div class="dropdown-heading">PAYMENT REPORTS</div>
+          <span class="dropdown-action-icon excel-action-icon">
+            <i class="fa-solid fa-file-excel"></i>
+          </span>
 
-            <button type="button"
-              (click)="exportPayments('PDF'); closeMoreMenu()">
-              <i class="fa-solid fa-file-pdf"></i>
-              Export payments as PDF
-            </button>
+          <span class="dropdown-action-content">
+            <strong>Payment transactions</strong>
+            <small>Export data for spreadsheet analysis</small>
+          </span>
 
-            <button type="button"
-              (click)="exportPayments('EXCEL'); closeMoreMenu()">
-              <i class="fa-solid fa-file-excel"></i>
-              Export payments as Excel
-            </button>
+          <span class="dropdown-format-label">XLSX</span>
+        </button>
 
-            <div class="dropdown-divider"></div>
+        <div class="dropdown-section-divider"></div>
 
-            <div class="dropdown-heading">RENT CHARGE REPORTS</div>
+        <!-- RENT CHARGE REPORTS -->
+        <div class="dropdown-section-heading">
+          <span>RENT CHARGE REPORTS</span>
+          <i class="fa-solid fa-file-invoice-dollar"></i>
+        </div>
 
-            <button type="button"
-              (click)="exportCharges('PDF'); closeMoreMenu()">
-              <i class="fa-solid fa-file-pdf"></i>
-              Export rent charges as PDF
-            </button>
+        <button
+          type="button"
+          class="financial-dropdown-item pdf-dropdown-item"
+          (click)="exportCharges('PDF'); closeMoreMenu()">
 
-            <button type="button"
-              (click)="exportCharges('EXCEL'); closeMoreMenu()">
-              <i class="fa-solid fa-file-excel"></i>
-              Export rent charges as Excel
-            </button>
+          <span class="dropdown-action-icon pdf-action-icon">
+            <i class="fa-solid fa-file-pdf"></i>
+          </span>
 
-            <div class="dropdown-divider"></div>
+          <span class="dropdown-action-content">
+            <strong>Rent charges</strong>
+            <small>Download rental accounts PDF</small>
+          </span>
 
-            <button type="button"
-              (click)="clearFilters(); closeMoreMenu()">
-              <i class="fa-solid fa-filter-circle-xmark"></i>
-              Clear filters
-            </button>
-          </div>
-        }
+          <span class="dropdown-format-label">PDF</span>
+        </button>
+
+        <button
+          type="button"
+          class="financial-dropdown-item excel-dropdown-item"
+          (click)="exportCharges('EXCEL'); closeMoreMenu()">
+
+          <span class="dropdown-action-icon excel-action-icon">
+            <i class="fa-solid fa-file-excel"></i>
+          </span>
+
+          <span class="dropdown-action-content">
+            <strong>Rent charges</strong>
+            <small>Export rental account records</small>
+          </span>
+
+          <span class="dropdown-format-label">XLSX</span>
+        </button>
+
+        <div class="dropdown-section-divider"></div>
+
+        <!-- FILTER ACTION -->
+        <button
+          type="button"
+          class="financial-dropdown-item clear-filter-action"
+          (click)="clearFilters(); closeMoreMenu()">
+
+          <span class="dropdown-action-icon filter-action-icon">
+            <i class="fa-solid fa-filter-circle-xmark"></i>
+          </span>
+
+          <span class="dropdown-action-content">
+            <strong>Clear all filters</strong>
+            <small>Reset the current reporting filters</small>
+          </span>
+
+          <i class="fa-solid fa-arrow-rotate-left dropdown-trailing-icon"></i>
+        </button>
+
+        <div class="financial-dropdown-footer">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>CrediCore PropertyHub · Workspace tools</span>
+        </div>
+
       </div>
-    </div>
+    }
+  </div>
+
+</div>
+
   </section>
 
   <!-- =====================================================

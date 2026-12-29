@@ -76,12 +76,6 @@
             <div class="dropdown-divider"></div>
 
             <button type="button"
-              (click)=" SummaryReport(); closeMoreMenu()">
-              <i class="fa-solid fa-chart-line"></i>
-              Print current report
-            </button>
-
-            <button type="button"
               (click)="clearFilters(); closeMoreMenu()">
               <i class="fa-solid fa-filter-circle-xmark"></i>
               Clear filters
@@ -1529,92 +1523,163 @@
           </div>
         </div>
 
-        <div class="metric-strip">
-          <div class="metric-item">
-            <div class="metric-icon orange">
-              <i class="fa-solid fa-calendar-day"></i>
-            </div>
-            <div class="metric-content">
-              <span>Upcoming obligations</span>
-              <strong>{{ upcomingDueDateCount }}</strong>
-              <small>Due today or in the future</small>
-            </div>
-          </div>
+  
 
-          <div class="metric-item">
-            <div class="metric-icon red">
-              <i class="fa-solid fa-calendar-xmark"></i>
-            </div>
-            <div class="metric-content">
-              <span>Past deadlines</span>
-              <strong>{{ overdueDueDateCount }}</strong>
-              <small>Require attention</small>
-            </div>
-          </div>
-        </div>
 
-        <div class="financial-panel register-panel">
-          <div class="panel-heading">
-            <div>
-              <h4>Obligation schedule</h4>
-              <p>Sorted by date, with the earliest deadlines first.</p>
-            </div>
-          </div>
+<div class="financial-panel register-panel obligation-panel">
 
-          <div class="table-responsive">
-            <table class="table financial-table">
-              <thead>
-                <tr>
-                  <th>Obligation</th>
-                  <th>Tenant</th>
-                  <th>Property</th>
-                  <th>Due date</th>
-                  <th>Category</th>
-                  <th class="text-end">Amount</th>
-                  <th>Status</th>
-                </tr>
-              </thead>
+  <!-- Panel heading -->
+  <div class="obligation-panel-header">
+    <div class="obligation-heading-main">
+      <div class="obligation-heading-icon">
+        <i class="fa-solid fa-calendar-check"></i>
+      </div>
 
-              <tbody>
-                @for (due of upcomingDueDates; track due) {
-                  <tr>
-                    <td>
-                      <strong>{{ due.title }}</strong>
-                      <small>{{ due.description }}</small>
-                    </td>
+      <div>
+        <h4>Obligation Schedule</h4>
+        <p>Monitor upcoming commitments, deadlines and outstanding obligations.</p>
+      </div>
+    </div>
 
-                    <td>{{ due.tenantName }}</td>
-                    <td>{{ due.propertyName }}</td>
-                    <td>{{ formatDate(due.date) }}</td>
+    <div class="obligation-header-badge">
+      <i class="fa-solid fa-list-check"></i>
+      <span>{{ upcomingDueDates.length }} Records</span>
+    </div>
+  </div>
 
-                    <td><span class="category-label">{{ due.category }}</span></td>
+  <!-- Summary metrics -->
+  <div class="obligation-summary">
 
-                    <td class="text-end">
-                      {{ due.amount > 0 ? formatCurrency(due.amount) : '—' }}
-                    </td>
+    <div class="obligation-metric upcoming-metric">
+      <div class="obligation-metric-icon">
+        <i class="fa-solid fa-calendar-day"></i>
+      </div>
 
-                    <td>
-                      <span class="status-pill"
-                        [ngClass]="getStatusClass(due.status)">
-                        {{ due.status }}
-                      </span>
-                    </td>
-                  </tr>
-                }
+      <div class="obligation-metric-content">
+        <span>Upcoming Obligations</span>
+        <strong>{{ upcomingDueDateCount }}</strong>
+        <small>Due today or in the future</small>
+      </div>
+    </div>
 
-                @if (!upcomingDueDates.length) {
-                  <tr>
-                    <td colspan="7" class="empty-cell">
-                      <i class="fa-regular fa-calendar-check"></i>
-                      <strong>No upcoming obligations found</strong>
-                      <span>Dates will appear here when recorded in the system.</span>
-                    </td>
-                  </tr>
-                }
-              </tbody>
-            </table>
-          </div>
-        </div>
+    <div class="obligation-metric-divider"></div>
+
+    <div class="obligation-metric overdue-metric">
+      <div class="obligation-metric-icon">
+        <i class="fa-solid fa-calendar-xmark"></i>
+      </div>
+
+      <div class="obligation-metric-content">
+        <span>Past Deadlines</span>
+        <strong>{{ overdueDueDateCount }}</strong>
+        <small>Require attention</small>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Register heading -->
+  <div class="obligation-register-heading">
+    <div>
+      <h5>Obligation Register</h5>
+      <p>Review recorded obligations in deadline order.</p>
+    </div>
+
+    <span class="obligation-sort-label">
+      <i class="fa-solid fa-arrow-down-wide-short"></i>
+      Earliest deadline first
+    </span>
+  </div>
+
+  <!-- Obligation table -->
+  <div class="table-responsive obligation-table-wrapper">
+    <table class="table financial-table obligation-table">
+
+      <thead>
+        <tr>
+          <th>Obligation</th>
+          <th>Tenant</th>
+          <th>Property</th>
+          <th>Due Date</th>
+          <th>Category</th>
+          <th class="text-end">Amount</th>
+          <th>Status</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        @for (due of upcomingDueDates; track due) {
+          <tr>
+            <td>
+              <div class="obligation-name-cell">
+                <strong>{{ due.title }}</strong>
+                <small>{{ due.description }}</small>
+              </div>
+            </td>
+
+            <td>
+              <span class="obligation-table-text">
+                {{ due.tenantName || '—' }}
+              </span>
+            </td>
+
+            <td>
+              <span class="obligation-table-text">
+                {{ due.propertyName || '—' }}
+              </span>
+            </td>
+
+            <td>
+              <span class="obligation-date">
+                <i class="fa-regular fa-calendar"></i>
+                {{ formatDate(due.date) }}
+              </span>
+            </td>
+
+            <td>
+              <span class="category-label">
+                {{ due.category }}
+              </span>
+            </td>
+
+            <td class="text-end obligation-amount">
+              {{ due.amount > 0 ? formatCurrency(due.amount) : '—' }}
+            </td>
+
+            <td>
+              <span
+                class="status-pill"
+                [ngClass]="getStatusClass(due.status)">
+                {{ due.status }}
+              </span>
+            </td>
+          </tr>
+        }
+
+        @if (!upcomingDueDates.length) {
+          <tr>
+            <td colspan="7" class="obligation-empty-cell">
+              <div class="obligation-empty-state">
+                <div class="obligation-empty-icon">
+                  <i class="fa-regular fa-calendar-check"></i>
+                </div>
+
+                <strong>No obligations recorded</strong>
+
+                <span>
+                  Recorded commitments and their deadlines will appear here.
+                </span>
+              </div>
+            </td>
+          </tr>
+        }
+      </tbody>
+
+    </table>
+  </div>
+
+</div>
+
       </section>
     }
 
@@ -1636,8 +1701,8 @@
 
           <button type="button" class="btn btn-outline-primary"
             (click)="SummaryReport()">
-            <i class="fa-solid fa-print me-2"></i>
-            Print report
+            <i class="fa-solid fa-chart-line me-1"></i>
+           Transaction Overview
           </button>
         </div>
 

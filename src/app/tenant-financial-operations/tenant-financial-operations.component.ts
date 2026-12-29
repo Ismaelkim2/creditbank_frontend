@@ -31,6 +31,7 @@ import {
   TenantMaintenanceRequest,
   TenantMaintenanceStatistics
 } from '../services/tenant-maintenance.service';
+import { Router } from '@angular/router';
 
 
 type DocumentFormat = 'PDF' | 'EXCEL';
@@ -183,7 +184,8 @@ export class TenantFinancialOperationsComponent
   constructor(
     private readonly rentService: TenantRentService,
     private readonly leaseService: TenantLeaseService,
-    private readonly maintenanceService: TenantMaintenanceService
+    private readonly maintenanceService: TenantMaintenanceService,
+    private router: Router
   ) {}
 
 
@@ -2574,12 +2576,10 @@ exportPayments(
   }
 
 
-  // =========================================================
-  // REPORT PRINTING
-  // =========================================================
+// navigate to main report summary
 
-  printReport(): void {
-    window.print();
+  SummaryReport(): void {
+    this.router.navigate(['app/tenant/portfolio-activity'])
   }
 
 

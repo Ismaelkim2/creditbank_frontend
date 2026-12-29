@@ -951,114 +951,202 @@
           </div>
         </div>
 
-        <div class="metric-strip">
-          <div class="metric-item">
-            <div class="metric-icon blue">
-              <i class="fa-solid fa-calculator"></i>
-            </div>
-            <div class="metric-content">
-              <span>Estimated costs</span>
-              <strong>{{ formatCurrency(maintenanceEstimatedCost) }}</strong>
-              <small>Maintenance requests</small>
-            </div>
-          </div>
+<div class="financial-panel register-panel maintenance-register-panel">
 
-          <div class="metric-item">
-            <div class="metric-icon orange">
-              <i class="fa-solid fa-receipt"></i>
-            </div>
-            <div class="metric-content">
-              <span>Actual costs recorded</span>
-              <strong>{{ formatCurrency(maintenanceActualCost) }}</strong>
-              <small>Non-cancelled requests</small>
-            </div>
-          </div>
-        </div>
+  <!-- PANEL HEADER -->
+  <div class="maintenance-register-header">
 
-        <div class="financial-panel register-panel">
-          <div class="panel-heading">
-            <div>
-              <h4>Maintenance cost register</h4>
-              <p>Recorded expenditure by maintenance request.</p>
-            </div>
-            <span class="record-count">{{ filteredMaintenance.length }} requests</span>
-          </div>
+    <div class="maintenance-register-title">
+      <div class="maintenance-title-icon">
+        <i class="fa-solid fa-screwdriver-wrench"></i>
+      </div>
 
-          <div class="table-responsive">
-            <table class="table financial-table">
-              <thead>
-                <tr>
-                  <th>Reference / Description</th>
-                  <th>Property / Unit</th>
-                  <th>Category</th>
-                  <th>Reported date</th>
-                  <th>Maintenance status</th>
-                  <th class="text-end">Estimated</th>
-                  <th class="text-end">Actual</th>
-                </tr>
-              </thead>
+      <div>
+        <h4>Maintenance cost register</h4>
+        <p>Financial tracking and expenditure by maintenance request.</p>
+      </div>
+    </div>
 
-              <tbody>
-                @for (request of filteredMaintenance; track request) {
-                  <tr>
-                    <td>
-                      <strong>{{ request.reference }}</strong>
-                      <small>{{ request.title }}</small>
-                    </td>
+    <div class="maintenance-register-count">
+      <i class="fa-solid fa-clipboard-list"></i>
+      <strong>{{ filteredMaintenance.length }}</strong>
+      <span>Requests</span>
+    </div>
 
-                    <td>
-                      <strong>{{ request.property }}</strong>
-                      <small>{{ request.unit || 'Property level' }}</small>
-                    </td>
+  </div>
 
-                    <td>{{ request.category | titlecase }}</td>
+  <!-- FINANCIAL SUMMARY -->
+  <div class="maintenance-financial-summary">
 
-                    <td>{{ formatDate(request.reportedDate) }}</td>
+    <!-- ESTIMATED COST -->
+    <div class="maintenance-metric">
+      <div class="maintenance-metric-icon estimated">
+        <i class="fa-solid fa-calculator"></i>
+      </div>
 
-                    <td>
-                      <span class="status-pill"
-                        [ngClass]="getStatusClass(request.status)">
-                        {{ request.status.replace('_', ' ') }}
-                      </span>
-                    </td>
+      <div class="maintenance-metric-content">
+        <span>Estimated maintenance costs</span>
+        <strong>{{ formatCurrency(maintenanceEstimatedCost) }}</strong>
+        <small>Across maintenance requests</small>
+      </div>
+    </div>
 
-                    <td class="text-end">
-                      {{ formatCurrency(request.estimatedCost) }}
-                    </td>
+    <div class="maintenance-metric-divider"></div>
 
-                    <td class="text-end amount-cell">
-                      {{ formatCurrency(request.actualCost) }}
-                    </td>
-                  </tr>
-                }
+    <!-- ACTUAL COST -->
+    <div class="maintenance-metric">
+      <div class="maintenance-metric-icon actual">
+        <i class="fa-solid fa-receipt"></i>
+      </div>
 
-                @if (!filteredMaintenance.length) {
-                  <tr>
-                    <td colspan="7" class="empty-cell">
-                      <i class="fa-solid fa-screwdriver-wrench"></i>
-                      <strong>No maintenance expenditure records found</strong>
-                      <span>Recorded maintenance costs will appear here.</span>
-                    </td>
-                  </tr>
-                }
-              </tbody>
+      <div class="maintenance-metric-content">
+        <span>Actual costs recorded</span>
+        <strong>{{ formatCurrency(maintenanceActualCost) }}</strong>
+        <small>Non-cancelled maintenance requests</small>
+      </div>
+    </div>
 
-              @if (filteredMaintenance.length) {
-                <tfoot>
-                  <tr>
-                    <td colspan="5"><strong>Displayed totals</strong></td>
-                    <td class="text-end">
-                      <strong>{{ formatCurrency(filteredMaintenanceEstimatedTotal) }}</strong>
-                    </td>
-                    <td class="text-end">
-                      <strong>{{ formatCurrency(filteredMaintenanceActualTotal) }}</strong>
-                    </td>
-                  </tr>
-                </tfoot>
-              }
-            </table>
-          </div>
-        </div>
+  </div>
+
+  <!-- REGISTER TABLE -->
+  <div class="maintenance-records-section">
+
+    <div class="maintenance-records-heading">
+      <div>
+        <h6>Maintenance expenditure records</h6>
+        <span>
+          Review estimated and actual costs for individual requests.
+        </span>
+      </div>
+
+      <div class="maintenance-records-label">
+        <i class="fa-solid fa-database"></i>
+        Financial records
+      </div>
+    </div>
+
+    <div class="table-responsive">
+
+      <table class="table financial-table maintenance-cost-table">
+
+        <thead>
+          <tr>
+            <th>Reference / Description</th>
+            <th>Property / Unit</th>
+            <th>Category</th>
+            <th>Reported date</th>
+            <th>Maintenance status</th>
+            <th class="text-end">Estimated cost</th>
+            <th class="text-end">Actual cost</th>
+          </tr>
+        </thead>
+
+        <tbody>
+
+          @for (request of filteredMaintenance; track request) {
+            <tr>
+
+              <td>
+                <div class="maintenance-primary-cell">
+                  <strong>{{ request.reference }}</strong>
+                  <small>{{ request.title }}</small>
+                </div>
+              </td>
+
+              <td>
+                <div class="maintenance-primary-cell">
+                  <strong>{{ request.property }}</strong>
+                  <small>
+                    <i class="fa-solid fa-location-dot"></i>
+                    {{ request.unit || 'Property level' }}
+                  </small>
+                </div>
+              </td>
+
+              <td>
+                <span class="maintenance-category">
+                  {{ request.category | titlecase }}
+                </span>
+              </td>
+
+              <td>
+                <span class="maintenance-reported-date">
+                  {{ formatDate(request.reportedDate) }}
+                </span>
+              </td>
+
+              <td>
+                <span class="status-pill"
+                  [ngClass]="getStatusClass(request.status)">
+                  {{ request.status.replace('_', ' ') }}
+                </span>
+              </td>
+
+              <td class="text-end maintenance-amount">
+                {{ formatCurrency(request.estimatedCost) }}
+              </td>
+
+              <td class="text-end maintenance-amount actual-cost">
+                {{ formatCurrency(request.actualCost) }}
+              </td>
+
+            </tr>
+          }
+
+          @if (!filteredMaintenance.length) {
+            <tr>
+              <td colspan="7" class="empty-cell">
+
+                <div class="maintenance-empty-state">
+                  <div class="maintenance-empty-icon">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                  </div>
+
+                  <strong>No maintenance expenditure records found</strong>
+
+                  <span>
+                    Recorded maintenance costs will appear here.
+                  </span>
+                </div>
+
+              </td>
+            </tr>
+          }
+
+        </tbody>
+
+        @if (filteredMaintenance.length) {
+          <tfoot>
+            <tr>
+              <td colspan="5">
+                <div class="maintenance-total-label">
+                  <i class="fa-solid fa-calculator"></i>
+                  Displayed expenditure totals
+                </div>
+              </td>
+
+              <td class="text-end">
+                <strong class="maintenance-total-amount">
+                  {{ formatCurrency(filteredMaintenanceEstimatedTotal) }}
+                </strong>
+              </td>
+
+              <td class="text-end">
+                <strong class="maintenance-total-amount actual-total">
+                  {{ formatCurrency(filteredMaintenanceActualTotal) }}
+                </strong>
+              </td>
+            </tr>
+          </tfoot>
+        }
+
+      </table>
+
+    </div>
+
+  </div>
+
+</div>
       </section>
     }
 

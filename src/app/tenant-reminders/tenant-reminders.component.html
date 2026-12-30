@@ -37,59 +37,6 @@
   <section class="content-card delivery-intelligence-card">
 
     <!-- =====================================================
-         WORKSPACE NAVIGATION
-         SWITCH BETWEEN COMMUNICATION RECORDS AND RECEIPTS
-    ====================================================== -->
-
-    <div class="communication-workspace-navigation">
-
-      <button
-        type="button"
-        class="communication-workspace-tab"
-        [class.active]="activeCommunicationTab === 'records'"
-        [attr.aria-pressed]="activeCommunicationTab === 'records'"
-        (click)="activeCommunicationTab = 'records'">
-
-        <span class="communication-tab-icon">
-          <i class="bi bi-broadcast-pin"></i>
-        </span>
-
-        <span class="communication-tab-copy">
-          <strong>Automated Communication Records</strong>
-          <small>Reminders, notifications and delivery outcomes</small>
-        </span>
-
-        <span class="tab-count">
-          {{ reportTotalElements }}
-        </span>
-
-      </button>
-
-      <button
-        type="button"
-        class="communication-workspace-tab"
-        [class.active]="activeCommunicationTab === 'receipts'"
-        [attr.aria-pressed]="activeCommunicationTab === 'receipts'"
-        (click)="activeCommunicationTab = 'receipts'">
-
-        <span class="communication-tab-icon">
-          <i class="bi bi-receipt"></i>
-        </span>
-
-        <span class="communication-tab-copy">
-          <strong>Rent Receipt Email History</strong>
-          <small>Receipt emails generated after rent payments</small>
-        </span>
-
-        <span class="tab-count">
-          {{ receiptTotalElements }}
-        </span>
-
-      </button>
-
-    </div>
-
-    <!-- =====================================================
          AUTOMATED COMMUNICATION RECORDS TAB
     ====================================================== -->
 
@@ -443,23 +390,36 @@
 
           </div>
 
-          <div class="result-count delivery-record-summary">
+       <div class="result-count delivery-record-summary">
 
-            <span>
-              <strong>{{ reportTotalElements }}</strong>
-              total records
-            </span>
+  <span>
+    <strong>{{ reportTotalElements }}</strong>
+    total records
+  </span>
 
-            <span class="summary-separator">|</span>
+  <span class="summary-separator">|</span>
 
-            <span>
-              Page
-              <strong>{{ reportPage + 1 }}</strong>
-              of
-              <strong>{{ reportTotalPages }}</strong>
-            </span>
+  <span>
+    Page
+    <strong>{{ reportPage + 1 }}</strong>
+    of
+    <strong>{{ reportTotalPages }}</strong>
+  </span>
 
-          </div>
+  <button
+    type="button"
+    class="communication-switch-link"
+    [attr.aria-label]="'Open Rent Receipt Email History'"
+    title="View rent receipt email history"
+    (click)="activeCommunicationTab = 'receipts'">
+
+    <i class="bi bi-receipt"></i>
+    <span>Receipt Emails</span>
+    <i class="bi bi-arrow-right"></i>
+
+  </button>
+
+</div>
 
         </div>
 
@@ -946,32 +906,49 @@
         <!-- RECEIPT FILTERS -->
         <div class="delivery-filter-toolbar receipt-filter-toolbar">
 
-          <div class="delivery-filter-toolbar-heading">
+       <div class="delivery-filter-toolbar-heading">
 
-            <div class="filter-toolbar-title">
+  <div class="filter-toolbar-title">
 
-              <span class="filter-toolbar-icon">
-                <i class="bi bi-funnel"></i>
-              </span>
+    <span class="filter-toolbar-icon">
+      <i class="bi bi-funnel"></i>
+    </span>
 
-              <div>
-                <strong>Receipt Filters</strong>
-                <small>Search receipt email activity</small>
-              </div>
+    <div>
+      <strong>Receipt Filters</strong>
+      <small>Search receipt email activity</small>
+    </div>
 
-            </div>
+  </div>
 
-            <button
-              type="button"
-              class="clear-report-filters"
-              (click)="clearReceiptFilters()">
+  <div class="receipt-toolbar-actions">
 
-              <i class="bi bi-arrow-counterclockwise"></i>
-              <span>Clear filters</span>
+    <button
+      type="button"
+      class="communication-switch-link"
+      title="Return to automated communication records"
+      aria-label="Return to automated communication records"
+      (click)="activeCommunicationTab = 'records'">
 
-            </button>
+      <i class="bi bi-broadcast-pin"></i>
+      <span>Automated Emails</span>
+      <i class="bi bi-arrow-right"></i>
 
-          </div>
+    </button>
+
+    <button
+      type="button"
+      class="clear-report-filters"
+      (click)="clearReceiptFilters()">
+
+      <i class="bi bi-arrow-counterclockwise"></i>
+      <span>Clear filters</span>
+
+    </button>
+
+  </div>
+
+</div>
 
           <div class="delivery-filter-grid">
 

@@ -2526,28 +2526,169 @@ exportPayments(
   }
 
 
-  // =========================================================
-  // PRINT REVERSAL ADVICE
-  // =========================================================
+// =========================================================
+// PRINT REVERSAL ADVICE — DEDICATED PDF
+// =========================================================
 
-  printReversalAdvice(
-    payment: TenantRentPaymentResponse
-  ): void {
+printReversalAdvice(
+  payment: TenantRentPaymentResponse
+): void {
 
-    if (payment.status !== 'REVERSED') {
-      return;
-    }
-
-    this.selectedPayment = payment;
-
-    this.reversalDetailsModalOpen = true;
-
-    this.closeTransactionMenu();
-
-    window.setTimeout(() => {
-      window.print();
-    }, 300);
+  if (payment.status !== 'REVERSED') {
+    return;
   }
+
+  const doc = new jsPDF({
+    orientation: 'portrait',
+    unit: 'mm',
+    format: 'a5'
+  });
+
+  const pageWidth = doc.internal.pageSize.getWidth();
+  const margin = 12;
+  const contentWidth = pageWidth - margin * 2;
+
+  const navy: [number, number, number] = [15, 38, 75];
+  const blue: [number, number, number] = [37, 99, 190];
+  const red: [number, number, number] = [185, 55, 55];
+  const text: [number, number, number] = [45, 58, 78];
+  const muted: [number, number, number] = [111, 124, 143];
+
+  // Header
+  doc.setFillColor(...navy);
+  doc.rect(0, 0, pageWidth, 30, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(21);
+  doc.setTextColor(255, 255, 255);
+  doc.text('CrediCore', margin, 15);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.text('PROPERTYHUB | FINANCIAL MANAGEMENT', margin, 22);
+
+  // Document title
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(10);
+  doc.setTextColor(...red);
+  doc.text('PAYMENT REVERSAL ADVICE', margin, 42);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(7);
+  doc.setTextColor(...muted);
+  doc.text('OFFICIAL TRANSACTION REVERSAL RECORD', margin, 49);
+
+  // Status panel
+  doc.setFillColor(253, 240, 240);
+  doc.roundedRect(margin, 56, contentWidth, 17, 2, 2, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(9);
+  doc.setTextColor(...red);
+  doc.text('TRANSACTION STATUS: REVERSED', margin + 5, 66);
+
+  // Details
+  const details: [string, string][] = [
+    ['Original payment reference', payment.paymentReference || 'Not provided'],
+    ['Tenant', payment.tenantName || 'Not provided'],
+    ['Lease reference', payment.leaseCode || 'Not provided'],
+    ['Property', this.getPaymentPropertyName(payment)],
+    ['Unit', this.getPaymentUnitName(payment)],
+    ['Original payment method', payment.paymentMethod || 'Not provided'],
+    ['Original payment date', this.formatDateTime(payment.receivedAt)],
+    ['Reversed transaction amount', this.formatCurrency(payment.amount)],
+    ['Transaction status', payment.status]
+  ];
+
+  let y = 85;
+
+  details.forEach(([label, value]) => {
+
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(7);
+    doc.setTextColor(...muted);
+    doc.text(label, margin, y);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(7);
+    doc.setTextColor(...text);
+
+    const lines = doc.splitTextToSize(
+      String(value || 'Not provided'),
+      contentWidth - 48
+    );
+
+    doc.text(lines.slice(0, 2), margin + 48, y);
+
+    y += Math.max(8, lines.slice(0, 2).length * 4 + 3);
+  });
+
+  // Advisory note
+  y += 4;
+
+  doc.setFillColor(246, 249, 253);
+  doc.roundedRect(margin, y, contentWidth, 19, 2, 2, 'F');
+
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(7);
+  doc.setTextColor(...navy);
+  doc.text('REVERSAL NOTICE', margin + 4, y + 6);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setFontSize(6.5);
+  doc.setTextColor(...text);
+
+  doc.text(
+    doc.splitTextToSize(
+      'This advice records a payment transaction marked as reversed in CrediCore PropertyHub. Retain it for financial audit and reconciliation purposes.',
+      contentWidth - 8
+    ),
+    margin + 4,
+    y + 11
+  );
+
+  // Footer
+  doc.setFont('helvetica', 'bold');
+  doc.setFontSize(6);
+  doc.setTextColor(...navy);
+
+  doc.text(
+    'CrediCore Technologies',
+    margin,
+    199
+  );
+
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...muted);
+
+  doc.text(
+    'Generated electronically',
+    pageWidth - margin,
+    199,
+    { align: 'right' }
+  );
+
+  // Open only the generated PDF
+  const pdfBlob = doc.output('blob');
+  const pdfUrl = URL.createObjectURL(pdfBlob);
+
+  const printWindow = window.open(pdfUrl, '_blank');
+
+  if (!printWindow) {
+    URL.revokeObjectURL(pdfUrl);
+
+    this.errorMessage =
+      'Your browser blocked the PDF window. Please allow pop-ups and try again.';
+
+    return;
+  }
+
+  this.successMessage = 'Reversal advice opened successfully.';
+
+  window.setTimeout(() => {
+    URL.revokeObjectURL(pdfUrl);
+  }, 60000);
+}
 
 
   // =========================================================

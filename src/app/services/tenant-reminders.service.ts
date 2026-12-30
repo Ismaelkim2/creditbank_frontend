@@ -61,6 +61,45 @@ export interface RentReminderCandidate {
   category: string;
 }
 
+
+export type ReceiptNotificationStatus =
+  | 'PENDING'
+  | 'PROCESSING'
+  | 'SENT'
+  | 'FAILED'
+  | 'CANCELLED';
+
+export interface TenantPaymentReceiptHistory {
+  notificationId: number;
+  paymentId: number;
+  paymentReference: string;
+  tenantName: string;
+  recipientEmail: string;
+  propertyName: string;
+  unitNumber: string;
+  amount: number;
+  paymentMethod: 'MPESA' | 'BANK_TRANSFER' | 'CASH' | 'OTHER';
+  paymentStatus: 'POSTED' | 'REVERSED';
+  receiptStatus: ReceiptNotificationStatus;
+  attemptCount: number;
+  createdAt: string;
+  lastAttemptAt: string | null;
+  sentAt: string | null;
+  nextAttemptAt: string | null;
+  lastError: string | null;
+}
+
+export interface TenantPaymentReceiptHistoryPage {
+  content: TenantPaymentReceiptHistory[];
+  totalElements: number;
+  totalPages: number;
+  number: number;
+  size: number;
+  first: boolean;
+  last: boolean;
+  empty: boolean;
+}
+
 export interface AutoGenerateReminderResult {
   created: number;
 }
@@ -843,4 +882,49 @@ export class TenantRemindersService {
 
     return throwError(() => new Error(message));
   }
+
+
+
+  getReceiptHistory(filters: {
+  status?: ReceiptNotificationStatus | '';
+  tenantId?: number | null;
+  paymentReference?: string;
+  from?: string;
+  to?: string;
+  page?: number;
+  size?: number;
+} = {}): Observable<TenantPaymentReceiptHistoryPage> {
+
+  let params = new HttpParams()
+    .set('page', String(filters.page ?? 0))
+    .set('size', String(filters.size ?? 10));
+
+  if (filters.status) {
+    params = params.set('status', filters.status);
+  }
+
+  if (filters.tenantId != null) {
+    params = params.set('tenantId', String(filters.tenantId));
+  }
+
+  if (filters.paymentReference?.trim()) {
+    params = params.set('paymentReference', filters.paymentReference.trim());
+  }
+
+  if (filters.from) {
+    params = params.set('from', filters.from);
+  }
+
+  if (filters.to) {
+    params = params.set('to', filters.to);
+  }
+
+  return this.http.get<TenantPaymentReceiptHistoryPage>(
+    `${environment.apiUrl}/tenant/rent/receipt-history`,
+    { params }
+  ).pipe(
+    catchError(this.handleError)
+  );
+}
+
 }

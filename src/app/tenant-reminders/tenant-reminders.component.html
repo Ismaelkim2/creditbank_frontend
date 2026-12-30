@@ -906,6 +906,507 @@
   </section>
 
 
+
+    <!-- =====================================================
+       RENT RECEIPT EMAIL HISTORY
+  ====================================================== -->
+
+  <section class="content-card receipt-history-card mt-4">
+
+    <!-- HEADER -->
+    <div class="delivery-table-heading">
+
+      <div>
+
+        <h3>
+          <i class="bi bi-receipt"></i>
+          Rent Receipt Email History
+        </h3>
+
+        <p>
+          Track receipt emails generated after rent payments,
+          including pending attempts, successful submissions and failures.
+        </p>
+
+      </div>
+
+      <div class="result-count delivery-record-summary">
+
+        @if (receiptRefreshing) {
+          <span class="text-primary">
+            <span class="spinner-border spinner-border-sm me-2"></span>
+            Updating
+          </span>
+        }
+
+        <span>
+          <strong>{{ receiptTotalElements }}</strong>
+          receipt records
+        </span>
+
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          [disabled]="receiptLoading || receiptRefreshing"
+          (click)="loadReceiptHistory()">
+
+          <i
+            class="bi bi-arrow-clockwise me-1"
+            [class.spin-icon]="receiptLoading || receiptRefreshing">
+          </i>
+
+          Refresh
+
+        </button>
+
+      </div>
+
+    </div>
+
+
+    <!-- RECEIPT FILTERS -->
+    <div class="delivery-filter-toolbar receipt-filter-toolbar">
+
+      <div class="delivery-filter-toolbar-heading">
+
+        <div class="filter-toolbar-title">
+
+          <span class="filter-toolbar-icon">
+            <i class="bi bi-funnel"></i>
+          </span>
+
+          <div>
+            <strong>Receipt Filters</strong>
+            <small>Search receipt email activity</small>
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="clear-report-filters"
+          (click)="clearReceiptFilters()">
+
+          <i class="bi bi-arrow-counterclockwise"></i>
+          <span>Clear filters</span>
+
+        </button>
+
+      </div>
+
+
+      <div class="delivery-filter-grid">
+
+        <!-- RECEIPT STATUS -->
+        <div class="delivery-filter-field">
+
+          <label for="receiptStatus">
+            <i class="bi bi-envelope-check"></i>
+            Receipt status
+          </label>
+
+          <select
+            id="receiptStatus"
+            class="form-select"
+            [(ngModel)]="receiptStatus"
+            (ngModelChange)="onReceiptFiltersChange()">
+
+            <option value="">All statuses</option>
+            <option value="PENDING">Pending</option>
+            <option value="PROCESSING">Processing</option>
+            <option value="SENT">Sent</option>
+            <option value="FAILED">Failed</option>
+            <option value="CANCELLED">Cancelled</option>
+
+          </select>
+
+        </div>
+
+
+        <!-- PAYMENT REFERENCE -->
+        <div class="delivery-filter-field">
+
+          <label for="receiptPaymentReference">
+            <i class="bi bi-upc-scan"></i>
+            Payment reference
+          </label>
+
+          <input
+            id="receiptPaymentReference"
+            type="text"
+            class="form-control"
+            placeholder="Search payment reference"
+            [(ngModel)]="receiptPaymentReference"
+            (ngModelChange)="onReceiptFiltersChange()">
+
+        </div>
+
+
+        <!-- FROM DATE -->
+        <div class="delivery-filter-field">
+
+          <label for="receiptFrom">
+            <i class="bi bi-calendar3"></i>
+            From date
+          </label>
+
+          <input
+            id="receiptFrom"
+            type="date"
+            class="form-control"
+            [(ngModel)]="receiptFrom"
+            (ngModelChange)="onReceiptFiltersChange()">
+
+        </div>
+
+
+        <!-- TO DATE -->
+        <div class="delivery-filter-field">
+
+          <label for="receiptTo">
+            <i class="bi bi-calendar-check"></i>
+            To date
+          </label>
+
+          <input
+            id="receiptTo"
+            type="date"
+            class="form-control"
+            [(ngModel)]="receiptTo"
+            (ngModelChange)="onReceiptFiltersChange()">
+
+        </div>
+
+      </div>
+
+    </div>
+
+
+    <!-- LOADING -->
+    @if (receiptLoading) {
+
+      <div class="loading-state">
+
+        <span class="spinner-border spinner-border-sm text-primary"></span>
+
+        <span>Loading receipt email history...</span>
+
+      </div>
+
+    }
+
+
+    <!-- EMPTY STATE -->
+    @if (!receiptLoading && receiptHistory.length === 0) {
+
+      <div class="empty-state">
+
+        <div class="empty-state-icon">
+          <i class="bi bi-receipt"></i>
+        </div>
+
+        <h3>No receipt email records found</h3>
+
+        <p>
+          Receipt email history will appear here when rent payments
+          create receipt notification records.
+        </p>
+
+        <button
+          type="button"
+          class="btn btn-outline-primary btn-sm"
+          (click)="clearReceiptFilters()">
+
+          <i class="bi bi-arrow-counterclockwise me-2"></i>
+          Reset receipt filters
+
+        </button>
+
+      </div>
+
+    }
+
+
+    <!-- RECEIPT HISTORY TABLE -->
+    @if (!receiptLoading && receiptHistory.length > 0) {
+
+      <div class="table-responsive delivery-table-wrapper">
+
+        <table class="table enterprise-table align-middle mb-0">
+
+          <thead>
+            <tr>
+              <th>Tenant</th>
+              <th>Payment reference</th>
+              <th>Property / Unit</th>
+              <th>Payment amount</th>
+              <th>Payment method</th>
+              <th>Payment status</th>
+              <th>Receipt status</th>
+              <th>Attempts</th>
+              <th>Last attempt</th>
+              <th>Sent on</th>
+            </tr>
+          </thead>
+
+
+          <tbody>
+
+            @for (
+              receipt of receiptHistory;
+              track trackByReceiptId($index, receipt)
+            ) {
+
+              <tr>
+
+                <!-- TENANT -->
+                <td>
+
+                  <div class="recipient-name">
+                    {{ receipt.tenantName || 'Unknown tenant' }}
+                  </div>
+
+                  <div class="recipient-contact-item">
+                    <i class="bi bi-envelope"></i>
+
+                    <span [title]="receipt.recipientEmail">
+                      {{ receipt.recipientEmail || 'Email unavailable' }}
+                    </span>
+                  </div>
+
+                </td>
+
+
+                <!-- PAYMENT REFERENCE -->
+                <td>
+
+                  <div class="subject-title">
+                    {{ receipt.paymentReference || 'No reference' }}
+                  </div>
+
+                  <div class="table-subtext">
+                    Payment #{{ receipt.paymentId }}
+                  </div>
+
+                </td>
+
+
+                <!-- PROPERTY / UNIT -->
+                <td>
+
+                  <div class="recipient-name">
+                    {{ receipt.propertyName || 'Property unavailable' }}
+                  </div>
+
+                  <div class="table-subtext">
+                    Unit {{ receipt.unitNumber || '—' }}
+                  </div>
+
+                </td>
+
+
+                <!-- AMOUNT -->
+                <td>
+
+                  <strong class="amount-cell">
+                    {{ formatMoney(receipt.amount) }}
+                  </strong>
+
+                </td>
+
+
+                <!-- PAYMENT METHOD -->
+                <td>
+
+                  <span class="channel-chip">
+                    <i class="bi bi-wallet2"></i>
+                    {{ receipt.paymentMethod.replace('_', ' ') }}
+                  </span>
+
+                </td>
+
+
+                <!-- PAYMENT STATUS -->
+                <td>
+
+                  <span
+                    class="status-chip"
+                    [ngClass]="paymentStatusClass(receipt.paymentStatus)">
+
+                    <span class="status-dot"></span>
+                    {{ receipt.paymentStatus }}
+
+                  </span>
+
+                </td>
+
+
+                <!-- RECEIPT STATUS -->
+                <td>
+
+                  <span
+                    class="status-chip"
+                    [ngClass]="receiptStatusClass(receipt.receiptStatus)">
+
+                    <span class="status-dot"></span>
+                    {{ receipt.receiptStatus }}
+
+                  </span>
+
+                  @if (receipt.lastError) {
+
+                    <div
+                      class="error-hint"
+                      [title]="receipt.lastError">
+
+                      <i class="bi bi-exclamation-circle"></i>
+                      Delivery error recorded
+
+                    </div>
+
+                  }
+
+                </td>
+
+
+                <!-- ATTEMPTS -->
+                <td>
+
+                  <span class="attempt-count">
+                    {{ receipt.attemptCount ?? 0 }}
+                  </span>
+
+                </td>
+
+
+                <!-- LAST ATTEMPT -->
+                <td>
+
+                  @if (receipt.lastAttemptAt) {
+
+                    <span class="date-cell">
+                      <i class="bi bi-clock"></i>
+                      {{ formatDateTime(receipt.lastAttemptAt) }}
+                    </span>
+
+                  } @else {
+
+                    <span class="table-subtext">
+                      Not attempted
+                    </span>
+
+                  }
+
+                </td>
+
+
+                <!-- SENT DATE -->
+                <td>
+
+                  @if (receipt.sentAt) {
+
+                    <span class="date-cell">
+                      <i class="bi bi-check-circle"></i>
+                      {{ formatDateTime(receipt.sentAt) }}
+                    </span>
+
+                  } @else {
+
+                    <span class="table-subtext">
+                      Not sent
+                    </span>
+
+                  }
+
+                </td>
+
+              </tr>
+
+            }
+
+          </tbody>
+
+        </table>
+
+      </div>
+
+
+      <!-- RECEIPT PAGINATION -->
+      <div class="pagination-bar delivery-pagination">
+
+        <div class="pagination-info">
+
+          Showing
+
+          <strong>
+            {{ receiptPage * receiptPageSize + 1 }}–{{
+              Math.min(
+                (receiptPage + 1) * receiptPageSize,
+                receiptTotalElements
+              )
+            }}
+          </strong>
+
+          of {{ receiptTotalElements }} receipt records
+
+        </div>
+
+
+        <div class="pagination-controls">
+
+          <select
+            class="form-select form-select-sm page-size-select"
+            [ngModel]="receiptPageSize"
+            (ngModelChange)="changeReceiptPageSize(+$event)"
+            aria-label="Select receipt page size">
+
+            <option [ngValue]="10">10 per page</option>
+            <option [ngValue]="20">20 per page</option>
+            <option [ngValue]="50">50 per page</option>
+            <option [ngValue]="100">100 per page</option>
+
+          </select>
+
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm pagination-btn"
+            [disabled]="receiptPage <= 0 || receiptLoading"
+            (click)="changeReceiptPage(receiptPage - 1)"
+            aria-label="Previous receipt page">
+
+            <i class="bi bi-chevron-left"></i>
+
+          </button>
+
+
+          <span class="page-number">
+            {{ receiptTotalPages === 0 ? 0 : receiptPage + 1 }}
+            <span>/</span>
+            {{ receiptTotalPages }}
+          </span>
+
+
+          <button
+            type="button"
+            class="btn btn-outline-secondary btn-sm pagination-btn"
+            [disabled]="receiptPage + 1 >= receiptTotalPages || receiptLoading"
+            (click)="changeReceiptPage(receiptPage + 1)"
+            aria-label="Next receipt page">
+
+            <i class="bi bi-chevron-right"></i>
+
+          </button>
+
+        </div>
+
+      </div>
+
+    }
+
+  </section>
+
+
   <!-- =====================================================
        AUTOMATED RENT REMINDERS — CONFIGURATION MODAL
 

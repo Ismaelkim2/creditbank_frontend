@@ -35,7 +35,10 @@ import {
   BulkTenantReminderPayload,
   TenantReminderDeliveryReport,
   TenantReminderDeliveryReportSummary,
-  TenantReminderDeliveryReportFilters
+  TenantReminderDeliveryReportFilters,
+  ReceiptNotificationStatus,
+  TenantPaymentReceiptHistory,
+  TenantPaymentReceiptHistoryPage
 } from '../services/tenant-reminders.service';
 
 type ReminderRecord =
@@ -165,6 +168,47 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
 
   reportTo = '';
 
+
+    // =====================================================
+  // RENT RECEIPT EMAIL HISTORY
+  // =====================================================
+
+  receiptHistory: TenantPaymentReceiptHistory[] = [];
+
+  receiptLoading = false;
+
+  receiptRefreshing = false;
+
+  receiptRequestInFlight = false;
+
+  private receiptRequestVersion = 0;
+
+  receiptPage = 0;
+
+  receiptPageSize = 10;
+
+  receiptTotalElements = 0;
+
+  receiptTotalPages = 0;
+
+  receiptStatus: ReceiptNotificationStatus | '' = '';
+
+  receiptTenantId: number | null = null;
+
+  receiptPaymentReference = '';
+
+  receiptFrom = '';
+
+  receiptTo = '';
+
+  readonly receiptStatuses: ReceiptNotificationStatus[] = [
+    'PENDING',
+    'PROCESSING',
+    'SENT',
+    'FAILED',
+    'CANCELLED'
+  ];
+
   // =====================================================
   // REMINDER DETAILS
   // =====================================================
@@ -255,6 +299,8 @@ ngOnInit(): void {
 
   this.loadDeliveryReports();
 
+   this.loadReceiptHistory();
+
   this.startAutomaticReportRefresh();
 }
 
@@ -277,18 +323,21 @@ ngOnInit(): void {
       .pipe(
         takeUntil(this.destroy$)
       )
-      .subscribe(() => {
+.subscribe(() => {
 
-        if (
-          this.destroyed ||
-          this.reportRequestInFlight
-        ) {
-          return;
-        }
+  if (this.destroyed) {
+    return;
+  }
 
-        this.loadDeliveryReports(true);
+  if (!this.reportRequestInFlight) {
+    this.loadDeliveryReports(true);
+  }
 
-      });
+  if (!this.receiptRequestInFlight) {
+    this.loadReceiptHistory(true);
+  }
+
+});
   }
 
   // =====================================================
@@ -491,6 +540,9 @@ refresh(): void {
   this.loadDashboard();
 
   this.loadDeliveryReports();
+
+    this.loadReceiptHistory();
+
 
   // Refresh candidates only when the preview modal is open.
   if (this.showAutomationPreview) {
@@ -1059,6 +1111,262 @@ closeAutomationPreview(): void {
 
       });
   }
+
+
+  // PAYMENT STATUS STYLING
+// =====================================================
+
+paymentStatusClass(status: 'POSTED' | 'REVERSED'): string {
+
+  return status === 'POSTED'
+    ? 'status-success'
+    : 'status-danger';
+}
+
+
+    // =====================================================
+  // LOAD RENT RECEIPT EMAIL HISTORY
+  // =====================================================
+
+  loadReceiptHistory(autoRefresh = false): void {
+
+    if (this.destroyed) {
+      return;
+    }
+
+    if (
+      autoRefresh &&
+      this.receiptRequestInFlight
+    ) {
+      return;
+    }
+
+    const requestVersion =
+      ++this.receiptRequestVersion;
+
+    this.receiptRequestInFlight = true;
+
+    this.receiptLoading =
+      this.receiptHistory.length === 0 && !autoRefresh;
+
+    this.receiptRefreshing = autoRefresh;
+
+    this.remindersService.getReceiptHistory({
+
+      status: this.receiptStatus,
+
+      tenantId: this.receiptTenantId,
+
+      paymentReference: this.receiptPaymentReference,
+
+      from: this.receiptFrom,
+
+      to: this.receiptTo,
+
+      page: this.receiptPage,
+
+      size: this.receiptPageSize
+
+    })
+      .pipe(
+
+        takeUntil(this.destroy$),
+
+        finalize(() => {
+
+          if (
+            requestVersion === this.receiptRequestVersion
+          ) {
+
+            this.receiptRequestInFlight = false;
+
+            this.receiptLoading = false;
+
+            this.receiptRefreshing = false;
+
+          }
+
+        })
+
+      )
+      .subscribe({
+
+        next: (response: TenantPaymentReceiptHistoryPage) => {
+
+          if (
+            requestVersion !== this.receiptRequestVersion
+          ) {
+            return;
+          }
+
+          this.receiptHistory =
+            response?.content ?? [];
+
+          this.receiptTotalElements =
+            response?.totalElements ?? 0;
+
+          this.receiptTotalPages =
+            response?.totalPages ?? 0;
+
+        },
+
+        error: error => {
+
+          if (
+            requestVersion !== this.receiptRequestVersion
+          ) {
+            return;
+          }
+
+          if (!autoRefresh) {
+
+            this.errorMessage = this.messageOf(
+              error,
+              'Unable to load rent receipt email history.'
+            );
+
+          }
+
+        }
+
+      });
+  }
+
+
+  // =====================================================
+  // APPLY RECEIPT HISTORY FILTERS
+  // =====================================================
+
+  onReceiptFiltersChange(): void {
+
+    if (
+      this.receiptFrom &&
+      this.receiptTo &&
+      this.receiptFrom > this.receiptTo
+    ) {
+
+      this.errorMessage =
+        'Receipt start date cannot be after the end date.';
+
+      return;
+    }
+
+    if (
+      this.receiptTenantId !== null &&
+      (
+        !Number.isInteger(this.receiptTenantId) ||
+        this.receiptTenantId <= 0
+      )
+    ) {
+
+      this.errorMessage =
+        'Enter a valid tenant ID.';
+
+      return;
+    }
+
+    this.errorMessage = '';
+
+    this.receiptPage = 0;
+
+    this.loadReceiptHistory();
+  }
+
+  // =====================================================
+  // CLEAR RECEIPT HISTORY FILTERS
+  // =====================================================
+
+  clearReceiptFilters(): void {
+
+    this.receiptStatus = '';
+
+    this.receiptTenantId = null;
+
+    this.receiptPaymentReference = '';
+
+    this.receiptFrom = '';
+
+    this.receiptTo = '';
+
+    this.receiptPage = 0;
+
+    this.errorMessage = '';
+
+    this.loadReceiptHistory();
+  }
+
+  // =====================================================
+  // RECEIPT HISTORY PAGINATION
+  // =====================================================
+
+  changeReceiptPage(nextPage: number): void {
+
+    if (
+      nextPage < 0 ||
+      (
+        this.receiptTotalPages > 0 &&
+        nextPage >= this.receiptTotalPages
+      )
+    ) {
+      return;
+    }
+
+    this.receiptPage = nextPage;
+
+    this.loadReceiptHistory();
+  }
+
+  changeReceiptPageSize(size: number): void {
+
+    this.receiptPageSize = Math.min(
+      100,
+      Math.max(1, Number(size) || 10)
+    );
+
+    this.receiptPage = 0;
+
+    this.loadReceiptHistory();
+  }
+
+    // =====================================================
+  // RECEIPT STATUS STYLING
+  // =====================================================
+
+  receiptStatusClass(status: ReceiptNotificationStatus): string {
+
+    switch (status) {
+
+      case 'SENT':
+        return 'status-success';
+
+      case 'FAILED':
+        return 'status-danger';
+
+      case 'PROCESSING':
+        return 'status-info';
+
+      case 'CANCELLED':
+        return 'status-muted';
+
+      case 'PENDING':
+      default:
+        return 'status-warning';
+
+    }
+  }
+
+    // =====================================================
+  // TRACK RECEIPT HISTORY
+  // =====================================================
+
+  trackByReceiptId(
+    index: number,
+    receipt: TenantPaymentReceiptHistory
+  ): number {
+
+    return receipt.notificationId;
+  }
+
 
   // =====================================================
   // APPLY DELIVERY REPORT FILTERS

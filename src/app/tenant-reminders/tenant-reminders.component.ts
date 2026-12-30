@@ -215,6 +215,8 @@ export class TenantRemindersComponent implements OnInit, OnDestroy {
 
   selectedReminder: TenantReminder | null = null;
 
+  activeCommunicationTab: 'records' | 'receipts' = 'records';
+
   // =====================================================
   // CATEGORIES
   // =====================================================

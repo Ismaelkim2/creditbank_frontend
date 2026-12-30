@@ -1256,43 +1256,54 @@ get filteredPayments(): TenantRentPaymentResponse[] {
   }
 
 
-  // =========================================================
-  // COPY PAYMENT REFERENCE
-  // =========================================================
+// =========================================================
+// COPY PAYMENT REFERENCE
+// =========================================================
 
-  copyPaymentReference(reference: string): void {
+copiedPaymentReference: string | null = null;
 
-    if (!reference) {
+private copyResetTimeout?: ReturnType<typeof setTimeout>;
 
-      this.errorMessage =
-        'No transaction reference is available.';
+copyPaymentReference(reference: string): void {
 
-      return;
-    }
-
-    if (!navigator.clipboard?.writeText) {
-
-      this.errorMessage =
-        'Clipboard access is unavailable in this browser.';
-
-      return;
-    }
-
-    navigator.clipboard.writeText(reference)
-      .then(() => {
-
-        this.successMessage =
-          'Transaction reference copied successfully.';
-
-        this.errorMessage = '';
-      })
-      .catch(() => {
-
-        this.errorMessage =
-          'Unable to copy transaction reference.';
-      });
+  if (!reference) {
+    this.errorMessage = 'No transaction reference is available.';
+    return;
   }
 
+  if (!navigator.clipboard?.writeText) {
+    this.errorMessage =
+      'Clipboard access is unavailable in this browser.';
+    return;
+  }
+
+  navigator.clipboard.writeText(reference)
+    .then(() => {
+
+      this.copiedPaymentReference = reference;
+
+      this.successMessage =
+        'Transaction reference copied successfully.';
+
+      this.errorMessage = '';
+
+      if (this.copyResetTimeout) {
+        clearTimeout(this.copyResetTimeout);
+      }
+
+      this.copyResetTimeout = setTimeout(() => {
+        this.copiedPaymentReference = null;
+        this.copyResetTimeout = undefined;
+      }, 5000);
+
+    })
+    .catch(() => {
+
+      this.errorMessage =
+        'Unable to copy transaction reference.';
+
+    });
+}
 
   // =========================================================
   // PAYMENT RECEIPT MODAL

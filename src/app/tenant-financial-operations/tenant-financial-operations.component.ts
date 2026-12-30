@@ -115,7 +115,7 @@ export class TenantFinancialOperationsComponent
   selectedPeriod = 'ALL';
 
   paymentFilter: PaymentFilter = 'ALL';
-  chargeFilter: ChargeFilter = 'ALL';
+  chargeFilter: ChargeFilter = 'OVERDUE';
 
   // =========================================================
   // PAYMENT MODAL
@@ -432,7 +432,7 @@ export class TenantFinancialOperationsComponent
         this.matchesProperty(charge.propertyName);
 
       const matchesStatus =
-        this.chargeFilter === 'ALL' ||
+        this.chargeFilter === 'OVERDUE' ||
         charge.status === this.chargeFilter;
 
       return matchesSearch &&
@@ -2570,7 +2570,7 @@ exportPayments(
 
     this.paymentFilter = 'ALL';
 
-    this.chargeFilter = 'ALL';
+    this.chargeFilter = 'OVERDUE';
 
     this.selectedPeriod = 'ALL';
   }

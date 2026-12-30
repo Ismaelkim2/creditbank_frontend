@@ -128,7 +128,7 @@ export class TenantFinancialOperationsComponent
     leaseId: 0,
     paymentReference: '',
     amount: 0,
-    paymentMethod: 'MPESA',
+    paymentMethod: 'CASH',
     notes: null
   };
 
@@ -1025,7 +1025,7 @@ get filteredPayments(): TenantRentPaymentResponse[] {
       leaseId: leaseId ?? 0,
       paymentReference: '',
       amount: 0,
-      paymentMethod: 'MPESA',
+      paymentMethod: 'CASH',
       notes: null
 
     };

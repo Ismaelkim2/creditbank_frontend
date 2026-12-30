@@ -3159,4 +3159,62 @@ generatePaymentStatement(): void {
 }
 
 
+// =========================================================
+// PAYMENT METHOD BRAND PRESENTATION
+// =========================================================
+
+getPaymentMethodLabel(method: string | null | undefined): string {
+
+  const normalized = String(method || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+
+  const labels: Record<string, string> = {
+    MPESA: 'M-Pesa',
+    BANK_TRANSFER: 'Bank Transfer',
+    CASH: 'Cash',
+    OTHER: 'Other'
+  };
+
+  return labels[normalized] || 'Other';
+}
+
+
+getPaymentMethodIcon(method: string | null | undefined): string {
+
+  const normalized = String(method || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+
+  const icons: Record<string, string> = {
+    MPESA: 'fa-solid fa-mobile-screen-button',
+    BANK_TRANSFER: 'fa-solid fa-building-columns',
+    CASH: 'fa-solid fa-money-bill-wave',
+    OTHER: 'fa-solid fa-wallet'
+  };
+
+  return icons[normalized] || 'fa-solid fa-wallet';
+}
+
+
+getPaymentMethodClass(method: string | null | undefined): string {
+
+  const normalized = String(method || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[\s-]+/g, '_');
+
+  const classes: Record<string, string> = {
+    MPESA: 'payment-method-mpesa',
+    BANK_TRANSFER: 'payment-method-bank',
+    CASH: 'payment-method-cash',
+    OTHER: 'payment-method-other'
+  };
+
+  return classes[normalized] || 'payment-method-other';
+}
+
+
 }

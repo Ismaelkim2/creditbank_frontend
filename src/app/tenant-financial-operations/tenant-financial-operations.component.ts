@@ -411,35 +411,29 @@ export class TenantFinancialOperationsComponent
   }
 
 
-  // =========================================================
-  // FILTERED FINANCIAL RECORDS
-  // =========================================================
+get filteredCharges(): TenantRentChargeResponse[] {
 
-  get filteredCharges(): TenantRentChargeResponse[] {
+  return this.charges.filter(charge => {
 
-    return this.charges.filter(charge => {
+    const matchesSearch = this.matchesSearch([
+      charge.tenantName,
+      charge.propertyName,
+      charge.unitNumber,
+      charge.leaseCode
+    ]);
 
-      const matchesSearch = this.matchesSearch([
+    const matchesProperty =
+      this.matchesProperty(charge.propertyName);
 
-        charge.tenantName,
-        charge.propertyName,
-        charge.unitNumber,
-        charge.leaseCode
+    const matchesStatus =
+      this.chargeFilter === 'ALL' ||
+      charge.status === this.chargeFilter;
 
-      ]);
-
-      const matchesProperty =
-        this.matchesProperty(charge.propertyName);
-
-      const matchesStatus =
-        this.chargeFilter === 'OVERDUE' ||
-        charge.status === this.chargeFilter;
-
-      return matchesSearch &&
-        matchesProperty &&
-        matchesStatus;
-    });
-  }
+    return matchesSearch &&
+      matchesProperty &&
+      matchesStatus;
+  });
+}
 
 
 

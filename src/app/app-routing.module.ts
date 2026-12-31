@@ -1,4 +1,4 @@
-
+﻿
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
@@ -100,7 +100,7 @@ const routes: Routes = [
       seo: {
         title: 'CrediCore PropertyHub | Property Management Software in Kenya',
         description:
-          'Discover CrediCore PropertyHub, property management software for landlords, property agents and property managers in Kenya. Manage properties, units, tenants, leases and rent operations in one platform.',
+          'Manage rental properties in Kenya with CrediCore PropertyHub. Organise units, tenants and leases, track rent payments and arrears, and streamline property operations.',
         robots: 'index, follow'
       }
     }

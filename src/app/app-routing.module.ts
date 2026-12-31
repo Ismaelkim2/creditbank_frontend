@@ -2,6 +2,10 @@
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
+// =====================================================
+// GENERAL COMPONENTS
+// =====================================================
+
 import { LoanListComponent } from './loan-list/loan-list.component';
 import { ReportsComponent } from './reports/reports.component';
 import { SettingsComponent } from './settings/settings.component';
@@ -25,14 +29,22 @@ import { StaffComponent } from './staff/staff.component';
 import { ForgotPasswordComponent } from './forgot-password/forgot-password.component';
 import { ApplicantDashboardComponent } from './applicant-dashboard/applicant-dashboard.component';
 import { AuthLayoutComponent } from './auth-layout/auth-layout.component';
+import { MainDashboardComponent } from './main-dashboard/main-dashboard.component';
+import { CustomerInfoComponent } from './customer-info/customer-info.component';
+
+// =====================================================
+// AUTHENTICATION AND AUTHORISATION GUARDS
+// =====================================================
+
 import { AuthGuard } from './services/auth-guard.service';
 import { AdminGuard } from './services/services/AdminGuard.services';
 import { DataManagerGuard } from './services/services/DataManagerGuard.service';
 import { ApplicantGuard } from './services/services/ApplicantGuard.service';
 import { AdminOrDataManagerGuard } from './services/admin-or-data-manager-guard.service';
 
-import { MainDashboardComponent } from './main-dashboard/main-dashboard.component';
-import { CustomerInfoComponent } from './customer-info/customer-info.component';
+// =====================================================
+// TENANT PROPERTY MANAGEMENT COMPONENTS
+// =====================================================
 
 import { TenantAgentDashboardComponent } from './tenant-agent-dashboard/tenant-agent-dashboard.component';
 import { TenantPropertyRegistrationComponent } from './tenant-property-registration/tenant-property-registration.component';
@@ -44,12 +56,21 @@ import { TenantDirectoryComponent } from './tenant-directory/tenant-directory.co
 import { TenantRemindersComponent } from './tenant-reminders/tenant-reminders.component';
 import { TenantCalendarComponent } from './tenant-calendar/tenant-calendar.component';
 import { TenantPortfolioActivityComponent } from './tenant-portfolio-activity/tenant-portfolio-activity.component';
+import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tenant-onboarding-centre.component';
+import { TenantMaintenanceComponent } from './tenant-maintenance/tenant-maintenance.component';
+import { TenantFinancialOperationsComponent } from './tenant-financial-operations/tenant-financial-operations.component';
+
+// =====================================================
+// PUBLIC ONBOARDING COMPONENTS
+// =====================================================
 
 import { StaffInvitationComponent } from './staff-invitation/staff-invitation.component';
 import { TenantOnboardingComponent } from './tenant-onboarding/tenant-onboarding.component';
-import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tenant-onboarding-centre.component';
 
-// PUBLIC WEBSITE
+// =====================================================
+// PUBLIC CREDICORE WEBSITE COMPONENTS
+// =====================================================
+
 import { HomeComponent } from './public-website/home/home.component';
 import { ProductsComponent } from './public-website/products/products.component';
 import { FeaturesComponent } from './public-website/features/features.component';
@@ -58,68 +79,110 @@ import { AboutComponent } from './public-website/about/about.component';
 import { ContactComponent } from './public-website/contact/contact.component';
 import { PropertyManagementKenyaComponent } from './public-website/property-management-kenya/property-management-kenya.component';
 import { RentCollectionReconciliationComponent } from './public-website/rent-collection-reconciliation/rent-collection-reconciliation.component';
-import { TenantMaintenanceComponent } from './tenant-maintenance/tenant-maintenance.component';
-import { TenantFinancialOperationsComponent } from './tenant-financial-operations/tenant-financial-operations.component';
+
+// =====================================================
+// ROUTE CONFIGURATION
+// =====================================================
 
 const routes: Routes = [
 
+  // =====================================================
+  // 1. PUBLIC CREDICORE MARKETING WEBSITE
+  // Canonical domain: https://credicore.co.ke
+  // These pages are intended for search indexing.
+  // =====================================================
 
-// =====================================================
-// PUBLIC CREDICORE WEBSITE
-// PRIMARY DOMAIN: https://credicore.co.ke
-// =====================================================
-
-{
-  path: '',
-  component: HomeComponent,
-  pathMatch: 'full',
-  data: {
-    seo: {
-      title: 'CrediCore PropertyHub | Property Management Software in Kenya',
-      description:
-        'Discover CrediCore PropertyHub, property management software for landlords, property agents and property managers in Kenya. Manage properties, units, tenants, leases and rent operations in one platform.',
-      robots: 'index, follow'
+  {
+    path: '',
+    component: HomeComponent,
+    pathMatch: 'full',
+    data: {
+      seo: {
+        title: 'CrediCore PropertyHub | Property Management Software in Kenya',
+        description:
+          'Discover CrediCore PropertyHub, property management software for landlords, property agents and property managers in Kenya. Manage properties, units, tenants, leases and rent operations in one platform.',
+        robots: 'index, follow'
+      }
     }
-  }
-},
+  },
 
-{
-  path: 'products',
-  component: ProductsComponent,
-  data: {
-    seo: {
-      title: 'Property Management Software | CrediCore PropertyHub',
-      description:
-        'Explore CrediCore PropertyHub, a digital property management platform for organising rental properties, units, tenants, leases and rental operations in Kenya.',
-      robots: 'index, follow'
+  {
+    path: 'products',
+    component: ProductsComponent,
+    data: {
+      seo: {
+        title: 'Property Management Software | CrediCore PropertyHub',
+        description:
+          'Explore CrediCore PropertyHub, a digital property management platform for organising rental properties, units, tenants, leases and rental operations in Kenya.',
+        robots: 'index, follow'
+      }
     }
-  }
-},
+  },
 
-{
-  path: 'features',
-  component: FeaturesComponent,
-  data: {
-    seo: {
-      title: 'Property Management Features | CrediCore PropertyHub',
-      description:
-        'Explore property management features including property records, unit occupancy, tenant onboarding, lease management, rent payments, arrears and reporting.',
-      robots: 'index, follow'
+  {
+    path: 'features',
+    component: FeaturesComponent,
+    data: {
+      seo: {
+        title: 'Property Management Features | CrediCore PropertyHub',
+        description:
+          'Explore property management features including property records, unit occupancy, tenant onboarding, lease management, rent payments, arrears and reporting.',
+        robots: 'index, follow'
+      }
     }
-  }
-},
+  },
 
-{
-  path: 'property-management-software-kenya',
-  component: PropertyManagementKenyaComponent,
-  data: {
-    seo: {
-      title: 'Property Management Software in Kenya for Landlords & Agents | CrediCore',
-      description: 'Manage rental properties, units, tenants, leases, rent records and maintenance in one organised workspace. Discover CrediCore PropertyHub for landlords and property managers in Kenya.',
-      robots: 'index, follow'
+  {
+    path: 'pricing',
+    component: PricingComponent,
+    data: {
+      seo: {
+        title: 'Property Management Software Pricing in Kenya | CrediCore',
+        description:
+          'Explore CrediCore PropertyHub subscription plans in Kenyan shillings. Start with a 30-day free trial and choose a plan that suits your rental portfolio.',
+        robots: 'index, follow'
+      }
     }
-  }
-},
+  },
+
+  {
+    path: 'about',
+    component: AboutComponent,
+    data: {
+      seo: {
+        title: 'About CrediCore Technologies | PropertyHub',
+        description:
+          'Learn about CrediCore Technologies and PropertyHub, a digital platform focused on making property and rental management more organised.',
+        robots: 'index, follow'
+      }
+    }
+  },
+
+  {
+    path: 'contact',
+    component: ContactComponent,
+    data: {
+      seo: {
+        title: 'Contact CrediCore | PropertyHub Support and Enquiries',
+        description:
+          'Contact CrediCore Technologies for PropertyHub product information, subscription enquiries and property management software support.',
+        robots: 'index, follow'
+      }
+    }
+  },
+
+  {
+    path: 'property-management-software-kenya',
+    component: PropertyManagementKenyaComponent,
+    data: {
+      seo: {
+        title: 'Property Management Software in Kenya for Landlords & Agents | CrediCore',
+        description:
+          'Manage rental properties, units, tenants, leases, rent records and maintenance in one organised workspace. Discover CrediCore PropertyHub for landlords and property managers in Kenya.',
+        robots: 'index, follow'
+      }
+    }
+  },
 
   {
     path: 'rent-collection-payment-reconciliation-kenya',
@@ -127,86 +190,37 @@ const routes: Routes = [
     data: {
       seo: {
         title: 'Rent Collection & Payment Reconciliation Software in Kenya | CrediCore',
-        description: 'Automate rent collection in Kenya with CrediCore PropertyHub. Reconcile M-Pesa, Equity and KCB payments against tenant accounts and automatically email digital rent receipts.',
+        description:
+          'Automate rent collection in Kenya with CrediCore PropertyHub. Reconcile M-Pesa, Equity and KCB payments against tenant accounts and automatically email digital rent receipts.',
         robots: 'index, follow'
       }
     }
   },
 
-  {  path: 'pricing',
-  component: PricingComponent,
-  data: {
-    seo: {
-      title: 'Property Management Software Pricing in Kenya | CrediCore',
-      description:
-        'Explore CrediCore PropertyHub subscription plans in Kenyan shillings. Start with a 30-day free trial and choose a plan that suits your rental portfolio.',
-      robots: 'index, follow'
-    }
-  }
-},
-
-{
-  path: 'about',
-  component: AboutComponent,
-  data: {
-    seo: {
-      title: 'About CrediCore Technologies | PropertyHub',
-      description:
-        'Learn about CrediCore Technologies and PropertyHub, a digital platform focused on making property and rental management more organised.',
-      robots: 'index, follow'
-    }
-  }
-},
-
-{
-  path: 'contact',
-  component: ContactComponent,
-  data: {
-    seo: {
-      title: 'Contact CrediCore | PropertyHub Support and Enquiries',
-      description:
-        'Contact CrediCore Technologies for PropertyHub product information, subscription enquiries and property management software support.',
-      robots: 'index, follow'
-    }
-  }
-},
-
-
   // =====================================================
-  // PUBLIC STAFF INVITATION
-  // Keep outside AuthLayoutComponent and AuthGuard.
+  // 2. PUBLIC STAFF INVITATION
+  // Must remain accessible without authentication.
   // =====================================================
+
   {
     path: 'staff-invitation',
     component: StaffInvitationComponent
   },
 
-  {
-  path: 'pricing',
-  component: PricingComponent
-},
-
-{
-  path: 'about',
-  component: AboutComponent
-},
-{
-  path: 'contact',
-  component: ContactComponent
-},
-
   // =====================================================
-  // PUBLIC TENANT ONBOARDING
-  // Keep outside AuthGuard.
+  // 3. PUBLIC TENANT ONBOARDING
+  // Must remain accessible without authentication.
   // =====================================================
+
   {
     path: 'tenant-onboarding',
     component: TenantOnboardingComponent
   },
 
   // =====================================================
-  // PUBLIC AUTHENTICATION ROUTES
+  // 4. PUBLIC AUTHENTICATION
   // =====================================================
+
   {
     path: '',
     component: AuthLayoutComponent,
@@ -227,32 +241,35 @@ const routes: Routes = [
   },
 
   // =====================================================
-  // UNAUTHORIZED
+  // 5. UNAUTHORIZED ACCESS
   // =====================================================
+
   {
     path: 'unauthorized',
     component: UnauthorizedComponent
   },
 
   // =====================================================
-  // PROTECTED APPLICATION
+  // 6. PROTECTED APPLICATION
   // =====================================================
+
   {
     path: 'app',
     component: LayoutComponent,
     canActivate: [AuthGuard],
     children: [
 
-      // Default application route
+      // Default application destination.
       {
         path: '',
         redirectTo: 'applicant',
         pathMatch: 'full'
       },
 
-      // =====================================================
+      // =================================================
       // GENERAL DASHBOARDS
-      // =====================================================
+      // =================================================
+
       {
         path: 'dashboard',
         component: MainDashboardComponent,
@@ -268,9 +285,10 @@ const routes: Routes = [
         }
       },
 
-      // =====================================================
-      // TENANT / PROPERTY DIRECTORY ROUTES
-      // =====================================================
+      // =================================================
+      // TENANT PROPERTY AND UNIT DIRECTORY
+      // =================================================
+
       {
         path: 'tenant/properties',
         component: TenantDirectoryComponent,
@@ -301,16 +319,6 @@ const routes: Routes = [
       },
 
       {
-        path: 'tenant/reminders',
-        component: TenantRemindersComponent,
-        canActivate: [AuthGuard],
-        data: {
-          roles: ['TENANT_AGENT', 'ADMIN'],
-          directory: 'reminders'
-        }
-      },
-
-      {
         path: 'tenant/units',
         component: TenantUnitManagementComponent,
         canActivate: [AuthGuard],
@@ -329,9 +337,10 @@ const routes: Routes = [
         }
       },
 
-      // =====================================================
+      // =================================================
       // TENANT ONBOARDING CENTRE
-      // =====================================================
+      // =================================================
+
       {
         path: 'tenant/onboarding-centre',
         component: TenantOnboardingCentreComponent,
@@ -349,6 +358,10 @@ const routes: Routes = [
           roles: ['TENANT_AGENT', 'ADMIN']
         }
       },
+
+      // =================================================
+      // TENANT LEASE AND RENT MANAGEMENT
+      // =================================================
 
       {
         path: 'tenant/leases',
@@ -368,23 +381,35 @@ const routes: Routes = [
         }
       },
 
-
-        {
+      {
         path: 'tenant/financial-operations',
         component: TenantFinancialOperationsComponent,
         canActivate: [AuthGuard],
         data: {
-        roles: ['TENANT_AGENT', 'ADMIN']
+          roles: ['TENANT_AGENT', 'ADMIN']
         }
-        },
+      },
 
+      // =================================================
+      // TENANT MAINTENANCE AND OPERATIONS
+      // =================================================
 
-            {
+      {
         path: 'tenant/maintenance',
         component: TenantMaintenanceComponent,
         canActivate: [AuthGuard],
         data: {
           roles: ['TENANT_AGENT', 'ADMIN']
+        }
+      },
+
+      {
+        path: 'tenant/reminders',
+        component: TenantRemindersComponent,
+        canActivate: [AuthGuard],
+        data: {
+          roles: ['TENANT_AGENT', 'ADMIN'],
+          directory: 'reminders'
         }
       },
 
@@ -406,9 +431,10 @@ const routes: Routes = [
         }
       },
 
-      // =====================================================
-      // ADMIN + DATA MANAGER ROUTES
-      // =====================================================
+      // =================================================
+      // ADMIN AND DATA MANAGER ROUTES
+      // =================================================
+
       {
         path: 'accountsopening',
         component: AccountRegistrationComponent,
@@ -460,9 +486,10 @@ const routes: Routes = [
         }
       },
 
-      // =====================================================
+      // =================================================
       // ADMIN-ONLY ROUTES
-      // =====================================================
+      // =================================================
+
       {
         path: 'staff',
         component: StaffComponent,
@@ -499,18 +526,20 @@ const routes: Routes = [
         canActivate: [AdminGuard]
       },
 
-      // =====================================================
+      // =================================================
       // DATA MANAGER-ONLY ROUTES
-      // =====================================================
+      // =================================================
+
       {
         path: 'account-registration',
         component: AccountRegistrationComponent,
         canActivate: [DataManagerGuard]
       },
 
-      // =====================================================
+      // =================================================
       // APPLICANT ROUTES
-      // =====================================================
+      // =================================================
+
       {
         path: 'applicant',
         component: ApplicantDashboardComponent,
@@ -541,9 +570,10 @@ const routes: Routes = [
         canActivate: [AuthGuard]
       },
 
-      // =====================================================
-      // UNKNOWN APPLICATION ROUTE
-      // =====================================================
+      // =================================================
+      // UNKNOWN APPLICATION ROUTES
+      // =================================================
+
       {
         path: '**',
         redirectTo: 'unauthorized'
@@ -552,13 +582,18 @@ const routes: Routes = [
   },
 
   // =====================================================
-  // GLOBAL FALLBACK
+  // 7. GLOBAL FALLBACK
   // =====================================================
+
   {
     path: '**',
     redirectTo: 'login'
   }
 ];
+
+// =====================================================
+// ROUTING MODULE
+// =====================================================
 
 @NgModule({
   imports: [

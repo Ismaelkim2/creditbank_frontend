@@ -3,6 +3,7 @@ import { Client, IMessage } from '@stomp/stompjs';
 import SockJS from 'sockjs-client';
 import { BehaviorSubject } from 'rxjs';
 import { AppNotification } from '../../models/loan.model';
+import { environment } from '../../environments/environment';
 
 export interface NotificationEvent {
   type: 'NEW' | 'READ' | 'DELETE';
@@ -25,7 +26,7 @@ export class WebSocketService {
     if (this.connected) return;
 
     this.client = new Client({
-      webSocketFactory: () => new SockJS('http://localhost:8080/ws'),
+      webSocketFactory: () => new SockJS(environment.apiUrl.replace(/\/api\/?$/, '') + '/ws'),
       reconnectDelay: 5000
     });
 

@@ -50,14 +50,14 @@ import { TenantOnboardingComponent } from './tenant-onboarding/tenant-onboarding
 import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tenant-onboarding-centre.component';
 
 // PUBLIC WEBSITE
-import { HomeComponent } from '../../credit-management/public-website/home/home.component';
-import { ProductsComponent } from '../../credit-management/public-website/products/products.component';
-import { FeaturesComponent } from '../../credit-management/public-website/features/features.component';
-import { PricingComponent } from '../../credit-management/public-website/pricing/pricing.component';
-import { AboutComponent } from '../../credit-management/public-website/about/about.component';
-import { ContactComponent } from '../../credit-management/public-website/contact/contact.component';
-import { PropertyManagementKenyaComponent } from '../../credit-management/public-website/property-management-kenya/property-management-kenya.component';
-import { RentCollectionReconciliationComponent } from '../../credit-management/public-website/rent-collection-reconciliation/rent-collection-reconciliation.component';
+import { HomeComponent } from './public-website/home/home.component';
+import { ProductsComponent } from './public-website/products/products.component';
+import { FeaturesComponent } from './public-website/features/features.component';
+import { PricingComponent } from './public-website/pricing/pricing.component';
+import { AboutComponent } from './public-website/about/about.component';
+import { ContactComponent } from './public-website/contact/contact.component';
+import { PropertyManagementKenyaComponent } from './public-website/property-management-kenya/property-management-kenya.component';
+import { RentCollectionReconciliationComponent } from './public-website/rent-collection-reconciliation/rent-collection-reconciliation.component';
 import { TenantMaintenanceComponent } from './tenant-maintenance/tenant-maintenance.component';
 import { TenantFinancialOperationsComponent } from './tenant-financial-operations/tenant-financial-operations.component';
 

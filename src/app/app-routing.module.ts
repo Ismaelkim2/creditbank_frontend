@@ -79,6 +79,8 @@ import { AboutComponent } from './public-website/about/about.component';
 import { ContactComponent } from './public-website/contact/contact.component';
 import { PropertyManagementKenyaComponent } from './public-website/property-management-kenya/property-management-kenya.component';
 import { RentCollectionReconciliationComponent } from './public-website/rent-collection-reconciliation/rent-collection-reconciliation.component';
+import { BlogComponent } from './public-website/blog/blog.component';
+import { BlogArticleComponent } from './public-website/blog-article/blog-article.component';
 
 // =====================================================
 // ROUTE CONFIGURATION
@@ -201,6 +203,17 @@ const routes: Routes = [
   // 2. PUBLIC STAFF INVITATION
   // Must remain accessible without authentication.
   // =====================================================
+
+  {
+    path: 'blog/manage-rental-properties-kenya',
+    component: BlogArticleComponent,
+    data: { seo: { title: 'How to Manage Rental Properties in Kenya: A Practical Landlord Guide | CrediCore', description: 'Learn how to manage rental properties in Kenya, from tenant screening and lease tracking to rent collection, arrears, maintenance and financial records.', robots: 'index, follow' } }
+  },
+  {
+    path: 'blog',
+    component: BlogComponent,
+    data: { seo: { title: 'Property Management Guides for Kenyan Landlords | CrediCore Blog', description: 'Practical property management guides for landlords and property managers in Kenya. Learn about tenants, leases, rent collection, arrears and rental operations.', robots: 'index, follow' } }
+  },
 
   {
     path: 'staff-invitation',
@@ -605,3 +618,4 @@ const routes: Routes = [
   exports: [RouterModule]
 })
 export class AppRoutingModule {}
+

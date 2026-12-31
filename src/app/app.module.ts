@@ -1,4 +1,4 @@
-import { NgModule } from '@angular/core';
+﻿import { NgModule } from '@angular/core';
 import { BrowserModule, provideClientHydration, withNoIncrementalHydration } from '@angular/platform-browser';
 import { RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -57,6 +57,8 @@ import { AboutComponent } from './public-website/about/about.component';
 import { ContactComponent } from './public-website/contact/contact.component';
 import { PropertyManagementKenyaComponent } from './public-website/property-management-kenya/property-management-kenya.component';
 import { RentCollectionReconciliationComponent } from './public-website/rent-collection-reconciliation/rent-collection-reconciliation.component';
+import { BlogComponent } from './public-website/blog/blog.component';
+import { BlogArticleComponent } from './public-website/blog-article/blog-article.component';
 import { TenantMaintenanceComponent } from './tenant-maintenance/tenant-maintenance.component';
 import { TenantFinancialOperationsComponent } from './tenant-financial-operations/tenant-financial-operations.component';
 
@@ -113,6 +115,8 @@ import { TenantFinancialOperationsComponent } from './tenant-financial-operation
     ContactComponent,
     PropertyManagementKenyaComponent,
     RentCollectionReconciliationComponent,
+    BlogComponent,
+    BlogArticleComponent,
     TenantMaintenanceComponent,
     TenantFinancialOperationsComponent
   
@@ -140,3 +144,4 @@ import { TenantFinancialOperationsComponent } from './tenant-financial-operation
   bootstrap: [AppComponent]
 })
 export class AppModule { }
+

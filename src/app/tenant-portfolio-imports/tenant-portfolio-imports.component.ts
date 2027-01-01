@@ -1,45 +1,749 @@
-import { Component, OnInit } from '@angular/core';
-import { HttpErrorResponse } from '@angular/common/http';
-import { TenantPortfolioImportService, TenantPortfolioImport, TenantPortfolioImportRow, TenantPortfolioRowDecision, TENANT_PORTFOLIO_MAPPING_FIELDS } from '../services/tenant-portfolio-import.service';
 
-@Component({ selector: 'app-tenant-portfolio-imports', standalone: false, templateUrl: './tenant-portfolio-imports.component.html', styleUrls: ['./tenant-portfolio-imports.component.css'] })
-export class TenantPortfolioImportsComponent implements OnInit {
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  OnDestroy,
+  OnInit
+} from '@angular/core';
+import { HttpErrorResponse } from '@angular/common/http';
+import {
+  Subject,
+  forkJoin,
+  of
+} from 'rxjs';
+import {
+  catchError,
+  finalize,
+  map,
+  switchMap,
+  takeUntil
+} from 'rxjs/operators';
+
+import {
+  TenantPortfolioImportService,
+  TenantPortfolioImport,
+  TenantPortfolioImportRow,
+  TenantPortfolioRowDecision,
+  TENANT_PORTFOLIO_MAPPING_FIELDS
+} from '../services/tenant-portfolio-import.service';
+
+@Component({
+  selector: 'app-tenant-portfolio-imports',
+  standalone: false,
+  templateUrl: './tenant-portfolio-imports.component.html',
+  styleUrls: ['./tenant-portfolio-imports.component.css'],
+  changeDetection: ChangeDetectionStrategy.OnPush
+})
+export class TenantPortfolioImportsComponent
+  implements OnInit, OnDestroy {
+
   readonly mappingFields = TENANT_PORTFOLIO_MAPPING_FIELDS;
+  readonly pageSize = 25;
+  readonly pageSizeOptions = [25, 50, 100];
+
   imports: TenantPortfolioImport[] = [];
   selectedImport: TenantPortfolioImport | null = null;
   rows: TenantPortfolioImportRow[] = [];
+
   headers: string[] = [];
   mapping: Record<string, string> = {};
+
   selectedFile: File | null = null;
-  loading = false; uploading = false; savingMapping = false; approving = false;
+
+  loading = false;
+  loadingRows = false;
+  uploading = false;
+  savingMapping = false;
+  approving = false;
+
   savingRowId: number | null = null;
-  errorMessage = ''; successMessage = '';
+
+  errorMessage = '';
+  successMessage = '';
+
   showApprovalConfirmation = false;
-  constructor(private readonly portfolioService: TenantPortfolioImportService) {}
-  ngOnInit(): void { this.loadImports(); }
-  loadImports(): void { this.loading = true; this.errorMessage = ''; this.portfolioService.list().subscribe({ next: data => { this.imports = data || []; this.loading = false; }, error: error => { this.loading = false; this.setError(error, 'Unable to load portfolio imports.'); } }); }
-  onFileSelected(event: Event): void { const input = event.target as HTMLInputElement; this.selectedFile = input.files?.[0] || null; this.errorMessage = ''; this.successMessage = ''; }
-  uploadFile(): void { if (!this.selectedFile || this.uploading) return; const file = this.selectedFile; const extension = file.name.split('.').pop()?.toLowerCase(); if (!['csv', 'xlsx'].includes(extension || '')) { this.errorMessage = 'Choose a CSV or XLSX file.'; return; } this.uploading = true; this.errorMessage = ''; this.successMessage = ''; this.portfolioService.upload(file).subscribe({ next: result => { this.uploading = false; this.selectedFile = null; this.successMessage = 'File uploaded and staged successfully. Review the mapping and rows before approval.'; this.loadImports(); this.selectImport(result); }, error: error => { this.uploading = false; this.setError(error, 'File upload failed.'); } }); }
-  selectImport(item: TenantPortfolioImport): void { this.selectedImport = item; this.rows = []; this.headers = this.parseArray(item.headersJson); this.mapping = this.parseObject(item.mappingJson); this.showApprovalConfirmation = false; this.errorMessage = ''; this.loadImportDetail(item.id); }
-  loadImportDetail(id: number): void { this.portfolioService.get(id).subscribe({ next: detail => { this.selectedImport = detail; this.headers = this.parseArray(detail.headersJson); this.mapping = this.parseObject(detail.mappingJson); }, error: error => this.setError(error, 'Unable to load import details.') }); this.portfolioService.getRows(id).subscribe({ next: rows => this.rows = rows || [], error: error => this.setError(error, 'Unable to load imported rows.') }); }
-  parseArray(value?: string | null): string[] { try { const parsed = JSON.parse(value || '[]'); return Array.isArray(parsed) ? parsed.map(item => String(item)) : []; } catch { return []; } }
-  parseObject(value?: string | null): Record<string, string> { try { const parsed = JSON.parse(value || '{}'); return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed as Record<string, string> : {}; } catch { return {}; } }
-  mappedHeader(field: string): string { return this.mapping[field] || ''; }
-  setMapping(field: string, header: string): void { const next = { ...this.mapping }; if (header) next[field] = header; else delete next[field]; this.mapping = next; }
-  headerAlreadyMapped(field: string, header: string): boolean { return !!header && Object.keys(this.mapping).some(key => key !== field && this.mapping[key] === header); }
-  saveMapping(): void { if (!this.selectedImport || this.savingMapping) return; const duplicate = Object.entries(this.mapping).find(([key, value]) => this.headerAlreadyMapped(key, value)); if (duplicate) { this.errorMessage = 'Each source column can only be mapped once.'; return; } this.savingMapping = true; this.errorMessage = ''; this.successMessage = ''; this.portfolioService.updateMapping(this.selectedImport.id, this.mapping).subscribe({ next: result => { this.savingMapping = false; this.selectedImport = result; this.mapping = this.parseObject(result.mappingJson); this.successMessage = 'Mapping saved. Row matches and decisions have been reset; review them again.'; this.loadImportDetail(result.id); this.loadImports(); }, error: error => { this.savingMapping = false; this.setError(error, 'Unable to save field mapping.'); } }); }
-  setDecision(row: TenantPortfolioImportRow, decision: TenantPortfolioRowDecision): void { row.decision = decision; }
-  hasMatch(row: TenantPortfolioImportRow): boolean { return !!(row.matchedPropertyId || row.matchedUnitId || row.matchedResidentId); }
-  hasBlockingError(row: TenantPortfolioImportRow): boolean { return row.status === 'ERROR'; }
-  canChooseCreate(row: TenantPortfolioImportRow): boolean { return !this.hasMatch(row) && !this.hasBlockingError(row); }
-  canChooseMerge(row: TenantPortfolioImportRow): boolean { return this.hasMatch(row) && !this.hasBlockingError(row); }
-  saveDecision(row: TenantPortfolioImportRow): void { if (!this.selectedImport || this.savingRowId !== null) return; if (row.decision === 'CREATE' && !this.canChooseCreate(row)) { this.errorMessage = 'This row cannot be created while an existing match or validation error remains.'; return; } if (row.decision === 'MERGE' && !this.canChooseMerge(row)) { this.errorMessage = 'Merge requires a matched existing record and no blocking validation error.'; return; } this.savingRowId = row.id; this.errorMessage = ''; this.portfolioService.updateRowDecision(this.selectedImport.id, row.id, { decision: row.decision, matchedPropertyId: row.matchedPropertyId ?? undefined, matchedUnitId: row.matchedUnitId ?? undefined, matchedResidentId: row.matchedResidentId ?? undefined }).subscribe({ next: updated => { this.savingRowId = null; this.rows = this.rows.map(item => item.id === updated.id ? updated : item); this.successMessage = `Row ${updated.rowNumber} decision saved.`; this.loadImportDetail(this.selectedImport!.id); }, error: error => { this.savingRowId = null; this.setError(error, 'Unable to save row decision.'); } }); }
-  get canApprove(): boolean { return !!this.selectedImport && this.selectedImport.status === 'READY_FOR_REVIEW' && this.rows.length > 0 && this.rows.every(row => row.decision !== 'REVIEW'); }
-  requestApproval(): void { this.showApprovalConfirmation = true; this.errorMessage = ''; }
-  cancelApproval(): void { this.showApprovalConfirmation = false; }
-  approveImport(): void { if (!this.selectedImport || !this.canApprove || this.approving) return; this.approving = true; this.showApprovalConfirmation = false; this.errorMessage = ''; this.portfolioService.approve(this.selectedImport.id).subscribe({ next: result => { this.approving = false; this.selectedImport = result; this.successMessage = 'Import approved and processed successfully.'; this.loadImportDetail(result.id); this.loadImports(); }, error: error => { this.approving = false; this.setError(error, 'Import approval failed. Check all row decisions and validation issues.'); } }); }
-  statusClass(status: string): string { if (['COMPLETED', 'VALID', 'COMMITTED', 'APPROVED'].includes(status)) return 'success'; if (['FAILED', 'ERROR', 'CANCELLED'].includes(status)) return 'danger'; if (['WARNING', 'READY_FOR_REVIEW', 'PROCESSING'].includes(status)) return 'warning'; return 'secondary'; }
-  displayJson(value?: string | null): string { if (!value) return '—'; try { const parsed = JSON.parse(value); return typeof parsed === 'string' ? parsed : JSON.stringify(parsed); } catch { return value; } }
-  issueList(value?: string | null): string[] { try { const parsed = JSON.parse(value || '[]'); return Array.isArray(parsed) ? parsed.map(item => typeof item === 'string' ? item : JSON.stringify(item)) : [String(parsed)]; } catch { return value ? [value] : []; } }
-  private setError(error: unknown, fallback: string): void { const response = error as HttpErrorResponse; this.errorMessage = response?.error?.message || response?.error?.error || response?.message || fallback; }
+
+  currentPage = 1;
+  rowsPerPage = 25;
+
+  private readonly destroy$ = new Subject<void>();
+  private readonly importSelection$ = new Subject<number>();
+
+  private readonly rowDecisionRequests = new Set<number>();
+
+  private importsRequestId = 0;
+  private currentImportId: number | null = null;
+
+  constructor(
+    private readonly portfolioService: TenantPortfolioImportService,
+    private readonly cdr: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.bindImportSelection();
+    this.loadImports();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this.importSelection$.complete();
+  }
+
+  // ---------------------------------------------------------------------------
+  // IMPORT HISTORY
+  // ---------------------------------------------------------------------------
+
+  loadImports(selectId?: number): void {
+    const requestId = ++this.importsRequestId;
+
+    this.loading = true;
+    this.errorMessage = '';
+    this.cdr.markForCheck();
+
+    this.portfolioService.list()
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          if (requestId === this.importsRequestId) {
+            this.loading = false;
+            this.cdr.markForCheck();
+          }
+        })
+      )
+      .subscribe({
+        next: data => {
+          if (requestId !== this.importsRequestId) {
+            return;
+          }
+
+          this.imports = data || [];
+
+          if (selectId != null) {
+            const selected = this.imports.find(
+              item => item.id === selectId
+            );
+
+            if (selected) {
+              this.selectImport(selected);
+            }
+          } else if (this.selectedImport) {
+            const refreshed = this.imports.find(
+              item => item.id === this.selectedImport?.id
+            );
+
+            if (refreshed) {
+              this.selectedImport = refreshed;
+            }
+          }
+
+          this.cdr.markForCheck();
+        },
+        error: error => {
+          if (requestId === this.importsRequestId) {
+            this.setError(error, 'Unable to load portfolio imports.');
+          }
+        }
+      });
+  }
+
+  refresh(): void {
+    this.loadImports();
+  }
+
+  // ---------------------------------------------------------------------------
+  // IMPORT SELECTION
+  // ---------------------------------------------------------------------------
+
+  private bindImportSelection(): void {
+    this.importSelection$
+      .pipe(
+        switchMap(id => {
+          this.loadingRows = true;
+          this.errorMessage = '';
+          this.cdr.markForCheck();
+
+          return forkJoin({
+            detail: this.portfolioService.get(id),
+            rows: this.portfolioService.getRows(id)
+          }).pipe(
+            map(result => ({
+              id,
+              detail: result.detail,
+              rows: result.rows || []
+            })),
+            catchError(error => {
+              this.setError(error, 'Unable to load import details.');
+              return of(null);
+            }),
+            finalize(() => {
+              this.loadingRows = false;
+              this.cdr.markForCheck();
+            })
+          );
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(result => {
+        if (!result || this.currentImportId !== result.id) {
+          return;
+        }
+
+        this.selectedImport = result.detail;
+        this.rows = result.rows;
+
+        this.headers = this.parseArray(
+          result.detail.headersJson
+        );
+
+        this.mapping = this.parseObject(
+          result.detail.mappingJson
+        );
+
+        this.currentPage = 1;
+        this.showApprovalConfirmation = false;
+
+        this.cdr.markForCheck();
+      });
+  }
+
+  selectImport(item: TenantPortfolioImport): void {
+    if (this.currentImportId === item.id) {
+      return;
+    }
+
+    this.currentImportId = item.id;
+    this.selectedImport = item;
+
+    this.rows = [];
+    this.headers = this.parseArray(item.headersJson);
+    this.mapping = this.parseObject(item.mappingJson);
+
+    this.currentPage = 1;
+    this.showApprovalConfirmation = false;
+
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.importSelection$.next(item.id);
+    this.cdr.markForCheck();
+  }
+
+  // ---------------------------------------------------------------------------
+  // FILE UPLOAD
+  // ---------------------------------------------------------------------------
+
+  onFileSelected(event: Event): void {
+    const input = event.target as HTMLInputElement;
+
+    this.selectedFile = input.files?.[0] || null;
+
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.cdr.markForCheck();
+  }
+
+  uploadFile(): void {
+    if (!this.selectedFile || this.uploading) {
+      return;
+    }
+
+    const file = this.selectedFile;
+    const extension = file.name.split('.').pop()?.toLowerCase();
+
+    if (!['csv', 'xlsx'].includes(extension || '')) {
+      this.errorMessage = 'Choose a CSV or XLSX file.';
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.uploading = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.cdr.markForCheck();
+
+    this.portfolioService.upload(file)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.uploading = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: result => {
+          this.selectedFile = null;
+
+          this.successMessage =
+            'File uploaded and staged successfully. Review the mapping and rows before approval.';
+
+          this.currentImportId = null;
+
+          this.loadImports(result.id);
+
+          this.cdr.markForCheck();
+        },
+        error: error => {
+          this.setError(error, 'File upload failed.');
+        }
+      });
+  }
+
+  // ---------------------------------------------------------------------------
+  // MAPPING
+  // ---------------------------------------------------------------------------
+
+  parseArray(value?: string | null): string[] {
+    try {
+      const parsed: unknown = JSON.parse(value || '[]');
+
+      return Array.isArray(parsed)
+        ? parsed.map(item => String(item))
+        : [];
+    } catch {
+      return [];
+    }
+  }
+
+  parseObject(value?: string | null): Record<string, string> {
+    try {
+      const parsed: unknown = JSON.parse(value || '{}');
+
+      if (
+        !parsed ||
+        typeof parsed !== 'object' ||
+        Array.isArray(parsed)
+      ) {
+        return {};
+      }
+
+      return parsed as Record<string, string>;
+    } catch {
+      return {};
+    }
+  }
+
+  mappedHeader(field: string): string {
+    return this.mapping[field] || '';
+  }
+
+  setMapping(field: string, header: string): void {
+    const next = { ...this.mapping };
+
+    if (header) {
+      next[field] = header;
+    } else {
+      delete next[field];
+    }
+
+    this.mapping = next;
+    this.cdr.markForCheck();
+  }
+
+  headerAlreadyMapped(field: string, header: string): boolean {
+    return !!header &&
+      Object.keys(this.mapping).some(
+        key => key !== field && this.mapping[key] === header
+      );
+  }
+
+  saveMapping(): void {
+    const selected = this.selectedImport;
+
+    if (
+      !selected ||
+      this.savingMapping ||
+      this.approving
+    ) {
+      return;
+    }
+
+    const duplicate = Object.entries(this.mapping).find(
+      ([key, value]) => this.headerAlreadyMapped(key, value)
+    );
+
+    if (duplicate) {
+      this.errorMessage =
+        'Each source column can only be mapped once.';
+
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.savingMapping = true;
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.cdr.markForCheck();
+
+    this.portfolioService.updateMapping(selected.id, this.mapping)
+      .pipe(
+        takeUntil(this.destroy$),
+        switchMap(result =>
+          forkJoin({
+            detail: of(result),
+            rows: this.portfolioService.getRows(result.id)
+          })
+        ),
+        finalize(() => {
+          this.savingMapping = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: result => {
+          if (this.currentImportId !== result.detail.id) {
+            return;
+          }
+
+          this.selectedImport = result.detail;
+          this.rows = result.rows || [];
+
+          this.mapping = this.parseObject(
+            result.detail.mappingJson
+          );
+
+          this.headers = this.parseArray(
+            result.detail.headersJson
+          );
+
+          this.currentPage = 1;
+
+          this.successMessage =
+            'Mapping saved and validation refreshed. Review the updated rows.';
+
+          this.loadImports();
+
+          this.cdr.markForCheck();
+        },
+        error: error => {
+          this.setError(error, 'Unable to save field mapping.');
+        }
+      });
+  }
+
+  // ---------------------------------------------------------------------------
+  // ROW REVIEW AND DECISIONS
+  // ---------------------------------------------------------------------------
+
+  hasMatch(row: TenantPortfolioImportRow): boolean {
+    return !!(
+      row.matchedPropertyId ||
+      row.matchedUnitId ||
+      row.matchedResidentId
+    );
+  }
+
+  hasBlockingError(row: TenantPortfolioImportRow): boolean {
+    return row.status === 'ERROR';
+  }
+
+  canChooseCreate(row: TenantPortfolioImportRow): boolean {
+    return !this.hasMatch(row) &&
+      !this.hasBlockingError(row);
+  }
+
+  canChooseMerge(row: TenantPortfolioImportRow): boolean {
+    return this.hasMatch(row) &&
+      !this.hasBlockingError(row);
+  }
+
+  setDecision(
+    row: TenantPortfolioImportRow,
+    decision: TenantPortfolioRowDecision
+  ): void {
+    row.decision = decision;
+    this.cdr.markForCheck();
+  }
+
+  saveDecision(row: TenantPortfolioImportRow): void {
+    const selected = this.selectedImport;
+
+    if (
+      !selected ||
+      this.rowDecisionRequests.has(row.id) ||
+      this.approving
+    ) {
+      return;
+    }
+
+    if (
+      row.decision === 'CREATE' &&
+      !this.canChooseCreate(row)
+    ) {
+      this.errorMessage =
+        'This row cannot be created while an existing match or validation error remains.';
+
+      this.cdr.markForCheck();
+      return;
+    }
+
+    if (
+      row.decision === 'MERGE' &&
+      !this.canChooseMerge(row)
+    ) {
+      this.errorMessage =
+        'Merge requires a matched existing record and no blocking validation error.';
+
+      this.cdr.markForCheck();
+      return;
+    }
+
+    this.rowDecisionRequests.add(row.id);
+    this.savingRowId = row.id;
+
+    this.errorMessage = '';
+    this.successMessage = '';
+
+    this.cdr.markForCheck();
+
+    this.portfolioService.updateRowDecision(
+      selected.id,
+      row.id,
+      {
+        decision: row.decision,
+        matchedPropertyId: row.matchedPropertyId ?? undefined,
+        matchedUnitId: row.matchedUnitId ?? undefined,
+        matchedResidentId: row.matchedResidentId ?? undefined
+      }
+    )
+    .pipe(
+      takeUntil(this.destroy$),
+      finalize(() => {
+        this.rowDecisionRequests.delete(row.id);
+
+        if (this.savingRowId === row.id) {
+          this.savingRowId = null;
+        }
+
+        this.cdr.markForCheck();
+      })
+    )
+    .subscribe({
+      next: updated => {
+        if (this.currentImportId !== selected.id) {
+          return;
+        }
+
+        this.rows = this.rows.map(item =>
+          item.id === updated.id ? updated : item
+        );
+
+        this.successMessage =
+          `Row ${updated.rowNumber} decision saved.`;
+
+        this.cdr.markForCheck();
+      },
+      error: error => {
+        this.setError(error, 'Unable to save row decision.');
+      }
+    });
+  }
+
+  // ---------------------------------------------------------------------------
+  // PAGINATION
+  // ---------------------------------------------------------------------------
+
+  get totalPages(): number {
+    return Math.max(
+      1,
+      Math.ceil(this.rows.length / this.rowsPerPage)
+    );
+  }
+
+  get paginatedRows(): TenantPortfolioImportRow[] {
+    const start = (this.currentPage - 1) * this.rowsPerPage;
+
+    return this.rows.slice(
+      start,
+      start + this.rowsPerPage
+    );
+  }
+
+  get pageStart(): number {
+    return this.rows.length
+      ? (this.currentPage - 1) * this.rowsPerPage + 1
+      : 0;
+  }
+
+  get pageEnd(): number {
+    return Math.min(
+      this.currentPage * this.rowsPerPage,
+      this.rows.length
+    );
+  }
+
+  changePage(page: number): void {
+    this.currentPage = Math.min(
+      Math.max(1, page),
+      this.totalPages
+    );
+
+    this.cdr.markForCheck();
+  }
+
+  changePageSize(size: number | string): void {
+    const parsed = Number(size);
+
+    if (!this.pageSizeOptions.includes(parsed)) {
+      return;
+    }
+
+    this.rowsPerPage = parsed;
+    this.currentPage = 1;
+
+    this.cdr.markForCheck();
+  }
+
+  // ---------------------------------------------------------------------------
+  // APPROVAL
+  // ---------------------------------------------------------------------------
+
+  get canApprove(): boolean {
+    return !!this.selectedImport &&
+      this.selectedImport.status === 'READY_FOR_REVIEW' &&
+      this.rows.length > 0 &&
+      this.rows.every(row => row.decision !== 'REVIEW') &&
+      this.rowDecisionRequests.size === 0 &&
+      !this.savingMapping;
+  }
+
+  requestApproval(): void {
+    if (!this.canApprove) {
+      return;
+    }
+
+    this.showApprovalConfirmation = true;
+    this.errorMessage = '';
+
+    this.cdr.markForCheck();
+  }
+
+  cancelApproval(): void {
+    this.showApprovalConfirmation = false;
+    this.cdr.markForCheck();
+  }
+
+  approveImport(): void {
+    const selected = this.selectedImport;
+
+    if (
+      !selected ||
+      !this.canApprove ||
+      this.approving
+    ) {
+      return;
+    }
+
+    this.approving = true;
+    this.showApprovalConfirmation = false;
+    this.errorMessage = '';
+
+    this.cdr.markForCheck();
+
+    this.portfolioService.approve(selected.id)
+      .pipe(
+        takeUntil(this.destroy$),
+        finalize(() => {
+          this.approving = false;
+          this.cdr.markForCheck();
+        })
+      )
+      .subscribe({
+        next: result => {
+          if (this.currentImportId !== result.id) {
+            return;
+          }
+
+          this.selectedImport = result;
+
+          this.successMessage =
+            'Import approved and processed successfully.';
+
+          this.loadImports();
+
+          this.importSelection$.next(result.id);
+          this.cdr.markForCheck();
+        },
+        error: error => {
+          this.setError(
+            error,
+            'Import approval failed. Check all row decisions and validation issues.'
+          );
+        }
+      });
+  }
+
+  // ---------------------------------------------------------------------------
+  // DISPLAY HELPERS
+  // ---------------------------------------------------------------------------
+
+  statusClass(status: string): string {
+    if (
+      ['COMPLETED', 'VALID', 'COMMITTED', 'APPROVED'].includes(status)
+    ) {
+      return 'success';
+    }
+
+    if (
+      ['FAILED', 'ERROR', 'CANCELLED'].includes(status)
+    ) {
+      return 'danger';
+    }
+
+    if (
+      ['WARNING', 'READY_FOR_REVIEW', 'PROCESSING'].includes(status)
+    ) {
+      return 'warning';
+    }
+
+    return 'secondary';
+  }
+
+  displayJson(value?: string | null): string {
+    if (!value) {
+      return '—';
+    }
+
+    try {
+      const parsed = JSON.parse(value);
+
+      return typeof parsed === 'string'
+        ? parsed
+        : JSON.stringify(parsed);
+    } catch {
+      return value;
+    }
+  }
+
+  issueList(value?: string | null): string[] {
+    try {
+      const parsed = JSON.parse(value || '[]');
+
+      return Array.isArray(parsed)
+        ? parsed.map(item =>
+            typeof item === 'string'
+              ? item
+              : JSON.stringify(item)
+          )
+        : [String(parsed)];
+    } catch {
+      return value ? [value] : [];
+    }
+  }
+
+  private setError(error: unknown, fallback: string): void {
+    const response = error as HttpErrorResponse;
+
+    this.errorMessage =
+      response?.error?.message ||
+      response?.error?.error ||
+      response?.message ||
+      fallback;
+
+    this.cdr.markForCheck();
+  }
 }

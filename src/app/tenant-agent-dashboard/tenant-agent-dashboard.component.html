@@ -211,54 +211,49 @@
               Review tenant balances, arrears and advance rent credits.
             </p>
           </div>
-
+          
      
-<!-- PREMIUM TENANT DASHBOARD TOOLBAR -->
+<!-- =====================================================
+     CREDICORE | PREMIUM DASHBOARD COMMAND BAR
+====================================================== -->
 <section class="tenant-dashboard-toolbar">
 
-  <!-- DATE RANGE FILTER -->
+  <!-- REPORTING PERIOD -->
   <div class="dashboard-date-panel">
 
-    <div class="date-panel-heading">
-      <span class="date-panel-icon">
-        <i class="fa-regular fa-calendar-days"></i>
+    <div class="toolbar-section-heading">
+      <span class="toolbar-heading-icon">
+        <i class="fa-solid fa-calendar-days"></i>
       </span>
-      <div>
-        <span class="date-panel-title">Reporting Period</span>
-        <span class="date-panel-subtitle">Filter dashboard performance</span>
+
+      <div class="toolbar-heading-copy">
+        <span class="toolbar-heading-title">Reporting period</span>
+        <span class="toolbar-heading-caption">Analyse portfolio performance</span>
       </div>
     </div>
 
     <div class="date-range-fields">
 
       <div class="date-range-field">
-        <label for="dashboardDateFrom">From date</label>
-        <div class="date-input-wrapper">
-          <i class="fa-regular fa-calendar"></i>
-          <input
-            id="dashboardDateFrom"
-            type="date"
-            class="form-control"
-            [(ngModel)]="dashboardDateFrom"
-            [max]="dashboardDateTo || null">
-        </div>
+        <label for="dashboardDateFrom">START DATE</label>
+        <input
+          id="dashboardDateFrom"
+          type="date"
+          class="form-control"
+          [(ngModel)]="dashboardDateFrom"
+          [max]="dashboardDateTo || null">
       </div>
 
-      <span class="date-range-separator">
-        <i class="fa-solid fa-arrow-right"></i>
-      </span>
+      <span class="date-range-divider"></span>
 
       <div class="date-range-field">
-        <label for="dashboardDateTo">To date</label>
-        <div class="date-input-wrapper">
-          <i class="fa-regular fa-calendar-check"></i>
-          <input
-            id="dashboardDateTo"
-            type="date"
-            class="form-control"
-            [(ngModel)]="dashboardDateTo"
-            [min]="dashboardDateFrom || null">
-        </div>
+        <label for="dashboardDateTo">END DATE</label>
+        <input
+          id="dashboardDateTo"
+          type="date"
+          class="form-control"
+          [(ngModel)]="dashboardDateTo"
+          [min]="dashboardDateFrom || null">
       </div>
 
       <button
@@ -270,8 +265,8 @@
           !dashboardDateTo ||
           dashboardDateFrom > dashboardDateTo
         ">
-        <i class="fa-solid fa-filter"></i>
-        <span>Apply Filter</span>
+        <i class="fa-solid fa-arrow-right-to-bracket"></i>
+        <span>Apply</span>
       </button>
 
     </div>
@@ -285,53 +280,84 @@
 
   </div>
 
-  <!-- DASHBOARD ACTIONS -->
+  <!-- VISUAL SEPARATOR -->
+  <div class="toolbar-vertical-divider"></div>
+
+  <!-- QUICK ACTIONS -->
   <div class="tenant-header-actions">
 
-    <button
-      type="button"
-      class="dashboard-action-btn action-property"
-      routerLink="/app/tenant/properties/register">
-      <span class="action-btn-icon">
-        <i class="fa-solid fa-plus"></i>
-      </span>
-      <span>Property</span>
-    </button>
+    <span class="toolbar-actions-label">QUICK ACTIONS</span>
 
-    <button
-      type="button"
-      class="dashboard-action-btn action-transactions"
-      routerLink="/app/transactions"
-      title="View transaction records">
-      <span class="action-btn-icon">
-        <i class="fa-solid fa-money-bill-transfer"></i>
-      </span>
-      <span>Transactions</span>
-    </button>
+    <div class="toolbar-actions-list">
 
-    <button
-      type="button"
-      class="dashboard-action-btn action-portfolio"
-      routerLink="/app/tenant/portfolio-activity"
-      title="View portfolio activity and operational insights">
-      <span class="action-btn-icon">
-        <i class="fa-solid fa-chart-line"></i>
-      </span>
-      <span>Portfolio Activity</span>
-      <i class="fa-solid fa-arrow-up-right-from-square action-external-icon"></i>
-    </button>
+      <!-- PROPERTY -->
+      <button
+        type="button"
+        class="toolbar-action action-property"
+        routerLink="/app/tenant/properties/register">
+        <span class="toolbar-action-icon">
+          <i class="fa-solid fa-building-circle-plus"></i>
+        </span>
+        <span class="toolbar-action-copy">
+          <span class="toolbar-action-title">Add property</span>
+          <span class="toolbar-action-subtitle">Expand portfolio</span>
+        </span>
+        <i class="fa-solid fa-arrow-up-right-from-square toolbar-action-arrow"></i>
+      </button>
 
-    <button
-      type="button"
-      class="dashboard-action-btn action-refresh"
-      (click)="loadTenantAccounts()"
-      [disabled]="accountLoading">
-      <i
-        class="fa-solid fa-rotate"
-        [class.fa-spin]="accountLoading">
-      </i>
-      <span>{{ accountLoading ? 'Refreshing...' : 'Refresh Accounts' }}</span>
-    </button>
+      <!-- TRANSACTIONS -->
+      <button
+        type="button"
+        class="toolbar-action"
+        routerLink="/app/transactions"
+        title="View transaction records">
+        <span class="toolbar-action-icon transaction-icon">
+          <i class="fa-solid fa-money-bill-transfer"></i>
+        </span>
+        <span class="toolbar-action-copy">
+          <span class="toolbar-action-title">Transactions</span>
+          <span class="toolbar-action-subtitle">Financial activity</span>
+        </span>
+        <i class="fa-solid fa-arrow-up-right-from-square toolbar-action-arrow"></i>
+      </button>
+
+      <!-- PORTFOLIO ACTIVITY -->
+      <button
+        type="button"
+        class="toolbar-action"
+        routerLink="/app/tenant/portfolio-activity"
+        title="View portfolio activity and operational insights">
+        <span class="toolbar-action-icon portfolio-icon">
+          <i class="fa-solid fa-chart-line"></i>
+        </span>
+        <span class="toolbar-action-copy">
+          <span class="toolbar-action-title">Portfolio insights</span>
+          <span class="toolbar-action-subtitle">Operational analytics</span>
+        </span>
+        <i class="fa-solid fa-arrow-up-right-from-square toolbar-action-arrow"></i>
+      </button>
+
+      <!-- REFRESH -->
+      <button
+        type="button"
+        class="toolbar-action toolbar-refresh"
+        (click)="loadTenantAccounts()"
+        [disabled]="accountLoading">
+        <span class="toolbar-action-icon refresh-icon">
+          <i
+            class="fa-solid fa-arrows-rotate"
+            [class.fa-spin]="accountLoading">
+          </i>
+        </span>
+        <span class="toolbar-action-copy">
+          <span class="toolbar-action-title">
+            {{ accountLoading ? 'Refreshing...' : 'Refresh accounts' }}
+          </span>
+          <span class="toolbar-action-subtitle">Update account data</span>
+        </span>
+      </button>
+
+    </div>
 
   </div>
 

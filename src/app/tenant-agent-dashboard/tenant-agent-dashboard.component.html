@@ -211,115 +211,134 @@
               Review tenant balances, arrears and advance rent credits.
             </p>
           </div>
-          <!-- DATE FILTER: ORIGINAL STRUCTURE AND DIMENSIONS -->
-          <div class="rent-date-filter flex-shrink-0">
-            <div class="date-range-fields">
-              <div class="date-range-field">
-                <label
-                  for="dashboardDateFrom"
-                  class="fw-semibold"
-                  style="color: #405a78; font-size: 0.75rem;">
-                  <i class="fa-regular fa-calendar me-1 text-primary"></i>
-                  From
-                </label>
-                <input
-                  id="dashboardDateFrom"
-                  type="date"
-                  class="form-control"
-          style="
-            border-color: #d5e0ed;
-            color: #263f5e;
-            background-color: #ffffff;
-            font-size: 0.8rem;
-            font-weight: 500;
-          "
-                  [(ngModel)]="dashboardDateFrom"
-                  [max]="dashboardDateTo || null">
-                </div>
-                <div class="date-range-field">
-                  <label
-                    for="dashboardDateTo"
-                    class="fw-semibold"
-                    style="color: #405a78; font-size: 0.75rem;">
-                    <i class="fa-regular fa-calendar-check me-1 text-primary"></i>
-                    To
-                  </label>
-                  <input
-                    id="dashboardDateTo"
-                    type="date"
-                    class="form-control"
-          style="
-            border-color: #d5e0ed;
-            color: #263f5e;
-            background-color: #ffffff;
-            font-size: 0.8rem;
-            font-weight: 500;
-          "
-                    [(ngModel)]="dashboardDateTo"
-                    [min]="dashboardDateFrom || null">
-                  </div>
-                  <button
-                    type="button"
-                    class="date-range-apply fw-semibold"
-        style="
-          background: linear-gradient(135deg, #2469b4, #174e8c);
-          border: 1px solid #174e8c;
-          color: #ffffff;
-          box-shadow: 0 2px 5px rgba(23, 78, 140, 0.16);
-        "
-                    (click)="applyDashboardDateRange()"
+
+     
+<!-- PREMIUM TENANT DASHBOARD TOOLBAR -->
+<section class="tenant-dashboard-toolbar">
+
+  <!-- DATE RANGE FILTER -->
+  <div class="dashboard-date-panel">
+
+    <div class="date-panel-heading">
+      <span class="date-panel-icon">
+        <i class="fa-regular fa-calendar-days"></i>
+      </span>
+      <div>
+        <span class="date-panel-title">Reporting Period</span>
+        <span class="date-panel-subtitle">Filter dashboard performance</span>
+      </div>
+    </div>
+
+    <div class="date-range-fields">
+
+      <div class="date-range-field">
+        <label for="dashboardDateFrom">From date</label>
+        <div class="date-input-wrapper">
+          <i class="fa-regular fa-calendar"></i>
+          <input
+            id="dashboardDateFrom"
+            type="date"
+            class="form-control"
+            [(ngModel)]="dashboardDateFrom"
+            [max]="dashboardDateTo || null">
+        </div>
+      </div>
+
+      <span class="date-range-separator">
+        <i class="fa-solid fa-arrow-right"></i>
+      </span>
+
+      <div class="date-range-field">
+        <label for="dashboardDateTo">To date</label>
+        <div class="date-input-wrapper">
+          <i class="fa-regular fa-calendar-check"></i>
+          <input
+            id="dashboardDateTo"
+            type="date"
+            class="form-control"
+            [(ngModel)]="dashboardDateTo"
+            [min]="dashboardDateFrom || null">
+        </div>
+      </div>
+
+      <button
+        type="button"
+        class="dashboard-apply-btn"
+        (click)="applyDashboardDateRange()"
         [disabled]="
           !dashboardDateFrom ||
           !dashboardDateTo ||
           dashboardDateFrom > dashboardDateTo
         ">
-                    <i class="fa-solid fa-filter me-1"></i>
-                    Apply
-                  </button>
-                  <!-- RIGHT: ACTION BUTTONS -->
-                  <div class="tenant-header-actions">
-                    <button
-                      type="button"
-                      class="btn btn-primary btn-sm add-property-btn"
-                      routerLink="/app/tenant/properties/register">
-                      <i class="fa-solid fa-plus"></i>
-                      <span>Property</span>
-                    </button>
-                    <button
-                      type="button"
-                      class="btn portfolio-activity-btn"
-                      routerLink="/app/tenant/portfolio-activity"
-                      title="View portfolio activity and operational insights">
-                      <span class="portfolio-activity-icon">
-                        <i class="fa-solid fa-chart-line"></i>
-                      </span>
-                      <span class="portfolio-activity-text">
-                        Portfolio Activity
-                      </span>
-                      <i class="fa-solid fa-arrow-up-right-from-square portfolio-activity-arrow"></i>
-                    </button>
-                  </div>
-                  <button
-                    type="button"
-                    class="btn btn-outline-primary btn-sm refresh-accounts-btn"
-                    (click)="loadTenantAccounts()"
-                    [disabled]="accountLoading">
-                    <i class="fa-solid fa-rotate me-2"
-                    [class.fa-spin]="accountLoading"></i>
-                    Refresh Accounts
-                  </button>
-                </div>
-                <!-- VALIDATION -->
-                @if (dateRangeError) {
-                  <div
-                    class="date-range-error"
-                    role="alert"
-                    style="color: #b42318;">
-                    <i class="fa-solid fa-circle-exclamation me-1"></i>
-                    {{ dateRangeError }}
-                  </div>
-                }
-              </div>
+        <i class="fa-solid fa-filter"></i>
+        <span>Apply Filter</span>
+      </button>
+
+    </div>
+
+    @if (dateRangeError) {
+      <div class="date-range-error" role="alert">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        {{ dateRangeError }}
+      </div>
+    }
+
+  </div>
+
+  <!-- DASHBOARD ACTIONS -->
+  <div class="tenant-header-actions">
+
+    <button
+      type="button"
+      class="dashboard-action-btn action-property"
+      routerLink="/app/tenant/properties/register">
+      <span class="action-btn-icon">
+        <i class="fa-solid fa-plus"></i>
+      </span>
+      <span>Property</span>
+    </button>
+
+    <button
+      type="button"
+      class="dashboard-action-btn action-transactions"
+      routerLink="/app/transactions"
+      title="View transaction records">
+      <span class="action-btn-icon">
+        <i class="fa-solid fa-money-bill-transfer"></i>
+      </span>
+      <span>Transactions</span>
+    </button>
+
+    <button
+      type="button"
+      class="dashboard-action-btn action-portfolio"
+      routerLink="/app/tenant/portfolio-activity"
+      title="View portfolio activity and operational insights">
+      <span class="action-btn-icon">
+        <i class="fa-solid fa-chart-line"></i>
+      </span>
+      <span>Portfolio Activity</span>
+      <i class="fa-solid fa-arrow-up-right-from-square action-external-icon"></i>
+    </button>
+
+    <button
+      type="button"
+      class="dashboard-action-btn action-refresh"
+      (click)="loadTenantAccounts()"
+      [disabled]="accountLoading">
+      <i
+        class="fa-solid fa-rotate"
+        [class.fa-spin]="accountLoading">
+      </i>
+      <span>{{ accountLoading ? 'Refreshing...' : 'Refresh Accounts' }}</span>
+    </button>
+
+  </div>
+
+</section>
+
+
+
             </div>
             <div class="row row-cols-2 row-cols-md-2 row-cols-xl-4 g-3 mb-2 tenant-account-kpi-row">
               <!-- 1. RENT CHARGED THIS MONTH -->

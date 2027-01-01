@@ -928,69 +928,70 @@ closeAutomationPreview(): void {
   // LOAD DELIVERY REPORTS
   // =====================================================
 
+  // =====================================================
+  // LOAD DELIVERY REPORTS
+  // =====================================================
+
   loadDeliveryReports(autoRefresh = false): void {
 
     if (this.destroyed) {
       return;
     }
 
-    /**
-     * Do not start another automatic request while one
-     * is already running.
-     */
-    if (
-      autoRefresh &&
-      this.reportRequestInFlight
-    ) {
+    // Prevent overlapping background refreshes.
+    if (autoRefresh && this.reportRequestInFlight) {
       return;
     }
 
-    const requestVersion =
-      ++this.reportRequestVersion;
+    const requestVersion = ++this.reportRequestVersion;
 
     this.reportRequestInFlight = true;
 
-    /**
-     * Never hide existing records during background refresh.
-     */
+    // Preserve existing records during background refresh.
     this.reportLoading =
       this.reports.length === 0 && !autoRefresh;
 
     this.reportRefreshing = autoRefresh;
 
     const filters: TenantReminderDeliveryReportFilters = {
-
       status: this.reportStatus || null,
-
       channel: this.reportChannel || null,
-
       type: this.reportType || null,
-
       tenantId: this.reportTenantId,
-
       from: this.reportFrom || null,
-
       to: this.reportTo || null,
-
       page: this.reportPage,
-
       size: this.reportPageSize
-
     };
 
     forkJoin({
 
-      reports: this.remindersService.getDeliveryReports(filters),
+      // Reports and summary must fail independently.
+      reports: this.remindersService
+        .getDeliveryReports(filters)
+        .pipe(
+          catchError(error => {
 
-      summary: this.remindersService.getDeliveryReportSummary({
+            if (!autoRefresh && requestVersion === this.reportRequestVersion) {
+              this.errorMessage = this.messageOf(
+                error,
+                'Unable to load automated communication records.'
+              );
+            }
 
-        tenantId: this.reportTenantId,
+            return of(null);
+          })
+        ),
 
-        from: this.reportFrom || null,
-
-        to: this.reportTo || null
-
-      })
+      summary: this.remindersService
+        .getDeliveryReportSummary({
+          tenantId: this.reportTenantId,
+          from: this.reportFrom || null,
+          to: this.reportTo || null
+        })
+        .pipe(
+          catchError(() => of(null))
+        )
 
     })
       .pipe(
@@ -999,16 +1000,10 @@ closeAutomationPreview(): void {
 
         finalize(() => {
 
-          if (
-            requestVersion === this.reportRequestVersion
-          ) {
-
+          if (requestVersion === this.reportRequestVersion) {
             this.reportRequestInFlight = false;
-
             this.reportLoading = false;
-
             this.reportRefreshing = false;
-
           }
 
         })
@@ -1019,69 +1014,28 @@ closeAutomationPreview(): void {
         next: ({ reports, summary }) => {
 
           if (
+            this.destroyed ||
             requestVersion !== this.reportRequestVersion
           ) {
             return;
           }
 
-          const incomingReports =
-            reports?.content ?? [];
+          // Update the report table whenever the reports
+          // endpoint succeeds, including during auto-refresh.
+          if (reports !== null) {
 
-          if (autoRefresh) {
+            this.reports = reports?.content ?? [];
 
-            /**
-             * Preserve existing records while updating
-             * matching records with the newest server data.
-             */
-            const existingById = new Map<
-              number,
-              TenantReminderDeliveryReport
-            >(
-              this.reports.map(report => [
-                report.id,
-                report
-              ])
-            );
+            this.reportTotalElements =
+              reports?.totalElements ?? 0;
 
-            const updatedReports = incomingReports.map(report => ({
-              ...existingById.get(report.id),
-              ...report
-            }));
-
-            const incomingIds = new Set(
-              incomingReports.map(report => report.id)
-            );
-
-            const recordsNotReturned = this.reports.filter(
-              report => !incomingIds.has(report.id)
-            );
-
-            /**
-             * Keep the newest response records first,
-             * followed by previously displayed records.
-             */
-            this.reports = [
-              ...updatedReports,
-              ...recordsNotReturned
-            ].slice(0, this.reportPageSize);
-
-          } else {
-
-            /**
-             * Manual refresh, filters and pagination use
-             * the server response as the authoritative page.
-             */
-            this.reports = incomingReports;
+            this.reportTotalPages =
+              reports?.totalPages ?? 0;
 
           }
 
-          this.reportTotalElements =
-            reports?.totalElements ?? 0;
-
-          this.reportTotalPages =
-            reports?.totalPages ?? 0;
-
-          if (summary) {
+          // Update summary independently.
+          if (summary !== null) {
             this.reportSummary = summary;
           }
 
@@ -1095,18 +1049,11 @@ closeAutomationPreview(): void {
             return;
           }
 
-          /**
-           * Do not clear existing reports on an error.
-           * Also avoid showing repeated error messages
-           * for silent background refresh failures.
-           */
           if (!autoRefresh) {
-
             this.errorMessage = this.messageOf(
               error,
-              'Unable to load delivery reports. Existing records are still displayed.'
+              'Unable to load automated communication records.'
             );
-
           }
 
         }

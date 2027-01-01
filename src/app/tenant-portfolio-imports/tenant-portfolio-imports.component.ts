@@ -56,6 +56,9 @@ export class TenantPortfolioImportsComponent
   uploading = false;
   savingMapping = false;
   approving = false;
+ editingRowId: number | null = null;
+editingRowData: Record<string, string> = {};
+savingEditedRow = false;
 
   savingRowId: number | null = null;
 
@@ -860,5 +863,40 @@ export class TenantPortfolioImportsComponent
 
     return String(value);
   }
-  
+
+
+  beginRowEdit(row: TenantPortfolioImportRow): void {
+  if (
+    this.selectedImport?.status === 'COMPLETED' ||
+    row.status === 'COMMITTED' ||
+    row.status === 'SKIPPED'
+  ) {
+    return;
+  }
+
+  this.editingRowId = row.id;
+  this.editingRowData = { ...this.parseObject(row.normalizedDataJson) };
+
+  this.errorMessage = '';
+  this.successMessage = '';
+
+  this.cdr.markForCheck();
+}
+
+updateEditedField(field: string, value: string): void {
+  this.editingRowData = {
+    ...this.editingRowData,
+    [field]: value
+  };
+
+  this.cdr.markForCheck();
+}
+
+cancelRowEdit(): void {
+  this.editingRowId = null;
+  this.editingRowData = {};
+
+  this.cdr.markForCheck();
+}
+
 }

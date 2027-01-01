@@ -11,8 +11,11 @@
       </p>
     </div>
 
-    <button class="btn btn-outline-primary" type="button"
-            (click)="loadImports()" [disabled]="loading">
+    <button
+      class="btn btn-outline-primary"
+      type="button"
+      (click)="loadImports()"
+      [disabled]="loading">
       <i class="fa-solid fa-rotate me-2"></i>
       Refresh
     </button>
@@ -23,8 +26,12 @@
     <div class="alert alert-danger alert-dismissible">
       <i class="fa-solid fa-circle-exclamation me-2"></i>
       {{ errorMessage }}
-      <button type="button" class="btn-close"
-              aria-label="Close" (click)="errorMessage = ''"></button>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="errorMessage = ''">
+      </button>
     </div>
   }
 
@@ -32,14 +39,19 @@
     <div class="alert alert-success alert-dismissible">
       <i class="fa-solid fa-circle-check me-2"></i>
       {{ successMessage }}
-      <button type="button" class="btn-close"
-              aria-label="Close" (click)="successMessage = ''"></button>
+      <button
+        type="button"
+        class="btn-close"
+        aria-label="Close"
+        (click)="successMessage = ''">
+      </button>
     </div>
   }
 
-  <!-- UPLOAD AND HISTORY -->
+  <!-- UPLOAD AND IMPORT HISTORY -->
   <div class="row g-3 mb-4">
 
+    <!-- UPLOAD -->
     <div class="col-12 col-xl-5">
       <section class="panel upload-panel h-100">
 
@@ -55,27 +67,41 @@
 
         <label class="upload-dropzone" for="portfolioFile">
           <i class="fa-solid fa-cloud-arrow-up"></i>
-          <strong>{{ selectedFile?.name || 'Choose a portfolio file' }}</strong>
+          <strong>
+            {{ selectedFile?.name || 'Choose a portfolio file' }}
+          </strong>
           <span>
-            {{ selectedFile ? 'Ready to upload' : 'Select a CSV or XLSX file from your device' }}
+            {{ selectedFile
+              ? 'Ready to upload'
+              : 'Select a CSV or XLSX file from your device' }}
           </span>
-          <input id="portfolioFile" type="file" accept=".csv,.xlsx"
-                 (change)="onFileSelected($event)">
+
+          <input
+            id="portfolioFile"
+            type="file"
+            accept=".csv,.xlsx"
+            (change)="onFileSelected($event)">
         </label>
 
-        <button type="button" class="btn btn-primary w-100 mt-3"
-                (click)="uploadFile()" [disabled]="!selectedFile || uploading">
+        <button
+          type="button"
+          class="btn btn-primary w-100 mt-3"
+          (click)="uploadFile()"
+          [disabled]="!selectedFile || uploading">
+
           <i class="fa-solid fa-upload me-2"></i>
           {{ uploading ? 'Uploading and validating...' : 'Upload and validate' }}
         </button>
 
         <small class="text-muted d-block mt-2">
-          Your file is staged for review. Live property records are not changed until approval.
+          Your file is staged for review. Live property records are not
+          changed until approval.
         </small>
 
       </section>
     </div>
 
+    <!-- IMPORT HISTORY -->
     <div class="col-12 col-xl-7">
       <section class="panel h-100">
 
@@ -99,25 +125,30 @@
           <div class="import-list">
             @for (item of imports; track item.id) {
 
-              <button type="button" class="import-history-item"
-                      [class.selected]="selectedImport?.id === item.id"
-                      (click)="selectImport(item)">
+              <button
+                type="button"
+                class="import-history-item"
+                [class.selected]="selectedImport?.id === item.id"
+                (click)="selectImport(item)">
 
                 <span class="file-icon">
-                  <i class="fa-solid"
-                     [class.fa-file-excel]="item.fileType === 'XLSX'"
-                     [class.fa-file-csv]="item.fileType === 'CSV'"></i>
+                  <i
+                    class="fa-solid"
+                    [class.fa-file-excel]="item.fileType === 'XLSX'"
+                    [class.fa-file-csv]="item.fileType === 'CSV'">
+                  </i>
                 </span>
 
                 <span class="file-details">
                   <strong>{{ item.originalFilename }}</strong>
                   <small>
-                    {{ item.createdAt | date:'medium' }} · {{ item.totalRows }} rows
+                    {{ item.createdAt | date:'medium' }}
+                    · {{ item.totalRows }} rows
                   </small>
                 </span>
 
                 <span class="badge text-bg-{{ statusClass(item.status) }}">
-                  {{ item.status.replace('_',' ') }}
+                  {{ item.status.replace('_', ' ') }}
                 </span>
 
                 <i class="fa-solid fa-chevron-right history-arrow"></i>
@@ -140,303 +171,8 @@
 
   </div>
 
-  <!-- SELECTED IMPORT -->
+  <!-- SELECTED IMPORT WORKFLOW -->
   @if (selectedImport; as current) {
-
-    <!-- IMPORT SUMMARY -->
-  
-<section class="panel mb-4">
-  <div class="section-heading">
-    <div class="section-icon">
-      <i class="fa-solid fa-list-check"></i>
-    </div>
-    <div>
-      <h5>2. Review imported rows</h5>
-      <p>
-        Review the original spreadsheet information and the standardized
-        CrediCore records before choosing what to import.
-      </p>
-    </div>
-  </div>
-
-  @if (loadingRows) {
-    <div class="loading-state">
-      <span class="spinner-border spinner-border-sm me-2"></span>
-      Loading imported rows...
-    </div>
-  } @else if (!rows.length) {
-    <div class="empty-state">
-      <i class="fa-solid fa-table-list"></i>
-      <p>No staged rows available.</p>
-    </div>
-  } @else {
-    <div class="row-review-toolbar">
-      <div>
-        <strong>{{ rows.length }} imported rows</strong>
-        <small>Review each row before approving the import.</small>
-      </div>
-
-      <div class="d-flex align-items-center gap-2">
-        <label class="small text-muted" for="rowsPerPage">
-          Rows per page
-        </label>
-        <select
-          id="rowsPerPage"
-          class="form-select form-select-sm page-size-select"
-          [value]="rowsPerPage"
-          (change)="changePageSize($any($event.target).value)">
-          @for (size of pageSizeOptions; track size) {
-            <option [value]="size">{{ size }}</option>
-          }
-        </select>
-      </div>
-    </div>
-
-    <div class="row-review-list">
-      @for (row of paginatedRows; track row.id) {
-        <article class="review-row">
-
-          <!-- Row heading -->
-          <div class="review-row-top">
-            <div>
-              <span class="row-number">
-                Spreadsheet row {{ row.rowNumber }}
-              </span>
-
-              <span
-                class="badge ms-2"
-                [class.text-bg-success]="statusClass(row.status) === 'success'"
-                [class.text-bg-danger]="statusClass(row.status) === 'danger'"
-                [class.text-bg-warning]="statusClass(row.status) === 'warning'"
-                [class.text-bg-secondary]="statusClass(row.status) === 'secondary'">
-                {{ row.status.replace('_', ' ') }}
-              </span>
-            </div>
-
-            <span class="small text-muted">
-              Row ID: {{ row.id }}
-            </span>
-          </div>
-
-          <!-- Original and normalized data -->
-          <div class="row-data-grid">
-
-            <!-- Original spreadsheet information -->
-            <div class="data-table-card">
-              <div class="data-table-heading">
-                <div>
-                  <span class="data-heading-icon original-icon">
-                    <i class="fa-solid fa-file-excel"></i>
-                  </span>
-                  <div>
-                    <strong>Original spreadsheet data</strong>
-                    <small>Values exactly as supplied in your file.</small>
-                  </div>
-                </div>
-              </div>
-
-              @if (rawEntries(row.rawDataJson).length) {
-                <div class="table-responsive">
-                  <table class="table data-review-table mb-0">
-                    <thead>
-                      <tr>
-                        <th>Spreadsheet field</th>
-                        <th>Original value</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (entry of rawEntries(row.rawDataJson); track entry.key) {
-                        <tr>
-                          <td>{{ entry.label }}</td>
-                          <td>{{ entry.value }}</td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              } @else {
-                <div class="data-empty">No original data available.</div>
-              }
-            </div>
-
-            <!-- Standardized CrediCore information -->
-            <div class="data-table-card normalized-card">
-              <div class="data-table-heading">
-                <div>
-                  <span class="data-heading-icon normalized-icon">
-                    <i class="fa-solid fa-database"></i>
-                  </span>
-                  <div>
-                    <strong>Standardized CrediCore data</strong>
-                    <small>Mapped and normalized information for import.</small>
-                  </div>
-                </div>
-              </div>
-
-              @if (normalizedEntries(row.normalizedDataJson).length) {
-                <div class="table-responsive">
-                  <table class="table data-review-table mb-0">
-                    <thead>
-                      <tr>
-                        <th>CrediCore field</th>
-                        <th>Standardized value</th>
-                      </tr>
-                    </thead>
-                    <tbody>
-                      @for (entry of normalizedEntries(row.normalizedDataJson); track entry.key) {
-                        <tr>
-                          <td>{{ entry.label }}</td>
-                          <td>
-                            <strong>{{ entry.value }}</strong>
-                          </td>
-                        </tr>
-                      }
-                    </tbody>
-                  </table>
-                </div>
-              } @else {
-                <div class="data-empty">
-                  No normalized data available.
-                </div>
-              }
-            </div>
-
-          </div>
-
-          <!-- Validation messages -->
-          @if (issueList(row.issuesJson).length) {
-            <div class="issue-list">
-              <strong>
-                <i class="fa-solid fa-circle-info me-1"></i>
-                Validation and matching notes
-              </strong>
-              <ul>
-                @for (issue of issueList(row.issuesJson); track $index) {
-                  <li>{{ issue }}</li>
-                }
-              </ul>
-            </div>
-          }
-
-          <!-- Existing matches -->
-          @if (hasMatch(row)) {
-            <div class="match-note">
-              <i class="fa-solid fa-link me-1"></i>
-              <strong>Existing records detected:</strong>
-
-              @if (row.matchedPropertyId) {
-                Property #{{ row.matchedPropertyId }}
-              }
-
-              @if (row.matchedUnitId) {
-                · Unit #{{ row.matchedUnitId }}
-              }
-
-              @if (row.matchedResidentId) {
-                · Resident #{{ row.matchedResidentId }}
-              }
-            </div>
-          }
-
-          <!-- Decision controls -->
-          <div class="decision-row">
-            <div class="decision-control">
-              <label class="form-label">What should CrediCore do with this row?</label>
-
-              <select
-                class="form-select"
-                [value]="row.decision"
-                (change)="setDecision(row, $any($event.target).value)"
-                [disabled]="row.status === 'COMMITTED' || row.status === 'SKIPPED'">
-
-                <option value="REVIEW">Needs review</option>
-                <option value="CREATE" [disabled]="!canChooseCreate(row)">
-                  Create new records
-                </option>
-                <option value="MERGE" [disabled]="!canChooseMerge(row)">
-                  Merge with matched records
-                </option>
-                <option value="SKIP">Skip this row</option>
-              </select>
-            </div>
-
-            <button
-              type="button"
-              class="btn btn-outline-primary align-self-end"
-              (click)="saveDecision(row)"
-              [disabled]="savingRowId === row.id || row.status === 'COMMITTED' || row.status === 'SKIPPED'">
-
-              <i class="fa-solid fa-check me-1"></i>
-              {{ savingRowId === row.id ? 'Saving...' : 'Save decision' }}
-            </button>
-          </div>
-
-          <!-- Committed records -->
-          @if (
-            row.createdPropertyId ||
-            row.createdUnitId ||
-            row.createdResidentId ||
-            row.createdLeaseId
-          ) {
-            <div class="created-note">
-              <i class="fa-solid fa-circle-check me-1"></i>
-              <strong>Successfully imported:</strong>
-
-              @if (row.createdPropertyId) {
-                Property #{{ row.createdPropertyId }}
-              }
-
-              @if (row.createdUnitId) {
-                · Unit #{{ row.createdUnitId }}
-              }
-
-              @if (row.createdResidentId) {
-                · Resident #{{ row.createdResidentId }}
-              }
-
-              @if (row.createdLeaseId) {
-                · Lease #{{ row.createdLeaseId }}
-              }
-            </div>
-          }
-
-        </article>
-      }
-    </div>
-
-    <!-- Pagination -->
-    <div class="pagination-footer">
-      <span class="small text-muted">
-        Showing {{ pageStart }}–{{ pageEnd }} of {{ rows.length }} rows
-      </span>
-
-      <div class="d-flex align-items-center gap-2">
-        <button
-          type="button"
-          class="btn btn-outline-secondary btn-sm"
-          (click)="changePage(currentPage - 1)"
-          [disabled]="currentPage === 1">
-          <i class="fa-solid fa-chevron-left"></i>
-          Previous
-        </button>
-
-        <span class="page-indicator">
-          Page {{ currentPage }} of {{ totalPages }}
-        </span>
-
-        <button
-          type="button"
-          class="btn btn-outline-secondary btn-sm"
-          (click)="changePage(currentPage + 1)"
-          [disabled]="currentPage >= totalPages">
-          Next
-          <i class="fa-solid fa-chevron-right"></i>
-        </button>
-      </div>
-    </div>
-  }
-</section>
-
 
     <!-- STEP 1: COLUMN MAPPING -->
     <section class="panel mb-4">
@@ -449,8 +185,8 @@
         <div>
           <h5>1. Map spreadsheet columns</h5>
           <p>
-            Match each CrediCore field to the corresponding column in your file.
-            Each source column can only be used once.
+            Match each CrediCore field to the corresponding column in your
+            file. Each source column can only be used once.
           </p>
         </div>
       </div>
@@ -458,6 +194,7 @@
       @if (!headers.length) {
 
         <div class="alert alert-warning mb-0">
+          <i class="fa-solid fa-triangle-exclamation me-2"></i>
           No column headers were returned for this import.
         </div>
 
@@ -469,17 +206,21 @@
 
             <div class="mapping-field">
 
-              <label class="form-label">{{ field.label }}</label>
+              <label class="form-label">
+                {{ field.label }}
+              </label>
 
-              <select class="form-select"
-                      [value]="mappedHeader(field.key)"
-                      (change)="setMapping(field.key, $any($event.target).value)">
+              <select
+                class="form-select"
+                [value]="mappedHeader(field.key)"
+                (change)="setMapping(field.key, $any($event.target).value)">
 
                 <option value="">Not mapped</option>
 
                 @for (header of headers; track header) {
-                  <option [value]="header"
-                          [disabled]="headerAlreadyMapped(field.key, header)">
+                  <option
+                    [value]="header"
+                    [disabled]="headerAlreadyMapped(field.key, header)">
                     {{ header }}
                   </option>
                 }
@@ -498,9 +239,13 @@
             Saving mapping reruns validation and resets previous row decisions.
           </small>
 
-          <button class="btn btn-primary" type="button"
-                  (click)="saveMapping()"
-                  [disabled]="savingMapping || current.status === 'COMPLETED' || current.status === 'CANCELLED'">
+          <button
+            class="btn btn-primary"
+            type="button"
+            (click)="saveMapping()"
+            [disabled]="savingMapping ||
+                       current.status === 'COMPLETED' ||
+                       current.status === 'CANCELLED'">
 
             <i class="fa-solid fa-floppy-disk me-2"></i>
             {{ savingMapping ? 'Saving...' : 'Save mapping and revalidate' }}
@@ -513,29 +258,31 @@
 
     </section>
 
-    <!-- ====================================================== -->
-    <!-- STEP 2: REVIEW IMPORTED ROWS                            -->
-    <!-- ====================================================== -->
-
+    <!-- STEP 2: STANDARDIZED CREDICORE DATA -->
     <section class="panel mb-4">
 
       <div class="section-heading">
-
         <div class="section-icon">
-          <i class="fa-solid fa-list-check"></i>
+          <i class="fa-solid fa-database"></i>
         </div>
 
         <div>
-          <h5>2. Review imported rows</h5>
+          <h5>2. Review standardized CrediCore data</h5>
           <p>
-            Review imported property, unit, resident and financial details
-            in a standardised table before deciding what to import.
+            Each row represents one portfolio record using CrediCore's
+            standardized property, unit, resident and financial fields.
           </p>
         </div>
-
       </div>
 
-      @if (!rows.length) {
+      @if (loadingRows) {
+
+        <div class="loading-state">
+          <span class="spinner-border spinner-border-sm me-2"></span>
+          Loading imported rows...
+        </div>
+
+      } @else if (!rows.length) {
 
         <div class="empty-state">
           <i class="fa-solid fa-table-list"></i>
@@ -544,409 +291,431 @@
 
       } @else {
 
-        <div class="row-review-list">
+        <!-- REVIEW SUMMARY AND PAGE SIZE -->
+        <div class="review-toolbar">
 
-          @for (row of rows; track row.id) {
+          <div class="review-toolbar-summary">
+            <strong>{{ rows.length }} staged records</strong>
+            <small>
+              Review the standardized information and assign an import decision.
+            </small>
+          </div>
 
-            <article class="review-row">
+          <div class="review-toolbar-controls">
 
-              <!-- ROW IDENTIFICATION -->
-              <div class="premium-review-header">
+            <label for="rowsPerPage">
+              Rows per page
+            </label>
 
-                <div class="d-flex flex-wrap align-items-center gap-2">
+            <select
+              id="rowsPerPage"
+              class="form-select form-select-sm page-size-select"
+              [value]="rowsPerPage"
+              (change)="changePageSize($any($event.target).value)">
 
-                  <span class="review-row-number">
-                    <i class="fa-solid fa-file-excel me-2"></i>
-                    Spreadsheet row {{ row.rowNumber }}
-                  </span>
+              @for (size of pageSizeOptions; track size) {
+                <option [value]="size">{{ size }}</option>
+              }
 
-                  <span class="badge text-bg-{{ statusClass(row.status) }}">
-                    {{ row.status.replace('_',' ') }}
-                  </span>
+            </select>
 
-                </div>
+          </div>
 
-                <div class="review-row-reference">
-                  <span>ROW ID</span>
-                  <strong>#{{ row.id }}</strong>
-                </div>
+        </div>
 
-              </div>
+        <!-- STANDARDIZED DATA TABLE -->
+        <div class="table-responsive portfolio-table-wrapper">
 
-              <!-- NORMALISED / INTERPRETED DATA TABLE -->
-              <div class="premium-data-section">
+          <table class="table portfolio-standard-table align-middle mb-0">
 
-                <div class="premium-data-heading">
+            <thead>
+              <tr>
+                <th scope="col">Record</th>
+                <th scope="col">Property</th>
+                <th scope="col">Unit</th>
+                <th scope="col">Resident</th>
+                <th scope="col">Contact</th>
+                <th scope="col">Monthly rent</th>
+                <th scope="col">Deposit</th>
+                <th scope="col">Lease details</th>
+                <th scope="col">Import status</th>
+                <th scope="col">Decision</th>
+              </tr>
+            </thead>
 
-                  <div class="premium-data-title">
-                    <span class="data-heading-icon">
-                      <i class="fa-solid fa-table-cells-large"></i>
-                    </span>
+            <tbody>
 
-                    <div>
-                      <h6>CrediCore interpreted data</h6>
-                      <p>
-                        Standardised information used to create your portfolio records.
-                      </p>
-                    </div>
-                  </div>
+              @for (row of paginatedRows; track row.id) {
 
-                  <span class="data-source-label">
-                    <i class="fa-solid fa-check-circle me-1"></i>
-                    Normalised
-                  </span>
+                @let data = parseObject(row.normalizedDataJson);
 
-                </div>
+                <tr>
 
-                @if (normalizedEntries(row.normalizedDataJson).length) {
+                  <!-- ROW REFERENCE -->
+                  <td class="record-cell">
+                    <strong>Row {{ row.rowNumber }}</strong>
+                    <small>#{{ row.id }}</small>
+                  </td>
 
-                  <div class="table-responsive premium-table-wrapper">
+                  <!-- PROPERTY -->
+                  <td class="property-cell">
+                    <strong>
+                      {{ data['property_name'] || 'Not provided' }}
+                    </strong>
 
-                    <table class="table premium-review-table mb-0">
+                    <small>
+                      @if (data['property_code']) {
+                        {{ data['property_code'] }}
+                      } @else {
+                        No property code
+                      }
+                    </small>
 
-                      <thead>
-                        <tr>
-                          <th scope="col">Category</th>
-                          <th scope="col">Information</th>
-                          <th scope="col">Imported value</th>
-                        </tr>
-                      </thead>
-
-                      <tbody>
-
-                        @for (entry of normalizedEntries(row.normalizedDataJson); track entry.key) {
-
-                          <tr>
-
-                            <td>
-                              <span class="field-category">
-                                @switch (entry.key) {
-                                  @case ('property_name') {
-                                    <i class="fa-solid fa-building"></i> Property
-                                  }
-                                  @case ('property_code') {
-                                    <i class="fa-solid fa-hashtag"></i> Property
-                                  }
-                                  @case ('property_type') {
-                                    <i class="fa-solid fa-city"></i> Property
-                                  }
-                                  @case ('county') {
-                                    <i class="fa-solid fa-map-location-dot"></i> Location
-                                  }
-                                  @case ('town') {
-                                    <i class="fa-solid fa-location-dot"></i> Location
-                                  }
-                                  @case ('address') {
-                                    <i class="fa-solid fa-map-pin"></i> Location
-                                  }
-                                  @case ('unit_number') {
-                                    <i class="fa-solid fa-door-open"></i> Unit
-                                  }
-                                  @case ('unit_type') {
-                                    <i class="fa-solid fa-house"></i> Unit
-                                  }
-                                  @case ('floor') {
-                                    <i class="fa-solid fa-layer-group"></i> Unit
-                                  }
-                                  @case ('resident_name') {
-                                    <i class="fa-solid fa-user"></i> Resident
-                                  }
-                                  @case ('phone_number') {
-                                    <i class="fa-solid fa-phone"></i> Contact
-                                  }
-                                  @case ('email') {
-                                    <i class="fa-solid fa-envelope"></i> Contact
-                                  }
-                                  @case ('monthly_rent') {
-                                    <i class="fa-solid fa-money-bill-wave"></i> Finance
-                                  }
-                                  @case ('deposit_amount') {
-                                    <i class="fa-solid fa-vault"></i> Finance
-                                  }
-                                  @case ('identification_type') {
-                                    <i class="fa-solid fa-id-card"></i> Identity
-                                  }
-                                  @case ('identification_number') {
-                                    <i class="fa-solid fa-fingerprint"></i> Identity
-                                  }
-                                  @case ('lease_start_date') {
-                                    <i class="fa-solid fa-calendar-check"></i> Lease
-                                  }
-                                  @case ('lease_end_date') {
-                                    <i class="fa-solid fa-calendar-xmark"></i> Lease
-                                  }
-                                  @case ('rent_due_day') {
-                                    <i class="fa-solid fa-calendar-day"></i> Lease
-                                  }
-                                  @default {
-                                    <i class="fa-solid fa-circle-info"></i> Other
-                                  }
-                                }
-                              </span>
-                            </td>
-
-                            <td class="premium-field-label">
-                              {{ entry.label }}
-                            </td>
-
-                            <td class="premium-field-value">
-
-                              @if (entry.value) {
-
-                                @if (entry.key === 'monthly_rent' || entry.key === 'deposit_amount') {
-
-                                  <span class="financial-value">
-                                    KES {{ entry.value }}
-                                  </span>
-
-                                } @else {
-
-                                  {{ entry.value }}
-
-                                }
-
-                              } @else {
-
-                                <span class="not-provided">Not provided</span>
-
-                              }
-
-                            </td>
-
-                          </tr>
-
+                    <small>
+                      @if (data['town'] || data['county']) {
+                        {{ data['town'] || '' }}
+                        @if (data['town'] && data['county']) {
+                          ,
                         }
+                        {{ data['county'] || '' }}
+                      } @else {
+                        Location not provided
+                      }
+                    </small>
+                  </td>
 
-                      </tbody>
+                  <!-- UNIT -->
+                  <td>
+                    <strong class="unit-number">
+                      {{ data['unit_number'] || '—' }}
+                    </strong>
 
-                    </table>
+                    <small class="table-subtext">
+                      {{ data['unit_type'] || 'Unit type not specified' }}
+                    </small>
 
-                  </div>
-
-                } @else {
-
-                  <div class="empty-normalized-data">
-                    <i class="fa-solid fa-circle-info me-2"></i>
-                    No interpreted data is available for this row.
-                  </div>
-
-                }
-
-              </div>
-
-              <!-- ORIGINAL SOURCE DATA -->
-              <details class="premium-source-details">
-
-                <summary>
-
-                  <span class="source-summary-content">
-                    <i class="fa-solid fa-file-lines"></i>
-
-                    <span>
-                      <strong>Original spreadsheet data</strong>
-                      <small>
-                        View the exact column names and values from your uploaded file.
+                    @if (data['floor']) {
+                      <small class="table-subtext">
+                        Floor {{ data['floor'] }}
                       </small>
-                    </span>
-                  </span>
-
-                  <i class="fa-solid fa-chevron-down source-chevron"></i>
-
-                </summary>
-
-                <div class="source-data-content">
-
-                  @if (rawEntries(row.rawDataJson).length) {
-
-                    <div class="table-responsive">
-
-                      <table class="table source-review-table mb-0">
-
-                        <thead>
-                          <tr>
-                            <th scope="col">Original spreadsheet column</th>
-                            <th scope="col">Original value</th>
-                          </tr>
-                        </thead>
-
-                        <tbody>
-
-                          @for (entry of rawEntries(row.rawDataJson); track entry.key) {
-
-                            <tr>
-                              <td>{{ entry.label }}</td>
-                              <td>{{ entry.value || '—' }}</td>
-                            </tr>
-
-                          }
-
-                        </tbody>
-
-                      </table>
-
-                    </div>
-
-                  } @else {
-
-                    <p class="text-muted mb-0">
-                      Original spreadsheet data is unavailable.
-                    </p>
-
-                  }
-
-                </div>
-
-              </details>
-
-              <!-- VALIDATION ISSUES -->
-              @if (issueList(row.issuesJson).length) {
-
-                <div class="premium-issues">
-
-                  <div class="issue-heading">
-                    <i class="fa-solid fa-triangle-exclamation"></i>
-                    Validation and matching notes
-                  </div>
-
-                  <ul>
-                    @for (issue of issueList(row.issuesJson); track $index) {
-                      <li>{{ issue }}</li>
                     }
-                  </ul>
+                  </td>
 
-                </div>
+                  <!-- RESIDENT -->
+                  <td class="resident-cell">
+                    <strong>
+                      {{ data['resident_name'] || 'Not provided' }}
+                    </strong>
 
-              }
+                    @if (data['identification_number']) {
+                      <small>
+                        {{ data['identification_type'] || 'ID' }}:
+                        {{ data['identification_number'] }}
+                      </small>
+                    }
+                  </td>
 
-              <!-- EXISTING MATCH -->
-              @if (hasMatch(row)) {
+                  <!-- CONTACT -->
+                  <td class="contact-cell">
+                    @if (data['phone_number']) {
+                      <span>
+                        <i class="fa-solid fa-phone"></i>
+                        {{ data['phone_number'] }}
+                      </span>
+                    }
 
-                <div class="premium-match-note">
+                    @if (data['email']) {
+                      <span>
+                        <i class="fa-solid fa-envelope"></i>
+                        {{ data['email'] }}
+                      </span>
+                    }
 
-                  <i class="fa-solid fa-link"></i>
+                    @if (!data['phone_number'] && !data['email']) {
+                      <small class="table-subtext">No contact details</small>
+                    }
+                  </td>
 
-                  <div>
-                    <strong>Existing record match detected</strong>
-
-                    <p class="mb-0">
-
-                      @if (row.matchedPropertyId) {
-                        Property #{{ row.matchedPropertyId }}
+                  <!-- MONTHLY RENT -->
+                  <td class="financial-cell">
+                    <strong>
+                      @if (data['monthly_rent']) {
+                        KES {{ data['monthly_rent'] }}
+                      } @else {
+                        —
                       }
+                    </strong>
+                    <small>Per month</small>
+                  </td>
 
-                      @if (row.matchedUnitId) {
-                        · Unit #{{ row.matchedUnitId }}
+                  <!-- DEPOSIT -->
+                  <td class="financial-cell">
+                    <strong>
+                      @if (data['deposit_amount']) {
+                        KES {{ data['deposit_amount'] }}
+                      } @else {
+                        —
                       }
+                    </strong>
+                    <small>Security deposit</small>
+                  </td>
 
-                      @if (row.matchedResidentId) {
-                        · Resident #{{ row.matchedResidentId }}
-                      }
+                  <!-- LEASE -->
+                  <td class="lease-cell">
+                    @if (data['lease_start_date']) {
+                      <span>
+                        <i class="fa-regular fa-calendar-check"></i>
+                        {{ data['lease_start_date'] }}
+                      </span>
+                    } @else {
+                      <small class="table-subtext">Start date —</small>
+                    }
 
-                    </p>
-                  </div>
+                    @if (data['lease_end_date']) {
+                      <span>
+                        <i class="fa-regular fa-calendar-xmark"></i>
+                        {{ data['lease_end_date'] }}
+                      </span>
+                    } @else {
+                      <small class="table-subtext">End date —</small>
+                    }
 
-                </div>
+                    @if (data['rent_due_day']) {
+                      <small>
+                        Due day: {{ data['rent_due_day'] }}
+                      </small>
+                    }
+                  </td>
 
-              }
+                  <!-- STATUS AND VALIDATION -->
+                  <td class="status-cell">
 
-              <!-- IMPORT DECISION -->
-              <div class="premium-decision-section">
+                    <span
+                      class="badge"
+                      [class.text-bg-success]="statusClass(row.status) === 'success'"
+                      [class.text-bg-danger]="statusClass(row.status) === 'danger'"
+                      [class.text-bg-warning]="statusClass(row.status) === 'warning'"
+                      [class.text-bg-secondary]="statusClass(row.status) === 'secondary'">
+                      {{ row.status.replace('_', ' ') }}
+                    </span>
 
-                <div class="decision-information">
-                  <strong>What should CrediCore do with this row?</strong>
-                  <span>
-                    Choose how this information should be handled during approval.
-                  </span>
-                </div>
+                    @if (issueList(row.issuesJson).length) {
+                      <small class="issue-count">
+                        <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                        {{ issueList(row.issuesJson).length }} issue(s)
+                      </small>
+                    }
 
-                <div class="decision-controls">
+                    @if (hasMatch(row)) {
+                      <small class="match-indicator">
+                        <i class="fa-solid fa-link me-1"></i>
+                        Existing match
+                      </small>
+                    }
 
-                  <div class="decision-control">
+                    @if (row.createdPropertyId || row.createdUnitId ||
+                         row.createdResidentId || row.createdLeaseId) {
+                      <small class="committed-indicator">
+                        <i class="fa-solid fa-circle-check me-1"></i>
+                        Imported
+                      </small>
+                    }
 
-                    <label class="form-label">Import decision</label>
+                  </td>
 
-                    <select class="form-select"
-                            [ngModel]="row.decision"
-                            (ngModelChange)="setDecision(row, $event)"
-                            [ngModelOptions]="{standalone:true}"
-                            [disabled]="row.status === 'COMMITTED' || row.status === 'SKIPPED'">
+                  <!-- DECISION AND ACTIONS -->
+                  <td class="decision-cell">
+
+                    <select
+                      class="form-select form-select-sm decision-select"
+                      [value]="row.decision"
+                      (change)="setDecision(row, $any($event.target).value)"
+                      [disabled]="row.status === 'COMMITTED' ||
+                                  row.status === 'SKIPPED'">
 
                       <option value="REVIEW">Needs review</option>
 
-                      <option value="CREATE"
-                              [disabled]="!canChooseCreate(row)">
-                        Create new records
+                      <option
+                        value="CREATE"
+                        [disabled]="!canChooseCreate(row)">
+                        Create
                       </option>
 
-                      <option value="MERGE"
-                              [disabled]="!canChooseMerge(row)">
-                        Merge with matched records
+                      <option
+                        value="MERGE"
+                        [disabled]="!canChooseMerge(row)">
+                        Merge
                       </option>
 
-                      <option value="SKIP">
-                        Skip this row
-                      </option>
+                      <option value="SKIP">Skip</option>
 
                     </select>
 
-                  </div>
+                    <button
+                      type="button"
+                      class="btn btn-sm btn-outline-primary save-decision-button"
+                      (click)="saveDecision(row)"
+                      [disabled]="savingRowId === row.id ||
+                                  row.status === 'COMMITTED' ||
+                                  row.status === 'SKIPPED'">
 
-                  <button type="button"
-                          class="btn btn-outline-primary save-decision-button"
-                          (click)="saveDecision(row)"
-                          [disabled]="savingRowId === row.id ||
-                                      row.status === 'COMMITTED' ||
-                                      row.status === 'SKIPPED'">
-
-                    <i class="fa-solid fa-check me-2"></i>
-
-                    {{ savingRowId === row.id ? 'Saving...' : 'Save decision' }}
-
-                  </button>
-
-                </div>
-
-              </div>
-
-              <!-- COMMITTED RECORDS -->
-              @if (row.createdPropertyId || row.createdUnitId ||
-                   row.createdResidentId || row.createdLeaseId) {
-
-                <div class="premium-created-note">
-
-                  <i class="fa-solid fa-circle-check"></i>
-
-                  <div>
-                    <strong>Successfully committed records</strong>
-
-                    <p class="mb-0">
-
-                      @if (row.createdPropertyId) {
-                        Property #{{ row.createdPropertyId }}
+                      @if (savingRowId === row.id) {
+                        <span class="spinner-border spinner-border-sm me-1"></span>
+                        Saving
+                      } @else {
+                        <i class="fa-solid fa-check me-1"></i>
+                        Save
                       }
 
-                      @if (row.createdUnitId) {
-                        · Unit #{{ row.createdUnitId }}
-                      }
+                    </button>
 
-                      @if (row.createdResidentId) {
-                        · Resident #{{ row.createdResidentId }}
-                      }
+                  </td>
 
-                      @if (row.createdLeaseId) {
-                        · Lease #{{ row.createdLeaseId }}
-                      }
+                </tr>
 
-                    </p>
-                  </div>
+                <!-- EXPANDABLE ROW DETAILS -->
+                @if (issueList(row.issuesJson).length || hasMatch(row) ||
+                     row.createdPropertyId || row.createdUnitId ||
+                     row.createdResidentId || row.createdLeaseId) {
 
-                </div>
+                  <tr class="record-detail-row">
+                    <td colspan="10">
+
+                      <div class="record-detail-content">
+
+                        @if (issueList(row.issuesJson).length) {
+                          <div class="record-validation-details">
+                            <strong>
+                              <i class="fa-solid fa-triangle-exclamation me-1"></i>
+                              Validation and matching notes
+                            </strong>
+
+                            <ul>
+                              @for (issue of issueList(row.issuesJson); track $index) {
+                                <li>{{ issue }}</li>
+                              }
+                            </ul>
+                          </div>
+                        }
+
+                        @if (hasMatch(row)) {
+                          <div class="record-match-details">
+                            <strong>
+                              <i class="fa-solid fa-link me-1"></i>
+                              Existing records detected
+                            </strong>
+
+                            <span>
+                              @if (row.matchedPropertyId) {
+                                Property #{{ row.matchedPropertyId }}
+                              }
+
+                              @if (row.matchedUnitId) {
+                                · Unit #{{ row.matchedUnitId }}
+                              }
+
+                              @if (row.matchedResidentId) {
+                                · Resident #{{ row.matchedResidentId }}
+                              }
+                            </span>
+                          </div>
+                        }
+
+                        @if (row.createdPropertyId || row.createdUnitId ||
+                             row.createdResidentId || row.createdLeaseId) {
+
+                          <div class="record-created-details">
+                            <strong>
+                              <i class="fa-solid fa-circle-check me-1"></i>
+                              Successfully imported records
+                            </strong>
+
+                            <span>
+                              @if (row.createdPropertyId) {
+                                Property #{{ row.createdPropertyId }}
+                              }
+
+                              @if (row.createdUnitId) {
+                                · Unit #{{ row.createdUnitId }}
+                              }
+
+                              @if (row.createdResidentId) {
+                                · Resident #{{ row.createdResidentId }}
+                              }
+
+                              @if (row.createdLeaseId) {
+                                · Lease #{{ row.createdLeaseId }}
+                              }
+                            </span>
+                          </div>
+                        }
+
+                      </div>
+
+                    </td>
+                  </tr>
+
+                }
 
               }
 
-            </article>
+            </tbody>
 
-          }
+          </table>
+
+        </div>
+
+        <!-- PAGINATION -->
+        <div class="pagination-footer">
+
+          <span class="pagination-summary">
+            Showing <strong>{{ pageStart }}–{{ pageEnd }}</strong>
+            of <strong>{{ rows.length }}</strong> records
+          </span>
+
+          <div class="pagination-controls">
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              (click)="changePage(1)"
+              [disabled]="currentPage === 1"
+              aria-label="First page">
+              <i class="fa-solid fa-angles-left"></i>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              (click)="changePage(currentPage - 1)"
+              [disabled]="currentPage === 1">
+              <i class="fa-solid fa-chevron-left me-1"></i>
+              Previous
+            </button>
+
+            <span class="page-indicator">
+              Page {{ currentPage }} of {{ totalPages }}
+            </span>
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              (click)="changePage(currentPage + 1)"
+              [disabled]="currentPage >= totalPages">
+              Next
+              <i class="fa-solid fa-chevron-right ms-1"></i>
+            </button>
+
+            <button
+              type="button"
+              class="btn btn-outline-secondary btn-sm"
+              (click)="changePage(totalPages)"
+              [disabled]="currentPage >= totalPages"
+              aria-label="Last page">
+              <i class="fa-solid fa-angles-right"></i>
+            </button>
+
+          </div>
 
         </div>
 
@@ -967,9 +736,11 @@
           </p>
         </div>
 
-        <button class="btn btn-success" type="button"
-                (click)="requestApproval()"
-                [disabled]="!canApprove || approving">
+        <button
+          class="btn btn-success"
+          type="button"
+          (click)="requestApproval()"
+          [disabled]="!canApprove || approving">
 
           <i class="fa-solid fa-shield-check me-2"></i>
           Review and approve
@@ -979,12 +750,11 @@
       </div>
 
       @if (!canApprove && current.status === 'READY_FOR_REVIEW') {
-
         <small class="text-warning d-block mt-2">
+          <i class="fa-solid fa-circle-info me-1"></i>
           Resolve every row decision before approval. Rows marked Needs review
           must be assigned CREATE, MERGE or SKIP.
         </small>
-
       }
 
       @if (showApprovalConfirmation) {
@@ -998,15 +768,23 @@
             Please ensure the mappings and row decisions are correct.
           </p>
 
-          <div class="d-flex gap-2">
+          <div class="d-flex flex-wrap gap-2">
 
-            <button class="btn btn-success" type="button"
-                    (click)="approveImport()" [disabled]="approving">
-              Confirm approval
+            <button
+              class="btn btn-success"
+              type="button"
+              (click)="approveImport()"
+              [disabled]="approving">
+
+              <i class="fa-solid fa-shield-check me-2"></i>
+              {{ approving ? 'Approving...' : 'Confirm approval' }}
+
             </button>
 
-            <button class="btn btn-outline-secondary" type="button"
-                    (click)="cancelApproval()">
+            <button
+              class="btn btn-outline-secondary"
+              type="button"
+              (click)="cancelApproval()">
               Cancel
             </button>
 
@@ -1022,7 +800,9 @@
 
     <div class="empty-selection">
       <i class="fa-solid fa-arrow-pointer"></i>
-      <p>Select an import from history or upload a new file to begin reviewing.</p>
+      <p>
+        Select an import from history or upload a new file to begin reviewing.
+      </p>
     </div>
 
   }

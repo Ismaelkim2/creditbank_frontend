@@ -1,26 +1,25 @@
 
 <div class="property-registration-page container-fluid py-4">
 
-  <!-- PAGE HEADING -->
+  <!-- PAGE HEADER -->
   <div class="page-heading d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
-
     <div class="d-flex align-items-center gap-3">
       <div class="heading-icon">
         <i class="fa-solid fa-building"></i>
       </div>
 
       <div>
-        <div class="section-eyebrow">PROPERTY MANAGEMENT</div>
+        <div class="section-eyebrow">CREDICORE PROPERTY HUB</div>
 
         <h2 class="page-title mb-1">
-          {{ isEditMode ? 'Edit Property' : 'Register Property' }}
+          {{ isEditMode ? 'Edit Property' : 'Property Onboarding' }}
         </h2>
 
         <p class="page-subtitle mb-0">
           {{
-          isEditMode
-          ? 'Update the property information and photograph.'
-          : 'Add a property to your rental portfolio.'
+            isEditMode
+              ? 'Update the property information and photograph.'
+              : 'Choose how you would like to onboard your property portfolio.'
           }}
         </p>
       </div>
@@ -28,33 +27,24 @@
 
     <button
       type="button"
-      class="btn btn-outline-primary"
+      class="btn btn-outline-primary view-properties-button"
       (click)="goToProperties()">
-
       <i class="fa-solid fa-list me-2"></i>
       View Properties
     </button>
-
   </div>
 
   <!-- LOADING PROPERTY -->
   @if (loadingProperty) {
-    <div
-      class="alert alert-info d-flex align-items-center gap-2"
-      role="status">
-      <span
-        class="spinner-border spinner-border-sm"
-        aria-hidden="true">
-      </span>
+    <div class="alert alert-info d-flex align-items-center gap-2" role="status">
+      <span class="spinner-border spinner-border-sm" aria-hidden="true"></span>
       <span>Loading property information...</span>
     </div>
   }
 
   <!-- SUCCESS FEEDBACK -->
   @if (successMessage) {
-    <div
-      class="alert alert-success d-flex align-items-start gap-2"
-      role="status">
+    <div class="alert alert-success d-flex align-items-start gap-2" role="status">
       <i class="fa-solid fa-circle-check mt-1"></i>
       <div>{{ successMessage }}</div>
     </div>
@@ -62,46 +52,45 @@
 
   <!-- ERROR FEEDBACK -->
   @if (errorMessage) {
-    <div
-      class="alert alert-danger d-flex align-items-start gap-2"
-      role="alert">
+    <div class="alert alert-danger d-flex align-items-start gap-2" role="alert">
       <i class="fa-solid fa-circle-exclamation mt-1"></i>
       <div>{{ errorMessage }}</div>
     </div>
   }
 
-  <div class="row g-4">
+  <!-- ===================================================== -->
+  <!-- EDIT MODE: DISPLAY THE EXISTING FORM DIRECTLY         -->
+  <!-- ===================================================== -->
 
-    <!-- PROPERTY FORM -->
-    <div class="col-12 col-xl-8">
+  @if (isEditMode) {
+    <section class="edit-property-workspace">
+
+      <div class="workspace-heading">
+        <div class="workspace-heading-icon">
+          <i class="fa-solid fa-pen-to-square"></i>
+        </div>
+
+        <div>
+          <h5>Update property information</h5>
+          <p>Make the required changes and save your updated property details.</p>
+        </div>
+      </div>
 
       <div class="form-panel">
 
-        <!-- PANEL HEADER -->
         <div class="panel-heading">
-
           <div>
-            <h5 class="mb-1">
-              {{
-              isEditMode
-              ? 'Update property information'
-              : 'Property information'
-              }}
-            </h5>
-
-            <p class="text-muted mb-0">
-              Fields marked with * are mandatory.
-            </p>
+            <h5 class="mb-1">Property information</h5>
+            <p class="text-muted mb-0">Fields marked with * are mandatory.</p>
           </div>
 
           <span class="form-step">
             <i class="fa-solid fa-clipboard-list me-1"></i>
-
-            {{ isEditMode ? 'Edit property' : 'Property details' }}
+            Edit property
           </span>
-
         </div>
 
+        <!-- PROPERTY FORM -->
         <form
           [formGroup]="propertyForm"
           (ngSubmit)="submitProperty()"
@@ -123,13 +112,12 @@
 
                 <!-- PROPERTY CODE -->
                 <div class="col-12 col-md-6">
-
-                  <label for="propertyCode" class="form-label">
+                  <label for="propertyCodeEdit" class="form-label">
                     Property code <span class="required">*</span>
                   </label>
 
                   <input
-                    id="propertyCode"
+                    id="propertyCodeEdit"
                     type="text"
                     class="form-control"
                     formControlName="propertyCode"
@@ -138,92 +126,632 @@
                     autocomplete="off"
                     [class.is-invalid]="isInvalid('propertyCode')">
 
-                    @if (isInvalid('propertyCode')) {
-                      <div
-                        class="invalid-feedback"
-                        >
-                        @if (f['propertyCode'].errors?.['required']) {
-                          <span>
-                            Property code is required.
-                          </span>
-                        }
-                        @if (f['propertyCode'].errors?.['maxlength']) {
-                          <span>
-                            Maximum 40 characters.
-                          </span>
-                        }
-                        @if (f['propertyCode'].errors?.['pattern']) {
-                          <span>
-                            Use letters, numbers, hyphens or underscores only.
-                          </span>
-                        }
-                      </div>
+                  @if (isInvalid('propertyCode')) {
+                    <div class="invalid-feedback">
+                      @if (f['propertyCode'].errors?.['required']) {
+                        <span>Property code is required.</span>
+                      }
+                      @if (f['propertyCode'].errors?.['maxlength']) {
+                        <span>Maximum 40 characters.</span>
+                      }
+                      @if (f['propertyCode'].errors?.['pattern']) {
+                        <span>Use letters, numbers, hyphens or underscores only.</span>
+                      }
+                    </div>
+                  }
+
+                  <small class="field-hint">
+                    Use a unique reference for this property.
+                  </small>
+                </div>
+
+                <!-- PROPERTY NAME -->
+                <div class="col-12 col-md-6">
+                  <label for="nameEdit" class="form-label">
+                    Property name <span class="required">*</span>
+                  </label>
+
+                  <input
+                    id="nameEdit"
+                    type="text"
+                    class="form-control"
+                    formControlName="name"
+                    maxlength="160"
+                    placeholder="e.g. Greenview Apartments"
+                    [class.is-invalid]="isInvalid('name')">
+
+                  @if (isInvalid('name')) {
+                    <div class="invalid-feedback">
+                      @if (f['name'].errors?.['required']) {
+                        <span>Property name is required.</span>
+                      }
+                      @if (f['name'].errors?.['maxlength']) {
+                        <span>Maximum 160 characters.</span>
+                      }
+                      @if (f['name'].errors?.['pattern']) {
+                        <span>Enter a valid property name.</span>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <!-- PROPERTY TYPE -->
+                <div class="col-12 col-md-6">
+                  <label for="propertyTypeEdit" class="form-label">
+                    Property type <span class="required">*</span>
+                  </label>
+
+                  <select
+                    id="propertyTypeEdit"
+                    class="form-select"
+                    formControlName="propertyType"
+                    [class.is-invalid]="isInvalid('propertyType')">
+
+                    <option value="">Select property type</option>
+
+                    @for (type of propertyTypes; track type.value) {
+                      <option [value]="type.value">
+                        {{ type.label }}
+                      </option>
                     }
+                  </select>
 
-                    <small class="field-hint">
-                      Use a unique reference for this property.
-                    </small>
+                  @if (isInvalid('propertyType')) {
+                    <div class="invalid-feedback">
+                      Select a property type.
+                    </div>
+                  }
+                </div>
 
-                  </div>
+              </div>
+            </div>
 
-                  <!-- PROPERTY NAME -->
-                  <div class="col-12 col-md-6">
+            <hr class="section-divider">
 
-                    <label for="name" class="form-label">
-                      Property name <span class="required">*</span>
+            <!-- LOCATION -->
+            <div class="form-section">
+
+              <h6 class="form-section-title">
+                <i class="fa-solid fa-location-dot me-2"></i>
+                Location and address
+              </h6>
+
+              <div class="row g-3">
+
+                <div class="col-12 col-md-6">
+                  <label for="countyEdit" class="form-label">County</label>
+
+                  <input
+                    id="countyEdit"
+                    type="text"
+                    class="form-control"
+                    formControlName="county"
+                    maxlength="100"
+                    placeholder="e.g. Nakuru"
+                    [class.is-invalid]="isInvalid('county')">
+
+                  @if (isInvalid('county')) {
+                    <div class="text-danger small mt-1">
+                      County cannot exceed 100 characters.
+                    </div>
+                  }
+                </div>
+
+                <div class="col-12 col-md-6">
+                  <label for="townEdit" class="form-label">Town / locality</label>
+
+                  <input
+                    id="townEdit"
+                    type="text"
+                    class="form-control"
+                    formControlName="town"
+                    maxlength="100"
+                    placeholder="e.g. Nakuru CBD"
+                    [class.is-invalid]="isInvalid('town')">
+
+                  @if (isInvalid('town')) {
+                    <div class="text-danger small mt-1">
+                      Town cannot exceed 100 characters.
+                    </div>
+                  }
+                </div>
+
+                <div class="col-12">
+                  <label for="addressEdit" class="form-label">Physical address</label>
+
+                  <input
+                    id="addressEdit"
+                    type="text"
+                    class="form-control"
+                    formControlName="address"
+                    maxlength="255"
+                    placeholder="Street, road, estate or landmark"
+                    [class.is-invalid]="isInvalid('address')">
+
+                  @if (isInvalid('address')) {
+                    <div class="text-danger small mt-1">
+                      Address cannot exceed 255 characters.
+                    </div>
+                  }
+                </div>
+
+              </div>
+            </div>
+
+            <hr class="section-divider">
+
+            <!-- ADDITIONAL INFORMATION -->
+            <div class="form-section">
+
+              <h6 class="form-section-title">
+                <i class="fa-solid fa-align-left me-2"></i>
+                Additional information
+              </h6>
+
+              <!-- PROPERTY IMAGE -->
+              <div class="form-section property-image-section">
+
+                <h6 class="form-section-title">
+                  <i class="fa-solid fa-camera me-2"></i>
+                  Property photograph
+                  <span class="optional-label ms-2">OPTIONAL</span>
+                </h6>
+
+                <p class="text-muted small mb-3">
+                  Keep the existing photograph or select a new one to replace it.
+                </p>
+
+                <div class="property-image-upload" [class.has-image]="!!imagePreview">
+
+                  @if (imagePreview) {
+                    <div class="property-image-preview">
+                      <img [src]="imagePreview" alt="Property photograph preview">
+
+                      <button
+                        type="button"
+                        class="remove-image-btn"
+                        (click)="removeImage(propertyImageInputEdit)"
+                        [disabled]="submitting || loadingProperty"
+                        aria-label="Remove photograph and choose another">
+                        <i class="fa-solid fa-xmark"></i>
+                      </button>
+                    </div>
+                  }
+
+                  @if (!imagePreview) {
+                    <label class="property-image-dropzone" for="propertyImageEdit">
+                      <div class="upload-icon">
+                        <i class="fa-solid fa-cloud-arrow-up"></i>
+                      </div>
+                      <strong>Upload replacement photograph</strong>
+                      <span>Click to browse or choose an image from your device</span>
+                      <small>JPG, JPEG, PNG or WEBP · Maximum 5 MB</small>
                     </label>
+                  }
 
-                    <input
-                      id="name"
-                      type="text"
-                      class="form-control"
-                      formControlName="name"
-                      maxlength="160"
-                      placeholder="e.g. Greenview Apartments"
-                      [class.is-invalid]="isInvalid('name')">
+                  <input
+                    #propertyImageInputEdit
+                    id="propertyImageEdit"
+                    type="file"
+                    class="visually-hidden"
+                    accept="image/jpeg,image/png,image/webp"
+                    (change)="onImageSelected($event)"
+                    [disabled]="submitting || loadingProperty">
 
-                      @if (isInvalid('name')) {
-                        <div
-                          class="invalid-feedback"
-                          >
-                          @if (f['name'].errors?.['required']) {
-                            <span>
-                              Property name is required.
-                            </span>
+                  @if (selectedImage) {
+                    <div class="image-file-details">
+                      <div class="d-flex align-items-center gap-2">
+                        <i class="fa-solid fa-file-image text-primary"></i>
+
+                        <div class="flex-grow-1 overflow-hidden">
+                          <strong class="d-block text-truncate">
+                            {{ selectedImage.name }}
+                          </strong>
+                          <small class="text-muted">
+                            {{ (selectedImage.size / 1024 / 1024).toFixed(2) }} MB
+                          </small>
+                        </div>
+
+                        <button
+                          type="button"
+                          class="btn btn-sm btn-outline-primary"
+                          (click)="removeImage(propertyImageInputEdit)"
+                          [disabled]="submitting || loadingProperty">
+                          <i class="fa-solid fa-trash-can me-1"></i>
+                          Remove
+                        </button>
+                      </div>
+                    </div>
+                  }
+                </div>
+
+                @if (imageError) {
+                  <div class="text-danger small mt-2">
+                    <i class="fa-solid fa-circle-exclamation me-1"></i>
+                    {{ imageError }}
+                  </div>
+                }
+
+                <small class="field-hint d-block mt-2">
+                  If you do not select a replacement, the existing photograph will be retained.
+                </small>
+              </div>
+
+              <!-- DESCRIPTION -->
+              <div class="mt-4">
+                <label for="descriptionEdit" class="form-label">
+                  Property description
+                </label>
+
+                <textarea
+                  id="descriptionEdit"
+                  class="form-control"
+                  formControlName="description"
+                  rows="4"
+                  maxlength="5000"
+                  placeholder="Add useful information about the property..."
+                  [class.is-invalid]="isInvalid('description')">
+                </textarea>
+
+                <div class="d-flex justify-content-between flex-wrap gap-2 mt-1">
+                  <small class="field-hint">
+                    Optional. Include relevant property details.
+                  </small>
+                  <small class="field-hint">
+                    {{ f['description'].value?.length || 0 }}/5000
+                  </small>
+                </div>
+
+                @if (isInvalid('description')) {
+                  <div class="text-danger small mt-1">
+                    Description cannot exceed 5,000 characters.
+                  </div>
+                }
+              </div>
+
+            </div>
+
+          </fieldset>
+
+          <!-- EDIT FORM ACTIONS -->
+          <div class="form-actions d-flex flex-wrap justify-content-end gap-2 mt-4">
+
+            <button
+              type="button"
+              class="btn btn-light border"
+              [disabled]="submitting || loadingProperty"
+              (click)="resetForm()">
+              <i class="fa-solid fa-rotate-left me-2"></i>
+              Reset Changes
+            </button>
+
+            <button
+              type="submit"
+              class="btn btn-primary px-4"
+              [disabled]="submitting || loadingProperty">
+
+              @if (submitting) {
+                <span class="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+              } @else {
+                <i class="fa-solid fa-floppy-disk me-2"></i>
+              }
+
+              {{ submitting ? 'Updating...' : 'Save Changes' }}
+            </button>
+
+          </div>
+
+        </form>
+      </div>
+    </section>
+  }
+
+  <!-- ===================================================== -->
+  <!-- NEW PROPERTY: TWO ONBOARDING OPTIONS                  -->
+  <!-- ===================================================== -->
+
+  @if (!isEditMode) {
+
+    <section class="onboarding-intro">
+
+      <div class="intro-copy">
+        <span class="intro-kicker">
+          <i class="fa-solid fa-sparkles me-2"></i>
+          PROPERTY ONBOARDING
+        </span>
+
+        <h3>How would you like to get started?</h3>
+
+        <p>
+          Choose the onboarding method that works best for your portfolio.
+          Register one property manually or import your existing portfolio
+          from a spreadsheet.
+        </p>
+      </div>
+
+      <div class="intro-secure">
+        <i class="fa-solid fa-shield-halved"></i>
+        <span>Secure organisation-scoped records</span>
+      </div>
+
+    </section>
+
+    <div class="onboarding-options">
+
+      <!-- MANUAL REGISTRATION -->
+      <article class="onboarding-card manual-card">
+
+        <div class="option-topline">
+          <span class="option-icon manual-icon">
+            <i class="fa-solid fa-building-circle-check"></i>
+          </span>
+
+          <span class="option-tag">GUIDED SETUP</span>
+        </div>
+
+        <h4>Register manually</h4>
+
+        <p>
+          Ideal when adding a new property individually. Complete the guided
+          form with the property's identification, location, photograph
+          and description.
+        </p>
+
+        <ul class="option-features">
+          <li>
+            <i class="fa-solid fa-check"></i>
+            Guided property registration
+          </li>
+          <li>
+            <i class="fa-solid fa-check"></i>
+            Upload a property photograph
+          </li>
+          <li>
+            <i class="fa-solid fa-check"></i>
+            Review details before saving
+          </li>
+        </ul>
+
+        <button
+          type="button"
+          class="btn onboarding-action manual-action"
+          (click)="openManualOnboarding()"
+          [disabled]="loadingProperty || submitting">
+
+          Register manually
+          <i class="fa-solid fa-arrow-right ms-2"></i>
+        </button>
+
+      </article>
+
+      <!-- FILE IMPORT -->
+      <article class="onboarding-card import-card">
+
+        <div class="option-topline">
+          <span class="option-icon import-icon">
+            <i class="fa-solid fa-file-import"></i>
+          </span>
+
+          <span class="option-tag import-tag">BULK ONBOARDING</span>
+        </div>
+
+        <h4>Import your portfolio</h4>
+
+        <p>
+          Already maintain your properties, units and resident information
+          in Excel or CSV? Upload your spreadsheet and complete onboarding
+          through the portfolio import centre.
+        </p>
+
+        <ul class="option-features">
+          <li>
+            <i class="fa-solid fa-check"></i>
+            Upload CSV or Excel files
+          </li>
+          <li>
+            <i class="fa-solid fa-check"></i>
+            Map spreadsheet columns
+          </li>
+          <li>
+            <i class="fa-solid fa-check"></i>
+            Review, correct and approve records
+          </li>
+        </ul>
+
+        <button
+          type="button"
+          class="btn onboarding-action import-action"
+          (click)="goToPortfolioImport()"
+          [disabled]="loadingProperty || submitting">
+
+          Import portfolio
+          <i class="fa-solid fa-arrow-right ms-2"></i>
+        </button>
+
+      </article>
+
+    </div>
+
+    <div class="onboarding-footnote">
+      <i class="fa-solid fa-circle-info"></i>
+      <span>
+        You can manage and update your property information after registration.
+        Spreadsheet imports are reviewed before staged records are approved.
+      </span>
+    </div>
+
+  }
+
+  <!-- ===================================================== -->
+  <!-- PREMIUM MANUAL REGISTRATION MODAL                     -->
+  <!-- ===================================================== -->
+
+  @if (!isEditMode && showManualOnboardingModal) {
+
+    <div
+      class="premium-modal-backdrop"
+      role="presentation"
+      (click)="closeManualOnboarding()">
+
+      <section
+        class="premium-onboarding-modal"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="manualModalTitle"
+        (click)="$event.stopPropagation()">
+
+        <!-- MODAL HEADER -->
+        <div class="modal-premium-header">
+
+          <div class="modal-header-copy">
+
+            <span class="modal-kicker">
+              CREDICORE PROPERTY HUB
+            </span>
+
+            <h4 id="manualModalTitle">
+              Register a property
+            </h4>
+
+            <p>
+              Enter the property details below to add it to your portfolio.
+            </p>
+
+          </div>
+
+          <button
+            type="button"
+            class="modal-close-button"
+            aria-label="Close registration form"
+            [disabled]="submitting"
+            (click)="closeManualOnboarding()">
+
+            <i class="fa-solid fa-xmark"></i>
+
+          </button>
+
+        </div>
+
+        <!-- MODAL BODY -->
+        <div class="modal-form-content">
+
+          <div class="form-panel">
+
+            <div class="panel-heading">
+              <div>
+                <h5 class="mb-1">Property information</h5>
+                <p class="text-muted mb-0">
+                  Fields marked with * are mandatory.
+                </p>
+              </div>
+
+              <span class="form-step">
+                <i class="fa-solid fa-clipboard-list me-1"></i>
+                Manual registration
+              </span>
+            </div>
+
+            <!-- MANUAL REGISTRATION FORM -->
+            <form
+              [formGroup]="propertyForm"
+              (ngSubmit)="submitProperty()"
+              novalidate>
+
+              <fieldset
+                [disabled]="submitting || loadingProperty"
+                class="border-0 p-0 m-0">
+
+                <!-- IDENTIFICATION -->
+                <div class="form-section">
+
+                  <h6 class="form-section-title">
+                    <i class="fa-solid fa-fingerprint me-2"></i>
+                    Identification
+                  </h6>
+
+                  <div class="row g-3">
+
+                    <!-- PROPERTY CODE -->
+                    <div class="col-12 col-md-6">
+                      <label for="propertyCodeManual" class="form-label">
+                        Property code <span class="required">*</span>
+                      </label>
+
+                      <input
+                        id="propertyCodeManual"
+                        type="text"
+                        class="form-control"
+                        formControlName="propertyCode"
+                        maxlength="40"
+                        placeholder="e.g. NKR-RES-001"
+                        autocomplete="off"
+                        [class.is-invalid]="isInvalid('propertyCode')">
+
+                      @if (isInvalid('propertyCode')) {
+                        <div class="invalid-feedback">
+                          @if (f['propertyCode'].errors?.['required']) {
+                            <span>Property code is required.</span>
                           }
-                          @if (f['name'].errors?.['maxlength']) {
-                            <span>
-                              Maximum 160 characters.
-                            </span>
+                          @if (f['propertyCode'].errors?.['maxlength']) {
+                            <span>Maximum 40 characters.</span>
                           }
-                          @if (f['name'].errors?.['pattern']) {
-                            <span>
-                              Enter a valid property name.
-                            </span>
+                          @if (f['propertyCode'].errors?.['pattern']) {
+                            <span>Use letters, numbers, hyphens or underscores only.</span>
                           }
                         </div>
                       }
 
+                      <small class="field-hint">
+                        Use a unique reference for this property.
+                      </small>
+                    </div>
+
+                    <!-- PROPERTY NAME -->
+                    <div class="col-12 col-md-6">
+                      <label for="nameManual" class="form-label">
+                        Property name <span class="required">*</span>
+                      </label>
+
+                      <input
+                        id="nameManual"
+                        type="text"
+                        class="form-control"
+                        formControlName="name"
+                        maxlength="160"
+                        placeholder="e.g. Greenview Apartments"
+                        [class.is-invalid]="isInvalid('name')">
+
+                      @if (isInvalid('name')) {
+                        <div class="invalid-feedback">
+                          @if (f['name'].errors?.['required']) {
+                            <span>Property name is required.</span>
+                          }
+                          @if (f['name'].errors?.['maxlength']) {
+                            <span>Maximum 160 characters.</span>
+                          }
+                          @if (f['name'].errors?.['pattern']) {
+                            <span>Enter a valid property name.</span>
+                          }
+                        </div>
+                      }
                     </div>
 
                     <!-- PROPERTY TYPE -->
                     <div class="col-12 col-md-6">
-
-                      <label for="propertyType" class="form-label">
+                      <label for="propertyTypeManual" class="form-label">
                         Property type <span class="required">*</span>
                       </label>
 
                       <select
-                        id="propertyType"
+                        id="propertyTypeManual"
                         class="form-select"
                         formControlName="propertyType"
                         [class.is-invalid]="isInvalid('propertyType')">
 
                         <option value="">Select property type</option>
 
-                        @for (type of propertyTypes; track type) {
-                          <option
-                            [value]="type.value">
+                        @for (type of propertyTypes; track type.value) {
+                          <option [value]="type.value">
                             {{ type.label }}
                           </option>
                         }
@@ -231,17 +759,13 @@
                       </select>
 
                       @if (isInvalid('propertyType')) {
-                        <div
-                          class="invalid-feedback"
-                          >
+                        <div class="invalid-feedback">
                           Select a property type.
                         </div>
                       }
-
                     </div>
 
                   </div>
-
                 </div>
 
                 <hr class="section-divider">
@@ -256,15 +780,11 @@
 
                   <div class="row g-3">
 
-                    <!-- COUNTY -->
                     <div class="col-12 col-md-6">
-
-                      <label for="county" class="form-label">
-                        County
-                      </label>
+                      <label for="countyManual" class="form-label">County</label>
 
                       <input
-                        id="county"
+                        id="countyManual"
                         type="text"
                         class="form-control"
                         formControlName="county"
@@ -272,403 +792,258 @@
                         placeholder="e.g. Nakuru"
                         [class.is-invalid]="isInvalid('county')">
 
-                        @if (isInvalid('county')) {
-                          <div
-                            class="text-danger small mt-1"
-                            >
-                            County cannot exceed 100 characters.
-                          </div>
-                        }
-
-                      </div>
-
-                      <!-- TOWN -->
-                      <div class="col-12 col-md-6">
-
-                        <label for="town" class="form-label">
-                          Town / locality
-                        </label>
-
-                        <input
-                          id="town"
-                          type="text"
-                          class="form-control"
-                          formControlName="town"
-                          maxlength="100"
-                          placeholder="e.g. Nakuru CBD"
-                          [class.is-invalid]="isInvalid('town')">
-
-                          @if (isInvalid('town')) {
-                            <div
-                              class="text-danger small mt-1"
-                              >
-                              Town cannot exceed 100 characters.
-                            </div>
-                          }
-
+                      @if (isInvalid('county')) {
+                        <div class="text-danger small mt-1">
+                          County cannot exceed 100 characters.
                         </div>
+                      }
+                    </div>
 
-                        <!-- PHYSICAL ADDRESS -->
-                        <div class="col-12">
+                    <div class="col-12 col-md-6">
+                      <label for="townManual" class="form-label">Town / locality</label>
 
-                          <label for="address" class="form-label">
-                            Physical address
-                          </label>
+                      <input
+                        id="townManual"
+                        type="text"
+                        class="form-control"
+                        formControlName="town"
+                        maxlength="100"
+                        placeholder="e.g. Nakuru CBD"
+                        [class.is-invalid]="isInvalid('town')">
 
-                          <input
-                            id="address"
-                            type="text"
-                            class="form-control"
-                            formControlName="address"
-                            maxlength="255"
-                            placeholder="Street, road, estate or landmark"
-                            [class.is-invalid]="isInvalid('address')">
-
-                            @if (isInvalid('address')) {
-                              <div
-                                class="text-danger small mt-1"
-                                >
-                                Address cannot exceed 255 characters.
-                              </div>
-                            }
-
-                          </div>
-
+                      @if (isInvalid('town')) {
+                        <div class="text-danger small mt-1">
+                          Town cannot exceed 100 characters.
                         </div>
+                      }
+                    </div>
 
-                      </div>
+                    <div class="col-12">
+                      <label for="addressManual" class="form-label">
+                        Physical address
+                      </label>
 
-                      <hr class="section-divider">
+                      <input
+                        id="addressManual"
+                        type="text"
+                        class="form-control"
+                        formControlName="address"
+                        maxlength="255"
+                        placeholder="Street, road, estate or landmark"
+                        [class.is-invalid]="isInvalid('address')">
 
-                      <!-- ADDITIONAL INFORMATION -->
-                      <div class="form-section">
-
-                        <h6 class="form-section-title">
-                          <i class="fa-solid fa-align-left me-2"></i>
-                          Additional information
-                        </h6>
-
-                        <!-- PROPERTY IMAGE -->
-                        <div class="form-section property-image-section">
-
-                          <h6 class="form-section-title">
-
-                            <i class="fa-solid fa-camera me-2"></i>
-
-                            Property photograph
-
-                            <span class="optional-label ms-2">
-                              OPTIONAL
-                            </span>
-
-                          </h6>
-
-                          <p class="text-muted small mb-3">
-                            {{
-                            isEditMode
-                            ? 'Keep the existing photograph or select a new one to replace it.'
-                            : 'Upload a photo of the property to make it easier to identify in your portfolio.'
-                            }}
-                          </p>
-
-                          <div
-                            class="property-image-upload"
-                            [class.has-image]="!!imagePreview">
-
-                            <!-- IMAGE PREVIEW -->
-                            @if (imagePreview) {
-                              <div
-                                class="property-image-preview"
-                                >
-                                <img
-                                  [src]="imagePreview"
-                                  alt="Property photograph preview">
-                                  <button
-                                    type="button"
-                                    class="remove-image-btn"
-                                    (click)="removeImage(propertyImageInput)"
-                                    [disabled]="submitting || loadingProperty"
-                                    aria-label="Remove photograph and choose another">
-                                    <i class="fa-solid fa-xmark"></i>
-                                  </button>
-                                </div>
-                              }
-
-                              <!-- EMPTY UPLOAD STATE -->
-                              @if (!imagePreview) {
-                                <label
-                                  class="property-image-dropzone"
-                                  for="propertyImage"
-                                  >
-                                  <div class="upload-icon">
-                                    <i class="fa-solid fa-cloud-arrow-up"></i>
-                                  </div>
-                                  <strong>
-                                    {{ isEditMode ? 'Upload replacement photograph' : 'Upload property photograph' }}
-                                  </strong>
-                                  <span>
-                                    Click to browse or choose an image from your device
-                                  </span>
-                                  <small>
-                                    JPG, JPEG, PNG or WEBP · Maximum 5 MB
-                                  </small>
-                                </label>
-                              }
-
-                              <!-- FILE INPUT -->
-                              <input
-                                #propertyImageInput
-                                id="propertyImage"
-                                type="file"
-                                class="visually-hidden"
-                                accept="image/jpeg,image/png,image/webp"
-                                (change)="onImageSelected($event)"
-                                [disabled]="submitting || loadingProperty">
-
-                                <!-- SELECTED IMAGE DETAILS -->
-                                @if (selectedImage) {
-                                  <div
-                                    class="image-file-details"
-                                    >
-                                    <div class="d-flex align-items-center gap-2">
-                                      <i class="fa-solid fa-file-image text-primary"></i>
-                                      <div class="flex-grow-1 overflow-hidden">
-                                        <strong class="d-block text-truncate">
-                                          {{ selectedImage.name }}
-                                        </strong>
-                                        <small class="text-muted">
-                                          {{ (selectedImage.size / 1024 / 1024).toFixed(2) }} MB
-                                        </small>
-                                      </div>
-                                      <button
-                                        type="button"
-                                        class="btn btn-sm btn-outline-primary"
-                                        (click)="removeImage(propertyImageInput)"
-                                        [disabled]="submitting || loadingProperty">
-                                        <i class="fa-solid fa-trash-can me-1"></i>
-                                        Remove
-                                      </button>
-                                    </div>
-                                  </div>
-                                }
-
-                              </div>
-
-                              <!-- IMAGE ERROR -->
-                              @if (imageError) {
-                                <div
-                                  class="text-danger small mt-2"
-                                  >
-                                  <i class="fa-solid fa-circle-exclamation me-1"></i>
-                                  {{ imageError }}
-                                </div>
-                              }
-
-                              <small class="field-hint d-block mt-2">
-
-                                {{
-                                isEditMode
-                                ? 'If you do not select a replacement, the existing photograph will be retained.'
-                                : 'You can register the property without a photograph and add one later.'
-                                }}
-
-                              </small>
-
-                            </div>
-
-                            <!-- DESCRIPTION -->
-                            <div class="mt-4">
-
-                              <label for="description" class="form-label">
-                                Property description
-                              </label>
-
-                              <textarea
-                                id="description"
-                                class="form-control"
-                                formControlName="description"
-                                rows="4"
-                                maxlength="5000"
-                                placeholder="Add useful information about the property..."
-                                [class.is-invalid]="isInvalid('description')">
-                              </textarea>
-
-                              <div class="d-flex justify-content-between flex-wrap gap-2 mt-1">
-
-                                <small class="field-hint">
-                                  Optional. Include relevant property details.
-                                </small>
-
-                                <small class="field-hint">
-                                  {{ f['description'].value?.length || 0 }}/5000
-                                </small>
-
-                              </div>
-
-                              @if (isInvalid('description')) {
-                                <div
-                                  class="text-danger small mt-1"
-                                  >
-                                  Description cannot exceed 5,000 characters.
-                                </div>
-                              }
-
-                            </div>
-
-                          </div>
-
-                        </fieldset>
-
-                        <!-- FORM ACTIONS -->
-                        <div class="form-actions d-flex flex-wrap justify-content-end gap-2 mt-4">
-
-                          <button
-                            type="button"
-                            class="btn btn-light border"
-                            [disabled]="submitting || loadingProperty"
-                            (click)="resetForm()">
-
-                            <i class="fa-solid fa-rotate-left me-2"></i>
-
-                            {{ isEditMode ? 'Reset Changes' : 'Reset Form' }}
-
-                          </button>
-
-                          <button
-                            type="submit"
-                            class="btn btn-primary px-4"
-                            [disabled]="submitting || loadingProperty">
-
-                            @if (submitting) {
-                              <span
-                                class="spinner-border spinner-border-sm me-2"
-                                aria-hidden="true">
-                              </span>
-                            }
-
-                            @if (!submitting) {
-                              <i
-                                class="fa-solid fa-floppy-disk me-2">
-                              </i>
-                            }
-
-                            {{
-                            submitting
-                            ? (isEditMode ? 'Updating...' : 'Registering...')
-                            : (isEditMode ? 'Save Changes' : 'Register Property')
-                            }}
-
-                          </button>
-
+                      @if (isInvalid('address')) {
+                        <div class="text-danger small mt-1">
+                          Address cannot exceed 255 characters.
                         </div>
-
-                      </form>
-
+                      }
                     </div>
 
                   </div>
+                </div>
 
-                  <!-- GUIDANCE PANEL -->
+                <hr class="section-divider">
 
-                  <!-- PREMIUM REGISTRATION INSIGHTS -->
-                  <div class="col-12 col-xl-4">
+                <!-- ADDITIONAL INFORMATION -->
+                <div class="form-section">
 
-                    <aside class="guidance-panel registration-insights">
+                  <h6 class="form-section-title">
+                    <i class="fa-solid fa-align-left me-2"></i>
+                    Additional information
+                  </h6>
 
-                      <!-- DECORATIVE HEADER -->
-                      <div class="insights-visual">
+                  <!-- PROPERTY IMAGE -->
+                  <div class="form-section property-image-section">
 
-                        <div class="insights-orb orb-one"></div>
-                        <div class="insights-orb orb-two"></div>
+                    <h6 class="form-section-title">
+                      <i class="fa-solid fa-camera me-2"></i>
+                      Property photograph
+                      <span class="optional-label ms-2">OPTIONAL</span>
+                    </h6>
 
-                        <div class="insights-top">
-                          <span class="insights-label">
-                            <i class="fa-solid fa-wand-magic-sparkles me-2"></i>
-                            CREDICORE PROPERTY HUB
+                    <p class="text-muted small mb-3">
+                      Upload a photograph to make the property easier to identify.
+                    </p>
+
+                    <div
+                      class="property-image-upload"
+                      [class.has-image]="!!imagePreview">
+
+                      @if (imagePreview) {
+                        <div class="property-image-preview">
+                          <img
+                            [src]="imagePreview"
+                            alt="Property photograph preview">
+
+                          <button
+                            type="button"
+                            class="remove-image-btn"
+                            (click)="removeImage(propertyImageInputManual)"
+                            [disabled]="submitting || loadingProperty"
+                            aria-label="Remove photograph and choose another">
+                            <i class="fa-solid fa-xmark"></i>
+                          </button>
+                        </div>
+                      }
+
+                      @if (!imagePreview) {
+                        <label
+                          class="property-image-dropzone"
+                          for="propertyImageManual">
+
+                          <div class="upload-icon">
+                            <i class="fa-solid fa-cloud-arrow-up"></i>
+                          </div>
+
+                          <strong>Upload property photograph</strong>
+
+                          <span>
+                            Click to browse or choose an image from your device
                           </span>
 
-                          <span class="insights-status">
-                            <i class="fa-solid fa-circle"></i>
-                            SECURE
-                          </span>
+                          <small>JPG, JPEG, PNG or WEBP · Maximum 5 MB</small>
+
+                        </label>
+                      }
+
+                      <input
+                        #propertyImageInputManual
+                        id="propertyImageManual"
+                        type="file"
+                        class="visually-hidden"
+                        accept="image/jpeg,image/png,image/webp"
+                        (change)="onImageSelected($event)"
+                        [disabled]="submitting || loadingProperty">
+
+                      @if (selectedImage) {
+                        <div class="image-file-details">
+                          <div class="d-flex align-items-center gap-2">
+
+                            <i class="fa-solid fa-file-image text-primary"></i>
+
+                            <div class="flex-grow-1 overflow-hidden">
+                              <strong class="d-block text-truncate">
+                                {{ selectedImage.name }}
+                              </strong>
+
+                              <small class="text-muted">
+                                {{ (selectedImage.size / 1024 / 1024).toFixed(2) }} MB
+                              </small>
+                            </div>
+
+                            <button
+                              type="button"
+                              class="btn btn-sm btn-outline-primary"
+                              (click)="removeImage(propertyImageInputManual)"
+                              [disabled]="submitting || loadingProperty">
+
+                              <i class="fa-solid fa-trash-can me-1"></i>
+                              Remove
+
+                            </button>
+
+                          </div>
                         </div>
+                      }
 
-                        <div class="insights-main-icon">
-                          <i class="fa-solid fa-building-circle-check"></i>
-                        </div>
+                    </div>
 
-                        <h5>
-                          {{ isEditMode ? 'Keep your property up to date' : 'Your property portfolio starts here' }}
-                        </h5>
-
-                        <p>
-                          {{
-                          isEditMode
-                          ? 'Maintain accurate property records with confidence.'
-                          : 'Register your property and bring your rental operations into one organised workspace.'
-                          }}
-                        </p>
-
+                    @if (imageError) {
+                      <div class="text-danger small mt-2">
+                        <i class="fa-solid fa-circle-exclamation me-1"></i>
+                        {{ imageError }}
                       </div>
+                    }
 
-                      <!-- KEY INFORMATION -->
-                      <div class="insights-content">
-
-                        <div class="insight-item ownership-insight">
-
-                          <div class="insight-icon">
-                            <i class="fa-solid fa-shield-halved"></i>
-                          </div>
-
-                          <div class="insight-copy">
-                            <strong>Automatic ownership assignment</strong>
-
-                            <span>
-                              Your property is securely linked to your authenticated organisation by the backend.
-                            </span>
-                          </div>
-
-                          <i class="fa-solid fa-check-circle insight-check"></i>
-
-                        </div>
-
-                        <div class="insight-item units-insight">
-
-                          <div class="insight-icon">
-                            <i class="fa-solid fa-layer-group"></i>
-                          </div>
-
-                          <div class="insight-copy">
-                            <strong>Units can be added later</strong>
-
-                            <span>
-                              Register the property first, then create and manage its rental units.
-                            </span>
-                          </div>
-
-                          <i class="fa-solid fa-arrow-right insight-check"></i>
-
-                        </div>
-
-                        <!-- FOOTER -->
-                        <div class="insights-footer">
-                          <div class="footer-shield">
-                            <i class="fa-solid fa-lock"></i>
-                          </div>
-
-                          <div>
-                            <strong>Protected by CrediCore</strong>
-                            <span>Organisation-scoped property management.</span>
-                          </div>
-                        </div>
-
-                      </div>
-
-                    </aside>
+                    <small class="field-hint d-block mt-2">
+                      You can register the property without a photograph and add one later.
+                    </small>
 
                   </div>
 
+                  <!-- DESCRIPTION -->
+                  <div class="mt-4">
+
+                    <label for="descriptionManual" class="form-label">
+                      Property description
+                    </label>
+
+                    <textarea
+                      id="descriptionManual"
+                      class="form-control"
+                      formControlName="description"
+                      rows="4"
+                      maxlength="5000"
+                      placeholder="Add useful information about the property..."
+                      [class.is-invalid]="isInvalid('description')">
+                    </textarea>
+
+                    <div class="d-flex justify-content-between flex-wrap gap-2 mt-1">
+                      <small class="field-hint">
+                        Optional. Include relevant property details.
+                      </small>
+
+                      <small class="field-hint">
+                        {{ f['description'].value?.length || 0 }}/5000
+                      </small>
+                    </div>
+
+                    @if (isInvalid('description')) {
+                      <div class="text-danger small mt-1">
+                        Description cannot exceed 5,000 characters.
+                      </div>
+                    }
+
+                  </div>
 
                 </div>
 
+              </fieldset>
+
+              <!-- MANUAL FORM ACTIONS -->
+              <div class="form-actions d-flex flex-wrap justify-content-end gap-2 mt-4">
+
+                <button
+                  type="button"
+                  class="btn btn-light border"
+                  [disabled]="submitting || loadingProperty"
+                  (click)="resetForm()">
+
+                  <i class="fa-solid fa-rotate-left me-2"></i>
+                  Reset Form
+
+                </button>
+
+                <button
+                  type="submit"
+                  class="btn btn-primary px-4"
+                  [disabled]="submitting || loadingProperty">
+
+                  @if (submitting) {
+                    <span
+                      class="spinner-border spinner-border-sm me-2"
+                      aria-hidden="true">
+                    </span>
+                  } @else {
+                    <i class="fa-solid fa-floppy-disk me-2"></i>
+                  }
+
+                  {{ submitting ? 'Registering...' : 'Register Property' }}
+
+                </button>
+
               </div>
+
+            </form>
+
+          </div>
+
+        </div>
+
+      </section>
+
+    </div>
+
+  }
+
+</div>

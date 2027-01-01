@@ -566,6 +566,37 @@ private updateExistingProperty(
     this.imagePreview = null;
   }
 
+
+showManualOnboardingModal = false;
+
+openManualOnboarding(): void {
+  if (this.isEditMode || this.submitting || this.loadingProperty) {
+    return;
+  }
+
+  this.errorMessage = '';
+  this.successMessage = '';
+  this.showManualOnboardingModal = true;
+}
+
+closeManualOnboarding(): void {
+  if (this.submitting) {
+    return;
+  }
+
+  this.showManualOnboardingModal = false;
+}
+
+goToPortfolioImport(): void {
+  if (this.isEditMode || this.submitting) {
+    return;
+  }
+
+  this.router.navigate(['/app/tenant/portfolio-imports']);
+}
+
+
+
   ngOnDestroy(): void {
     this.clearImagePreview();
 

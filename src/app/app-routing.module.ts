@@ -1,4 +1,4 @@
-﻿
+
 import { NgModule } from '@angular/core';
 import { RouterModule, Routes } from '@angular/router';
 
@@ -56,6 +56,7 @@ import { TenantDirectoryComponent } from './tenant-directory/tenant-directory.co
 import { TenantRemindersComponent } from './tenant-reminders/tenant-reminders.component';
 import { TenantCalendarComponent } from './tenant-calendar/tenant-calendar.component';
 import { TenantPortfolioActivityComponent } from './tenant-portfolio-activity/tenant-portfolio-activity.component';
+import { TenantPortfolioImportsComponent } from './tenant-portfolio-imports/tenant-portfolio-imports.component';
 import { TenantOnboardingCentreComponent } from './tenant-onboarding-centre/tenant-onboarding-centre.component';
 import { TenantMaintenanceComponent } from './tenant-maintenance/tenant-maintenance.component';
 import { TenantFinancialOperationsComponent } from './tenant-financial-operations/tenant-financial-operations.component';
@@ -438,6 +439,15 @@ const routes: Routes = [
       {
         path: 'tenant/portfolio-activity',
         component: TenantPortfolioActivityComponent,
+        canActivate: [AuthGuard],
+        data: {
+          roles: ['TENANT_AGENT', 'ADMIN']
+        }
+      },
+
+      {
+        path: 'tenant/portfolio-imports',
+        component: TenantPortfolioImportsComponent,
         canActivate: [AuthGuard],
         data: {
           roles: ['TENANT_AGENT', 'ADMIN']

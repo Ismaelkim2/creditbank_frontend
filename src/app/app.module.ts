@@ -120,7 +120,8 @@ import { TenantFinancialOperationsComponent } from './tenant-financial-operation
     BlogComponent,
     BlogArticleComponent,
     TenantMaintenanceComponent,
-    TenantFinancialOperationsComponent
+    TenantFinancialOperationsComponent,
+    TenantPortfolioImportsComponent
   
     
   

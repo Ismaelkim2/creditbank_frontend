@@ -746,4 +746,119 @@ export class TenantPortfolioImportsComponent
 
     this.cdr.markForCheck();
   }
+
+
+    // ---------------------------------------------------------------------------
+  // STRUCTURED ROW DATA DISPLAY
+  // ---------------------------------------------------------------------------
+
+  rawEntries(value?: string | null): Array<{
+    key: string;
+    label: string;
+    value: string;
+  }> {
+    return this.toDisplayEntries(value);
+  }
+
+  normalizedEntries(value?: string | null): Array<{
+    key: string;
+    label: string;
+    value: string;
+  }> {
+    return this.toDisplayEntries(value);
+  }
+
+  private toDisplayEntries(value?: string | null): Array<{
+    key: string;
+    label: string;
+    value: string;
+  }> {
+    if (!value) {
+      return [];
+    }
+
+    try {
+      const parsed: unknown = JSON.parse(value);
+
+      if (
+        !parsed ||
+        typeof parsed !== 'object' ||
+        Array.isArray(parsed)
+      ) {
+        return [];
+      }
+
+      return Object.entries(parsed as Record<string, unknown>)
+        .map(([key, item]) => ({
+          key,
+          label: this.formatFieldLabel(key),
+          value: this.formatFieldValue(key, item)
+        }));
+    } catch {
+      return [];
+    }
+  }
+
+  private formatFieldLabel(key: string): string {
+    const labels: Record<string, string> = {
+      property_name: 'Property name',
+      property_code: 'Property code',
+      property_type: 'Property type',
+      county: 'County',
+      town: 'Town',
+      address: 'Property address',
+      unit_number: 'Unit number',
+      floor: 'Floor',
+      unit_type: 'Unit type',
+      monthly_rent: 'Monthly rent',
+      monthly_payment: 'Monthly rent',
+      deposit_amount: 'Security deposit',
+      deposit: 'Security deposit',
+      resident_name: 'Resident name',
+      identification_type: 'Identification type',
+      identification_number: 'Identification number',
+      phone_number: 'Phone number',
+      email: 'Email address',
+      lease_start_date: 'Lease start date',
+      lease_end_date: 'Lease end date',
+      rent_due_day: 'Rent due day'
+    };
+
+    if (labels[key]) {
+      return labels[key];
+    }
+
+    return key
+      .replace(/([a-z])([A-Z])/g, '$1 $2')
+      .replace(/[_-]+/g, ' ')
+      .replace(/\b\w/g, character => character.toUpperCase());
+  }
+
+  private formatFieldValue(key: string, value: unknown): string {
+    if (value === null || value === undefined || value === '') {
+      return '—';
+    }
+
+    if (
+      ['monthly_rent', 'monthly_payment', 'deposit_amount', 'deposit']
+        .includes(key.toLowerCase())
+    ) {
+      const amount = Number(value);
+
+      if (Number.isFinite(amount)) {
+        return `KES ${amount.toLocaleString('en-KE')}`;
+      }
+    }
+
+    if (typeof value === 'boolean') {
+      return value ? 'Yes' : 'No';
+    }
+
+    if (typeof value === 'object') {
+      return JSON.stringify(value);
+    }
+
+    return String(value);
+  }
+  
 }

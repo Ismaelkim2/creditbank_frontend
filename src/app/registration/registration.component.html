@@ -12,19 +12,23 @@
   <div class="floating-circle circle-one"></div>
   <div class="floating-circle circle-two"></div>
 
-  <div class="register-card animate__animated animate__fadeInRight">
+  <main class="register-card animate__animated animate__fadeInRight">
 
     <!-- BRANDING -->
-    <div class="logo-section">
+    <header class="logo-section">
 
       <img
         src="assets/credicorelogo.png"
         class="register-logo"
-        alt="CrediCore Logo">
+        alt="CrediCore PropertyHub Logo">
+
+      <div class="register-brand-label">
+        PROPERTY MANAGEMENT MADE SIMPLER
+      </div>
 
       <h2>
         @if (!registrationSuccess) {
-          Create Account
+          Create Your Account
         } @else {
           Registration Confirmation
         }
@@ -32,26 +36,89 @@
 
       <p>
         @if (!registrationSuccess) {
-          Create your independent CrediCore profile to access our digital financial services.
+          Join CrediCore PropertyHub and take control of your property management operations from one secure platform.
         } @else {
-          Thank you for choosing CrediCore. Your application has been received.
+          Thank you for choosing CrediCore PropertyHub. Your landlord or property agent registration has been received.
         }
       </p>
 
-    </div>
+    </header>
 
     <!-- REGISTRATION FORM -->
     @if (!registrationSuccess) {
 
+      <!-- TRIAL HIGHLIGHT -->
+      <section class="register-trial-banner">
+
+        <div class="trial-icon">
+          <i class="bi bi-gift-fill"></i>
+        </div>
+
+        <div class="trial-content">
+          <strong>Enjoy 30 Days Free</strong>
+          <span>
+            Explore CrediCore PropertyHub and experience smarter property management.
+          </span>
+        </div>
+
+        <span class="trial-badge">FREE TRIAL</span>
+
+      </section>
+
+      <!-- PLATFORM BENEFITS -->
+      <section class="register-benefits">
+
+        <div class="register-benefit">
+          <i class="bi bi-buildings"></i>
+          <span>Properties & Units</span>
+        </div>
+
+        <div class="register-benefit">
+          <i class="bi bi-people"></i>
+          <span>Resident Management</span>
+        </div>
+
+        <div class="register-benefit">
+          <i class="bi bi-cash-stack"></i>
+          <span>Rent & Payments</span>
+        </div>
+
+      </section>
+
+      <div class="register-form-heading">
+
+        <div>
+          <span class="register-step-label">GET STARTED</span>
+          <h3>Set Up Your Account</h3>
+          <p>Enter your details to register as a landlord or property agent.</p>
+        </div>
+
+        <div class="register-heading-icon">
+          <i class="bi bi-person-vcard"></i>
+        </div>
+
+      </div>
+
       <form
         [formGroup]="registerForm"
         (ngSubmit)="onSubmit()"
-        novalidate>
+        novalidate
+        autocomplete="on">
 
-        <!-- FULL NAME -->
+        <!-- SECTION 01: PERSONAL DETAILS -->
+        <div class="register-section-title">
+          <span class="register-section-number">01</span>
+          <div>
+            <strong>Personal Information</strong>
+            <small>Tell us who is registering this account.</small>
+          </div>
+        </div>
+
         <div class="input-group-custom">
 
-          <label>Full Name</label>
+          <label for="registerName">
+            Full Legal Name <span class="required-mark">*</span>
+          </label>
 
           <div
             class="input-box"
@@ -60,9 +127,11 @@
             <i class="bi bi-person-fill"></i>
 
             <input
+              id="registerName"
               type="text"
               placeholder="Enter your full name"
               formControlName="name"
+              maxlength="120"
               autocomplete="name">
 
           </div>
@@ -81,43 +150,11 @@
 
         </div>
 
-        <!-- EMAIL -->
         <div class="input-group-custom">
 
-          <label>Email Address</label>
-
-          <div
-            class="input-box"
-            [class.invalid]="submitted && f['email'].invalid">
-
-            <i class="bi bi-envelope-fill"></i>
-
-            <input
-              type="email"
-              placeholder="Enter your email address"
-              formControlName="email"
-              autocomplete="email">
-
-          </div>
-
-          @if (submitted && f['email'].errors?.['required']) {
-            <small class="validation-error">
-              Email address is required.
-            </small>
-          }
-
-          @if (submitted && f['email'].errors?.['email']) {
-            <small class="validation-error">
-              Enter a valid email address.
-            </small>
-          }
-
-        </div>
-
-        <!-- NATIONAL ID -->
-        <div class="input-group-custom">
-
-          <label>National ID</label>
+          <label for="registerNationalId">
+            National ID <span class="required-mark">*</span>
+          </label>
 
           <div
             class="input-box"
@@ -126,10 +163,11 @@
             <i class="bi bi-credit-card-2-front-fill"></i>
 
             <input
+              id="registerNationalId"
               type="text"
               inputmode="numeric"
               maxlength="8"
-              placeholder="Enter National ID"
+              placeholder="Enter your National ID"
               formControlName="nationalId"
               autocomplete="off">
 
@@ -149,10 +187,59 @@
 
         </div>
 
-        <!-- PHONE NUMBER -->
+        <!-- SECTION 02: CONTACT DETAILS -->
+        <div class="register-section-title">
+
+          <span class="register-section-number">02</span>
+
+          <div>
+            <strong>Contact Information</strong>
+            <small>Provide your active communication details.</small>
+          </div>
+
+        </div>
+
         <div class="input-group-custom">
 
-          <label>Phone Number</label>
+          <label for="registerEmail">
+            Email Address <span class="required-mark">*</span>
+          </label>
+
+          <div
+            class="input-box"
+            [class.invalid]="submitted && f['email'].invalid">
+
+            <i class="bi bi-envelope-fill"></i>
+
+            <input
+              id="registerEmail"
+              type="email"
+              placeholder="you@example.com"
+              formControlName="email"
+              autocomplete="email"
+              maxlength="254">
+
+          </div>
+
+          @if (submitted && f['email'].errors?.['required']) {
+            <small class="validation-error">
+              Email address is required.
+            </small>
+          }
+
+          @if (submitted && f['email'].errors?.['email']) {
+            <small class="validation-error">
+              Enter a valid email address.
+            </small>
+          }
+
+        </div>
+
+        <div class="input-group-custom">
+
+          <label for="registerPhone">
+            Primary Mobile Number <span class="required-mark">*</span>
+          </label>
 
           <div
             class="input-box"
@@ -161,7 +248,9 @@
             <i class="bi bi-telephone-fill"></i>
 
             <input
+              id="registerPhone"
               type="tel"
+              inputmode="tel"
               placeholder="e.g. 0712345678"
               formControlName="phoneNumber"
               autocomplete="tel">
@@ -176,16 +265,30 @@
 
           @if (submitted && f['phoneNumber'].errors?.['pattern']) {
             <small class="validation-error">
-              Enter a valid phone number.
+              Enter a valid Kenyan mobile number.
             </small>
           }
+
+        </div>
+
+        <!-- SECTION 03: ACCOUNT SECURITY -->
+        <div class="register-section-title">
+
+          <span class="register-section-number">03</span>
+
+          <div>
+            <strong>Account Security</strong>
+            <small>Create a secure password for your account.</small>
+          </div>
 
         </div>
 
         <!-- PASSWORD -->
         <div class="input-group-custom">
 
-          <label>Password</label>
+          <label for="registerPassword">
+            Password <span class="required-mark">*</span>
+          </label>
 
           <div
             class="input-box"
@@ -194,15 +297,17 @@
             <i class="bi bi-lock-fill"></i>
 
             <input
+              id="registerPassword"
               [type]="showPassword ? 'text' : 'password'"
               formControlName="password"
-              placeholder="Create password"
+              placeholder="Create a secure password"
               autocomplete="new-password">
 
             <button
               type="button"
               class="password-btn"
-              (click)="togglePassword()">
+              (click)="togglePassword()"
+              [attr.aria-label]="showPassword ? 'Hide password' : 'Show password'">
 
               <i
                 class="bi"
@@ -326,7 +431,9 @@
         <!-- CONFIRM PASSWORD -->
         <div class="input-group-custom">
 
-          <label>Confirm Password</label>
+          <label for="registerConfirmPassword">
+            Confirm Password <span class="required-mark">*</span>
+          </label>
 
           <div
             class="input-box"
@@ -336,15 +443,17 @@
             <i class="bi bi-shield-lock-fill"></i>
 
             <input
+              id="registerConfirmPassword"
               [type]="showConfirmPassword ? 'text' : 'password'"
               formControlName="confirmPassword"
-              placeholder="Confirm password"
+              placeholder="Confirm your password"
               autocomplete="new-password">
 
             <button
               type="button"
               class="password-btn"
-              (click)="toggleConfirmPassword()">
+              (click)="toggleConfirmPassword()"
+              [attr.aria-label]="showConfirmPassword ? 'Hide confirmation password' : 'Show confirmation password'">
 
               <i
                 class="bi"
@@ -374,24 +483,43 @@
 
         </div>
 
-        <!-- ACCOUNT TYPE INFORMATION -->
-        <div class="alert alert-info small">
+        <!-- ACCOUNT INFORMATION -->
+        <section class="register-account-notice">
 
-          <i class="bi bi-info-circle-fill me-2"></i>
+          <div class="notice-icon">
+            <i class="bi bi-shield-check"></i>
+          </div>
 
-          Public registration creates an Applicant profile.
-          Staff accounts are created by authorized administrators.
+          <div class="notice-content">
 
-        </div>
+            <strong>Landlord & Property Agent Registration</strong>
+
+            <p>
+              This registration is intended for landlords and authorised
+              property agents joining CrediCore PropertyHub to manage
+              their property portfolios.
+            </p>
+
+            <p class="mb-0">
+              Your registration will be submitted for administrator review
+              before account access is activated.
+            </p>
+
+          </div>
+
+        </section>
 
         <!-- REGISTRATION ERROR -->
         @if (registrationError) {
 
-          <div class="error-box animate__animated animate__shakeX">
+          <div
+            class="error-box animate__animated animate__shakeX"
+            role="alert"
+            aria-live="assertive">
 
             <i class="bi bi-exclamation-circle-fill"></i>
 
-            {{ registrationError }}
+            <span>{{ registrationError }}</span>
 
           </div>
 
@@ -406,8 +534,8 @@
           @if (!loading) {
 
             <span>
-              <i class="bi bi-person-plus-fill"></i>
-              Create Applicant Account
+              <i class="bi bi-building-add"></i>
+              Create Landlord / Agent Account
             </span>
 
           }
@@ -416,27 +544,45 @@
 
             <span>
               <span class="spinner-border spinner-border-sm me-2"></span>
-              Creating Account...
+              Creating Your Account...
             </span>
 
           }
 
         </button>
 
+        <p class="register-submit-note">
+          <i class="bi bi-lock-fill"></i>
+          Your registration details are submitted securely.
+        </p>
+
       </form>
 
       <!-- EXISTING ACCOUNT FOOTER -->
-      <div class="register-footer">
+      <footer class="register-footer">
 
-        <span>Already have an account?</span>
+        <span>Already have a CrediCore account?</span>
 
-        <a routerLink="/login">Login</a>
+        <a routerLink="/login">
+          Sign In <i class="bi bi-arrow-right"></i>
+        </a>
+
+      </footer>
+
+      <!-- SUPPORT FOOTER -->
+      <div class="register-support-footer">
+
+        <i class="bi bi-headset"></i>
+
+        <span>
+          Need onboarding assistance? Our team is ready to help.
+        </span>
 
       </div>
 
     }
 
-    <!-- SUCCESS CONFIRMATION: FORM IS COMPLETELY REMOVED -->
+    <!-- SUCCESS CONFIRMATION -->
     @if (registrationSuccess) {
 
       <section class="registration-success-screen animate__animated animate__fadeIn">
@@ -449,14 +595,15 @@
           </div>
 
           <span class="registration-success-label">
-            REGISTRATION COMPLETED
+            REGISTRATION RECEIVED
           </span>
 
-          <h2>Application Submitted Successfully</h2>
+          <h2>Your CrediCore Journey Starts Here!</h2>
 
           <p class="registration-success-description">
-            Your CrediCore Applicant account has been created successfully.
-            Your registration details have been submitted for administrator review.
+            Your landlord or property agent account registration
+            has been submitted successfully. Thank you for choosing
+            CrediCore PropertyHub.
           </p>
 
           <!-- APPROVAL STATUS -->
@@ -472,9 +619,39 @@
 
               <span>
                 Your account will become accessible once an administrator
-                has reviewed and approved your application.
+                has reviewed and approved your registration.
               </span>
 
+            </div>
+
+          </div>
+
+          <!-- WHAT NEXT -->
+          <div class="registration-next-steps">
+
+            <div class="next-steps-heading">
+              <i class="bi bi-stars"></i>
+              <strong>What you can look forward to</strong>
+            </div>
+
+            <div class="next-step-item">
+              <i class="bi bi-buildings"></i>
+              <span>Register and manage your properties and rental units.</span>
+            </div>
+
+            <div class="next-step-item">
+              <i class="bi bi-people"></i>
+              <span>Manage residents, tenancy records and leases.</span>
+            </div>
+
+            <div class="next-step-item">
+              <i class="bi bi-cash-stack"></i>
+              <span>Track rent payments, arrears and property finances.</span>
+            </div>
+
+            <div class="next-step-item">
+              <i class="bi bi-file-earmark-spreadsheet"></i>
+              <span>Get assistance importing your existing tenant records using Excel.</span>
             </div>
 
           </div>
@@ -488,9 +665,9 @@
 
             <div class="registration-admin-details">
 
-              <span>Need assistance with your application?</span>
+              <span>Need help getting started?</span>
 
-              <strong>Contact CrediCore Administration</strong>
+              <strong>Contact CrediCore Support</strong>
 
               <a [href]="adminPhoneLink">
                 <i class="bi bi-telephone-fill"></i>
@@ -530,6 +707,6 @@
 
     }
 
-  </div>
+  </main>
 
 </div>

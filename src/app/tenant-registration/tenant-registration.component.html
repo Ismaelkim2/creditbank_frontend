@@ -6,17 +6,17 @@
     <div>
       <div class="tr-eyebrow">
         <i class="fas fa-building me-2"></i>
-        PROPERTY MANAGEMENT
+        CREDICORE PROPERTYHUB · ACCOUNT SETUP
       </div>
 
       <h2 class="tr-title">
-        {{ isEditMode ? 'Edit Tenant' : 'Register Tenant' }}
+        {{ isEditMode ? 'Update Landlord / Agent Profile' : 'Landlord / Property Agent Onboarding' }}
       </h2>
 
       <p class="tr-subtitle mb-0">
         {{ isEditMode
-        ? 'Update tenant identification, contact information and profile photograph.'
-        : 'Create a tenant profile and securely maintain their identification and contact details.' }}
+          ? 'Keep your identification, professional contact information and account profile up to date.'
+          : 'Set up your landlord or property agent profile to manage your properties, units, residents, leases and rental operations from one secure platform.' }}
       </p>
     </div>
 
@@ -31,14 +31,15 @@
     </button>
   </div>
 
-  <!-- LOADING TENANT -->
+  <!-- LOADING PROFILE -->
   @if (isLoadingTenant) {
     <div
       class="alert alert-info d-flex align-items-center"
       role="status"
       aria-live="polite">
+
       <span class="spinner-border spinner-border-sm me-3"></span>
-      Loading tenant information. Please wait...
+      Loading your account profile. Please wait...
     </div>
   }
 
@@ -48,13 +49,16 @@
       class="alert tr-alert-success d-flex align-items-start"
       role="status"
       aria-live="polite">
+
       <i class="fas fa-check-circle me-3 mt-1"></i>
+
       <div class="flex-grow-1">
         <strong>
-          {{ isEditMode ? 'Tenant updated successfully' : 'Tenant registered successfully' }}
+          {{ isEditMode ? 'Profile updated successfully' : 'Profile submitted successfully' }}
         </strong>
         <div>{{ successMessage }}</div>
       </div>
+
       <button
         type="button"
         class="btn-close"
@@ -70,11 +74,14 @@
       class="alert tr-alert-error d-flex align-items-start"
       role="alert"
       aria-live="assertive">
+
       <i class="fas fa-exclamation-circle me-3 mt-1"></i>
+
       <div class="flex-grow-1">
         <strong>Unable to complete the request</strong>
         <div>{{ errorMessage }}</div>
       </div>
+
       <button
         type="button"
         class="btn-close"
@@ -86,24 +93,27 @@
 
   <div class="row g-4">
 
-    <!-- MAIN REGISTRATION FORM -->
+    <!-- MAIN PROFILE FORM -->
     <div class="col-12 col-xl-8">
 
       <div class="tr-card">
 
         <!-- CARD HEADER -->
         <div class="tr-card-header">
+
           <div class="tr-header-icon">
-            <i class="fas fa-user-plus"></i>
+            <i class="fas fa-user-tie"></i>
           </div>
 
           <div>
-            <h5 class="mb-1">Tenant Information</h5>
+            <h5 class="mb-1">Landlord / Property Agent Details</h5>
 
             <p class="mb-0">
-              Complete all mandatory fields marked with an asterisk (*).
+              Provide accurate information to establish your CrediCore account profile.
+              Fields marked with an asterisk (*) are mandatory.
             </p>
           </div>
+
         </div>
 
         <form
@@ -117,19 +127,23 @@
             <div
               class="alert alert-warning mx-3 mt-3"
               role="alert">
+
               <div class="d-flex align-items-start">
                 <i class="fas fa-exclamation-triangle me-2 mt-1"></i>
+
                 <div>
-                  <strong>Some information requires your attention.</strong>
+                  <strong>Some profile information requires your attention.</strong>
+
                   <p class="mb-0 small">
                     Review the highlighted fields and correct all validation errors before submitting.
                   </p>
                 </div>
               </div>
+
             </div>
           }
 
-          <!-- SECTION 01: PERSONAL AND IDENTIFICATION -->
+          <!-- SECTION 01: IDENTITY -->
           <section class="tr-section">
 
             <div class="tr-section-heading">
@@ -139,7 +153,8 @@
                 <h6>Personal & Identification Details</h6>
 
                 <p>
-                  Enter the tenant's official identification information.
+                  Enter the official identification details of the landlord or
+                  authorised property agent responsible for this account.
                 </p>
               </div>
             </div>
@@ -150,7 +165,7 @@
               <div class="col-12">
 
                 <label for="fullName" class="form-label">
-                  Full Name
+                  Full Legal Name
                   <span class="tr-required">*</span>
                 </label>
 
@@ -169,632 +184,610 @@
                   [attr.aria-invalid]="isInvalid('fullName')"
                   aria-describedby="fullNameHelp fullNameError">
 
-                  <small id="fullNameHelp" class="tr-help">
-                    Enter at least two names. Letters, spaces, apostrophes and hyphens are permitted.
-                  </small>
+                <small id="fullNameHelp" class="tr-help">
+                  Enter your official full name as it appears on your identification document.
+                </small>
 
-                  @if (isInvalid('fullName')) {
-                    <div
-                      id="fullNameError"
-                      class="invalid-feedback"
-                      >
-                      {{ fieldError('fullName') }}
-                    </div>
-                  }
+                @if (isInvalid('fullName')) {
+                  <div id="fullNameError" class="invalid-feedback">
+                    {{ fieldError('fullName') }}
+                  </div>
+                }
 
-                </div>
+              </div>
 
-                <!-- IDENTIFICATION TYPE -->
-                <div class="col-12 col-md-5">
+              <!-- IDENTIFICATION TYPE -->
+              <div class="col-12 col-md-5">
 
-                  <label for="identificationType" class="form-label">
-                    Identification Type
-                    <span class="tr-required">*</span>
-                  </label>
+                <label for="identificationType" class="form-label">
+                  Identification Type
+                  <span class="tr-required">*</span>
+                </label>
 
-                  <select
-                    id="identificationType"
-                    class="form-select tr-input"
-                    formControlName="identificationType"
-                    [class.is-invalid]="isInvalid('identificationType')"
-                    [attr.aria-invalid]="isInvalid('identificationType')"
-                    aria-describedby="identificationTypeError">
+                <select
+                  id="identificationType"
+                  class="form-select tr-input"
+                  formControlName="identificationType"
+                  [class.is-invalid]="isInvalid('identificationType')"
+                  [attr.aria-invalid]="isInvalid('identificationType')"
+                  aria-describedby="identificationTypeError">
 
-                    <option value="" disabled>
-                      Select identification type
+                  <option value="" disabled>
+                    Select identification type
+                  </option>
+
+                  @for (item of identificationTypes; track item) {
+                    <option [value]="item.value">
+                      {{ item.label }}
                     </option>
-
-                    @for (item of identificationTypes; track item) {
-                      <option
-                        [value]="item.value">
-                        {{ item.label }}
-                      </option>
-                    }
-
-                  </select>
-
-                  @if (isInvalid('identificationType')) {
-                    <div
-                      id="identificationTypeError"
-                      class="invalid-feedback"
-                      >
-                      {{ fieldError('identificationType') }}
-                    </div>
                   }
 
-                </div>
+                </select>
 
-                <!-- IDENTIFICATION NUMBER -->
-                <div class="col-12 col-md-7">
-
-                  <label for="identificationNumber" class="form-label">
-                    Identification Number
-                    <span class="tr-required">*</span>
-                  </label>
-
-                  <!-- NATIONAL ID: NUMBERS ONLY -->
-                  @if (tenantForm.get('identificationType')?.value === 'NATIONAL_ID') {
-                    <input
-                      id="identificationNumber"
-                      type="text"
-                      class="form-control tr-input"
-                      formControlName="identificationNumber"
-                      inputmode="numeric"
-                      pattern="[0-9]*"
-                      maxlength="9"
-                      minlength="8"
-                      autocomplete="off"
-                      placeholder="Enter 8 or 9 digit National ID"
-                      (input)="onDigitsOnly($event, 9)"
-                      [class.is-invalid]="isInvalid('identificationNumber')"
-                      [attr.aria-invalid]="isInvalid('identificationNumber')"
-                      aria-describedby="identificationHelp identificationError">
-                  }
-
-                  <!-- PASSPORT: ALPHANUMERIC -->
-                  @if (tenantForm.get('identificationType')?.value === 'PASSPORT') {
-                    <input
-                      id="identificationNumber"
-                      type="text"
-                      class="form-control tr-input text-uppercase"
-                      formControlName="identificationNumber"
-                      maxlength="40"
-                      minlength="5"
-                      autocomplete="off"
-                      autocapitalize="characters"
-                      spellcheck="false"
-                      placeholder="Enter passport number"
-                      (input)="onPassportInput($event)"
-                      [class.is-invalid]="isInvalid('identificationNumber')"
-                      [attr.aria-invalid]="isInvalid('identificationNumber')"
-                      aria-describedby="identificationHelp identificationError">
-                  }
-
-                  <small id="identificationHelp" class="tr-help">
-                    @if (tenantForm.get('identificationType')?.value === 'NATIONAL_ID') {
-                      National ID must contain exactly 8 or 9 digits. Letters and special characters are not allowed.
-                    } @else {
-                      Passport numbers must contain 5–40 letters, numbers or hyphens.
-                    }
-
-                  </small>
-
-                  @if (isInvalid('identificationNumber')) {
-                    <div
-                      id="identificationError"
-                      class="invalid-feedback"
-                      >
-                      {{ fieldError('identificationNumber') }}
-                    </div>
-                  }
-
-                  <small class="tr-help d-block mt-1">
-                    Duplicate identification numbers are checked by the backend for the authenticated owner's account.
-                  </small>
-
-                </div>
+                @if (isInvalid('identificationType')) {
+                  <div id="identificationTypeError" class="invalid-feedback">
+                    {{ fieldError('identificationType') }}
+                  </div>
+                }
 
               </div>
-            </section>
 
-            <div class="tr-divider"></div>
+              <!-- IDENTIFICATION NUMBER -->
+              <div class="col-12 col-md-7">
 
-            <!-- SECTION 02: TENANT PHOTOGRAPH -->
-            <section class="tr-section">
+                <label for="identificationNumber" class="form-label">
+                  Identification Number
+                  <span class="tr-required">*</span>
+                </label>
 
-              <div class="tr-section-heading">
-                <span class="tr-section-number">02</span>
-
-                <div>
-                  <h6>Tenant Photograph</h6>
-
-                  <p>
-                    Upload an optional photograph for tenant identification.
-                  </p>
-                </div>
-              </div>
-
-              <div class="tr-photo-upload">
-
-                <!-- IMAGE PREVIEW -->
-                <div class="tr-photo-preview">
-
-                  @if (tenantImagePreviewUrl) {
-                    <img
-                      [src]="tenantImagePreviewUrl"
-                      alt="Tenant photograph preview">
-                  }
-
-                  @if (!tenantImagePreviewUrl) {
-                    <div
-                      class="tr-photo-placeholder">
-                      <i class="fas fa-user"></i>
-                      <span>No photograph selected</span>
-                    </div>
-                  }
-
-                  @if (tenantImagePreviewUrl) {
-                    <button
-                      type="button"
-                      class="tr-photo-remove"
-                      (click)="removeTenantImage(tenantImageInput)"
-                      [disabled]="isSubmitting"
-                      aria-label="Remove selected photograph">
-                      <i class="fas fa-times"></i>
-                    </button>
-                  }
-
-                </div>
-
-                <!-- IMAGE UPLOAD -->
-                <div class="tr-photo-controls">
-
-                  <label for="tenantImageInput" class="form-label">
-                    {{ isEditMode ? 'Change Photograph' : 'Upload Photograph' }}
-                  </label>
-
+                @if (tenantForm.get('identificationType')?.value === 'NATIONAL_ID') {
                   <input
-                    #tenantImageInput
-                    id="tenantImageInput"
-                    type="file"
+                    id="identificationNumber"
+                    type="text"
                     class="form-control tr-input"
-                    accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
-                    [disabled]="isSubmitting || isLoadingTenant"
-                    (change)="onTenantImageSelected($event)">
+                    formControlName="identificationNumber"
+                    inputmode="numeric"
+                    pattern="[0-9]*"
+                    maxlength="9"
+                    minlength="8"
+                    autocomplete="off"
+                    placeholder="Enter 8 or 9 digit National ID"
+                    (input)="onDigitsOnly($event, 9)"
+                    [class.is-invalid]="isInvalid('identificationNumber')"
+                    [attr.aria-invalid]="isInvalid('identificationNumber')"
+                    aria-describedby="identificationHelp identificationError">
+                }
 
-                    <small class="tr-help">
-                      Accepted formats: JPG, JPEG, PNG and WEBP. Maximum size: 5 MB.
-                      Photograph is optional.
-                    </small>
+                @if (tenantForm.get('identificationType')?.value === 'PASSPORT') {
+                  <input
+                    id="identificationNumber"
+                    type="text"
+                    class="form-control tr-input text-uppercase"
+                    formControlName="identificationNumber"
+                    maxlength="40"
+                    minlength="5"
+                    autocomplete="off"
+                    autocapitalize="characters"
+                    spellcheck="false"
+                    placeholder="Enter passport number"
+                    (input)="onPassportInput($event)"
+                    [class.is-invalid]="isInvalid('identificationNumber')"
+                    [attr.aria-invalid]="isInvalid('identificationNumber')"
+                    aria-describedby="identificationHelp identificationError">
+                }
 
-                    @if (tenantImageError) {
-                      <div
-                        class="text-danger small mt-2"
-                        role="alert">
-                        <i class="fas fa-exclamation-circle me-1"></i>
-                        {{ tenantImageError }}
-                      </div>
-                    }
+                <small id="identificationHelp" class="tr-help">
+                  @if (tenantForm.get('identificationType')?.value === 'NATIONAL_ID') {
+                    Enter your National ID using 8 or 9 digits.
+                  } @else {
+                    Enter your passport number using 5–40 letters, numbers or hyphens.
+                  }
+                </small>
 
+                @if (isInvalid('identificationNumber')) {
+                  <div id="identificationError" class="invalid-feedback">
+                    {{ fieldError('identificationNumber') }}
                   </div>
+                }
 
-                </div>
-              </section>
+                <small class="tr-help d-block mt-1">
+                  Your identification details help establish and protect your account identity.
+                </small>
 
-              <div class="tr-divider"></div>
+              </div>
 
-              <!-- SECTION 03: CONTACT DETAILS -->
-              <section class="tr-section">
+            </div>
+          </section>
 
-                <div class="tr-section-heading">
-                  <span class="tr-section-number">03</span>
+          <div class="tr-divider"></div>
 
-                  <div>
-                    <h6>Contact Details</h6>
+          <!-- SECTION 02: PROFILE PHOTOGRAPH -->
+          <section class="tr-section">
 
-                    <p>
-                      Provide the tenant's current contact information.
-                    </p>
-                  </div>
-                </div>
+            <div class="tr-section-heading">
+              <span class="tr-section-number">02</span>
 
-                <div class="row g-3">
+              <div>
+                <h6>Professional Profile Photograph</h6>
 
-                  <!-- TENANT PHONE -->
-                  <div class="col-12 col-md-6">
-
-                    <label for="phoneNumber" class="form-label">
-                      Phone Number
-                      <span class="tr-required">*</span>
-                    </label>
-
-                    <input
-                      id="phoneNumber"
-                      type="text"
-                      class="form-control tr-input"
-                      formControlName="phoneNumber"
-                      inputmode="numeric"
-                      pattern="[0-9]*"
-                      maxlength="10"
-                      minlength="10"
-                      autocomplete="tel-national"
-                      placeholder="e.g. 0712345678"
-                      (input)="onDigitsOnly($event, 10)"
-                      [class.is-invalid]="isInvalid('phoneNumber')"
-                      [attr.aria-invalid]="isInvalid('phoneNumber')"
-                      aria-describedby="phoneHelp phoneError">
-
-                      <small id="phoneHelp" class="tr-help">
-                        Enter a 10-digit Kenyan mobile number beginning with 07 or 01.
-                        Numbers only.
-                      </small>
-
-                      @if (isInvalid('phoneNumber')) {
-                        <div
-                          id="phoneError"
-                          class="invalid-feedback"
-                          >
-                          {{ fieldError('phoneNumber') }}
-                        </div>
-                      }
-
-                    </div>
-
-                    <!-- EMAIL -->
-                    <div class="col-12 col-md-6">
-
-                      <label for="email" class="form-label">
-                        Email Address
-                      </label>
-
-                      <input
-                        id="email"
-                        type="email"
-                        class="form-control tr-input"
-                        formControlName="email"
-                        maxlength="254"
-                        autocomplete="email"
-                        placeholder="tenant@example.com"
-                        spellcheck="false"
-                        autocapitalize="off"
-                        [class.is-invalid]="isInvalid('email')"
-                        [attr.aria-invalid]="isInvalid('email')"
-                        aria-describedby="emailHelp emailError">
-
-                        <small id="emailHelp" class="tr-help">
-                          Optional. Enter a valid email address if available.
-                        </small>
-
-                        @if (isInvalid('email')) {
-                          <div
-                            id="emailError"
-                            class="invalid-feedback"
-                            >
-                            {{ fieldError('email') }}
-                          </div>
-                        }
-
-                      </div>
-
-                      <!-- ADDRESS -->
-                      <div class="col-12">
-
-                        <label for="address" class="form-label">
-                          Residential Address
-                        </label>
-
-                        <textarea
-                          id="address"
-                          class="form-control tr-input"
-                          formControlName="address"
-                          maxlength="250"
-                          rows="2"
-                          placeholder="Enter the tenant's current residential address"
-                          [class.is-invalid]="isInvalid('address')"
-                          [attr.aria-invalid]="isInvalid('address')"
-                          aria-describedby="addressError">
-                        </textarea>
-
-                        @if (isInvalid('address')) {
-                          <div
-                            id="addressError"
-                            class="invalid-feedback"
-                            >
-                            {{ fieldError('address') }}
-                          </div>
-                        }
-
-                      </div>
-
-                    </div>
-                  </section>
-
-                  <div class="tr-divider"></div>
-
-                  <!-- SECTION 04: EMERGENCY CONTACT -->
-                  <section class="tr-section">
-
-                    <div class="tr-section-heading">
-                      <span class="tr-section-number">04</span>
-
-                      <div>
-                        <h6>Emergency Contact</h6>
-
-                        <p>
-                          Provide someone who can be contacted if an emergency arises.
-                        </p>
-                      </div>
-                    </div>
-
-                    <div class="row g-3">
-
-                      <!-- EMERGENCY CONTACT NAME -->
-                      <div class="col-12 col-md-6">
-
-                        <label for="emergencyContactName" class="form-label">
-                          Contact Person's Full Name
-                          <span class="tr-required">*</span>
-                        </label>
-
-                        <input
-                          id="emergencyContactName"
-                          type="text"
-                          class="form-control tr-input"
-                          formControlName="emergencyContactName"
-                          maxlength="120"
-                          minlength="5"
-                          autocomplete="off"
-                          autocapitalize="words"
-                          placeholder="e.g. Mary Wanjiku Kamau"
-                          [class.is-invalid]="isInvalid('emergencyContactName')"
-                          [attr.aria-invalid]="isInvalid('emergencyContactName')"
-                          aria-describedby="emergencyNameHelp emergencyNameError">
-
-                          <small id="emergencyNameHelp" class="tr-help">
-                            Enter at least two names.
-                          </small>
-
-                          @if (isInvalid('emergencyContactName')) {
-                            <div
-                              id="emergencyNameError"
-                              class="invalid-feedback"
-                              >
-                              {{ fieldError('emergencyContactName') }}
-                            </div>
-                          }
-
-                        </div>
-
-                        <!-- EMERGENCY CONTACT PHONE -->
-                        <div class="col-12 col-md-6">
-
-                          <label for="emergencyContactPhone" class="form-label">
-                            Contact Person's Phone
-                            <span class="tr-required">*</span>
-                          </label>
-
-                          <input
-                            id="emergencyContactPhone"
-                            type="text"
-                            class="form-control tr-input"
-                            formControlName="emergencyContactPhone"
-                            inputmode="numeric"
-                            pattern="[0-9]*"
-                            maxlength="10"
-                            minlength="10"
-                            autocomplete="off"
-                            placeholder="e.g. 0712345678"
-                            (input)="onDigitsOnly($event, 10)"
-                            [class.is-invalid]="isInvalid('emergencyContactPhone')"
-                            [attr.aria-invalid]="isInvalid('emergencyContactPhone')"
-                            aria-describedby="emergencyPhoneHelp emergencyPhoneError">
-
-                            <small id="emergencyPhoneHelp" class="tr-help">
-                              Enter a 10-digit Kenyan mobile number beginning with 07 or 01.
-                              Numbers only.
-                            </small>
-
-                            @if (isInvalid('emergencyContactPhone')) {
-                              <div
-                                id="emergencyPhoneError"
-                                class="invalid-feedback"
-                                >
-                                {{ fieldError('emergencyContactPhone') }}
-                              </div>
-                            }
-
-                          </div>
-
-                        </div>
-                      </section>
-
-                      <div class="tr-divider"></div>
-
-                      <!-- SECTION 05: ADDITIONAL NOTES -->
-                      <section class="tr-section">
-
-                        <div class="tr-section-heading">
-                          <span class="tr-section-number">05</span>
-
-                          <div>
-                            <h6>Additional Notes</h6>
-
-                            <p>
-                              Record relevant tenant information where necessary.
-                            </p>
-                          </div>
-                        </div>
-
-                        <label for="notes" class="form-label">
-                          Additional Notes
-                        </label>
-
-                        <textarea
-                          id="notes"
-                          class="form-control tr-input"
-                          formControlName="notes"
-                          maxlength="2000"
-                          rows="4"
-                          placeholder="Enter any relevant notes..."
-                          [class.is-invalid]="isInvalid('notes')"
-                          [attr.aria-invalid]="isInvalid('notes')"
-                          aria-describedby="notesHelp notesError">
-                        </textarea>
-
-                        @if (isInvalid('notes')) {
-                          <div
-                            id="notesError"
-                            class="invalid-feedback"
-                            >
-                            {{ fieldError('notes') }}
-                          </div>
-                        }
-
-                        <small id="notesHelp" class="tr-help">
-                          Maximum 2,000 characters. Avoid storing unnecessary sensitive information.
-                        </small>
-
-                      </section>
-
-                      <!-- FORM ACTIONS -->
-                      <div class="tr-form-footer">
-
-                        <button
-                          type="button"
-                          class="btn tr-reset-btn"
-                          [disabled]="isSubmitting || isLoadingTenant"
-                          (click)="resetForm()">
-
-                          <i class="fas fa-undo me-2"></i>
-                          {{ isEditMode ? 'Cancel Editing' : 'Clear Form' }}
-                        </button>
-
-                        <button
-                          type="submit"
-                          class="btn tr-submit-btn"
-                          [disabled]="isSubmitting || isLoadingTenant || tenantForm.disabled">
-
-                          @if (isSubmitting) {
-                            <span
-                              class="spinner-border spinner-border-sm me-2"
-                              aria-hidden="true">
-                            </span>
-                          }
-
-                          @if (!isSubmitting) {
-                            <i
-                              class="fas me-2"
-                              [ngClass]="isEditMode ? 'fa-save' : 'fa-user-check'">
-                            </i>
-                          }
-
-                          {{
-                          isSubmitting
-                          ? (isEditMode ? 'Updating Tenant...' : 'Registering Tenant...')
-                          : (isEditMode ? 'Update Tenant' : 'Register Tenant')
-                          }}
-
-                        </button>
-
-                      </div>
-
-                    </form>
-                  </div>
-                </div>
-
-                <!-- INFORMATION SIDEBAR -->
-                <div class="col-12 col-xl-4">
-
-                  <div class="tr-side-card">
-
-                    <div class="tr-side-icon">
-                      <i class="fas fa-shield-alt"></i>
-                    </div>
-
-                    <h5>Secure Tenant Records</h5>
-
-                    <p>
-                      Tenant records are associated with the authenticated account.
-                      The system does not require you to enter an owner ID manually.
-                    </p>
-
-                    <!-- IDENTIFICATION -->
-                    <div class="tr-info-item">
-                      <i class="fas fa-id-card"></i>
-
-                      <div>
-                        <strong>Identification validation</strong>
-
-                        <span>
-                          National IDs must contain 8 or 9 digits. Passport numbers
-                          follow their separate validation rules.
-                        </span>
-                      </div>
-                    </div>
-
-                    <!-- CONTACT -->
-                    <div class="tr-info-item">
-                      <i class="fas fa-phone-alt"></i>
-
-                      <div>
-                        <strong>Contact information</strong>
-
-                        <span>
-                          Kenyan mobile numbers are validated and normalized before storage.
-                        </span>
-                      </div>
-                    </div>
-
-                    <!-- EMERGENCY CONTACT -->
-                    <div class="tr-info-item">
-                      <i class="fas fa-user-shield"></i>
-
-                      <div>
-                        <strong>Emergency contact</strong>
-
-                        <span>
-                          A valid emergency contact name and mobile number are required.
-                        </span>
-                      </div>
-                    </div>
-
-                    <!-- DUPLICATE PROTECTION -->
-                    <div class="tr-info-item">
-                      <i class="fas fa-database"></i>
-
-                      <div>
-                        <strong>Duplicate protection</strong>
-
-                        <span>
-                          The backend checks identification details against existing
-                          records belonging to the authenticated owner.
-                        </span>
-                      </div>
-                    </div>
-
-                    <!-- IMAGE -->
-                    <div class="tr-info-item">
-                      <i class="fas fa-camera"></i>
-
-                      <div>
-                        <strong>Profile photograph</strong>
-
-                        <span>
-                          Photograph upload is optional and restricted to supported image formats.
-                        </span>
-                      </div>
-                    </div>
-
-                    <!-- INFORMATION NOTE -->
-                    <div class="tr-side-note">
-                      <i class="fas fa-info-circle me-2"></i>
-
-                      Registering a tenant creates a tenant profile. It does not,
-                      by itself, create a lease, assign a unit or record a rent payment.
-                    </div>
-
-                  </div>
-                </div>
-
+                <p>
+                  Add a clear photograph to help identify you within your CrediCore account.
+                </p>
               </div>
             </div>
+
+            <div class="tr-photo-upload">
+
+              <!-- IMAGE PREVIEW -->
+              <div class="tr-photo-preview">
+
+                @if (tenantImagePreviewUrl) {
+                  <img
+                    [src]="tenantImagePreviewUrl"
+                    alt="Landlord or property agent profile photograph">
+                }
+
+                @if (!tenantImagePreviewUrl) {
+                  <div class="tr-photo-placeholder">
+                    <i class="fas fa-user-tie"></i>
+                    <span>No photograph selected</span>
+                  </div>
+                }
+
+                @if (tenantImagePreviewUrl) {
+                  <button
+                    type="button"
+                    class="tr-photo-remove"
+                    (click)="removeTenantImage(tenantImageInput)"
+                    [disabled]="isSubmitting"
+                    aria-label="Remove selected profile photograph">
+
+                    <i class="fas fa-times"></i>
+                  </button>
+                }
+
+              </div>
+
+              <!-- IMAGE UPLOAD -->
+              <div class="tr-photo-controls">
+
+                <label for="tenantImageInput" class="form-label">
+                  {{ isEditMode ? 'Update Profile Photograph' : 'Upload Profile Photograph' }}
+                </label>
+
+                <input
+                  #tenantImageInput
+                  id="tenantImageInput"
+                  type="file"
+                  class="form-control tr-input"
+                  accept=".jpg,.jpeg,.png,.webp,image/jpeg,image/png,image/webp"
+                  [disabled]="isSubmitting || isLoadingTenant"
+                  (change)="onTenantImageSelected($event)">
+
+                <small class="tr-help">
+                  Accepted formats: JPG, JPEG, PNG and WEBP.
+                  Maximum size: 5 MB. Photograph is optional.
+                </small>
+
+                @if (tenantImageError) {
+                  <div class="text-danger small mt-2" role="alert">
+                    <i class="fas fa-exclamation-circle me-1"></i>
+                    {{ tenantImageError }}
+                  </div>
+                }
+
+              </div>
+
+            </div>
+          </section>
+
+          <div class="tr-divider"></div>
+
+          <!-- SECTION 03: CONTACT INFORMATION -->
+          <section class="tr-section">
+
+            <div class="tr-section-heading">
+              <span class="tr-section-number">03</span>
+
+              <div>
+                <h6>Contact Information</h6>
+
+                <p>
+                  Provide the contact details CrediCore can use for important
+                  account, property management and service communications.
+                </p>
+              </div>
+            </div>
+
+            <div class="row g-3">
+
+              <!-- PHONE -->
+              <div class="col-12 col-md-6">
+
+                <label for="phoneNumber" class="form-label">
+                  Primary Mobile Number
+                  <span class="tr-required">*</span>
+                </label>
+
+                <input
+                  id="phoneNumber"
+                  type="text"
+                  class="form-control tr-input"
+                  formControlName="phoneNumber"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  maxlength="10"
+                  minlength="10"
+                  autocomplete="tel-national"
+                  placeholder="e.g. 0712345678"
+                  (input)="onDigitsOnly($event, 10)"
+                  [class.is-invalid]="isInvalid('phoneNumber')"
+                  [attr.aria-invalid]="isInvalid('phoneNumber')"
+                  aria-describedby="phoneHelp phoneError">
+
+                <small id="phoneHelp" class="tr-help">
+                  Enter your 10-digit Kenyan mobile number beginning with 07 or 01.
+                </small>
+
+                @if (isInvalid('phoneNumber')) {
+                  <div id="phoneError" class="invalid-feedback">
+                    {{ fieldError('phoneNumber') }}
+                  </div>
+                }
+
+              </div>
+
+              <!-- EMAIL -->
+              <div class="col-12 col-md-6">
+
+                <label for="email" class="form-label">
+                  Business / Personal Email Address
+                </label>
+
+                <input
+                  id="email"
+                  type="email"
+                  class="form-control tr-input"
+                  formControlName="email"
+                  maxlength="254"
+                  autocomplete="email"
+                  placeholder="you@example.com"
+                  spellcheck="false"
+                  autocapitalize="off"
+                  [class.is-invalid]="isInvalid('email')"
+                  [attr.aria-invalid]="isInvalid('email')"
+                  aria-describedby="emailHelp emailError">
+
+                <small id="emailHelp" class="tr-help">
+                  Provide an active email address for account and business communications.
+                </small>
+
+                @if (isInvalid('email')) {
+                  <div id="emailError" class="invalid-feedback">
+                    {{ fieldError('email') }}
+                  </div>
+                }
+
+              </div>
+
+              <!-- ADDRESS -->
+              <div class="col-12">
+
+                <label for="address" class="form-label">
+                  Residential / Business Address
+                </label>
+
+                <textarea
+                  id="address"
+                  class="form-control tr-input"
+                  formControlName="address"
+                  maxlength="250"
+                  rows="2"
+                  placeholder="Enter your residential or business location..."
+                  [class.is-invalid]="isInvalid('address')"
+                  [attr.aria-invalid]="isInvalid('address')"
+                  aria-describedby="addressError">
+                </textarea>
+
+                @if (isInvalid('address')) {
+                  <div id="addressError" class="invalid-feedback">
+                    {{ fieldError('address') }}
+                  </div>
+                }
+
+                <small class="tr-help">
+                  Include your town, area or business location where applicable.
+                </small>
+
+              </div>
+
+            </div>
+          </section>
+
+          <div class="tr-divider"></div>
+
+          <!-- SECTION 04: EMERGENCY CONTACT -->
+          <section class="tr-section">
+
+            <div class="tr-section-heading">
+              <span class="tr-section-number">04</span>
+
+              <div>
+                <h6>Emergency Contact</h6>
+
+                <p>
+                  Provide an alternative contact person who can be reached
+                  if an urgent situation arises.
+                </p>
+              </div>
+            </div>
+
+            <div class="row g-3">
+
+              <!-- EMERGENCY CONTACT NAME -->
+              <div class="col-12 col-md-6">
+
+                <label for="emergencyContactName" class="form-label">
+                  Emergency Contact Full Name
+                  <span class="tr-required">*</span>
+                </label>
+
+                <input
+                  id="emergencyContactName"
+                  type="text"
+                  class="form-control tr-input"
+                  formControlName="emergencyContactName"
+                  maxlength="120"
+                  minlength="5"
+                  autocomplete="off"
+                  autocapitalize="words"
+                  placeholder="e.g. Mary Wanjiku Kamau"
+                  [class.is-invalid]="isInvalid('emergencyContactName')"
+                  [attr.aria-invalid]="isInvalid('emergencyContactName')"
+                  aria-describedby="emergencyNameHelp emergencyNameError">
+
+                <small id="emergencyNameHelp" class="tr-help">
+                  Enter the contact person's full name.
+                </small>
+
+                @if (isInvalid('emergencyContactName')) {
+                  <div id="emergencyNameError" class="invalid-feedback">
+                    {{ fieldError('emergencyContactName') }}
+                  </div>
+                }
+
+              </div>
+
+              <!-- EMERGENCY CONTACT PHONE -->
+              <div class="col-12 col-md-6">
+
+                <label for="emergencyContactPhone" class="form-label">
+                  Emergency Contact Mobile Number
+                  <span class="tr-required">*</span>
+                </label>
+
+                <input
+                  id="emergencyContactPhone"
+                  type="text"
+                  class="form-control tr-input"
+                  formControlName="emergencyContactPhone"
+                  inputmode="numeric"
+                  pattern="[0-9]*"
+                  maxlength="10"
+                  minlength="10"
+                  autocomplete="off"
+                  placeholder="e.g. 0712345678"
+                  (input)="onDigitsOnly($event, 10)"
+                  [class.is-invalid]="isInvalid('emergencyContactPhone')"
+                  [attr.aria-invalid]="isInvalid('emergencyContactPhone')"
+                  aria-describedby="emergencyPhoneHelp emergencyPhoneError">
+
+                <small id="emergencyPhoneHelp" class="tr-help">
+                  Enter a 10-digit Kenyan mobile number beginning with 07 or 01.
+                </small>
+
+                @if (isInvalid('emergencyContactPhone')) {
+                  <div id="emergencyPhoneError" class="invalid-feedback">
+                    {{ fieldError('emergencyContactPhone') }}
+                  </div>
+                }
+
+              </div>
+
+            </div>
+          </section>
+
+          <div class="tr-divider"></div>
+
+          <!-- SECTION 05: ADDITIONAL INFORMATION -->
+          <section class="tr-section">
+
+            <div class="tr-section-heading">
+              <span class="tr-section-number">05</span>
+
+              <div>
+                <h6>Additional Profile Information</h6>
+
+                <p>
+                  Add any relevant information about your professional role
+                  or property management activities.
+                </p>
+              </div>
+            </div>
+
+            <label for="notes" class="form-label">
+              Additional Notes
+            </label>
+
+            <textarea
+              id="notes"
+              class="form-control tr-input"
+              formControlName="notes"
+              maxlength="2000"
+              rows="4"
+              placeholder="You may provide relevant information about your property management activities, professional responsibilities or business..."
+              [class.is-invalid]="isInvalid('notes')"
+              [attr.aria-invalid]="isInvalid('notes')"
+              aria-describedby="notesHelp notesError">
+            </textarea>
+
+            @if (isInvalid('notes')) {
+              <div id="notesError" class="invalid-feedback">
+                {{ fieldError('notes') }}
+              </div>
+            }
+
+            <small id="notesHelp" class="tr-help">
+              Maximum 2,000 characters. Avoid including passwords or unnecessary sensitive information.
+            </small>
+
+          </section>
+
+          <!-- FORM ACTIONS -->
+          <div class="tr-form-footer">
+
+            <button
+              type="button"
+              class="btn tr-reset-btn"
+              [disabled]="isSubmitting || isLoadingTenant"
+              (click)="resetForm()">
+
+              <i class="fas fa-undo me-2"></i>
+              {{ isEditMode ? 'Cancel Editing' : 'Clear Form' }}
+            </button>
+
+            <button
+              type="submit"
+              class="btn tr-submit-btn"
+              [disabled]="isSubmitting || isLoadingTenant || tenantForm.disabled">
+
+              @if (isSubmitting) {
+                <span
+                  class="spinner-border spinner-border-sm me-2"
+                  aria-hidden="true">
+                </span>
+              }
+
+              @if (!isSubmitting) {
+                <i
+                  class="fas me-2"
+                  [ngClass]="isEditMode ? 'fa-save' : 'fa-user-check'">
+                </i>
+              }
+
+              {{
+                isSubmitting
+                  ? (isEditMode ? 'Updating Profile...' : 'Submitting Profile...')
+                  : (isEditMode ? 'Update My Profile' : 'Complete My Profile')
+              }}
+
+            </button>
+
+          </div>
+
+        </form>
+
+      </div>
+    </div>
+
+    <!-- INFORMATION SIDEBAR -->
+    <div class="col-12 col-xl-4">
+
+      <div class="tr-side-card">
+
+        <div class="tr-side-icon">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+
+        <h5>Your CrediCore Account</h5>
+
+        <p>
+          Your landlord or property agent profile establishes your identity
+          within CrediCore PropertyHub and supports secure property management.
+        </p>
+
+        <!-- IDENTITY -->
+        <div class="tr-info-item">
+          <i class="fas fa-id-card"></i>
+
+          <div>
+            <strong>Identity verification</strong>
+
+            <span>
+              Provide accurate identification details to help protect your
+              account and establish your profile.
+            </span>
+          </div>
+        </div>
+
+        <!-- CONTACT -->
+        <div class="tr-info-item">
+          <i class="fas fa-phone-alt"></i>
+
+          <div>
+            <strong>Reliable communication</strong>
+
+            <span>
+              Keep your mobile number and email address current for
+              important account and property management updates.
+            </span>
+          </div>
+        </div>
+
+        <!-- EMERGENCY -->
+        <div class="tr-info-item">
+          <i class="fas fa-user-shield"></i>
+
+          <div>
+            <strong>Emergency contact</strong>
+
+            <span>
+              Maintain an alternative contact who can be reached
+              when an urgent situation requires assistance.
+            </span>
+          </div>
+        </div>
+
+        <!-- ACCOUNT SECURITY -->
+        <div class="tr-info-item">
+          <i class="fas fa-lock"></i>
+
+          <div>
+            <strong>Account security</strong>
+
+            <span>
+              Your profile is maintained within your authenticated
+              CrediCore account.
+            </span>
+          </div>
+        </div>
+
+        <!-- PROFESSIONAL PROFILE -->
+        <div class="tr-info-item">
+          <i class="fas fa-user-tie"></i>
+
+          <div>
+            <strong>Professional profile</strong>
+
+            <span>
+              A clear profile photograph and accurate contact details
+              help maintain a complete account profile.
+            </span>
+          </div>
+        </div>
+
+        <!-- PLATFORM NOTE -->
+        <div class="tr-side-note">
+          <i class="fas fa-info-circle me-2"></i>
+
+          Once your account onboarding is complete, you can proceed
+          with the relevant property management activities, including
+          property registration, unit setup, resident management,
+          leases, rent collection and financial reporting.
+        </div>
+
+      </div>
+    </div>
+
+  </div>
+</div>

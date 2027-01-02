@@ -871,4 +871,627 @@
 
   }
 
+
+
+<!-- ============================================================
+     PREMIUM PORTFOLIO ROW EDIT MODAL
+============================================================ -->
+
+@if (editingRowId !== null) {
+
+  <div
+    class="portfolio-edit-overlay"
+    role="presentation">
+
+    <section
+      class="portfolio-edit-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="portfolioEditTitle">
+
+      <!-- MODAL HEADER -->
+      <div class="portfolio-edit-header">
+
+        <div class="edit-header-content">
+
+          <div class="edit-header-icon">
+            <i class="fa-solid fa-file-pen"></i>
+          </div>
+
+          <div>
+            <span class="eyebrow">PORTFOLIO DATA MANAGEMENT</span>
+
+            <h4 id="portfolioEditTitle">
+              Edit imported record
+            </h4>
+
+            <p>
+              Correct and standardize the imported information before approval.
+            </p>
+          </div>
+
+        </div>
+
+        <button
+          type="button"
+          class="edit-modal-close"
+          aria-label="Close editor"
+          (click)="cancelRowEdit()"
+          [disabled]="savingEditedRow">
+
+          <i class="fa-solid fa-xmark"></i>
+
+        </button>
+
+      </div>
+
+      <!-- MODAL BODY -->
+      <div class="portfolio-edit-body">
+
+        <!-- EDIT GUIDANCE -->
+        <div class="edit-information-banner">
+
+          <div class="banner-icon">
+            <i class="fa-solid fa-circle-info"></i>
+          </div>
+
+          <div>
+            <strong>Review imported information carefully</strong>
+
+            <p>
+              Changes are saved to the staged portfolio record.
+              Existing live property records are not changed until approval.
+            </p>
+          </div>
+
+        </div>
+
+        <!-- =====================================================
+             SECTION 1: PROPERTY INFORMATION
+        ====================================================== -->
+
+        <div class="edit-section">
+
+          <div class="edit-section-heading">
+
+            <div class="edit-section-icon property-icon">
+              <i class="fa-solid fa-building"></i>
+            </div>
+
+            <div>
+              <h5>Property information</h5>
+              <p>Property identity and geographical details.</p>
+            </div>
+
+          </div>
+
+          <div class="row g-3">
+
+            <!-- PROPERTY CODE -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Property code
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="e.g. PROP-001"
+                [value]="editedFieldValue('property_code')"
+                (input)="updateEditedField('property_code', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+            <!-- PROPERTY NAME -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Property name
+                <span class="text-danger">*</span>
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Enter property name"
+                [value]="editedFieldValue('property_name')"
+                (input)="updateEditedField('property_name', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+            <!-- PROPERTY TYPE -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Property type
+              </label>
+
+              <select
+                class="form-select"
+                [value]="editedFieldValue('property_type')"
+                (change)="updateEditedField('property_type', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+                <option value="">Select property type</option>
+                <option value="RESIDENTIAL">Residential</option>
+                <option value="COMMERCIAL">Commercial</option>
+                <option value="MIXED_USE">Mixed use</option>
+                <option value="OTHER">Other</option>
+
+              </select>
+
+            </div>
+
+            <!-- COUNTY -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                County
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Enter county"
+                [value]="editedFieldValue('county')"
+                (input)="updateEditedField('county', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+            <!-- TOWN -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Town
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Enter town"
+                [value]="editedFieldValue('town')"
+                (input)="updateEditedField('town', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+            <!-- ADDRESS -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Property address
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Enter property address"
+                [value]="editedFieldValue('address')"
+                (input)="updateEditedField('address', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="edit-section-divider"></div>
+
+        <!-- =====================================================
+             SECTION 2: UNIT INFORMATION
+        ====================================================== -->
+
+        <div class="edit-section">
+
+          <div class="edit-section-heading">
+
+            <div class="edit-section-icon unit-icon">
+              <i class="fa-solid fa-door-open"></i>
+            </div>
+
+            <div>
+              <h5>Unit information</h5>
+              <p>Unit identification, classification and rental charges.</p>
+            </div>
+
+          </div>
+
+          <div class="row g-3">
+
+            <!-- UNIT NUMBER -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Unit number
+                <span class="text-danger">*</span>
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="e.g. 005, A12, B-04"
+                [value]="editedFieldValue('unit_number')"
+                (input)="updateEditedField('unit_number', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+            <!-- FLOOR -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Floor
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="e.g. Ground, 1, 2"
+                [value]="editedFieldValue('floor')"
+                (input)="updateEditedField('floor', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+            <!-- UNIT TYPE -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Unit type
+              </label>
+
+              <select
+                class="form-select"
+                [value]="editedFieldValue('unit_type')"
+                (change)="updateEditedField('unit_type', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+                <option value="">Select unit type</option>
+                <option value="BEDSITTER">Bedsitter</option>
+                <option value="STUDIO">Studio</option>
+                <option value="ONE_BEDROOM">One bedroom</option>
+                <option value="TWO_BEDROOM">Two bedroom</option>
+                <option value="THREE_BEDROOM">Three bedroom</option>
+                <option value="FOUR_BEDROOM">Four bedroom</option>
+                <option value="SHOP">Shop</option>
+                <option value="OFFICE">Office</option>
+                <option value="WAREHOUSE">Warehouse</option>
+                <option value="OTHER">Other</option>
+
+              </select>
+
+            </div>
+
+            <!-- MONTHLY RENT -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Monthly rent (KES)
+                <span class="text-danger">*</span>
+              </label>
+
+              <div class="input-group">
+                <span class="input-group-text">KES</span>
+
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  class="form-control"
+                  placeholder="0.00"
+                  [value]="editedFieldValue('monthly_rent')"
+                  (input)="updateEditedField('monthly_rent', $any($event.target).value)"
+                  [disabled]="savingEditedRow">
+              </div>
+
+            </div>
+
+            <!-- DEPOSIT -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Security deposit (KES)
+              </label>
+
+              <div class="input-group">
+                <span class="input-group-text">KES</span>
+
+                <input
+                  type="number"
+                  min="0"
+                  step="0.01"
+                  class="form-control"
+                  placeholder="0.00"
+                  [value]="editedFieldValue('deposit_amount')"
+                  (input)="updateEditedField('deposit_amount', $any($event.target).value)"
+                  [disabled]="savingEditedRow">
+              </div>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="edit-section-divider"></div>
+
+        <!-- =====================================================
+             SECTION 3: RESIDENT INFORMATION
+        ====================================================== -->
+
+        <div class="edit-section">
+
+          <div class="edit-section-heading">
+
+            <div class="edit-section-icon resident-icon">
+              <i class="fa-solid fa-user"></i>
+            </div>
+
+            <div>
+              <h5>Resident information</h5>
+              <p>Resident identity and contact information.</p>
+            </div>
+
+          </div>
+
+          <div class="row g-3">
+
+            <!-- RESIDENT NAME -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Resident full name
+                <span class="text-danger">*</span>
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Enter resident's full name"
+                [value]="editedFieldValue('resident_name')"
+                (input)="updateEditedField('resident_name', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+            <!-- IDENTIFICATION TYPE -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Identification type
+              </label>
+
+              <select
+                class="form-select"
+                [value]="editedFieldValue('identification_type')"
+                (change)="updateEditedField('identification_type', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+                <option value="">Select identification type</option>
+                <option value="NATIONAL_ID">National ID</option>
+                <option value="PASSPORT">Passport</option>
+
+              </select>
+
+            </div>
+
+            <!-- IDENTIFICATION NUMBER -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Identification number
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="Enter ID or passport number"
+                [value]="editedFieldValue('identification_number')"
+                (input)="updateEditedField('identification_number', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+            <!-- PHONE -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Phone number
+              </label>
+
+              <input
+                type="tel"
+                class="form-control"
+                placeholder="e.g. 0712345678"
+                [value]="editedFieldValue('phone_number')"
+                (input)="updateEditedField('phone_number', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+            <!-- EMAIL -->
+            <div class="col-12">
+
+              <label class="form-label">
+                Email address
+              </label>
+
+              <input
+                type="email"
+                class="form-control"
+                placeholder="resident@example.com"
+                [value]="editedFieldValue('email')"
+                (input)="updateEditedField('email', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <div class="edit-section-divider"></div>
+
+        <!-- =====================================================
+             SECTION 4: LEASE INFORMATION
+        ====================================================== -->
+
+        <div class="edit-section">
+
+          <div class="edit-section-heading">
+
+            <div class="edit-section-icon lease-icon">
+              <i class="fa-solid fa-file-contract"></i>
+            </div>
+
+            <div>
+              <h5>Lease information</h5>
+              <p>Lease period and monthly payment schedule.</p>
+            </div>
+
+          </div>
+
+          <div class="row g-3">
+
+            <!-- LEASE START -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Lease start date
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="YYYY-MM-DD"
+                [value]="editedFieldValue('lease_start_date')"
+                (input)="updateEditedField('lease_start_date', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+              <small class="form-text">
+                Enter the date in YYYY-MM-DD format.
+              </small>
+
+            </div>
+
+            <!-- LEASE END -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Lease end date
+              </label>
+
+              <input
+                type="text"
+                class="form-control"
+                placeholder="YYYY-MM-DD"
+                [value]="editedFieldValue('lease_end_date')"
+                (input)="updateEditedField('lease_end_date', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+              <small class="form-text">
+                Enter the date in YYYY-MM-DD format.
+              </small>
+
+            </div>
+
+            <!-- RENT DUE DAY -->
+            <div class="col-12 col-md-6">
+
+              <label class="form-label">
+                Monthly rent due day
+              </label>
+
+              <select
+                class="form-select"
+                [value]="editedFieldValue('rent_due_day')"
+                (change)="updateEditedField('rent_due_day', $any($event.target).value)"
+                [disabled]="savingEditedRow">
+
+                <option value="">Select due day</option>
+
+                @for (day of [1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28]; track day) {
+                  <option [value]="day">
+                    {{ day }}{{ day === 1 ? 'st' : day === 2 ? 'nd' : day === 3 ? 'rd' : 'th' }} of every month
+                  </option>
+                }
+
+              </select>
+
+            </div>
+
+          </div>
+
+        </div>
+
+        <!-- SAVE INFORMATION -->
+        <div class="edit-save-information">
+
+          <i class="fa-solid fa-shield-halved"></i>
+
+          <span>
+            Your changes are validated and saved to the staged import.
+            The row will require a fresh import decision after editing.
+          </span>
+
+        </div>
+
+      </div>
+
+      <!-- MODAL FOOTER -->
+      <div class="portfolio-edit-footer">
+
+        <div class="footer-note">
+          <i class="fa-solid fa-circle-info me-1"></i>
+          Review all changes before saving.
+        </div>
+
+        <div class="footer-actions">
+
+          <button
+            type="button"
+            class="btn btn-light edit-cancel-button"
+            (click)="cancelRowEdit()"
+            [disabled]="savingEditedRow">
+
+            Cancel
+          </button>
+
+          <button
+            type="button"
+            class="btn btn-primary edit-save-button"
+            (click)="saveEditedRow()"
+            [disabled]="savingEditedRow || approving">
+
+            @if (savingEditedRow) {
+
+              <span class="spinner-border spinner-border-sm me-2"></span>
+              Saving changes...
+
+            } @else {
+
+              <i class="fa-solid fa-floppy-disk me-2"></i>
+              Save record changes
+
+            }
+
+          </button>
+
+        </div>
+
+      </div>
+
+    </section>
+
+  </div>
+
+}
+
+
+
 </div>

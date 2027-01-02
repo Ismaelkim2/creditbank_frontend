@@ -25,7 +25,8 @@ import {
   TenantPortfolioImport,
   TenantPortfolioImportRow,
   TenantPortfolioRowDecision,
-  TENANT_PORTFOLIO_MAPPING_FIELDS
+  TENANT_PORTFOLIO_MAPPING_FIELDS,
+  TenantPortfolioImportRowDataRequest
 } from '../services/tenant-portfolio-import.service';
 
 @Component({
@@ -56,9 +57,13 @@ export class TenantPortfolioImportsComponent
   uploading = false;
   savingMapping = false;
   approving = false;
- editingRowId: number | null = null;
+
+  // ROW EDITING
+editingRowId: number | null = null;
 editingRowData: Record<string, string> = {};
 savingEditedRow = false;
+
+private editingRequestRowId: number | null = null;
 
   savingRowId: number | null = null;
 
@@ -865,17 +870,42 @@ savingEditedRow = false;
   }
 
 
-  beginRowEdit(row: TenantPortfolioImportRow): void {
+// ---------------------------------------------------------------------------
+// ROW DATA EDITING
+// ---------------------------------------------------------------------------
+
+/**
+ * Initialise the editor with all 19 normalized fields.
+ *
+ * Missing fields are initialized as empty strings so that the
+ * edit form consistently supports every import field.
+ */
+beginRowEdit(row: TenantPortfolioImportRow): void {
+
   if (
-    this.selectedImport?.status === 'COMPLETED' ||
+    !this.selectedImport ||
+    this.selectedImport.status === 'COMPLETED' ||
+    this.selectedImport.status === 'APPROVED' ||
     row.status === 'COMMITTED' ||
-    row.status === 'SKIPPED'
+    row.status === 'SKIPPED' ||
+    this.savingEditedRow ||
+    this.approving
   ) {
     return;
   }
 
+  const existingData = this.parseObject(
+    row.normalizedDataJson
+  );
+
+  const editableData: Record<string, string> = {};
+
+  for (const field of this.mappingFields) {
+    editableData[field.key] = existingData[field.key] ?? '';
+  }
+
   this.editingRowId = row.id;
-  this.editingRowData = { ...this.parseObject(row.normalizedDataJson) };
+  this.editingRowData = editableData;
 
   this.errorMessage = '';
   this.successMessage = '';
@@ -883,20 +913,218 @@ savingEditedRow = false;
   this.cdr.markForCheck();
 }
 
+/**
+ * Update an individual field in the edit form.
+ */
 updateEditedField(field: string, value: string): void {
+
+  if (
+    this.editingRowId === null ||
+    this.savingEditedRow
+  ) {
+    return;
+  }
+
+  const allowedField = this.mappingFields.some(
+    item => item.key === field
+  );
+
+  if (!allowedField) {
+    return;
+  }
+
   this.editingRowData = {
     ...this.editingRowData,
-    [field]: value
+    [field]: value ?? ''
   };
 
   this.cdr.markForCheck();
 }
 
+/**
+ * Submit edited row data to the backend.
+ */
+saveEditedRow(): void {
+
+  const selected = this.selectedImport;
+  const rowId = this.editingRowId;
+
+  if (
+    !selected ||
+    rowId === null ||
+    this.savingEditedRow ||
+    this.approving
+  ) {
+    return;
+  }
+
+  const row = this.rows.find(
+    item => item.id === rowId
+  );
+
+  if (!row) {
+    this.errorMessage =
+      'The selected import row could not be found. Refresh the import and try again.';
+
+    this.cdr.markForCheck();
+    return;
+  }
+
+  if (
+    row.status === 'COMMITTED' ||
+    row.status === 'SKIPPED' ||
+    selected.status === 'COMPLETED' ||
+    selected.status === 'APPROVED'
+  ) {
+    this.errorMessage =
+      'This row can no longer be edited.';
+
+    this.cdr.markForCheck();
+    return;
+  }
+
+  // Prevent saving an empty or malformed request.
+  const editedData: Record<string, string> = {};
+
+  for (const field of this.mappingFields) {
+    editedData[field.key] =
+      String(this.editingRowData[field.key] ?? '').trim();
+  }
+
+  // Build the exact request structure expected by Spring Boot.
+  const request: TenantPortfolioImportRowDataRequest = {
+    data: editedData
+  };
+
+  this.savingEditedRow = true;
+  this.editingRequestRowId = rowId;
+
+  this.errorMessage = '';
+  this.successMessage = '';
+
+  this.cdr.markForCheck();
+
+  this.portfolioService.updateRowData(
+    selected.id,
+    rowId,
+    request
+  )
+  .pipe(
+    takeUntil(this.destroy$),
+
+    finalize(() => {
+
+      if (this.editingRequestRowId === rowId) {
+        this.savingEditedRow = false;
+        this.editingRequestRowId = null;
+      }
+
+      this.cdr.markForCheck();
+    })
+  )
+  .subscribe({
+
+    next: updatedRow => {
+
+      // Do not update a different import if the user navigated away.
+      if (this.currentImportId !== selected.id) {
+        return;
+      }
+
+      // Replace the existing row with the backend response.
+      this.rows = this.rows.map(item =>
+        item.id === updatedRow.id
+          ? updatedRow
+          : item
+      );
+
+      // Close the editor only after successful persistence.
+      this.editingRowId = null;
+      this.editingRowData = {};
+
+      this.successMessage =
+        `Row ${updatedRow.rowNumber} updated successfully. Validation and matching information have been refreshed.`;
+
+      // Backend resets the decision to REVIEW after editing.
+      // The returned row is authoritative, so preserve that response.
+      this.rows = [...this.rows];
+
+      // Refresh import summary counters.
+      this.portfolioService.get(selected.id)
+        .pipe(
+          takeUntil(this.destroy$),
+          catchError(() => of(null))
+        )
+        .subscribe(detail => {
+
+          if (
+            detail &&
+            this.currentImportId === selected.id
+          ) {
+            this.selectedImport = detail;
+          }
+
+          this.cdr.markForCheck();
+        });
+
+      this.cdr.markForCheck();
+    },
+
+    error: error => {
+
+      this.setError(
+        error,
+        'Unable to save edited row. Please check the field values and try again.'
+      );
+
+      // Keep the editor open so the user does not lose their changes.
+    }
+
+  });
+}
+
+/**
+ * Cancel editing without submitting changes.
+ */
 cancelRowEdit(): void {
+
+  if (this.savingEditedRow) {
+    return;
+  }
+
   this.editingRowId = null;
   this.editingRowData = {};
 
+  this.errorMessage = '';
+
   this.cdr.markForCheck();
+}
+
+/**
+ * Retrieve the current edited field value.
+ */
+editedFieldValue(field: string): string {
+  return this.editingRowData[field] ?? '';
+}
+
+/**
+ * Check whether a row is currently being edited.
+ */
+isEditingRow(row: TenantPortfolioImportRow): boolean {
+  return this.editingRowId === row.id;
+}
+
+
+canEditRow(row: TenantPortfolioImportRow): boolean {
+
+  return !!this.selectedImport &&
+    ['UPLOADED', 'READY_FOR_REVIEW'].includes(
+      this.selectedImport.status
+    ) &&
+    row.status !== 'COMMITTED' &&
+    row.status !== 'SKIPPED' &&
+    !this.savingEditedRow &&
+    !this.approving;
 }
 
 }
